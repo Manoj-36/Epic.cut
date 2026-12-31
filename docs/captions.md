@@ -21,6 +21,48 @@ Those errors are the README's (FLEURS, clean read speech, native engine), not me
 
 What was checked here with the real models, on a computer voice speaking English: Whisper wrote 91 of 92 words right (1.1 % wrong). The 300M model, not yet held to Indian letters, wrote the English sentence with one wrong word. Its spelling search gives the same result as the delivered script. In the browser, with the strict policy, English captions came out right from a video.
 
+## TinyASR, from 30 December 2026
+
+Telegram's TinyASR (github.com/dkaraush/tinyasr, commit c2e03f2, Apache 2.0, models trained mainly on YODAS v3, CC BY 3.0, speech found by Silero VAD, MIT) now hears all six languages. Three recipes, files in `epic-cut-models/captions/tinyasr`:
+
+```
+cd web
+node tools/speech-pack.mjs tools/speech/tinyasr-south.json   --from=/path/to/epic-cut-models/captions/tinyasr
+node tools/speech-pack.mjs tools/speech/tinyasr-hindi.json   --from=/path/to/epic-cut-models/captions/tinyasr
+node tools/speech-pack.mjs tools/speech/tinyasr-english.json --from=/path/to/epic-cut-models/captions/tinyasr
+```
+
+Each brings its own WebAssembly engine (0.9 MB; `engine` with relaxed SIMD, `engine.simd` for browsers without it, Safari among them; both write the same words), so the ONNX runtime is not downloaded for captions. `first: true` makes the app take them before the measured models; take it out of a recipe to go back to the older model for those languages. The older recipes and files stay until the owner has seen the scores. `src/ai/speech/tinyasr.ts` hands the engine pieces of at most 20 s from `listen.ts`: its own long-file pass skipped 41 s in the middle of a 57 s video, short pieces never did. Beam 1 (greedy), as on TinyASR's own page: beam 4 was 2 points better on FLEURS and lost words in everyday talk.
+
+| Download | Languages | Memory of the engine | Speed, one thread, cloud computer |
+| --- | --- | --- | --- |
+| 43.0 MB | Kannada, Tamil, Telugu, Malayalam | 146 MB | 5 to 6 times as fast as the sound |
+| 35.5 MB | Hindi (also Marathi, Urdu) | | 8 times |
+| 37.1 MB | English | | 13 times |
+
+Before: Kannada 262 MB of model plus 15 MB of runtime, 0.7 to 1 times as fast as the sound; Tamil, Telugu, Malayalam, Hindi 270 MB, 0.3 to 0.7 times; English 79 MB, 3 times.
+
+**Kannada**, words right, both sides by the English rule below (the same sets as the table above):
+
+| | FLEURS 200 | MILE 188 | Questions 100 | Noise 60 | Everyday 200 | English words of everyday talk (191) | His own video, 59 s (estimate) | English words of his video (90) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| kannada-300m-4, on the page | 81.6 | 77.5 | 67.8 | 76.2 | 40.9 | 57.6 | 55.2 | 55.6 |
+| TinyASR | 81.2 | 76.5 | 70.9 | 76.9 | 41.4 | 57.1 | 62.8 | 61.1 |
+| kannada-1b-2, computers only | 83.7 | 77.6 | 70.0 | 79.3 | 37.0 | | 69.8 | 64.4 |
+
+Strict (every letter and space): TinyASR 81.0, 77.0, 70.0, 76.6, 37.5 against 80.9, 76.4, 66.5, 76.0, 40.8.
+
+TinyASR writes most English words inside Kannada in Kannada letters. The English rule counts those right when the app's list knows the word, but people see Kannada letters. Counted only when the word is shown in English letters: his video 41.1 % against 55.6 % now, everyday talk 56.5 % against 57.1 %. `english.kn` gained 37 spellings learnt from how TinyASR wrote 6 hours of SPRING-INX training talk next to its reference (never the test sets or his video; `ಸೊ` so, `ಓಕೆ` okay, `ಕಂಪ್ಲೀಟ್` complete ...), which took his video from 30 to 41 %. More hours of that would close more of the gap: the words still in Kannada letters on his video are camera words (cinematic, professional, focus, record, settings) that phone talk seldom uses.
+
+**The other languages**, words right on the first 30 FLEURS test clips each (English: 60, of which 16 are so quiet that `cutter.ts` hears no speech in them, for every model; the score is over the 44 both heard):
+
+| | Tamil | Telugu | Malayalam | Hindi | English |
+| --- | --- | --- | --- | --- | --- |
+| Before (Omnilingual 300M; Whisper base.en) | 53.2 | 73.6 | 70.3 | 73.5 | 89.8 |
+| TinyASR | 67.8 | 78.9 | 81.8 | 88.4 | 88.5 |
+
+Not done here: Chrome and Safari themselves, because this computer has no browser. The engine ran in Node (V8, Chrome's engine), both builds, with the same words; the browser test belongs with the phone runs.
+
 ## What people see
 
 They pick a language, press Generate and get one bar from 0 to 100 % (`ui/panels/inspect/whole.ts`). Bringing in the files is its first part, opening them a small second one, listening the rest; when the files are there the bar is listening only. Shares go by the time each part is likely to take (the speed of listening is measured on the device and remembered). The bar never goes back and creeps on between two reports, so it never looks stuck. No screen of the captions names files or their size (the owner's wish, 24 December 2026); how much is kept, and the button to remove it, stand under "Files for captions" in About and licences.
@@ -40,6 +82,7 @@ Measured on 24 and 25 December 2026 on clips nobody trained or tuned on. A word 
 | `kannada-300m-4`, 378 MB, now in `kannada.json` | **80.9 %** (95.0) | **76.4 %** (93.2) | **66.5 %** (88.5) | **76.0 %** (93.2) | **40.8 %** (74.3) |
 | `kannada-1b-1`, 905 MB, for strong computers | 85.0 % (96.8) | not measured | not measured | 81.3 % (95.8) | 27.5 % (62.4) |
 | `kannada-1b-2`, 908 MB, now in `kannada-large.json` | **84.4 %** (96.4) | **77.5 %** (94.1) | **68.4 %** (90.1) | **80.9 %** (95.6) | **36.2 %** (72.8) |
+| the same with every weight in 4 bits, 645 MB (pc.onnx 529 MB) | 84.0 % (96.3) | 76.8 % (94.1) | 65.2 % (88.3) | 81.1 % (95.5) | 34.9 % (71.8) |
 
 "Before" is the shared 300M model with letters of other scripts already folded into Kannada; as the app first ran it, without that, it had 77.9, 72.0 (noise) and 16.4 % (talk). The scores are right to about 2 to 3 points, the questions and the noise set to about 5. The second version heard 29 more hours, 40 % of them from 40 hours of the MILE corpus: 5 points more on its own kind of reading, 1 to 4 on the rest, nothing on FLEURS. So more reading alone does not lift the FLEURS score any more.
 
@@ -55,6 +98,8 @@ When spaces do not count, the third version has 88.8, 85.6, 74.5, 82.5 and 42.8 
 | `kannada-300m-4` | 80.7 % | 77.0 % | 67.3 % | 74.4 % | 41.3 % | 63.4 % | 55.2 % | 55.6 % |
 | `kannada-1b-1`, the large one before | not measured | not measured | not measured | not measured | not measured | not measured | 43.0 % | 25.6 % |
 | `kannada-1b-2`, the large one taught the same way (only its upper 14 layers, for memory) | 83.7 % | 77.6 % | 70.0 % | 79.3 % | 37.0 % | 57.1 % | 69.8 % | 64.4 % |
+
+Shrinking the large one: with every weight in 4 bits its model file is 529 MB instead of 792 MB; it runs as fast (288 s for his 59 s video on one thread, 286 before) in 1.6 GB of memory instead of 2.6 GB, and on his video gets 66.9 % of words and 62.2 % of English words. Feed-forward weights in 2 bits (433 MB) cost 5 points on read and 9 on everyday speech, so that one was dropped. Files: epic-cut-models/captions/kannada-large-2-small.
 
 The strict count above drops about a point on read speech only because those references write English words in Kannada letters. His video has no checked text: the text it is measured against was written once from listening and not changed afterwards, and words added to the list after the video came in were left out of the list for this measurement (with them: 56.4 % and 57.8 %). The first version had 19.8 % of its words and 7.8 % of its English words right by this rule. Kannada words of his video came out right less often than with the third version (59.8 % against 65.9 %), while on everyday talk they rose (47.8 % against 44.5 %); one 59 second clip says little alone. Of Kannada words, 1 to 2 % are turned into English by mistake.
 

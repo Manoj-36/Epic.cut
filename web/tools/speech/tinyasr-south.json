@@ -1,0 +1,54 @@
+{
+ "id": "tinyasr-south",
+ "name": "Speech heard by TinyASR by Telegram (Apache 2.0), trained mainly on YODAS v3 (ESPnet, CC BY 3.0), speech found by Silero VAD (MIT)",
+ "type": "tinyasr",
+ "licence": "Apache 2.0",
+ "source": "github.com/dkaraush/tinyasr (commit c2e03f2), huggingface.co/TelegramMessenger/TinyASR",
+ "precision": "4 bit",
+ "webgpu": "no",
+ "memoryMB": 300,
+ "maxSeconds": 20,
+ "languages": [
+  "kn",
+  "ta",
+  "te",
+  "ml"
+ ],
+ "scores": {
+  "kn": {
+   "wer": 0.19,
+   "cer": 0.056,
+   "clips": 200,
+   "set": "FLEURS, read aloud"
+  },
+  "ta": {
+   "wer": 0.322,
+   "cer": 0.112,
+   "clips": 30,
+   "set": "FLEURS, read aloud"
+  },
+  "te": {
+   "wer": 0.211,
+   "cer": 0.052,
+   "clips": 30,
+   "set": "FLEURS, read aloud"
+  },
+  "ml": {
+   "wer": 0.182,
+   "cer": 0.035,
+   "clips": 30,
+   "set": "FLEURS, read aloud"
+  }
+ },
+ "first": true,
+ "tiny": {
+  "beam": 1
+ },
+ "files": {
+  "engine": "engine.wasm",
+  "engine.simd": "engine.simd.wasm",
+  "model": "ta-te-kn-ml.tzf.gz",
+  "vad": "silero_vad.onnx.gz",
+  "english.kn": "english.kn.json"
+ }
+}

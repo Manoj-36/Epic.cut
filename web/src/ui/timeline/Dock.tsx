@@ -16,7 +16,7 @@ import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
 import { showPart } from '../panels/inspect/Keys.tsx';
 import { startAuto } from '../panels/fx/AutoTools.tsx';
 import { holdMiddle } from '../track/hold.ts';
-import { openTexts } from '../panels/Texts.tsx';
+import { countTexts, openTexts } from '../panels/Texts.tsx';
 import { addText } from '../panels/Text.tsx';
 import { openWords } from '../panels/inspect/Words.tsx';
 import { lastingText, splitText } from '../panels/inspect/textacts.ts';
@@ -34,7 +34,7 @@ const cut = () => { const had = get().sel.length; act.split(); if (!had) set({ s
 const TOOLS: Item[] = [
   ['split', 'split', 'Split', () => { set({ sheet: null }); cut(); }],
   ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Aspect ratio', () => set({ sheet: 'canvas' })],
-  ['effects', 'effects', 'Effects', sheet('fx')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['audio', 'audio', 'Audio', sheet('audio')], ['transitions', 'transitions', 'Transitions', sheet('transitions')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['overlay', 'overlay', 'Overlay', () => { set({ sheet: null }); addMedia('overlay'); }], ['transcript', 'captions', 'Transcript', () => set({ sheet: 'transcript' })],
+  ['effects', 'effects', 'Effects', sheet('fx')], ['text', 'text', 'Text', () => set({ sheet: 'tx', panel: 'text', texts: false })], ['audio', 'audio', 'Audio', sheet('audio')], ['transitions', 'transitions', 'Transitions', sheet('transitions')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['overlay', 'overlay', 'Overlay', () => { set({ sheet: null }); addMedia('overlay'); }], ['transcript', 'captions', 'Transcript', () => set({ sheet: 'transcript' })],
   ['background', 'background', 'Background', () => set({ sheet: 'background' })], ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })], ['space', 'space', '3D text', () => { set({ sheet: null }); openSpace(); }], ['templates', 'templates', 'Templates', sheet('templates')],
   ['quiet', 'mute', 'Mute clips', () => { set({ sheet: null }); flipSound(); }], ['marker', 'marker', 'Marker', () => { set({ sheet: null }); toggleMarker(); }], ['rows', 'rows', 'Hide, lock', () => set({ sheet: 'rows' })], ['edit', 'clip', 'Edit', () => { set({ sheet: null }); selectNear(); }],
   ['cover', 'cover', 'Cover', () => set({ sheet: 'cover' })], ['find', 'search', 'Search', () => set({ sheet: 'find' })], ['project', 'folder', 'Project', () => set({ sheet: 'project' })],
@@ -60,6 +60,10 @@ const textTools = (c: Clip, tab: (id: string) => () => void): Item[] => {
 };
 /** Effects opens a short row of its own: on the picture, or on the person in it. For the chosen clip, or over everything. */
 const kinds = (own: boolean): Item[] => ([['video', 'effects', 'Video effects', false], ['body', 'body', 'Body effects', true]] as const).map(([id, icon, name, fxBody]) => [id, icon, name, () => { set({ fxBody, ...(own ? { sheet: 'i:effect', inspect: 'effect' } : { sheet: 'effects', panel: 'effects' }) }); }]);
+
+/** Text opens one too: a new one, words from speech, pictures, and looks to begin with. */
+const textKinds = (): Item[] => [['new', 'addText', 'Add text', () => addText()], ['captions', 'captions', 'Captions', sheet('captions')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['text', 'templates', 'Text templates', () => set({ sheet: 'text', panel: 'text', texts: false })],
+  ...(countTexts(get().project) ? [['texts', 'rows', 'All texts', openTexts] as Item] : []), ['space', 'space', '3D text', () => { set({ sheet: null }); openSpace(); }]];
 
 /** Everything a clip can be given, in the order of the row. */
 /** Two keys or more: there is a way between them to shape. */
@@ -122,8 +126,8 @@ export const Dock = () => {
     if (kind === 'text') { const layered = !!clip.space || get().project.tracks.some((k) => k.kind === 'overlay' && k.clips.some((x) => x.start < clipEnd(clip) && clipEnd(x) > clip.start)); // with something it can go behind, Layers stands in sight
       const o = [...(picked ? ['unkey'] : []), ...(layered ? [...TEXT_ROW.slice(0, 4), 'layer', ...TEXT_ROW.slice(4).filter((x) => x !== 'layer')] : TEXT_ROW)], at = (i: Item) => (o.includes(i[0]) ? o.indexOf(i[0]) : 99); items = [...have].sort((a, b) => at(a) - at(b)); }
   }
-  const fx = on === 'fx' || on === 'i:fx' || on === 'effects' || (on === 'i:effect' && clip?.kind !== 'fx');
-  if (fx) items = kinds(on!.startsWith('i:'));
+  const words = on === 'tx' || (on === 'text' && !clip), fx = words || on === 'fx' || on === 'i:fx' || on === 'effects' || (on === 'i:effect' && clip?.kind !== 'fx');
+  if (fx) items = words ? textKinds() : kinds(on!.startsWith('i:'));
   const line = items.map((i) => i[2]).join();
   // Where a sign happens to end just at the edge, the row would look as if there were no more: a little more room for each cuts one in half.
   useLayoutEffect(() => { const r = row.current; if (!r) return; const fit = () => { const end = r.getBoundingClientRect().right - r.scrollLeft; for (let k = 0; k <= 16; k += 2) { r.style.setProperty('--more', `${k}px`); if (r.scrollWidth <= r.clientWidth + 1 || [...r.children].some((e) => { const b = e.getBoundingClientRect(); return b.left < end - 12 && b.right > end + 8; })) return; } r.style.setProperty('--more', '0px'); }; fit(); const o = new ResizeObserver(fit); o.observe(r); return () => o.disconnect(); }, [line, mode, on]);
@@ -131,7 +135,7 @@ export const Dock = () => {
   return (
     <>
       {mode !== 'none' && !on ? <div className={`dock${mode === 'detail' || mode === 'match' || mode === 'crop' ? ' fr' : ''}`}><ModeBar /></div> : (
-        <nav className={`dock${back ? ' has' : ''}${fx ? ' few' : ''}`} aria-label={fx ? 'Kinds of effects' : clip ? 'Clip tools' : 'Tools'}>
+        <nav className={`dock${back ? ' has' : ''}${fx ? ' few' : ''}`} aria-label={words ? 'Kinds of text' : fx ? 'Kinds of effects' : clip ? 'Clip tools' : 'Tools'}>
           {back && <button type="button" className="dock-back" aria-label={back} title={back} onClick={() => set(fx ? { sheet: null } : { sel: [], sheet: null, mode: 'none', adding: false })}><Icon n="back" s={22} /></button>}
           <div className="dock-row" ref={row} onWheel={(e) => { if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY; }}>
             {items.map(([id, icon, name, run, bad]) => <button type="button" key={id} className={`${on === id || on === `i:${id}` ? 'on' : ''}${bad ? ' bad' : ''}`} aria-label={SHORT[name] ? name : undefined} onClick={run}><Icon n={icon} s={24} /><span>{SHORT[name] ?? name}</span></button>)}
