@@ -1,0 +1,336 @@
+[
+ {
+  "id": "06-stays/closedAtOnce",
+  "device": "android-4-normal-ib",
+  "checks": [
+   {
+    "name": "closed 0 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": true,
+     "says": ""
+    }
+   }
+  ],
+  "measures": {
+   "ms until the clip is there, closed after 0 ms": 526
+  },
+  "state": "FAIL",
+  "why": "\"New video\" is switched off",
+  "console": [],
+  "seconds": 35.159
+ },
+ {
+  "id": "06-stays/boxToPicture",
+  "device": "android-4-normal-ib",
+  "checks": [
+   {
+    "name": "no moment without a word",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what and how far",
+    "ok": true,
+    "detail": "Importing your video 0% You can go on editing meanwhile. Minimize"
+   }
+  ],
+  "measures": {
+   "ms to the box, to the picture": [
+    199,
+    2408
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 22.5
+ },
+ {
+  "id": "85-template/fill",
+  "device": "android-4-normal-ib",
+  "checks": [
+   {
+    "name": "says what was found",
+    "ok": true,
+    "detail": "3 shots in 00:06, 1.5 seconds each on average\n3 plain cuts\nSplit screen with 2 panels and 1 picture on top of the main one\nMusic at 120 beats a minute. The cuts do not follow the beat\n3 shots with a zoom or pan\nLooks: Darken\nNatural colors\n\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\nUse it now\nSave for later"
+   },
+   {
+    "name": "nothing of the video is stored after the study",
+    "ok": true,
+    "detail": {
+     "before": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-cutout-2",
+       "epic-cutout-chip",
+       "epic-lists"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.open",
+       "epic.now",
+       "epic.lost",
+       "epic.visits",
+       "epic.stops.look"
+      ]
+     },
+     "now": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-cutout-2",
+       "epic-cutout-chip",
+       "epic-lists"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.open",
+       "epic.now",
+       "epic.lost",
+       "epic.visits",
+       "epic.stops.look"
+      ]
+     }
+    }
+   },
+   {
+    "name": "the project has no such file",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "six places",
+    "ok": true,
+    "detail": 6
+   },
+   {
+    "name": "open places are drawn",
+    "ok": true,
+    "detail": [
+     21.291976491859504,
+     31.084099628507634,
+     23.934165889260466
+    ]
+   },
+   {
+    "name": "the template holds numbers and names only",
+    "ok": true,
+    "detail": 3210
+   },
+   {
+    "name": "one file goes into the first place",
+    "ok": true,
+    "detail": [
+     {
+      "n": 1,
+      "dur": 1.2,
+      "start": 0,
+      "ids": [
+       "cmyc2u9v162jow"
+      ],
+      "assetId": "amyc2udprn9hr3",
+      "box": false
+     },
+     {
+      "n": 2,
+      "dur": 1.5000000000000002,
+      "start": 1.2,
+      "ids": [
+       "cmyc2u9v2a4x1k"
+      ],
+      "box": true
+     },
+     {
+      "n": 3,
+      "dur": 1.2000000000000002,
+      "start": 1.5,
+      "ids": [
+       "cmyc2u9v2c517r"
+      ],
+      "box": true
+     },
+     {
+      "n": 4,
+      "dur": 1.7999999999999998,
+      "start": 2.7,
+      "ids": [
+       "cmyc2u9v18kwtg"
+      ],
+      "box": false
+     },
+     {
+      "n": 5,
+      "dur": 0.9999999999999996,
+      "start": 3.1,
+      "ids": [
+       "cmyc2u9v2etiar"
+      ],
+      "box": true
+     },
+     {
+      "n": 6,
+      "dur": 1.5,
+      "start": 4.5,
+      "ids": [
+       "cmyc2u9v29i8a9"
+      ],
+      "box": false
+     }
+    ]
+   },
+   {
+    "name": "repeat fills the rest",
+    "ok": true,
+    "detail": [
+     {
+      "n": 1,
+      "dur": 1.2,
+      "start": 0,
+      "ids": [
+       "cmyc2u9v162jow"
+      ],
+      "assetId": "amyc2udprn9hr3",
+      "box": false
+     },
+     {
+      "n": 2,
+      "dur": 1.5000000000000002,
+      "start": 1.2,
+      "ids": [
+       "cmyc2u9v2a4x1k"
+      ],
+      "assetId": "amyc2udprn9hr3",
+      "box": true
+     },
+     {
+      "n": 3,
+      "dur": 1.2000000000000002,
+      "start": 1.5,
+      "ids": [
+       "cmyc2u9v2c517r"
+      ],
+      "assetId": "amyc2udprn9hr3",
+      "box": true
+     },
+     {
+      "n": 4,
+      "dur": 1.7999999999999998,
+      "start": 2.7,
+      "ids": [
+       "cmyc2u9v18kwtg"
+      ],
+      "assetId": "amyc2udprn9hr3",
+      "box": false
+     },
+     {
+      "n": 5,
+      "dur": 0.9999999999999996,
+      "start": 3.1,
+      "ids": [
+       "cmyc2u9v2etiar"
+      ],
+      "assetId": "amyc2udprn9hr3",
+      "box": true
+     },
+     {
+      "n": 6,
+      "dur": 1.5,
+      "start": 4.5,
+      "ids": [
+       "cmyc2u9v29i8a9"
+      ],
+      "assetId": "amyc2udprn9hr3",
+      "box": false
+     }
+    ]
+   },
+   {
+    "name": "the file is cropped to the shape of its place",
+    "ok": true,
+    "detail": [
+     1.125,
+     1.125
+    ]
+   },
+   {
+    "name": "it keeps its time",
+    "ok": true,
+    "detail": 1.2000000000000002
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "found": [
+    "3 shots in 00:06, 1.5 seconds each on average",
+    "3 plain cuts",
+    "Split screen with 2 panels and 1 picture on top of the main one",
+    "Music at 120 beats a minute. The cuts do not follow the beat",
+    "3 shots with a zoom or pan",
+    "Looks: Darken",
+    "Natural colors",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ],
+   "places": [
+    [
+     1,
+     1.2,
+     false
+    ],
+    [
+     2,
+     1.5,
+     true
+    ],
+    [
+     3,
+     1.2,
+     true
+    ],
+    [
+     4,
+     1.8,
+     false
+    ],
+    [
+     5,
+     1,
+     true
+    ],
+    [
+     6,
+     1.5,
+     false
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 161.71
+ }
+]
