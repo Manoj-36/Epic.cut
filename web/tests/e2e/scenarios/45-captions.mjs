@@ -124,6 +124,23 @@ export default {
     const c = await caps(t); t.measure('downloadAndOpen', (hear - t0) / 1000); t.measure('hear', (Date.now() - hear) / 1000); t.measure('longestTaskMs', Math.max(0, ...(await t.long()).map((l) => l.ms))); t.measure('text', c.map((x) => x.text).join(' | ')); t.measure('toasts', await t.ev(() => epic.get().toasts.map((x) => x.text)));
     if (!kn) t.check('writes the sentence', /visit the palace in the middle of the city/i.test(c.map((x) => x.text).join(' ')));
   },
+  /** Real people, three sentences a language (FLEURS, CC BY 4.0; tests/media/speak-*.mp4 and speak.json), through the models that come with the app. EPIC_SPEAK=kn,ta picks some. */
+  async realPeople(t) {
+    const site = await t.ev(async () => { const m = await (await fetch(new URL('models/speech/manifest.json', document.baseURI))).json(); return m.models.filter((x) => x.type === 'tinyasr').flatMap((x) => x.languages); });
+    const f = path.join(web, 'tests/media/speak.json'); if (!fs.existsSync(f) || !site.length) skip('needs the speech files and tests/media/speak.json');
+    const all = JSON.parse(fs.readFileSync(f, 'utf8')), NAME = { kn: 'ಕನ್ನಡ', ta: 'தமிழ்', te: 'తెలుగు', ml: 'മലയാളം', hi: 'हिन्दी', en: 'English' }, few = process.env.EPIC_SPEAK?.split(','), scores = {};
+    const words = (s) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}' ]/gu, ' ').split(/\s+/).filter(Boolean);
+    const right = (want, got) => { let row = got.map((_, j) => j + 1); row.unshift(0); for (const [i, w] of want.entries()) { const next = [i + 1]; for (const [j, g] of got.entries()) next.push(Math.min(row[j] + (w === g ? 0 : 1), row[j + 1] + 1, next[j] + 1)); row = next; } return Math.round((1 - row.at(-1) / want.length) * 1000) / 10; };
+    for (const l of few ?? Object.keys(all)) {
+      await t.ev(() => { const p = epic.get().project; if (p.tracks.some((x) => x.clips.length)) epic.edit((q) => epic.ops.remove(q, q.tracks.flatMap((x) => x.clips.map((c) => c.id)))); });
+      await ready(t, `speak-${l}.mp4`); await sleep(900); await pick(t, NAME[l]); const t0 = Date.now(); await t.ui.press(/generate/i); let hear = 0;
+      for (;;) { const s = await t.ev(() => ({ live: !!document.querySelector('.px-live'), hears: /Writing/.test(document.querySelector('.px-from')?.textContent ?? ''), toasts: epic.get().toasts.map((x) => x.text), note: document.querySelector('.px-note[role=alert]')?.textContent })); if (s.hears && !hear) hear = Date.now(); if (!s.live) { if (s.note) t.check(`${l}: no trouble`, false, s); break; } if (Date.now() - t0 > 400000) { t.check(`${l}: comes to an end`, false, s); break; } await sleep(250); }
+      const c = await caps(t), got = words(c.map((x) => x.text).join(' ')), len = await t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).find((x) => !x.caption)?.dur ?? 0), ws = c.flatMap((x) => x.words);
+      scores[l] = right(all[l].flatMap(words), got); t.measure(`${l} words right`, scores[l]); t.measure(`${l} ready, listening, s`, [((hear || Date.now()) - t0) / 1000, hear ? (Date.now() - hear) / 1000 : 0]); t.measure(`${l} text`, c.map((x) => x.text).join(' | '));
+      t.check(`${l}: most words are right`, scores[l] > 50, got.join(' ')); t.check(`${l}: in order and inside the video`, ws.length > 5 && ws.every((w, i) => w.at >= 0 && w.at < len && (!i || w.at >= ws[i - 1].at - 0.05)), ws.slice(0, 4));
+    }
+    t.check('asks no other site', !t.outside?.length, t.outside);
+  },
   async pictures(t) {
     if (!process.env.SHOTS) return; const f = (n) => t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-${n}.png` });
     await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await f('make'); await make(t); await t.page.waitForSelector('.px-word'); await t.ui.press(/^ಮೈಸೂರು/); await sleep(2500); await f('lines');
