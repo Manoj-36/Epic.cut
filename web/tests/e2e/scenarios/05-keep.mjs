@@ -18,7 +18,7 @@ const choose = (t, name, as) => t.ev(async ([n, a]) => { const b = await (await 
 
 const all = {
   async reload(t) {
-    await make(t, 'hd.mp4', 'big.jpg'); await again(t);
+    await make(t, 'hd.mp4', 'big.jpg'); await again(t); const t0 = Date.now(); await until(t, () => document.querySelector('.st-gone') || epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)), 'the files', 15000); t.measure('files after, ms', [Date.now() - t0, await t.ev(() => epic.tries ?? [])]); // a weak phone takes a moment for a large photo
     const r = await t.ev(() => ({ have: epic.get().project.assets.map((a) => epic.player.blobs.has(a.id)), gone: !!document.querySelector('.st-gone') }));
     t.check('all files are there after a reload', r.have.length === 2 && r.have.every(Boolean) && !r.gone, r);
   },
