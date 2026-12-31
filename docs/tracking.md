@@ -31,7 +31,7 @@ On a video: choose Face, Body, Hands or Object, tap or draw on the picture, pres
 - **Weak phones** look at every second picture of a 480 pixel copy. The gaps are filled in.
 - Results are remembered until the page closes; the keys stay in the project (`clip.follow` says what they came from).
 
-Models: `web/public/models/tracking` (23 MB, in git), fetched on first use of each tool, then kept by the service worker (`LATER` in `vite.config.ts`).
+Models: `web/public/models/tracking` (30 MB, in git), fetched on first use of each tool, then kept by the service worker (`LATER` in `vite.config.ts`).
 
 Cutting out a person or thing: [cutout.md](cutout.md).
 
@@ -96,6 +96,15 @@ His hiking clip, 33 moments checked by hand: 60.6% before, 90.9% now, typical di
 
 No gap is bridged: a stretch of shade as dark as the stick still cuts the end off.
 
+**A spot that was hidden, blurred or turned.** The follower (`point.ts`) goes from picture to picture and may lose its way. So eight times a second a small network, LocoTrack-S, compares the picture with the mark itself (`dots.ts`, its sums in `net/spots.ts` and `net.c`), and 32 looks are settled together, forth and back in time. Where both agree within 2.5% of the picture, the follower counts, it is the finer one. Where they do not, the follower starts again from the look. What the network calls hidden is hidden, unless the follower sees it within 6% of the same place. Not on weak phones: a look takes about a quarter of a second on one thread of the build computer. If the file cannot be loaded, the follower works alone as before.
+
+Measured on the 30 clips of TAP-Vid DAVIS, up to four points each, marked where they first show, places within 8 of 256 points (`AJ` is that test's own measure):
+
+| | shown and on the spot | wrongly shown | AJ |
+|---|---|---|---|
+| follower alone | 67.3% | 12.2% | 47.3 |
+| with the network | **80.8%** | **8.6%** | **56.4** |
+
 **A point on an end.** An end has nothing to hold on to, the ground behind it changes all the time. When the spot tapped with Custom point is the end of something thin and straight, the whole of it is followed and the point stays on its end. Not on weak devices, and not when the thing is found in less than 40% of the pictures: then the spot is followed as any other. When the tap lies a little beyond what was found, one smooth, clear way has to lead to it.
 
 **Measured, night of 24 December.** Outside the browser, with the same code and pictures, marked at four different moments, within 48 of 720 points. "New moments" are 16 others of his clip, marked by eye before anything was changed and not looked at for tuning; "made-up" are clips of `tests/track/stick.mjs` with known ends (seeds 21 to 26, never used for tuning).
@@ -153,6 +162,6 @@ All in, 5 seconds of face take 7 to 11 s on the high profile, 13 s as an iPhone,
 
 ## Licences
 
-YuNet face finder: MIT, Shiqi Yu. Face points, body finder and points (Google MediaPipe), object tracker (OpenCV VitTrack): Apache 2.0. Texts are in `web/public/models/tracking/licenses`. Only number formats were changed.
+YuNet face finder: MIT, Shiqi Yu. Face points, body finder and points (Google MediaPipe), object tracker (OpenCV VitTrack): Apache 2.0. Custom point (LocoTrack-S, Seokju Cho and others, Korea University and Adobe Research): Apache 2.0, stored in 8 bits by `tools/convert_dots.py`. Texts are in `web/public/models/tracking/licenses`. Only number formats were changed.
 
 Hands (Google MediaPipe Hand Landmarker, full, Apache 2.0): the originals are in [litert-community/MediaPipe-HandLandmarker-Full](https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full), the ONNX form from [madihoang0310/rfy-hand-landmarker-full-onnx](https://huggingface.co/madihoang0310/rfy-hand-landmarker-full-onnx) (Apache 2.0), weights put back into 16 bits as in Google's file. Checked against Google's own .tflite on 20 pictures: at most 0.0005 of a pixel apart. `hand-finder.onnx` 2.3 MB, `hand-points.onnx` 5.5 MB; `body-points-full.onnx` 6.4 MB is the larger body model of the model folder. OpenCV's ONNX palm finder was not used: its numbers differ from Google's. The drawn test hands are our own. Test portrait: NASA, public domain.

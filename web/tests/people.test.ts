@@ -34,6 +34,6 @@ describe('the quick people finder', async () => {
     expect(off / (s * s)).toBeLessThan(2); expect(far / (s * s)).toBeLessThan(0.01); expect(want.some((v) => v > 200)).toBe(true); expect(want.some((v) => v < 20)).toBe(true);
   }, 60000);
   it('fits pictures of every shape it is shown', () => {
-    for (const [w, h] of [[1920, 1080], [1080, 1920], [1000, 1000]]) { const [W, H] = viewFor(w, h), s = sizesOf(plan.ops, W, H); expect(W % 32 + H % 32).toBe(0); expect(W > H).toBe(w > h); expect(s.every((q) => q.every(Number.isInteger))).toBe(true); for (const o of plan.ops) if (o.op === 'add') expect(s[o.i]).toEqual(s[o.j!]); for (const o of plan.ops) if (o.op === 'cat') for (const i of o.all!) { expect(s[i].slice(0, 2)).toEqual(s[o.i].slice(0, 2)); expect(s[i][2] % 4).toBe(0); } }
+    for (const [w, h, light] of [[1920, 1080, 0], [1080, 1920, 0], [1000, 1000, 0], [1920, 1080, 1], [1080, 1920, 1], [1000, 1000, 1]]) { const [W, H] = viewFor(w, h, !!light), s = sizesOf(plan.ops, W, H); expect(W % 32 + H % 32).toBe(0); expect(W > H).toBe(w > h); expect(s.every((q) => q.every(Number.isInteger))).toBe(true); for (const o of plan.ops) if (o.op === 'add') expect(s[o.i]).toEqual(s[o.j!]); for (const o of plan.ops) if (o.op === 'cat') for (const i of o.all!) { expect(s[i].slice(0, 2)).toEqual(s[o.i].slice(0, 2)); expect(s[i][2] % 4).toBe(0); } }
   });
 });
