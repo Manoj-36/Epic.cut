@@ -103,25 +103,20 @@ vec2 wayAt(ivec2 i){ ivec2 n=textureSize(u_way,0); vec4 c=texelFetch(u_way,clamp
 vec2 G(vec2 q){ vec2 p=q*vec2(textureSize(u_way,0)),i=floor(p),f=p-i; vec2 a=.5*(1.-f)*(1.-f),b=.5+f*(1.-f),c=.5*f*f; ivec2 k=ivec2(i);
  return a.y*(a.x*wayAt(k+ivec2(-1,-1))+b.x*wayAt(k+ivec2(0,-1))+c.x*wayAt(k+ivec2(1,-1)))+b.y*(a.x*wayAt(k+ivec2(-1,0))+b.x*wayAt(k)+c.x*wayAt(k+ivec2(1,0)))+c.y*(a.x*wayAt(k+ivec2(-1,1))+b.x*wayAt(k+ivec2(0,1))+c.x*wayAt(k+ivec2(1,1))); }`;
 
-/** The window of FLOW_FINE written out, seven by seven points: some graphics drivers (Chrome 124 on Android 15) mix up the places of an array that is filled in a loop. */
-const WINDOW = (() => {
-  const at = (x: number, y: number) => `${x}${y}`, out: string[] = [], N = [0, 1, 2, 3, 4, 5, 6];
-  for (const y of N) for (const x of N) out.push(`vec2 v${at(x, y)}=vec2(texture(u_see,p+vec2(${x - 3},${y - 3})*u_px).r,texture(u_see,q+vec2(${x - 3},${y - 3})*u_px).g);`);
-  for (let y = 1; y < 6; y++) for (let x = 1; x < 6; x++) {
-    const v = (dx: number, dy: number) => `v${at(x + dx, y + dy)}`, w = Math.exp(-((x - 3) ** 2 + (y - 3) ** 2) / 4.5).toFixed(6);
-    out.push(`w=${w}; gx=dot(${v(1, 0)}-${v(-1, 0)},vec2(.25)); gy=dot(${v(0, 1)}-${v(0, -1)},vec2(.25)); d=${v(0, 0)}.y-${v(0, 0)}.x; xx+=w*gx*gx; xy+=w*gx*gy; yy+=w*gy*gy; xt+=w*gx*d; yt+=w*gy*d; n+=w;`);
-  }
-  return out.join('\n');
-})();
 /** One step of finding the way between two filmed pictures, finer than FLOW_STEP: in a small window around every point, the shift under which both agree best. */
 export const FLOW_FINE = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform sampler2D u_see,u_flow; uniform vec2 u_px; uniform float u_first;
 ${PACK}
 vec2 F(vec2 q){ ivec2 n=textureSize(u_flow,0); vec2 p=q*vec2(n)-.5,f=fract(p); ivec2 i=ivec2(floor(p)),m=n-1,z=ivec2(0);
  return mix(mix(open(texelFetch(u_flow,clamp(i,z,m),0)),open(texelFetch(u_flow,clamp(i+ivec2(1,0),z,m),0)),f.x),mix(open(texelFetch(u_flow,clamp(i+ivec2(0,1),z,m),0)),open(texelFetch(u_flow,clamp(i+ivec2(1,1),z,m),0)),f.x),f.y); }
+vec2 p,q; vec2 S(int x,int y){ vec2 g=vec2(x,y)*u_px; return vec2(texture(u_see,p+g).r,texture(u_see,q+g).g); }
 void main(){
-  vec2 f=u_first>.5?vec2(0):F(uv),p=uv-f*.5,q=uv+f*.5; float xx=0.,xy=0.,yy=0.,xt=0.,yt=0.,n=0.,w,gx,gy,d;
-${WINDOW}
+  vec2 f=u_first>.5?vec2(0):F(uv); p=uv-f*.5; q=uv+f*.5; float xx=0.,xy=0.,yy=0.,xt=0.,yt=0.,n=0.;
+  for(int y=-2;y<=2;y++){ vec2 l=S(-3,y),c=S(-2,y);
+    for(int x=-2;x<=2;x++){
+      vec2 r=S(x+1,y),v=(S(x,y+1)-S(x,y-1))*.25,h=(r-l)*.25; float w=exp(-float(x*x+y*y)/4.5),gx=h.x+h.y,gy=v.x+v.y,d=c.y-c.x;
+      xx+=w*gx*gx; xy+=w*gx*gy; yy+=w*gy*gy; xt+=w*gx*d; yt+=w*gy*d; n+=w; l=c; c=r;
+    } }
   xx=xx/n+1e-3; yy=yy/n+1e-3; xy/=n; xt/=n; yt/=n; float det=xx*yy-xy*xy;
   vec2 s=-vec2(yy*xt-xy*yt,xx*yt-xy*xt)/det; s*=min(1.,1.5/max(length(s),1e-5));
   o=pack(clamp(f+s*u_px,-.32,.32));

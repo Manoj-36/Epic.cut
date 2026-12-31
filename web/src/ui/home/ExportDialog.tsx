@@ -1,5 +1,6 @@
 // Export: choose, wait, then save or share. On a phone the settings drop down from the size button in the top bar and
 // the Export button beside it starts at once; on a computer both open this window. The work happens in its own worker, so this window stays quick.
+import { giveBack } from '../giveback.ts';
 import { learnFrom } from '../panels/fx/lessons.ts';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type Project, fmtTime, projectDuration } from '../../core/model.ts';
@@ -82,7 +83,7 @@ export const ExportDialog = () => {
   const [gif, setGif] = useState({ side: 320, fps: 10 });
   const [cover, setCover] = useState(''), box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { set({ toasts: get().toasts.filter((x) => x.bad) }); /* an older message must not lie on the buttons here */ player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; if (u) URL.revokeObjectURL(u); }; }, []);
+  useEffect(() => { set({ toasts: get().toasts.filter((x) => x.bad) }); /* an older message must not lie on the buttons here */ player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; giveBack(u); }; }, []);
   // What this device can encode, asked once per rate.
   useEffect(() => { let off = false; void (async () => { const o: Record<string, boolean> = {}; await Promise.all(SHORT.flatMap(({ v }) => KINDS.map(async (k) => { const [w, h] = frameSize(p.width, p.height, v); o[`${k.id}${v}`] = await askEncode(k.id, w, h, fps); }))); if (!off) setCan(o); })(); return () => { off = true; }; }, [fps]); // eslint-disable-line
   const kinds = KINDS.filter((k) => !can || SHORT.some((s) => can[`${k.id}${s.v}`])), sizes = SHORT.filter((s) => !can || can[`${kind}${s.v}`]);
