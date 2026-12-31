@@ -1,0 +1,13 @@
+pass 23-overlays/signs (android-1-small-low-end-lay35, 58.5s)
+    ✗ between the rows it is a layer again, right over the main video: [["hello","bye","glow","two","one","later","m1","m2"],{"main":69,"one":98,"two":98}]
+    ✗ a text goes under an overlay it never meets, and stays: ["hello","bye","glow","two","one","later","m1","m2"]
+    ✗ Down is one row: ["hello","bye","later","two","one","m1","m2"]
+FAIL 39-layers-all/wholeTimeline (android-1-small-low-end-lay35, 119.1s) "Undo" is switched off
+pass 39-layers/drag (android-1-small-low-end-lay35, 11.6s)
+    ✗ ribbons lie where somebody was: [0,0,0]
+    ✗ ribbons lie behind: [0,0,0]
+FAIL 43-picked/pickedTrail (android-1-small-low-end-lay35, 128.2s)
+     {"sits right, per cent":"motiontail 0.0","of the person untouched, behind them coloured, before them coloured, per cent":"100/100/100, 0/0/0, 0/0/0"}
+    ✗ plainly larger: [1.1,1.1,1.1]
+FAIL 43-picked/pickedHead (android-1-small-low-end-lay35, 53.3s)
+     {"sits right, per cent":"bobblehead 100.0","times as large":[1.1,1.1,1.1]}

@@ -1,0 +1,522 @@
+[
+ {
+  "id": "23-overlays/signs",
+  "device": "android-1-small-low-end-lay35",
+  "checks": [
+   {
+    "name": "each sign does its work",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "dragged, it makes the layer larger",
+    "ok": true,
+    "detail": [
+     0.5,
+     0.85741,
+     [
+      149.89999389648438,
+      91.4000015258789
+     ],
+     [
+      [
+       "cmyb8rj103jqtd"
+      ],
+      null,
+      "none",
+      "<div class=\"st-layer\"><div class=\"st-box show\" style=\"width: 104.2px; height: 18",
+      {
+       "x": 108.19999694824219,
+       "y": 32.79999923706055,
+       "width": 40,
+       "height": 40.000003814697266,
+       "top": 32.79999923706055,
+       "right": 148.1999969482422,
+       "bottom": 72.80000305175781,
+       "left": 108.19999694824219
+      }
+     ]
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 58.546
+ },
+ {
+  "id": "39-layers-all/wholeTimeline",
+  "device": "android-1-small-low-end-lay35",
+  "checks": [
+   {
+    "name": "nothing chosen: every layer is there, the main video last",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": "Hello 0:00.5 to 0:02.5·Text",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": "Bye 0:05.5 to 0:07.5·Text",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": "Glow 0:04.5 to 0:06.5·On everything below",
+      "grip": true
+     },
+     {
+      "k": "mono",
+      "text": "Mono 0:00 to 0:08·On everything below",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": "B_coffee 0:00.4 to 0:03.4·Overlay",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": "B_coffee 0:00.2 to 0:03.2·Overlay",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": "B_coffee 0:05 to 0:07·Overlay",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": "B_coffee 0:00 to 0:04·Main video",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": "B_coffee 0:04 to 0:08·Main video",
+      "grip": false
+     }
+    ]
+   },
+   {
+    "name": "each says when it plays",
+    "ok": true,
+    "detail": [
+     "Hello 0:00.5 to 0:02.5·Text",
+     "Bye 0:05.5 to 0:07.5·Text",
+     "Glow 0:04.5 to 0:06.5·On everything below",
+     "Mono 0:00 to 0:08·On everything below",
+     "B_coffee 0:00.4 to 0:03.4·Overlay",
+     "B_coffee 0:00.2 to 0:03.2·Overlay",
+     "B_coffee 0:05 to 0:07·Overlay",
+     "B_coffee 0:00 to 0:04·Main video",
+     "B_coffee 0:04 to 0:08·Main video"
+    ]
+   },
+   {
+    "name": "at first all is black and white",
+    "ok": true,
+    "detail": {
+     "main": 0,
+     "one": 0,
+     "two": 0
+    }
+   },
+   {
+    "name": "dropped on an overlay the filter is on it alone",
+    "ok": true,
+    "detail": [
+     [
+      "m1",
+      ""
+     ],
+     [
+      "m2",
+      ""
+     ],
+     [
+      "one",
+      "mono"
+     ],
+     [
+      "later",
+      ""
+     ],
+     [
+      "two",
+      ""
+     ],
+     [
+      "glow",
+      ""
+     ],
+     [
+      "hello",
+      ""
+     ],
+     [
+      "bye",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "and so in the picture",
+    "ok": true,
+    "detail": {
+     "main": 69,
+     "one": 0,
+     "two": 98
+    }
+   },
+   {
+    "name": "it stands under its clip in the list",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": "Hello 0:00.5 to 0:02.5·Text",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": "Bye 0:05.5 to 0:07.5·Text",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": "Glow 0:04.5 to 0:06.5·On everything below",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": "B_coffee 0:00.4 to 0:03.4·Overlay",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": "B_coffee 0:00.2 to 0:03.2·Overlay",
+      "grip": true
+     },
+     {
+      "k": "one:filter",
+      "text": "Mono Only on this clip",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": "B_coffee 0:05 to 0:07·Overlay",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": "B_coffee 0:00 to 0:04·Main video",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": "B_coffee 0:04 to 0:08·Main video",
+      "grip": false
+     }
+    ]
+   },
+   {
+    "name": "from there on another overlay",
+    "ok": true,
+    "detail": {
+     "main": 69,
+     "one": 98,
+     "two": 0
+    }
+   },
+   {
+    "name": "between the rows it is a layer again, right over the main video",
+    "ok": false,
+    "detail": [
+     [
+      "hello",
+      "bye",
+      "glow",
+      "two",
+      "one",
+      "later",
+      "m1",
+      "m2"
+     ],
+     {
+      "main": 69,
+      "one": 98,
+      "two": 98
+     }
+    ]
+   },
+   {
+    "name": "a text goes under an overlay it never meets, and stays",
+    "ok": false,
+    "detail": [
+     "hello",
+     "bye",
+     "glow",
+     "two",
+     "one",
+     "later",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "name": "an effect goes on a text",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap chooses it and goes to its time",
+    "ok": true,
+    "detail": [
+     [
+      "later"
+     ],
+     5.001
+    ]
+   },
+   {
+    "name": "To front counts all of them",
+    "ok": true,
+    "detail": [
+     "later",
+     "hello",
+     "bye",
+     "two",
+     "one",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "name": "Down is one row",
+    "ok": false,
+    "detail": [
+     "hello",
+     "bye",
+     "later",
+     "two",
+     "one",
+     "m1",
+     "m2"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "\"Undo\" is switched off",
+  "console": [],
+  "seconds": 119.144
+ },
+ {
+  "id": "39-layers/drag",
+  "device": "android-1-small-low-end-lay35",
+  "checks": [
+   {
+    "name": "at first the text is over the person",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "dragged above the text it stays there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back below it",
+    "ok": true,
+    "detail": {
+     "from": {
+      "x": 216,
+      "y": 336,
+      "h": 36
+     },
+     "text": {
+      "x": 216,
+      "y": 378,
+      "h": 36
+     },
+     "aim": 389.52,
+     "way": [
+      22,
+      [
+       "down",
+       216,
+       336,
+       8268
+      ],
+      [
+       "move",
+       216,
+       339,
+       8987
+      ],
+      [
+       "move",
+       216,
+       341,
+       9021
+      ],
+      [
+       "move",
+       216,
+       387,
+       9826
+      ],
+      [
+       "move",
+       216,
+       390,
+       9867
+      ],
+      [
+       "up",
+       216,
+       390,
+       9890
+      ]
+     ],
+     "now": [
+      {
+       "x": 216,
+       "y": 378,
+       "h": 36
+      },
+      {
+       "x": 216,
+       "y": 336,
+       "h": 36
+      }
+     ]
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 11.563
+ },
+ {
+  "id": "43-picked/pickedTrail",
+  "device": "android-1-small-low-end-lay35",
+  "checks": [
+   {
+    "name": "nothing changes while somebody stands",
+    "ok": true,
+    "detail": [
+     "0.00",
+     "0.00",
+     "0.00"
+    ]
+   },
+   {
+    "name": "ribbons lie where somebody was",
+    "ok": false,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "the person stays as they are",
+    "ok": true,
+    "detail": [
+     100,
+     100,
+     100
+    ]
+   },
+   {
+    "name": "ribbons lie behind",
+    "ok": false,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "and hardly any before",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "the same after a jump",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "motiontail 0.0",
+   "of the person untouched, behind them coloured, before them coloured, per cent": "100/100/100, 0/0/0, 0/0/0"
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 128.22
+ },
+ {
+  "id": "43-picked/pickedHead",
+  "device": "android-1-small-low-end-lay35",
+  "checks": [
+   {
+    "name": "a true, larger copy on the same neck",
+    "ok": true,
+    "detail": [
+     100,
+     100,
+     100
+    ]
+   },
+   {
+    "name": "plainly larger",
+    "ok": false,
+    "detail": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "bobblehead 100.0",
+   "times as large": [
+    1.1,
+    1.1,
+    1.1
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 53.251
+ }
+]
