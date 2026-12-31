@@ -7,12 +7,12 @@ export class BodyTracker {
     const t = new BodyTracker(); t.ort = ort; t.det = await ort.InferenceSession.create(await load('body-finder.onnx'), sessionOptions); t.net = await ort.InferenceSession.create(await load('body-points.onnx'), sessionOptions); t.reset(); return t;
   }
   reset() { this.roi = this.last = null; this.s = new LiveSmoother({ minCutoff: 1.5, beta: 60 }); }
-  /** Bodies in the whole frame, best first: [{ score, roi }] */
-  async find(f, { min = 0.5 } = {}) {
-    const S = 224, m = Math.max(f.width, f.height), a = brighten(crop(f, f.width / 2, f.height / 2, m, 0, S, new Float32Array(3 * S * S), { chw: this.det.chw ?? true }));
+  /** Bodies in the whole frame, or from near in the square around `at` ({ cx, cy, size }), best first: [{ score, roi }] */
+  async find(f, { min = 0.5, at } = {}) {
+    const S = 224, m = at?.size ?? Math.max(f.width, f.height), mx = at?.cx ?? f.width / 2, my = at?.cy ?? f.height / 2, a = brighten(crop(f, mx, my, m, 0, S, new Float32Array(3 * S * S), { chw: this.det.chw ?? true }));
     for (let i = 0; i < a.length; i++) a[i] = a[i] * 2 - 1;
     const o = await this.det.run({ [this.det.inputNames[0]]: new this.ort.Tensor('float32', a, [1, 3, S, S]) }), v = Object.values(o), c = v.find(x => x.data.length === 2254).data, r = v.find(x => x.data.length === 2254 * 12).data, out = [];
-    const X = x => x * m + f.width / 2 - m / 2, Y = y => y * m + f.height / 2 - m / 2;
+    const X = x => x * m + mx - m / 2, Y = y => y * m + my - m / 2;
     for (let i = 0; i < 2254; i++) { const score = sigmoid(c[i]); if (score < min) continue; const p = j => [X(r[12 * i + j] / S + A[i][0]), Y(r[12 * i + j + 1] / S + A[i][1])]; out.push({ score, roi: BodyTracker.roi(p(4), p(6)) }); }
     out.sort((p, q) => q.score - p.score); const k = []; for (const d of out) if (k.every(e => Math.hypot(e.roi.cx - d.roi.cx, e.roi.cy - d.roi.cy) > 0.25 * Math.min(e.roi.size, d.roi.size))) k.push(d); return k;
   }

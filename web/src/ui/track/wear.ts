@@ -1,6 +1,6 @@
 // Putting an effect on somebody: finds the face, the hands or the outline first when the clip does not know them yet, once,
 // then sets both in one step. When nobody is there, or it is stopped, nothing is changed.
-import { type Clip, type Taps, assetOf, clipEnd, findClip, isTimed, mainTrack } from '../../core/model.ts';
+import { type Asset, type Clip, type Taps, assetOf, clipEnd, findClip, isTimed, mainTrack } from '../../core/model.ts';
 import { type Need, type Worn, bodyOf, fileAt, lacks, needOf, wornFrom } from '../../core/wear.ts';
 import { EFFECTS } from '../../core/catalog.ts';
 import { edit, get, learn, player, settle, toast } from '../store.ts';
@@ -18,18 +18,35 @@ export const wearer = (id: string, chosen: Clip | null | undefined): Clip | null
 export const wantsClip = (id: string) => `“${EFFECTS.find((e) => e.id === id)?.name}” needs ${NEEDS[needOf(id)!]}. Put the playhead on one.`;
 
 const inOrder = (l: number[]) => { const r: number[][] = []; for (let i = 0; i < l.length; i += 5) r.push(l.slice(i, i + 5)); return r.sort((x, y) => x[0] - y[0]).filter((x, i, q) => !i || x[0] - q[i - 1][0] > 0.02).flat(); };
+type Look = [x: number, bottom: number, w: number, h: number];
+/** How far two looks at somebody are from each other, in their own heights. */
+const apart = (a: Look, b: Look) => Math.hypot((a[0] - b[0]) * 0.8, a[1] - a[3] / 2 - b[1] + b[3] / 2) / Math.max(a[3], b[3]) + Math.abs(Math.log(a[3] / b[3])) / 2;
+/** Where the people are at a moment. Somebody small is easily taken for a bush or a hill in the whole picture: so they are looked for from near around where they
+ *  were last (`last`), and whoever the whole picture shows is looked at once more from near before they count. */
+const lookAt = async (a: Asset, t: number, last: { t: number; at: Look } | null): Promise<Look | null> => {
+  const W = a.width, H = a.height, find = async (at?: Look) => { const r = await ask({ type: 'find', from: footage(a), what: 'body', t, side: at ? 960 : 640, sure: true, ...(at ? { near: [at[0] * W, (at[1] - at[3] / 2) * H, at[3] * H] as [number, number, number] } : {}) }); return r.type === 'found' ? r.boxes : []; };
+  const nearest = async (at: Look, far: number): Promise<Look | null> => (await find(at)).map((b) => bodyOf([b], W, H)).filter((b): b is Look => !!b && apart(b, at) < far).sort((p, q) => apart(p, at) - apart(q, at))[0] ?? null;
+  const gone = last ? Math.abs(t - last.t) : 9; if (last) { const n = await nearest(last.at, 0.35 + gone * 0.5); if (n) return n; }
+  const boxes = await find(), all = bodyOf(boxes, W, H); if (!all) return null; const tall = Math.max(...boxes.map((b) => b[3] - b[1])); if (last && gone < 1.2 && apart(all, last.at) > 0.5 + gone * 0.6) return null;
+  return boxes.filter((b) => b[3] - b[1] > tall * 0.45).length > 1 ? all : nearest(all, 0.4);
+};
 let looking = 0;
 /** Looks at more moments of a clip that already wears something, two a second, without a word: the better it is known where people are, the cleaner the outline. */
 const lookOn = async (id: string) => {
-  const mine = ++looking, all: number[] = []; const c0 = clipNow(id), a = c0 && assetOf(get().project, c0); if (!c0 || !a || c0.still || !isTimed(c0)) return; const step = Math.max(0.5, c0.span / 90);
-  const keep = () => { if (!all.length) return; const l = all.splice(0); learn(id, (q) => { if (!q.worn) return false; q.worn = { ...q.worn, body: inOrder([...(q.worn.body ?? []), ...l]) }; return true; }); };
-  for (let t = c0.in + step / 2; t < c0.in + c0.span; t += step) {
-    while (player.playing || trackState().job || trackState().wear) { await new Promise((r) => setTimeout(r, 400)); if (mine !== looking) return; }
-    const c = clipNow(id); if (mine !== looking || !c?.quickCut || c.assetId !== a.id) break; if (c.worn?.body?.some((v, i) => i % 5 === 0 && Math.abs(v - t) < step * 0.4)) continue;
-    try { const r = await ask({ type: 'find', from: footage(a), what: 'body', t, side: 640 }), q = r.type === 'found' && bodyOf(r.boxes, a.width, a.height); if (q) all.push(t, ...q); } catch { await new Promise((r) => setTimeout(r, 600)); }
-    if (all.length >= 50) keep();
+  const mine = ++looking, all: number[] = []; const c0 = clipNow(id), a = c0 && assetOf(get().project, c0); if (!c0 || !a || c0.still || !isTimed(c0)) return; const step = Math.max(0.5, c0.span / 90), first = c0.worn?.body; if (!first?.length) return;
+  const keep = (done: boolean) => { if (!all.length) return; learn(id, (q) => { if (!q.worn) return false; q.worn = { ...q.worn, body: inOrder(done ? all.slice() : [...all, ...(q.worn.body ?? [])]) }; return true; }); };
+  // From where somebody was seen largest, on to both ends.
+  let s = 0; for (let i = 0; i < first.length; i += 5) if (first[i + 4] > first[s + 4]) s = i; const from = { t: first[s], at: first.slice(s + 1, s + 5) as Look }; all.push(from.t, ...from.at); let n = 0;
+  for (const way of [1, -1]) {
+    let last = from;
+    for (let t = from.t + way * step; t > c0.in - 0.01 && t < c0.in + c0.span; t += way * step) {
+      while (player.playing || trackState().job || trackState().wear) { await new Promise((r) => setTimeout(r, 400)); if (mine !== looking) return; }
+      const c = clipNow(id); if (mine !== looking || !c?.quickCut || c.assetId !== a.id) { if (mine === looking) keep(false); return; }
+      try { const q = await lookAt(a, Math.max(c0.in, t), last); if (q) { last = { t, at: q }; all.push(t, ...q); } } catch { await new Promise((r) => setTimeout(r, 600)); }
+      if (++n % 10 === 0) keep(false);
+    }
   }
-  if (mine === looking) keep();
+  if (mine === looking) keep(true);
 };
 const some = (w: Worn) => !!(w.eyes || w.left || w.right);
 
@@ -46,7 +63,7 @@ const look = async (c: Clip, n: Need): Promise<Got> => {
   }
   // The careful outline takes minutes on a phone, and nobody waits minutes to see an effect: there the quick finder draws it as it plays,
   // from near, because a few looks at the clip say where the people are.
-  const seen = async (): Promise<Worn | null> => { const l: number[] = [], still = !isTimed(c) || c.still, now = fileAt(c, Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.02)); for (const t of still ? [c.kind === 'image' ? 0 : c.in] : [now, ...[0.05, 0.35, 0.65, 0.95].map((u) => c.in + c.span * u)]) { const r = await ask({ type: 'find', from: footage(a), what: 'body', t, side: 640 }), q = r.type === 'found' && bodyOf(r.boxes, a.width, a.height); if (q) l.push(t, ...q); } return l.length ? { from: c.in, to: c.in + c.span, body: inOrder(l) } : null; };
+  const seen = async (): Promise<Worn | null> => { const l: number[] = [], still = !isTimed(c) || c.still, now = fileAt(c, Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.02)); for (const t of still ? [c.kind === 'image' ? 0 : c.in] : [now, ...[0.05, 0.35, 0.65, 0.95].map((u) => c.in + c.span * u)]) { const q = await lookAt(a, t, null); if (q) l.push(t, ...q); } return l.length ? { from: c.in, to: c.in + c.span, body: inOrder(l) } : null; };
   if (isTimed(c) && (isPhone() || player.device?.tier === 'low')) { const w = await seen(); return w ? { quick: true, worn: w } : { why: 'nobody' }; }
   let ran = false; const tick = setInterval(() => { ran ||= !!trackState().job; }, 40);
   try { const m = await cutByItself(c); return m ? (m.gone >= m.looked && m.looked > 0 ? { why: 'nobody' } : { matte: m.id, marks: m.marks }) : { why: ran ? 'stopped' : 'nobody' }; }
