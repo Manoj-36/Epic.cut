@@ -10,7 +10,7 @@ import { needOf } from '../../src/core/wear.ts';
 const opt = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, ids = opt('ids', Object.keys(PICKED).join(',')).split(','), k = +opt('amount', 0.7), S = 230, at = (f) => path.join(MEDIA, f);
 const env = await start({ url: opt('url', 'http://127.0.0.1:5211/'), device: opt('device', 'high') }), t = await open(env), shots = {};
 await t.ev(() => epic.player.resize(100, 100));
-for (const n of ['street', 'denim', 'valleygirl', 'fogroad', 'runner', 'eyesq', 'citysq', 'trio']) {
+for (const n of ['street', 'denim', 'valleygirl', 'fogroad', 'runner', 'eyesq', 'citysq', 'trio', 'streetface', 'cityfig']) {
   const [asset] = await imp(t, fs.existsSync(at(`${n}.mp4`)) ? `${n}.mp4` : `${n}.jpg`), s = (shots[n] = { asset });
   if (fs.existsSync(at(`${n}.cells`))) {
     const bytes = packCells(new Uint8Array(fs.readFileSync(at(`${n}.cells`))), 512, 512), way = fs.existsSync(at(`${n}.path.json`)) ? JSON.parse(fs.readFileSync(at(`${n}.path.json`), 'utf8')) : [[0, 0, 0, asset.width, asset.height]];
@@ -19,7 +19,7 @@ for (const n of ['street', 'denim', 'valleygirl', 'fogroad', 'runner', 'eyesq', 
   if (fs.existsSync(at(`${n}.face.json`))) s.worn = JSON.parse(fs.readFileSync(at(`${n}.face.json`), 'utf8'));
 }
 const ON = { face: [['eyesq', 1.2], ['citysq', 1.2], ['citysq', 1.55], ['trio', 1]], cut: [['street', 1.3], ['valleygirl', 1.3], ['denim', 2.2], ['runner', 0.95]] }, MORE = { highlight: [['street', 0.5], ['valleygirl', 1.4], ['denim', 2.5], ['runner', 2.8]], autozoom: [['street', 0], ['street', 0.7], ['street', 1.8], ['runner', 1.7]], keepcentre: [['runner', 0.4], ['runner', 0.8], ['runner', 1.2], ['street', 1]], motiontail: [['runner', 0.55], ['runner', 0.95], ['runner', 1.7], ['runner', 2.3]], bodybox: [['street', 0.12], ['street', 1.3], ['fogroad', 1], ['runner', 0.95]] };
-const ways = process.argv.includes('--ways'), rows = ids.flatMap((id) => { const l = MORE[id] ?? ON[needOf(id)], n = ways ? catalog.WAYS[id]?.length ?? 1 : 1; return Array.from({ length: n }, (_, w) => [id, w, l]); }), cols = 2, cw = 4 * (S + 4) + 16, ch = S + 24, R = Math.ceil(rows.length / cols);
+MORE.bobblehead = [['eyesq', 1.2], ['citysq', 1.2], ['streetface', 1.55], ['cityfig', 1.35]]; const ways = process.argv.includes('--ways'), rows = ids.flatMap((id) => { const l = MORE[id] ?? ON[needOf(id)], n = ways ? catalog.WAYS[id]?.length ?? 1 : 1; return Array.from({ length: n }, (_, w) => [id, w, l]).filter((_, w) => !ways || w || n === 1); }), cols = 2, cw = 4 * (S + 4) + 16, ch = S + 24, R = Math.ceil(rows.length / cols);
 await t.ev((w, h) => { const c = (globalThis.__sheet = document.createElement('canvas')); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#15171b'; x.fillRect(0, 0, w, h); }, cols * cw, R * ch);
 for (const [i, [id, way, l]] of rows.entries()) {
   const X = 6 + (i % cols) * cw, Y = Math.floor(i / cols) * ch; await t.ev((s, x, y) => { const c = __sheet.getContext('2d'); c.fillStyle = '#f1f1f1'; c.font = '600 14px sans-serif'; c.fillText(s, x, y + 15); }, `${catalog.EFFECTS.find((e) => e.id === id).name} (${id})${way ? `: ${catalog.WAYS[id][way]}` : ''}`, X, Y);

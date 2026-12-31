@@ -25,7 +25,7 @@ export const KEEPS: Record<string, number> = { strobecopies: 0.24, leftbehind: 1
 /** Smears of the whole clip read its own last pictures: seconds between two of the eight that are kept, at the usual length. */
 export const PASTS: Record<string, number> = { openshutter: 0.04, echo: 0.075, timetrail: 0.045 };
 /** These work on any picture, and better with the outline of a person where the clip has one. */
-export const LIKES_CUT = new Set(['backlit']);
+export const LIKES_CUT = new Set(['backlit', 'bobblehead']);
 /** Trails of two places (the eyes, the hands): seconds between two of 16 points. `grid`: at steady moments, for things that are born there. */
 export const TRAIL: Record<string, { dt: number; grid?: boolean }> = { eyetrails: { dt: 0.035 }, handlight: { dt: 0.06 }, handsparks: { dt: 0.075, grid: true }, handorbs: { dt: 0.06 } };
 
