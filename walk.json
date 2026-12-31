@@ -1,0 +1,94 @@
+[
+ {
+  "id": "43-picked/picked3",
+  "device": "android-2-tall-low-end-pickb37",
+  "checks": [
+   {
+    "name": "sits right, per cent: 2",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 3",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumped to against played up to: 3",
+    "ok": false,
+    "detail": [
+     "highlight 20.3"
+    ]
+   },
+   {
+    "name": "left at a strength of 0.4 percent: 3",
+    "ok": false,
+    "detail": [
+     "highlight 122.5",
+     "faceblur 122.5"
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "keepcentre 99.6, highlight 100.0",
+   "apart from the closest": "faceblur 0.0, keepcentre 45.6, highlight 72.7",
+   "jumped to against played up to": "keepcentre 0.0, faceblur 0.0, highlight 20.3",
+   "left at a strength of 0.4 percent": "keepcentre 1.2, highlight 122.5, faceblur 122.5"
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 193.804
+ },
+ {
+  "id": "43-picked/picked4",
+  "device": "android-2-tall-low-end-pickb37",
+  "checks": [
+   {
+    "name": "sits right, per cent: 3",
+    "ok": false,
+    "detail": [
+     "colormask 0/0/0",
+     "greenback 0/0/0"
+    ]
+   },
+   {
+    "name": "apart from the closest: 3",
+    "ok": false,
+    "detail": [
+     "colormask 0.0",
+     "greenback 0.0",
+     "censor 0.0"
+    ]
+   },
+   {
+    "name": "jumped to against played up to: 3",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "left at a strength of 0.4 percent: 3",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "colormask 0.0, greenback 0.0, censor 100.0",
+   "apart from the closest": "colormask 0.0, greenback 0.0, censor 0.0",
+   "jumped to against played up to": "colormask 0.0, greenback 0.0, censor 0.0",
+   "left at a strength of 0.4 percent": "colormask 0.0, greenback 0.0, censor 0.0"
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 301.567
+ }
+]
