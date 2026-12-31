@@ -74,6 +74,8 @@ export const LayerTab = ({ c }: { c: Clip | null }) => {
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); stop.current = () => { clearInterval(glide); now.current = null; };
   };
   const stop = useRef<(() => void) | null>(null); useEffect(() => () => stop.current?.(), []);
+  // Older iPhones still scroll the list under a finger that took a grip, when the list has just moved: the touch itself says no.
+  const any = rows.length > 0; useEffect(() => { const e = list.current, no = (x: TouchEvent) => { if (now.current || (x.target as Element).closest?.('.ly-grip')) x.preventDefault(); }; e?.addEventListener('touchstart', no, { passive: false }); e?.addEventListener('touchmove', no, { passive: false }); return () => { e?.removeEventListener('touchstart', no); e?.removeEventListener('touchmove', no); }; }, [any]);
   if (c && findClip(p, c.id)?.track.kind === 'audio') return null;
   if (!rows.length) return <p className="px-hint">Nothing is on the timeline yet.</p>;
   const go = (n: number) => { settle(); const r = solid[at]; edit((q) => (between(q, rowsOf(q).find((x) => x.key === r.key)!, n) ? undefined : false)); settle(); };
