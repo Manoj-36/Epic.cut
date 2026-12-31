@@ -1,0 +1,509 @@
+[
+ {
+  "id": "45-captions/offlineBuilt",
+  "device": "iphone-1-se-zwo",
+  "checks": [
+   {
+    "name": "makes captions behind the policy",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 40 s for () => !document.querySelector('.px-live')",
+  "console": [],
+  "seconds": 65.067
+ },
+ {
+  "id": "45-captions/longAndStop",
+  "device": "iphone-1-se-zwo",
+  "checks": [
+   {
+    "name": "lines arrive while it listens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what was heard before Stop is kept",
+    "ok": true,
+    "detail": {
+     "n": 10,
+     "at": "Writing Kannada captions34%"
+    }
+   },
+   {
+    "name": "nothing is lost or doubled in two and a half minutes",
+    "ok": true,
+    "detail": {
+     "n": 96,
+     "off": -1
+    }
+   }
+  ],
+  "measures": {
+   "secondsFor144": 5.838,
+   "longestTaskMs": 0
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 13.981
+ },
+ {
+  "id": "45-captions/realModel",
+  "device": "iphone-1-se-zwo",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "set EPIC_MODELS to try real models",
+  "console": [],
+  "seconds": 17.222
+ },
+ {
+  "id": "45-captions/realPeople",
+  "device": "iphone-1-se-zwo",
+  "checks": [
+   {
+    "name": "kn: most words are right",
+    "ok": true,
+    "detail": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ"
+   },
+   {
+    "name": "kn: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಪಿರಮಿಡ್",
+      "at": 1.8400000000000003,
+      "p": 1
+     },
+     {
+      "text": "ಧ್ವನಿ",
+      "at": 2.2800000000000002,
+      "p": 1
+     },
+     {
+      "text": "ಮತ್ತು",
+      "at": 2.8400000000000003,
+      "p": 1
+     },
+     {
+      "text": "ಬೆಳಕಿನ",
+      "at": 3.16,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "ta: most words are right",
+    "ok": true,
+    "detail": "இது வேதியியல் பிகேச் என அழைக்கப்படுகிறது நீங்கள் சிவப்பு முட்டைக்கோஸ் ஆற்றைப் பயன்படுத்தி ஒரு குறிகாட்டியை உருவாக்கலாம் லக்கா சிங் பஜனியை வழங்கினார் பாடகர் ராஜு கண்டல்வளும் அவருடன் வந்திருந்தார் ரோம் நகரில் பல இடங்களில் ஏராளமான பெரிய தொலைக்காட்சி திரைகள் அமைக்கப்பட்டு மக்கள் இந்த விழாவை காண முடிந்தது"
+   },
+   {
+    "name": "ta: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "இது",
+      "at": 0.8500000000000001,
+      "p": 1
+     },
+     {
+      "text": "வேதியியல்",
+      "at": 1.01,
+      "p": 1
+     },
+     {
+      "text": "பிகேச்",
+      "at": 1.73,
+      "p": 1
+     },
+     {
+      "text": "என",
+      "at": 2.21,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "te: most words are right",
+    "ok": true,
+    "detail": "చిన్న ద్వీపాలలో చాలా వరకు స్వతంత్ర దేశాలు లేదా ఫ్రాన్స్తో సంబంధం కలిగి ఉన్నాయి ఇంకా వీటిని luxury beach రిజార్ట్స్ అని పిలుస్తారు కొన్ని క్రియలు objects మధ్య తేడాను గుర్తించడానికి ఇది ఒక ముఖ్యమైన మార్గం మీరు మీ సొంతం ఆలోచనలతో కాకుండా ప్రభుత్వాల సలహా కూడా తీసుకోవాలని అనుకోవచ్చు అయితే వారి సలహా వారి పౌరుల కోసం రూపొందించబడింది"
+   },
+   {
+    "name": "te: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "చిన్న",
+      "at": 0,
+      "p": 1
+     },
+     {
+      "text": "ద్వీపాలలో",
+      "at": 0.24,
+      "p": 1
+     },
+     {
+      "text": "చాలా",
+      "at": 0.96,
+      "p": 1
+     },
+     {
+      "text": "వరకు",
+      "at": 1.2,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "ml: most words are right",
+    "ok": true,
+    "detail": "ഈ നഗരം രാജ്യത്തെ മറ്റു നഗരങ്ങളിൽ നിന്ന് പൂർണ്ണമായും വ്യത്യസ്തമാണ് കാരണം ഇതിന് ആഫ്രിക്കൻ വാസനയെക്കാൾ അറബി വാസനയാണ് കൂടുതൽ സഹഗുസ്തിക്കാരും ലൂണയ്ക്ക് ആദരാഞ്ജലികൾ അർപ്പിച്ചു മുറിവുകൾക്കായി അദ്ദേഹം ഒരു ചിത്രം സജ്ജമാക്കിയിട്ടില്ല ചൈനയുടെ സാമ്പത്തിക ഉൽപാദനത്തെ അടിസ്ഥാനമാക്കിയാണ് അവ നിർമ്മിക്കുക എന്ന് പറഞ്ഞു"
+   },
+   {
+    "name": "ml: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ഈ",
+      "at": 0.51,
+      "p": 1
+     },
+     {
+      "text": "നഗരം",
+      "at": 0.8300000000000001,
+      "p": 1
+     },
+     {
+      "text": "രാജ്യത്തെ",
+      "at": 1.91,
+      "p": 1
+     },
+     {
+      "text": "മറ്റു",
+      "at": 2.4299999999999997,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "hi: most words are right",
+    "ok": true,
+    "detail": "कुछ अणुओं में अस्थिर केंद्रक होता है जिसका मतलब यह है कि उनमें थोड़े या बिना किसी झटके से टूटने की प्रवृत्ति होती है ग्रीनलैंड को बहुत कम जगह बसाया गया था नॉर्थ सगास में वे कहते हैं कि एरिक रेड हत्या के लिए आइसलैंड से निर्वासित किया गया था और आगे पश्चिम की यात्रा करते समय greenland मिला जिसे ग्रीनलैंड नाम दिया गया इंटरनेट पर ये खोज शत्रुतापूर्ण पर्यावरण पाठ्यक्रम के लिए अक्सर आपको एक स्थानीय कंपनी का पता प्रदान करेगी"
+   },
+   {
+    "name": "hi: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "कुछ",
+      "at": 0.63,
+      "p": 1
+     },
+     {
+      "text": "अणुओं",
+      "at": 0.95,
+      "p": 1
+     },
+     {
+      "text": "में",
+      "at": 1.5899999999999999,
+      "p": 1
+     },
+     {
+      "text": "अस्थिर",
+      "at": 1.75,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "en: most words are right",
+    "ok": true,
+    "detail": "all nouns alongside the world safe for you always begin with a capital letter even in the middle of a sentence the hospital has followed a protocol for infection control including separating the patient from others to prevent possible infection of others"
+   },
+   {
+    "name": "en: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "All",
+      "at": 0.48,
+      "p": 1
+     },
+     {
+      "text": "nouns",
+      "at": 0.8,
+      "p": 1
+     },
+     {
+      "text": "alongside",
+      "at": 1.3199999999999998,
+      "p": 1
+     },
+     {
+      "text": "the",
+      "at": 1.92,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kn words right": 93.8,
+   "kn ready, listening, s": [
+    3.287,
+    13.623
+   ],
+   "kn text": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ | ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. | ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ | ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. | ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ | ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು | ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ.",
+   "ta words right": 83.3,
+   "ta ready, listening, s": [
+    2.451,
+    7.15
+   ],
+   "ta text": "இது வேதியியல் பிகேச் என அழைக்கப்படுகிறது | நீங்கள் சிவப்பு முட்டைக்கோஸ் ஆற்றைப் | பயன்படுத்தி ஒரு குறிகாட்டியை உருவாக்கலாம். | லக்கா சிங் பஜனியை வழங்கினார் பாடகர் ராஜு | கண்டல்வளும் அவருடன் வந்திருந்தார். | ரோம் நகரில் பல இடங்களில் ஏராளமான பெரிய | தொலைக்காட்சி திரைகள் அமைக்கப்பட்டு | மக்கள் இந்த விழாவை காண முடிந்தது.",
+   "te words right": 83,
+   "te ready, listening, s": [
+    2.348,
+    6.648
+   ],
+   "te text": "చిన్న ద్వీపాలలో చాలా వరకు | స్వతంత్ర దేశాలు లేదా ఫ్రాన్స్తో సంబంధం కలిగి ఉన్నాయి | ఇంకా వీటిని luxury beach రిజార్ట్స్ అని పిలుస్తారు. | కొన్ని క్రియలు objects మధ్య తేడాను | గుర్తించడానికి ఇది ఒక ముఖ్యమైన మార్గం. | మీరు మీ సొంతం ఆలోచనలతో కాకుండా | ప్రభుత్వాల సలహా కూడా తీసుకోవాలని అనుకోవచ్చు | అయితే వారి సలహా వారి పౌరుల కోసం | రూపొందించబడింది.",
+   "ml words right": 81.3,
+   "ml ready, listening, s": [
+    2.239,
+    8.012
+   ],
+   "ml text": "ഈ നഗരം രാജ്യത്തെ മറ്റു നഗരങ്ങളിൽ | നിന്ന് പൂർണ്ണമായും വ്യത്യസ്തമാണ് കാരണം ഇതിന് | ആഫ്രിക്കൻ വാസനയെക്കാൾ അറബി വാസനയാണ് കൂടുതൽ. | സഹഗുസ്തിക്കാരും ലൂണയ്ക്ക് ആദരാഞ്ജലികൾ അർപ്പിച്ചു. | മുറിവുകൾക്കായി അദ്ദേഹം ഒരു ചിത്രം സജ്ജമാക്കിയിട്ടില്ല. | ചൈനയുടെ സാമ്പത്തിക ഉൽപാദനത്തെ അടിസ്ഥാനമാക്കിയാണ് അവ | നിർമ്മിക്കുക എന്ന് പറഞ്ഞു.",
+   "hi words right": 96.3,
+   "hi ready, listening, s": [
+    2.288,
+    7.367
+   ],
+   "hi text": "कुछ अणुओं में अस्थिर केंद्रक होता है | जिसका मतलब यह है कि उनमें थोड़े या बिना | किसी झटके से टूटने की प्रवृत्ति होती है. | ग्रीनलैंड को बहुत कम जगह बसाया गया था, | नॉर्थ सगास में वे कहते हैं कि | एरिक रेड हत्या के लिए आइसलैंड से निर्वासित | किया गया था और आगे पश्चिम की यात्रा करते समय | Greenland मिला जिसे ग्रीनलैंड नाम दिया गया. | इंटरनेट पर ये खोज शत्रुतापूर्ण पर्यावरण पाठ्यक्रम | के लिए अक्सर आपको एक स्थानीय | कंपनी का पता प्रदान करेगी.",
+   "en words right": 92.7,
+   "en ready, listening, s": [
+    2.088,
+    1.996
+   ],
+   "en text": "All nouns alongside the world safe for you | always begin with a capital letter | even in the middle of a sentence. | The hospital has followed a | protocol for infection control, | including separating the patient | from others to prevent possible infection | of others."
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 90.906
+ },
+ {
+  "id": "50-time/slowmo",
+  "device": "iphone-1-se-zwo",
+  "checks": [
+   {
+    "name": "a film with half the pictures",
+    "ok": true,
+    "detail": 15
+   },
+   {
+    "name": "Faster is nearer than off",
+    "ok": true,
+    "detail": {
+     "off": 37.57046508505615,
+     "blend": 40.08587088128101,
+     "flow": 43.11345041898184
+    }
+   },
+   {
+    "name": "Better quality is nearer still",
+    "ok": true,
+    "detail": {
+     "off": 37.57046508505615,
+     "blend": 40.08587088128101,
+     "flow": 43.11345041898184
+    }
+   },
+   {
+    "name": "the choice is kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it plays",
+    "ok": true,
+    "detail": 0.711
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "nearness to the real pictures, dB": {
+    "off": 37.6,
+    "blend": 40.1,
+    "flow": 43.1
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 28.021
+ },
+ {
+  "id": "97-way/knownStep",
+  "device": "iphone-1-se-zwo",
+  "checks": [
+   {
+    "name": "finds the step to a tenth of a point",
+    "ok": true,
+    "detail": {
+     "chip": "WebGL 2.0 Apple GPU",
+     "now": 0.024,
+     "now, ms": 119,
+     "arrays": 0.024,
+     "arrays, ms": 229
+    }
+   }
+  ],
+  "measures": {
+   "off by, points": {
+    "chip": "WebGL 2.0 Apple GPU",
+    "now": 0.024,
+    "now, ms": 119,
+    "arrays": 0.024,
+    "arrays, ms": 229
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 1.917
+ },
+ {
+  "id": "97-way/between",
+  "device": "iphone-1-se-zwo",
+  "checks": [
+   {
+    "name": "the grey copy",
+    "ok": true,
+    "detail": {
+     "grey": 52.7,
+     "grey, ms": 128,
+     "tween": 68.1,
+     "tween, ms": 257,
+     "tween, size of A": 68.1,
+     "tween, size of A, ms": 210,
+     "tween, size handed in": 68.1,
+     "tween, size handed in, ms": 459,
+     "tween, fixed size": 68.1,
+     "tween, fixed size, ms": 371,
+     "tween, other names": 68.1,
+     "tween, other names, ms": 346
+    }
+   },
+   {
+    "name": "the picture between",
+    "ok": true,
+    "detail": {
+     "grey": 52.7,
+     "grey, ms": 128,
+     "tween": 68.1,
+     "tween, ms": 257,
+     "tween, size of A": 68.1,
+     "tween, size of A, ms": 210,
+     "tween, size handed in": 68.1,
+     "tween, size handed in, ms": 459,
+     "tween, fixed size": 68.1,
+     "tween, fixed size, ms": 371,
+     "tween, other names": 68.1,
+     "tween, other names, ms": 346
+    }
+   }
+  ],
+  "measures": {
+   "nearness, dB": {
+    "grey": 52.7,
+    "grey, ms": 128,
+    "tween": 68.1,
+    "tween, ms": 257,
+    "tween, size of A": 68.1,
+    "tween, size of A, ms": 210,
+    "tween, size handed in": 68.1,
+    "tween, size handed in, ms": 459,
+    "tween, fixed size": 68.1,
+    "tween, fixed size, ms": 371,
+    "tween, other names": 68.1,
+    "tween, other names, ms": 346
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 2.754
+ },
+ {
+  "id": "97-way/inARow",
+  "device": "iphone-1-se-zwo",
+  "checks": [
+   {
+    "name": "near the real one",
+    "ok": true,
+    "detail": {
+     "full, the way in the middle, coarse to fine": [
+      "0.1 0.1",
+      "0.6 0.1",
+      "1.5 -0.4",
+      "1.5 -0.5",
+      "1.4 -0.4"
+     ],
+     "full, tween": 44.5,
+     "full, tween, size of A": 44.5,
+     "full, tween, size handed in": 44.5,
+     "full, tween, fixed size": 44.5,
+     "full, tween, other names": 44.5,
+     "light, the way in the middle, coarse to fine": [
+      "0.1 0.1",
+      "0.6 0.1",
+      "1.5 -0.4",
+      "1.6 -0.6"
+     ],
+     "light, tween": 44.6,
+     "light, tween, size of A": 44.6,
+     "light, tween, size handed in": 44.6,
+     "light, tween, fixed size": 44.6,
+     "light, tween, other names": 44.6
+    }
+   }
+  ],
+  "measures": {
+   "step 9 -6": {
+    "full, the way in the middle, coarse to fine": [
+     "0.1 0.1",
+     "0.6 0.1",
+     "1.5 -0.4",
+     "1.5 -0.5",
+     "1.4 -0.4"
+    ],
+    "full, tween": 44.5,
+    "full, tween, size of A": 44.5,
+    "full, tween, size handed in": 44.5,
+    "full, tween, fixed size": 44.5,
+    "full, tween, other names": 44.5,
+    "light, the way in the middle, coarse to fine": [
+     "0.1 0.1",
+     "0.6 0.1",
+     "1.5 -0.4",
+     "1.6 -0.6"
+    ],
+    "light, tween": 44.6,
+    "light, tween, size of A": 44.6,
+    "light, tween, size handed in": 44.6,
+    "light, tween, fixed size": 44.6,
+    "light, tween, other names": 44.6
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 4.937
+ }
+]
