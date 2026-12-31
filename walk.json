@@ -1,0 +1,177 @@
+[
+ {
+  "id": "06-stays/closedAtOnce",
+  "device": "android-3-cheap-im",
+  "checks": [
+   {
+    "name": "closed 0 ms after Add: project and clip are there",
+    "ok": false,
+    "detail": {
+     "view": "editor",
+     "assets": 2,
+     "clips": 2,
+     "here": false,
+     "says": ""
+    }
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "\"New video\" is switched off",
+  "console": [],
+  "seconds": 25.736
+ },
+ {
+  "id": "06-stays/boxToPicture",
+  "device": "android-3-cheap-im",
+  "checks": [
+   {
+    "name": "no moment without a word",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what and how far",
+    "ok": false,
+    "detail": "Importing your clips 32% You can go on editing meanwhile. Minimize"
+   }
+  ],
+  "measures": {
+   "ms to the box, to the picture": [
+    501,
+    1446
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 13.715
+ },
+ {
+  "id": "46-importing/slowPhone",
+  "device": "android-3-cheap-im",
+  "checks": [
+   {
+    "name": "nothing shows while the chooser is open",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "soon",
+    "ok": true,
+    "detail": 328
+   },
+   {
+    "name": "says so, inside the screen",
+    "ok": true,
+    "detail": {
+     "text": "Preparing your clips This takes a moment. Minimize",
+     "in": true,
+     "w": 216.00001525878906
+    }
+   },
+   {
+    "name": "no made-up number",
+    "ok": true,
+    "detail": "Preparing your clips This takes a moment. Minimize"
+   },
+   {
+    "name": "explains when it takes long",
+    "ok": true,
+    "detail": {
+     "text": "Preparing your clips Your phone is getting them ready. Long videos take a moment. Minimize",
+     "in": true,
+     "w": 216.00001525878906
+    }
+   },
+   {
+    "name": "there all the way to the timeline",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "counts the files",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the bar never goes back",
+    "ok": true,
+    "detail": 7
+   },
+   {
+    "name": "gone when they are there",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "ms until something shows once it closed": 328,
+   "ms from the answer to the timeline": 553
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 12.645
+ },
+ {
+  "id": "46-importing/silentPhone",
+  "device": "android-3-cheap-im",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "iPhones only",
+  "console": [],
+  "seconds": 2.619
+ },
+ {
+  "id": "46-importing/noStrayCard",
+  "device": "android-3-cheap-im",
+  "checks": [
+   {
+    "name": "gone after closing the chooser",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone after a file that cannot be read, which is said",
+    "ok": true,
+    "detail": [
+     "Epic Cut could not read \"broken.mp4\". Try an MP4, MOV or WebM file."
+    ]
+   },
+   {
+    "name": "nothing comes late",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and nothing stays after an import",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 11.18
+ },
+ {
+  "id": "46-importing/fromDisk",
+  "device": "android-3-cheap-im",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "t.page.$ is not a function",
+  "console": [],
+  "seconds": 3.493
+ },
+ {
+  "id": "85-template/fill",
+  "device": "android-3-cheap-im",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 170 s for () => document.querySelector('.fx-found, .fx-stopped')",
+  "console": [],
+  "seconds": 179.585
+ }
+]
