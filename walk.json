@@ -1,0 +1,503 @@
+[
+ {
+  "id": "23-overlays/signs",
+  "device": "iphone-2-13-mini-lay33",
+  "checks": [
+   {
+    "name": "each sign does its work",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "dragged, it makes the layer larger",
+    "ok": true,
+    "detail": [
+     0.5,
+     0.77355,
+     [
+      148,
+      117.80000305175781
+     ],
+     [
+      [
+       "cmyb887g133wu4"
+      ],
+      null,
+      "none",
+      "<div class=\"st-layer\"><div class=\"st-box show\" style=\"width: 122.7px; height: 21",
+      {
+       "x": 106.30000305175781,
+       "y": 59.19999694824219,
+       "width": 40,
+       "height": 40,
+       "top": 59.19999694824219,
+       "right": 146.3000030517578,
+       "bottom": 99.19999694824219,
+       "left": 106.30000305175781
+      }
+     ]
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 58.97
+ },
+ {
+  "id": "39-layers-all/wholeTimeline",
+  "device": "iphone-2-13-mini-lay33",
+  "checks": [
+   {
+    "name": "nothing chosen: every layer is there, the main video last",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": " Hello 0:00.5 to 0:02.5·Text ",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": " Bye 0:05.5 to 0:07.5·Text ",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": " Glow 0:04.5 to 0:06.5·On everything below ",
+      "grip": true
+     },
+     {
+      "k": "mono",
+      "text": " Mono 0:00 to 0:08·On everything below ",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": " B_coffee 0:00.4 to 0:03.4·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": " B_coffee 0:00.2 to 0:03.2·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": " B_coffee 0:05 to 0:07·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": " B_coffee 0:00 to 0:04·Main video ",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": " B_coffee 0:04 to 0:08·Main video ",
+      "grip": false
+     }
+    ]
+   },
+   {
+    "name": "each says when it plays",
+    "ok": true,
+    "detail": [
+     " Hello 0:00.5 to 0:02.5·Text ",
+     " Bye 0:05.5 to 0:07.5·Text ",
+     " Glow 0:04.5 to 0:06.5·On everything below ",
+     " Mono 0:00 to 0:08·On everything below ",
+     " B_coffee 0:00.4 to 0:03.4·Overlay ",
+     " B_coffee 0:00.2 to 0:03.2·Overlay ",
+     " B_coffee 0:05 to 0:07·Overlay ",
+     " B_coffee 0:00 to 0:04·Main video ",
+     " B_coffee 0:04 to 0:08·Main video "
+    ]
+   },
+   {
+    "name": "at first all is black and white",
+    "ok": true,
+    "detail": {
+     "main": 0,
+     "one": 0,
+     "two": 0
+    }
+   },
+   {
+    "name": "dropped on an overlay the filter is on it alone",
+    "ok": true,
+    "detail": [
+     [
+      "m1",
+      ""
+     ],
+     [
+      "m2",
+      ""
+     ],
+     [
+      "one",
+      "mono"
+     ],
+     [
+      "later",
+      ""
+     ],
+     [
+      "two",
+      ""
+     ],
+     [
+      "glow",
+      ""
+     ],
+     [
+      "hello",
+      ""
+     ],
+     [
+      "bye",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "and so in the picture",
+    "ok": true,
+    "detail": {
+     "main": 75,
+     "one": 0,
+     "two": 107
+    }
+   },
+   {
+    "name": "it stands under its clip in the list",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": " Hello 0:00.5 to 0:02.5·Text ",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": " Bye 0:05.5 to 0:07.5·Text ",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": " Glow 0:04.5 to 0:06.5·On everything below ",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": " B_coffee 0:00.4 to 0:03.4·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": " B_coffee 0:00.2 to 0:03.2·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "one:filter",
+      "text": " Mono Only on this clip ",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": " B_coffee 0:05 to 0:07·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": " B_coffee 0:00 to 0:04·Main video ",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": " B_coffee 0:04 to 0:08·Main video ",
+      "grip": false
+     }
+    ]
+   },
+   {
+    "name": "from there on another overlay",
+    "ok": true,
+    "detail": {
+     "main": 75,
+     "one": 107,
+     "two": 0
+    }
+   },
+   {
+    "name": "between the rows it is a layer again, right over the main video",
+    "ok": true,
+    "detail": [
+     [
+      "hello",
+      "bye",
+      "glow",
+      "two",
+      "one",
+      "later",
+      "new",
+      "m1",
+      "m2"
+     ],
+     {
+      "main": 0,
+      "one": 107,
+      "two": 107
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "actions: move target out of bounds ",
+  "console": [],
+  "seconds": 52.797
+ },
+ {
+  "id": "39-layers/drag",
+  "device": "iphone-2-13-mini-lay33",
+  "checks": [
+   {
+    "name": "at first the text is over the person",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "dragged above the text it stays there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back below it",
+    "ok": true,
+    "detail": {
+     "from": {
+      "x": 223.5,
+      "y": 414.9609375,
+      "h": 36
+     },
+     "text": {
+      "x": 223.5,
+      "y": 456.9609375,
+      "h": 36
+     },
+     "aim": 468.4809375,
+     "way": [
+      23,
+      [
+       "down",
+       224,
+       415,
+       8648
+      ],
+      [
+       "move",
+       224,
+       418,
+       10086
+      ],
+      [
+       "move",
+       224,
+       419,
+       10791
+      ],
+      [
+       "move",
+       224,
+       466,
+       11089
+      ],
+      [
+       "move",
+       224,
+       468,
+       11103
+      ],
+      [
+       "up",
+       0,
+       0,
+       11154
+      ]
+     ],
+     "now": [
+      {
+       "x": 223.5,
+       "y": 456.9609375,
+       "h": 36
+      },
+      {
+       "x": 223.5,
+       "y": 414.9609375,
+       "h": 36
+      }
+     ]
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 13.854
+ },
+ {
+  "id": "43-picked/pickedTrail",
+  "device": "iphone-2-13-mini-lay33",
+  "checks": [
+   {
+    "name": "nothing changes while somebody stands",
+    "ok": true,
+    "detail": [
+     "0.05",
+     "0.04",
+     "0.04"
+    ]
+   },
+   {
+    "name": "ribbons lie where somebody was",
+    "ok": true,
+    "detail": [
+     97.16259560819147,
+     98.79235982747997,
+     100
+    ]
+   },
+   {
+    "name": "the person stays as they are",
+    "ok": true,
+    "detail": [
+     100,
+     100,
+     100
+    ]
+   },
+   {
+    "name": "ribbons lie behind",
+    "ok": true,
+    "detail": [
+     15.431418367796834,
+     22.872068934458223,
+     22.81152327187265
+    ]
+   },
+   {
+    "name": "and hardly any before",
+    "ok": true,
+    "detail": [
+     0.8631429079907457,
+     0.8275629116703259,
+     0
+    ]
+   },
+   {
+    "name": "the same after a jump",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "motiontail 97.2",
+   "of the person untouched, behind them coloured, before them coloured, per cent": "100/100/100, 15/23/23, 1/1/0"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 14.815
+ },
+ {
+  "id": "43-picked/pickedHead",
+  "device": "iphone-2-13-mini-lay33",
+  "checks": [
+   {
+    "name": "a true, larger copy on the same neck",
+    "ok": true,
+    "detail": [
+     100,
+     100,
+     100
+    ]
+   },
+   {
+    "name": "plainly larger",
+    "ok": true,
+    "detail": [
+     1.5000000000000004,
+     1.4500000000000004,
+     1.5000000000000004
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "bobblehead 100.0",
+   "times as large": [
+    1.5000000000000004,
+    1.4500000000000004,
+    1.5000000000000004
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 8.729
+ },
+ {
+  "id": "43-picked/pickedByFinger",
+  "device": "iphone-2-13-mini-lay33",
+  "checks": [
+   {
+    "name": "each is found and laid on",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "of the picture changed, steps of 255: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds from the tap to the effect": {
+    "Cartoon Body": 9.147,
+    "Green Screen Body": 0.608,
+    "Heatmap Body": 0.735,
+    "Bounding Box": 2.487,
+    "Blur Faces": 11.972,
+    "Big Head": 0.737
+   },
+   "of the picture changed, steps of 255": "Blur Faces 2.2, Cartoon Body 2.7, Green Screen Body 4.7, Bounding Box 12.2, Big Head 18.4, Heatmap Body 70.7"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 53.689
+ }
+]
