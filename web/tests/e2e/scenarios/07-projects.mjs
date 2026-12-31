@@ -87,7 +87,7 @@ export default {
     t.check('then its place is free', await until(t, async () => { const k = await kept(t); return k.projects === before.projects - 1 && k.cards === before.cards - 1 && k.files === before.files - 1; }), { before, after: await kept(t) }); t.check('no complaints', !t.errors.length, t.errors);
   },
   async holdAndRename(t) {
-    await fill(t, [['Alpha', 'astro.png'], ['Beta', 'pic.jpg']]);
+    await fill(t, [['Alpha', 'astro.png'], ['Beta', 'pic.jpg']]);  await sleep(600); // the rows are in their place
     const at = await t.ev(() => { const r = document.querySelector('.row-open').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
     if (t.d.touch) { const s = await t.page.touchscreen.touchStart(...at); await sleep(1100); await (s?.end?.() ?? t.page.touchscreen.touchEnd()); } else { await t.page.mouse.move(...at); await t.page.mouse.down(); await sleep(650); await t.page.mouse.up(); } await sleep(300);
     t.check('holding a project chooses it', /^1 selected/.test(await text(t, '.shelf-top .count')) && (await t.ev(() => epic.get().view)) === 'home', await text(t, '.shelf-top'));

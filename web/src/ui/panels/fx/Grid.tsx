@@ -1,6 +1,6 @@
 // The picker used for effects, filters and transitions: tabs by theme, search, favorites and a wall of pictures.
 // On a phone its top line stands in the line of the sheet's tick (fx.css), and everything else scrolls under it.
-import { plain, wanted } from '../../edit/find.ts';
+import { find as sought, plain, useAsks, wanted } from '../../edit/find.ts';
 import { type CSSProperties, type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Btn } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
@@ -88,6 +88,8 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
 }) => {
   const shelves = SHELVES[set], phone = usePhone(), { stars, toggle } = useStars(kind), { recent, used } = useRecent(kind), bands = useTiles()?.bands, moving = useWall();
   const [tab, setTab] = useState(() => (shelves.find((s) => !value || s.ids.includes(value)) ?? shelves[0]).name), [from] = useState(() => wanted(kind)), [q, setQ] = useState(from), [looking, setLooking] = useState(!!from), [shown, setShown] = useState(recent) /* stands still while choosing from it */, [open, setOpen] = useState(false);
+  // Found by the search over everything while this picker is open already.
+  const asks = useAsks(), [was, setWas] = useState(asks); if (was !== asks) { setWas(asks); if (sought.want?.kind === kind) { setQ(sought.want.name); setLooking(true); } } useEffect(() => { wanted(kind); }, [asks]);
   const top = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null), wall = useRef<HTMLDivElement>(null), again = recent.length > 0;
   useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
   // The bar with the settings must not lie over what they belong to.

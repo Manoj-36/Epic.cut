@@ -145,9 +145,9 @@ Have 16, badly placed 5, missing 15.
 | Audio > Record | Enhance voice (off) | Cleaner voice on the take | have | Toggle Reduce background noise (on) |
 | Audio > Record | Voice changer (None) | A voice effect on the take | have (30 Dec) | Afterwards in Volume > Voice |
 | Audio > Text to audio | Words up to 600 letters, voice model, voice, Generate | Spoken clip at the playhead | have (31 Dec) | Audio > Text to speech: six languages, two voices, speed, words as captions |
-| Root | 3 Text (group) | Add text, Auto Captions, Stickers, Draw, line, Text template, Text to audio, Auto lyrics | have (31 Dec) | A short row: Add text, Captions, Stickers, Text templates, All texts, 3D text. Draw waits; text to audio and auto lyrics need a voice model |
+| Root | 3 Text (group) | Add text, Auto Captions, Stickers, Draw, line, Text template, Text to audio, Auto lyrics | have (31 Dec) | A short row: Add text, Captions, Stickers, Text templates, All texts, 3D text. Draw waits; Text to speech is a tool on a text or caption and a tab in Audio |
 | Text > Draw | See Shape and drawing | Freehand lines | missing | See there |
-| Text > Auto lyrics | Same sheet as captions | Parts the voice from the music first, then writes it down | missing | Captions already hear songs partly; voice parting is missing |
+| Text > Auto lyrics | Same sheet as captions | Parts the voice from the music first, then writes it down | not built (31 Dec) | Measured: taking the voice out of the music first does not make captions better, docs/isolate-voice.md |
 | Root > 4 Effects (group) | Video effects, Body effects | Both go on a row of their own | have | Same two names |
 | Root > 5 Overlay (group) | Add overlay | One photo or video over the main track | have | Overlay opens the picker at once |
 | Root | 6 Captions (group) | Auto captions sheet opens at once; Enter captions, Auto Captions, Caption templates, Auto lyrics, Import, Export | have | Captions > Make, Lines, Style. See Captions |
@@ -388,7 +388,7 @@ Built on 28 December: all but Isolate voice, Transcript and Record in this bar (
 | Bar > Beats | 7 As for a video |  | have | Beats, own button, also in Volume |
 | Bar > Speed | 8 Ruler 0.1x to 16x, pitch switch |  | have | Speed, also with curves |
 | Bar > Fade | 9 Fade in, Fade out | 0 to half the clip, at most 10 s, start 0 | have | Fade, own button, also in Volume |
-| Bar > Isolate voice | 10 Switch |  | missing | Later |
+| Bar > Isolate voice | 10 Switch |  | have (31 Dec) | Isolate voice: Original, Voice only, Background only |
 | Bar > Audio effects | 11 | As for a video | have | Audio effects, 49 sounds |
 | Bar | 12 Enhance voice, 13 Reduce noise | On or off | have | Both with a strength; also Loudness |
 | Bar | 14 Transcript |  | have (30 Dec) | Build |
@@ -451,9 +451,9 @@ Have 10, badly placed 1, missing 4.
 | Auto captions | 3 Style | 8 looks, start Default | have (30 Dec) | Style comes after making. Show the row before Generate too |
 | Auto captions | 4 Replace current captions (on) | Only when there are some | have | Same |
 | Auto captions | 5 Generate, progress inside the button, cross stops |  | have | Generate captions, one bar |
-| Auto lyrics | Same sheet | Voice parted from the music first | missing | Needs voice parting |
+| Auto lyrics | Same sheet | Voice parted from the music first | not built (31 Dec) | See above: no gain |
 | Enter captions | Script page, "Try an example", up to 4000 letters | One caption a line, from the playhead | have (30 Dec) | Captions > Enter captions: a full page, one caption a line, up to 4000 letters, Try an example |
-| Enter captions | Voiceover (on), voice | Reads the script; captions follow the voice | missing | Needs a voice |
+| Enter captions | Voiceover (on), voice | Reads the script; captions follow the voice | have (31 Dec) | Text to speech, two voices, with the words as captions |
 | Caption templates | 8 looks | Dresses every caption | have | Captions > Style, 11 looks |
 | Import captions | File: .srt, .vtt |  | have | Make > Subtitle file > Open a file |
 | Export captions | .srt |  | have | Lines > Save as SRT, VTT, TXT |
@@ -497,14 +497,14 @@ Have 0, badly placed 0, missing 3.
 
 The magnifying glass in the editor's top bar.
 
-Have 0, badly placed 0, missing 4.
+Have 4, badly placed 0, missing 0.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
-| Field | "Describe what you want to do", Done | Finds tools of the chosen clip, the root bar, all groups, and up to 8 effects by name | have (30 Dec) | Type to edit does edits from a sentence but does not list tools. Build one field that does both |
-| Empty > Recommended | Flip video horizontally, Add auto captions, Reduce video noise | One tap does it | missing | Type to edit shows examples; make them tappable |
-| Empty > Trending | 4 effects, 4 sounds (Whoosh, Pop, Ding, Boom), More | Adds at the playhead | missing | Build from our Trending shelf |
-| Results | Tools in rows of four, then Effects with pictures |  | have (30 Dec) | Search in effects, filters, transitions, sounds, stickers is separate today |
+| Field | "Describe what you want to do", Done | Finds tools of the chosen clip, the root bar, all groups, and up to 8 effects by name | have (30 Dec) | Search: one field for tools, effects, filters, transitions, light, voices, stickers, sounds and music; two words and more also go to Type to edit |
+| Empty > Recommended | Flip video horizontally, Add auto captions, Reduce video noise | One tap does it | have (31 Dec) | Search > Recommended: Captions, Reduce noise, Remove BG, Speed |
+| Empty > Trending | 4 effects, 4 sounds (Whoosh, Pop, Ding, Boom), More | Adds at the playhead | have (31 Dec) | Search > Trending: four effects of the Trending shelf, Whoosh, Pop, Ding, Boom |
+| Results | Tools in rows of four, then Effects with pictures |  | have (30 Dec) | One list, tools first |
 
 # Part 2: the lists
 

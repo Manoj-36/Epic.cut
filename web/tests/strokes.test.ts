@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newProject } from '../src/core/model.ts';
 import { DRAWN, cleanStrokes, strokeOf, strokeSticker } from '../src/core/strokes.ts';
 import { type Study, applyTemplate, templateFrom } from '../src/core/template.ts';
-import { Strokes } from '../src/engine/strokes.ts';
+import { Strokes, averaged } from '../src/engine/strokes.ts';
 import { Ink, bothWays } from '../src/engine/ink.ts';
 
 /** Ten pictures a second, with a red ring that is drawn from 1.0 to 1.5 s and stands until 3 s, on a scene with moving things. */
@@ -58,4 +58,11 @@ describe('drawn lines', () => {
     const c = p.tracks.flatMap((t) => t.clips).find((q) => q.kind === 'sticker')!; expect([c.animIn, c.animInDur, c.start, c.dur]).toEqual(['draw', 0.4, 1, 1]); expect(c.x).toBeCloseTo(0);
   });
   it('the ready ones are all lines', () => { for (const id of Object.keys(DRAWN)) expect(strokeOf(`shape:${id}:#ffffff`)!.pts.length).toBeGreaterThan(4); expect(strokeOf('shape:star:#ffffff')).toBeNull(); });
+});
+
+describe('making pictures small', () => {
+  it('takes the mean of what lies in each place, whole blocks or not', () => {
+    const W = 12, H = 8, d = new Uint8Array(W * H * 4).map((_, i) => (i * 37) % 251), mean = (v: ArrayLike<number>, c: number) => { let n = 0, k = 0; for (let i = c; i < v.length; i += 4) { n += v[i]; k++; } return n / k; };
+    const a = averaged(d, W, H, 6, 4); expect(a[0]).toBe(Math.round((d[0] + d[4] + d[W * 4] + d[W * 4 + 4]) / 4)); const b = averaged(d, W, H, 5, 3); for (const c of [0, 1, 2]) { expect(Math.abs(mean(a, c) - mean(d, c))).toBeLessThan(1); expect(Math.abs(mean(b, c) - mean(d, c))).toBeLessThan(1); }
+  });
 });
