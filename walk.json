@@ -1,0 +1,252 @@
+[
+ {
+  "id": "62-isolate/oneOrTheOther",
+  "device": "iphone-4-17-iso",
+  "checks": [
+   {
+    "name": "it stands among the sound tools",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Volume",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Extract audio",
+     "Isolate voice",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Fade",
+     "Beats",
+     "Mute",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what it does while it works",
+    "ok": false,
+    "detail": ""
+   },
+   {
+    "name": "the talk stays",
+    "ok": true,
+    "detail": [
+     -0.18052406118549308,
+     -62.09571166648293
+    ]
+   },
+   {
+    "name": "the noise goes",
+    "ok": true,
+    "detail": [
+     -0.18052406118549308,
+     -62.09571166648293
+    ]
+   },
+   {
+    "name": "no second wait",
+    "ok": true,
+    "detail": 3100
+   },
+   {
+    "name": "the talk goes",
+    "ok": true,
+    "detail": [
+     -27.235669665406576,
+     -0.0013288259332967416
+    ]
+   },
+   {
+    "name": "the noise stays",
+    "ok": true,
+    "detail": [
+     -27.235669665406576,
+     -0.0013288259332967416
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "on again at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds for 13 s of sound": 48.2,
+   "voice only: talk and noise, dB": [
+    -0.2,
+    -62.1
+   ],
+   "background only: talk and noise, dB": [
+    -27.2,
+    0
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 114.703
+ },
+ {
+  "id": "62-isolate/ownClipAndFile",
+  "device": "iphone-4-17-iso",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a quarter of the background",
+    "ok": true,
+    "detail": -12.03718334235689
+   },
+   {
+    "name": "two clips",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "main",
+      {
+       "id": "xmyb6fm873yghk",
+       "voice": 1,
+       "back": 0
+      }
+     ],
+     [
+      "audio",
+      "audio",
+      {
+       "id": "xmyb6fm873yghk",
+       "voice": 0,
+       "back": 0.25
+      }
+     ]
+    ]
+   },
+   {
+    "name": "they sound as before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the file sounds like the preview",
+    "ok": true,
+    "detail": 0.00003676861524581909
+   },
+   {
+    "name": "the background deleted",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 40.016
+ },
+ {
+  "id": "62-isolate/stopAndKeep",
+  "device": "iphone-4-17-iso",
+  "checks": [
+   {
+    "name": "made",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopped",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "made small it goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again, it is there",
+    "ok": true,
+    "detail": [
+     "editor",
+     [
+      "voice"
+     ]
+    ]
+   },
+   {
+    "name": "and sounds the same",
+    "ok": true,
+    "detail": [
+     0.00007544900397521103,
+     0.00007544900397521103
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 33.681
+ }
+]
