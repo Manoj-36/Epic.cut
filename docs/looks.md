@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-162 filters, 278 effects, 176 transitions, all in groups, colour tables from files, wheels, curves and single colours. Recipes and shaders are our own, except 58 transitions from gl-transitions (MIT, `web/src/engine/shaders.glt.ts`, whose licence stands in licences.txt). Everything carries the names people know from other editors; ids and old names stay.
+162 filters, 292 effects, 176 transitions, all in groups, colour tables from files, wheels, curves and single colours. Recipes and shaders are our own, except 58 transitions from gl-transitions (MIT, `web/src/engine/shaders.glt.ts`, whose licence stands in licences.txt). Everything carries the names people know from other editors; ids and old names stay.
 
 ## Where things are
 
@@ -220,6 +220,21 @@ Smoulder, Fan of copies, Crowd of one and Vanishing line were over a limit at fi
 - **Drawn again** under their old ids because they were hard to tell at 80 pixels or looked cheap: Chromatic, Thermal Camera, Code Rain, Hologram, Scan Lines, Aurora, Confetti, Falling Petals, TV Static, Impact Shake, Fog, Bubbles, Old Film, Tilt Shift, Stage Lights, Vertigo, LED Screen, Jelly, Aura, Neon Outline, Glow Lines, Running Light. Projects that use them show the new drawing.
 - **Measured** by `tests/e2e/scenarios/39-known.mjs`: each changes the picture by at least 4 of 255 at the usual strength and by at most 4 at a strength of 0.4 percent; a way in or out leaves nothing (0.01 of 255) on clips and layers of 3 and 0.8 seconds, and its last step is under 3; the canvas never shows at an edge; behind a person the person stays within 2 of 255, but for Dream Background and Body Spotlight, which light the person on purpose.
 - **Pictures.** `tools/tiles/before.py` sets the people of the shots before places, for the effects behind somebody. In `tools/tiles.json`, `half` keeps the left half as it was and `from` lets a moving picture begin near the end of a clip.
+
+## Effects on who or what was picked (31 December)
+
+The kinds of effects people know from tools that pick somebody in a clip, drawn by our own shaders. Fourteen, under Body effects, tab **Tracking**, and in the tabs beside it.
+
+- **Where.** `engine/shaders.picked.ts`: Motion Trail, Bounding Box, Auto Zoom, Keep Centered, Color Mask, Green Screen, Green Screen Body, Heatmap Body, Cartoon Body, Highlight Reveal, Big Head, Blur Faces, Blur Object, Censor. Those on a person find the outline by themselves (`PICKED_CUT` in `core/wear.ts`), Blur Faces and Big Head the face (`PICKED_FACE`).
+- **Everybody's faces.** `Worn.faces` keeps up to eight faces a moment, not only the first one, and closes gaps of up to 1.5 seconds, so that a face does not show while it is looked for again. Reading them: `facesAt`.
+- **The reach of a person.** `reach` in `engine/compositor.ts` measures the outline once for each picture of the video: the box round it and the middle of its weight. The box is what Bounding Box draws; the cameras of Auto Zoom and Keep Centered follow the weight, which does not jump when an arm goes out. They count in the part of the clip the canvas shows (`u_seen`).
+- **Motion Trail** reads eleven earlier places 0.13 seconds apart and fades out when somebody stands still.
+- **Big Head** cuts over cleanly where the clip has an outline. Without one it bends the picture, and straight things right beside the head bend too.
+- **Blur Object** starts with pointing at the thing (`ui/track/hide.ts`): Tracking opens on Object, a frame is drawn, it is followed, and an effect layer whose mask goes with it is placed (`patch` in `core/follow.ts`). License plates, screens and logos are not found by themselves. Tapped on a layer, it is an ordinary effect.
+- **Adding one.** Body and line in `EFFECTS`, `ALSO` and `core/shelves.ts`, a line in `PICKED_9` of `tests/fresh.ts`, a line in `tools/tiles.json`.
+- **Measured** by `tests/e2e/scenarios/43-picked.mjs` and `28-follow/hide`, on made-up footage whose truth is known: RESULTS
+- **Cost** on the weak device at 1280 by 720, preview / full, in processor milliseconds (limits 640 / 1100): COST
+- **Limits.** Not run on a real phone or in Safari yet. A person who is hardly seen or half hidden gets a rough box and mask. Heatmap Body colours light and dark, not warmth. Censor and Blur Faces hide what the finder sees: play the clip once before showing it to others.
 
 ## Transitions and clip moves by their known names (28 December)
 
