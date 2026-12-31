@@ -141,3 +141,9 @@ Still wrong on reel 2, in points of its total (each part counts an eighth):
 ### 25 December: drawn lines
 
 Only this part was scored again, with the line finder run alone on reel 2 and the words of an earlier study: 52.1 → **66.7**. Four of the 14 lines are missing (7 before) and three were found that are not on the list (3 before). Missing: one that lasts 0.16 s, two thin red ones while the picture zooms, an underline that comes with its word. How it works and the exam on practice videos: [practice-videos.md](practice-videos.md#drawn-lines-25-december). The whole study in the browser has to be scored again on a quiet computer, and timed: following every point costs about 14 s of computing for reel 2 (39 s long) on the build computer, on top of what was there.
+
+## Where reel 2 stands still (31 December)
+
+84.3, goal 90. Of its 96 marked texts 11 are missing, and each missing one counts nothing in timing, place and look as well. Read picture by picture at full size, the reader sees 8 of those 11 in no picture at all, or in one: single thin letters, words cut off by the edge of the picture, and words that stand for two to five pictures and are smeared while they fly in ("started", "in", "i felt"). Even with every other fault put right they keep the score under about 88.
+
+Tried and left out the same day: the net for weight and serifs trained again on 180,000 words whose blur had been evened out (84% instead of 80% right on such words, no gain on the reel: look 77.1 instead of 77.5), and taking that net's word for the weight where no font lies well over the letters (three words right, three wrong).
