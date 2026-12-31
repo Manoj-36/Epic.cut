@@ -1,13 +1,22 @@
 {
- "round": 5,
+ "round": 6,
  "parts": [
   {
-   "name": "voice13-old",
+   "name": "voice14-chrome",
    "browser": "chrome",
    "serve": "built",
-   "filter": "^05-keep/(early|reload)",
+   "filter": "^05-keep|^06|^62-isolate",
    "angle": "",
    "args": ""
+  },
+  {
+   "name": "voice14-safari",
+   "browser": "safari",
+   "serve": "built",
+   "filter": "^05-keep|^06|^62-isolate",
+   "angle": "",
+   "args": "",
+   "on": "macos-15"
   }
  ]
 }
