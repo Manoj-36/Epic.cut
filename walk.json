@@ -1,0 +1,287 @@
+[
+ {
+  "id": "22-better/steady",
+  "device": "voice5-small-before",
+  "checks": [
+   {
+    "name": "minimal cropping takes most of it away",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.5,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.6,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "recommended takes nine tenths away",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.5,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.6,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "most stable even more",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.5,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.6,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "no edge comes into sight",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.5,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.6,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "measured as it was",
+    "ok": true,
+    "detail": 0.25259042820704874
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 227.69
+ },
+ {
+  "id": "61-soundtools/everythingInTheBar",
+  "device": "voice5-small-before",
+  "checks": [
+   {
+    "name": "a sound: all there and in order",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Isolate voice",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "a video has them for its own sound",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Volume",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Extract audio",
+     "Unlink",
+     "Isolate voice",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Fade",
+     "Beats",
+     "Mute",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 7.504
+ },
+ {
+  "id": "61-soundtools/tapHearSet",
+  "device": "voice5-small-before",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the sums run on the build computer",
+  "console": [],
+  "seconds": 2.173
+ },
+ {
+  "id": "61-soundtools/noiseOut",
+  "device": "voice5-small-before",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\nEvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\n    at eval (<anonymous>)\n    at <anonymous>:1:159\n    at async <anonymous>:1:24",
+  "console": [],
+  "seconds": 10.374
+ },
+ {
+  "id": "61-soundtools/loudnessAndVolume",
+  "device": "voice5-small-before",
+  "checks": [
+   {
+    "name": "measured and set",
+    "ok": true,
+    "detail": {
+     "to": -14,
+     "gain": 0.886
+    }
+   },
+   {
+    "name": "the other clips follow",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "up to 1000",
+    "ok": true,
+    "detail": [
+     10,
+     true
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\nEvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\n    at eval (<anonymous>)\n    at <anonymous>:1:159\n    at async <anonymous>:1:24",
+  "console": [],
+  "seconds": 12.079
+ },
+ {
+  "id": "61-soundtools/soundEffects",
+  "device": "voice5-small-before",
+  "checks": [
+   {
+    "name": "more than 75 of them",
+    "ok": true,
+    "detail": 82
+   },
+   {
+    "name": "kept ones have a place",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap plays it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the plus adds it at the playhead",
+    "ok": true,
+    "detail": 1.5
+   },
+   {
+    "name": "Replace puts another sound in the same place",
+    "ok": true,
+    "detail": [
+     "Doorbell.wav",
+     0.5
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 13.015
+ },
+ {
+  "id": "61-soundtools/exportIsPreview",
+  "device": "voice5-small-before",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\nEvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\n    at eval (<anonymous>)\n    at <anonymous>:1:159\n    at async <anonymous>:1:24",
+  "console": [],
+  "seconds": 15.17
+ }
+]

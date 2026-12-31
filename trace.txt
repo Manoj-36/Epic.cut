@@ -1,0 +1,17 @@
+14.3 eval 6735 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+21.4 eval 3574 ms slow "((x) => T.imp(...x))(...[[\"shaky.mp4\"]])"
+25.8 eval 75121 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+159.4 eval 30307 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+190.6 eval 23199 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+214.5 eval 24665 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+241.7 eval 3083 ms slow "((x) => T.imp(...x))(...[[\"say.mp4\",\"tone.mp3\"]])"
+253.7 eval 4766 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+E "(async (at, d, src, a) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return (0, eval)(`(${src})`)(l, r, T
+266.5 eval 4434 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+E "(async (at, d, src, a) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return (0, eval)(`(${src})`)(l, r, T
+286.3 eval 3085 ms slow "((x) => T.imp(...x))(...[[\"say.mp4\",\"tone.mp3\"]])"
+291.1 eval 8012 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+E "(async (at, d, src, a) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return (0, eval)(`(${src})`)(l, r, T
