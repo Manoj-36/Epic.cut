@@ -1,0 +1,6 @@
+14.1 eval 3071 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+17.5 eval 7739 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+25.8 eval 1555 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+27.4 eval 3896 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+59.8 eval 6142 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+75.6 eval 1705 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
