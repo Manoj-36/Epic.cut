@@ -3,14 +3,14 @@ import { useEffect, useState } from 'react';
 import type { Clip } from '../../../core/model.ts';
 import { Icon } from '../../icons.tsx';
 import { Btn, Slider, Toggle } from '../../kit.tsx';
-import { MOST, SPEAKERS, captionsLike, keepWay, keptWay, listenAloud, putAloud, putEach, stopAloud, useAloud } from '../../say/aloud.ts';
+import { MOST, SPEAKERS, captionsLike, keepWay, keptWay, listenAloud, putAloud, putEach, stopAloud, useAloud, warmAloud } from '../../say/aloud.ts';
 import { set, toast } from '../../store.ts';
 import { Glyph, Hint } from './shared.tsx';
 
 let draft = '';
 export const Aloud = ({ c }: { c?: Clip }) => {
   const [text, setText] = useState(c?.text?.text ?? draft), [way, setWay] = useState(keptWay), now = useAloud(), own = !c, all = c ? captionsLike(c) : [], said = (c ? c.text?.text ?? '' : text).trim();
-  useEffect(() => () => stopAloud(), []);
+  useEffect(() => () => stopAloud(), []); useEffect(() => { if (said) warmAloud(); }, [!said]); // eslint-disable-line
   const change = (o: Partial<typeof way>) => { const v = { ...way, ...o }; setWay(v); keepWay(v); }, busy = now.step === 'making';
   const add = async (each = false) => { if (each) { const n = await putEach(all, way.voice, way.speed); if (n) toast(`${n} captions are read aloud now.`); return; } if (await putAloud(said, way.voice, way.speed, { at: c?.start, caps: own && way.caps })) { if (own) { draft = ''; setText(''); } set({ sheet: null }); } };
   return (

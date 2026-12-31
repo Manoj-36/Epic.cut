@@ -22,6 +22,6 @@ Under **Audio > Text to speech** (a text of its own, up to 600 letters) and as a
 
 The same caption model gets about 81 % of the words of the people who read the Kannada sentences, so what is missing is mostly the listener, not the voice. How natural it sounds was not judged by anybody yet.
 
-**Speed:** one processor core of the build computer makes 1.3 to 1.6 seconds of speech in a second, with other work beside it. Phones: see testing.md once measured.
+**Speed:** one processor core of the build computer makes 1.3 to 1.6 seconds of speech in a second, with other work beside it. On the five virtual Androids the first sound of a first try came after 11 to 21 seconds, the file and opening the networks included; since then the voice gets ready while one types.
 
 **New voice file:** `node tools/say/words.mjs cmudict.dict words.txt`, then `node tools/say/pack.mjs FOLDER words.txt src/ai/say/say.bin`.
