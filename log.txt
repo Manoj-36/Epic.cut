@@ -1,0 +1,25 @@
+    ✗ the kept part is shown on the car: [[0.49721321783296396,0.49827876902368,0.94796875],0.017235040880375682,0.24553857928440462]
+FAIL 29-cutout/object (android-4-normal-cut49, 124.1s)
+     {"ms to the first suggestion, tool included":8894,"ms to the outline":4189,"ms for a frame as well":8,"ms for 1.2 s of video":54729,"file":{"bytes":18572,"pace":"{\"cut3\":1371}"},"red kept, else kept (% of the car)":[[0.03,100,43],[0.1,100,47],[0.18,100,45],[0.3,96,41],[0.5,100,39],[0.75,99,44],[1.1,100,41]]}
+pass 29-cutout/picture (android-4-normal-cut49, 30.6s)
+     {"kept without a tap: middle and share":["0.63","0.59","0.41"]}
+FAIL 29-cutout/closed (android-4-normal-cut49, 62.3s) t.crash is not a function
+     {"ms to half of it":30440}
+pass 29-cutout/alone (android-4-normal-cut49, 72.8s)
+FAIL 29-cutout/troubles (android-4-normal-cut49, 73.6s) waited too long for word that it failed: [[],null,[],1]
+FAIL 31-cut-points/auto (android-4-normal-cut49, 45.6s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/alone (android-4-normal-cut49, 45.1s) waited too long for the cut-out: [[],null]
+pass 31-cut-points/brush (android-4-normal-cut49, 38.4s)
+    ✗ something is kept without a tap: []
+FAIL 31-cut-points/points (android-4-normal-cut49, 28.9s) Cannot read properties of undefined (reading 'type')
+TypeError: Cannot read properties of undefined (reading 'type')
+    at <anonymous>:1:74
+    at <anonymous>:1:193
+    at <anonymous>:1:344
+     {"picture, share of the height":"0.64"}
+FAIL 31-cut-points/fingers (android-4-normal-cut49, 30.9s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+FAIL 31-cut-points/through (android-4-normal-cut49, 53.2s) waited too long for the first part: [[],null]
+FAIL 31-cut-points/reopen (android-4-normal-cut49, 46.4s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/otherProject (android-4-normal-cut49, 32.8s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+
+3 passed, 10 failed, 0 skipped on android-4-normal-cut49
