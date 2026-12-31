@@ -1,6 +1,7 @@
 // The two heavy networks of the cut-out, worked out by our own small program (net.c) instead of the general runtime. On a
 // processor that takes half the time: a few pixels go through several steps while they are close by, and numbers that
 // count nothing are left out. The files are the same ones; only what these two networks need of the format is read here.
+import { type Few, fewOf } from './few.ts';
 interface Tens { dims: number[]; type: number; raw: Uint8Array }
 export interface Node1 { op: string; in: string[]; out: string[]; at: Record<string, number | number[]> }
 export interface Net { nodes: Node1[]; num: (name: string) => Float32Array; dims: (name: string) => number[]; has: (name: string) => boolean }
@@ -45,10 +46,12 @@ export class Desk {
 }
 
 export type Out = Record<string, { data: Float32Array; dims: number[] }>;
-/** The first network: a picture of size by size pixels to three maps of what is where. */
-export const eyesOf = (d: Desk, net: Net, size: number): ((px: Uint8ClampedArray | Uint8Array) => Out) => {
-  type Step = (s: { x: number; y: number; w: number }) => void; // x: the picture so far, y: room for the next, w: pixels across
-  const steps: Step[] = [], conv = net.nodes.map((n, i) => ({ n, i })).filter(({ n }) => n.op === 'Conv'), pad = d.room(1024), f = d.f, big = d.room((size / 2) ** 2 * 24 + 64), big2 = d.room((size / 2) ** 2 * 24 + 64), t = d.room(96 * 1024), side: Record<string, { at: number; w: number; C: number }> = {}; let C = 3;
+/** Left, top, right and bottom of a part of the picture, in steps of 32 pixels. */
+export type Part = readonly [number, number, number, number];
+/** The first network: a picture of size by size pixels to three maps of what is where. With `part` it looks only there; all around it the maps are those of plain grey. */
+export const eyesOf = (d: Desk, net: Net, size: number): ((px: Uint8ClampedArray | Uint8Array, part?: Part | null) => Out) => {
+  type Step = (s: { x: number; y: number; w: number; h: number }) => void; // x: the picture so far, y: room for the next, w: pixels across, h: down
+  const steps: Step[] = [], conv = net.nodes.map((n, i) => ({ n, i })).filter(({ n }) => n.op === 'Conv'), pad = d.room(1024), f = d.f, big = d.room((size / 2) ** 2 * 24 + 64), big2 = d.room((size / 2) ** 2 * 24 + 64), t = d.room(96 * 1024), side: Record<string, { at: number; w: number; h: number; C: number }> = {}; let C = 3;
   const W = (n: Node1) => net.dims(n.in[1]), pan = (n: Node1) => { const [o, k, h, w] = W(n), q = net.num(n.in[1]); if (h === 1) return d.panels(q, o, k, net.num(n.in[2])); const K = k * h * w, z = new Float32Array(q.length); for (let c = 0; c < o; c++) for (let i = 0; i < k; i++) for (let p = 0; p < h * w; p++) z[c * K + p * k + i] = q[c * K + i * h * w + p]; return d.panels(z, o, K, net.num(n.in[2])); };
   const swap = (s: { x: number; y: number }) => { [s.x, s.y] = [s.y, s.x]; }, grown = (n: Node1) => { // three by three, one by one and the pixel itself, all in one
     const q = net.num(n.in[1]), k = q.length / 9, w = new Float32Array(q.length + k); for (let c = 0; c < k; c++) for (let p = 0; p < 9; p++) w[p * k + c] = q[c * 9 + p]; w.set(net.num(n.in[2]), 9 * k); return w; };
@@ -57,23 +60,31 @@ export const eyesOf = (d: Desk, net: Net, size: number): ((px: Uint8ClampedArray
     if (W(conv[i].n)[0] !== 256) continue; const j = conv.findIndex((q) => q.n.in[0] === conv[i].n.in[0]); if (j < i) conv.splice(j, 0, ...conv.splice(i, conv[i + 1] && W(conv[i + 1].n)[1] === 256 ? 2 : 1)); }
   for (let i = 0; i < conv.length; i++) {
     const { n } = conv[i], [o, k, h] = W(n), g = n.at.group as number, by = (n.at.strides as number[])[0];
-    if (g === 1 && h === 3) { const w = pan(n), c0 = C, round = net.nodes[conv[i].i + 1].op === 'Div'; steps.push((s) => { f.half(s.w, s.w, c0, o, s.x, w, s.y, t); swap(s); s.w /= 2; if (round) f.gelu(s.w * s.w * o, s.x); }); C = o; }
-    else if (g > 1 && by === 2) { const w = d.put(grown(n)); steps.push((s) => { f.deep(3, s.w, s.w, o, 2, s.x, w, s.y, pad); swap(s); s.w /= 2; }); }
-    else if (g > 1) { const w = grown(n), m = conv[++i].n, a = net.num(m.in[1]), b = net.num(m.in[2]); for (let c = 0; c < o; c++) { w[4 * o + c] += a[c] + 1; w[9 * o + c] += b[c]; } const at = d.put(w); steps.push((s) => { f.deep(3, s.w, s.w, o, 1, s.x, at, s.y, pad); swap(s); }); }
+    if (g === 1 && h === 3) { const w = pan(n), c0 = C, round = net.nodes[conv[i].i + 1].op === 'Div'; steps.push((s) => { f.half(s.w, s.h, c0, o, s.x, w, s.y, t); swap(s); s.w /= 2; s.h /= 2; if (round) f.gelu(s.w * s.h * o, s.x); }); C = o; }
+    else if (g > 1 && by === 2) { const w = d.put(grown(n)); steps.push((s) => { f.deep(3, s.w, s.h, o, 2, s.x, w, s.y, pad); swap(s); s.w /= 2; s.h /= 2; }); }
+    else if (g > 1) { const w = grown(n), m = conv[++i].n, a = net.num(m.in[1]), b = net.num(m.in[2]); for (let c = 0; c < o; c++) { w[4 * o + c] += a[c] + 1; w[9 * o + c] += b[c]; } const at = d.put(w); steps.push((s) => { f.deep(3, s.w, s.h, o, 1, s.x, at, s.y, pad); swap(s); }); }
     else if (o === 256) { // two in a row are one: only what comes out at their end counts
       const w1 = net.num(n.in[1]), b1 = net.num(n.in[2]), C0 = C, name = `${necks++}`, last = conv[i + 1] && W(conv[i + 1].n)[1] === 256 ? conv[++i].n : null, D = last ? W(last)[0] : 256, scale = 2 ** necks * 2, at = d.room((size / scale) ** 2 * D); let w = w1, b = b1;
       if (last) { const w2 = net.num(last.in[1]); w = new Float32Array(D * C); b = net.num(last.in[2]); for (let c = 0; c < D; c++) for (let m = 0; m < 256; m++) { const q = w2[c * 256 + m]; b[c] += q * b1[m]; for (let k = 0; k < C; k++) w[c * C + k] += q * w1[m * C + k]; } }
-      const z = d.panels(w, D, C, b); side[name] = { at, w: size / scale, C: D }; steps.push((s) => { f.gemm(0, s.w * s.w, C0, D, s.x, z, at); }); }
-    else if (k === C && o < C) { const a = pan(n), b = pan(conv[++i].n), m = d.room(C), y = d.room(C), c0 = C; steps.push((s) => { f.mean(s.w * s.w, c0, s.x, m); f.gemm(0, 1, c0, o, m, a, y); const q = d.see(y, o); for (let j = 0; j < o; j++) q[j] = Math.max(0, q[j]); f.gemm(0, 1, o, c0, y, b, m); const z = d.see(m, c0); for (let j = 0; j < c0; j++) z[j] = 1 / (1 + Math.exp(-z[j])); f.scale(s.w * s.w, c0, s.x, m); }); }
-    else if (k === C && net.nodes[conv[i].i + 1].op === 'Div') { const a = pan(n), b = pan(conv[++i].n), c0 = C; steps.push((s) => f.mix(s.w * s.w, c0, o, s.x, s.x, a, b, t)); }
-    else { const w = pan(n), c0 = C; steps.push((s) => { f.gemm(0, s.w * s.w, c0, o, s.x, w, s.y); swap(s); }); C = o; }
+      const z = d.panels(w, D, C, b); side[name] = { at, w: 0, h: 0, C: D }; steps.push((s) => { side[name].w = s.w; side[name].h = s.h; f.gemm(0, s.w * s.h, C0, D, s.x, z, at); }); }
+    else if (k === C && o < C) { const a = pan(n), b = pan(conv[++i].n), m = d.room(C), y = d.room(C), c0 = C; steps.push((s) => { f.mean(s.w * s.h, c0, s.x, m); f.gemm(0, 1, c0, o, m, a, y); const q = d.see(y, o); for (let j = 0; j < o; j++) q[j] = Math.max(0, q[j]); f.gemm(0, 1, o, c0, y, b, m); const z = d.see(m, c0); for (let j = 0; j < c0; j++) z[j] = 1 / (1 + Math.exp(-z[j])); f.scale(s.w * s.h, c0, s.x, m); }); }
+    else if (k === C && net.nodes[conv[i].i + 1].op === 'Div') { const a = pan(n), b = pan(conv[++i].n), c0 = C; steps.push((s) => f.mix(s.w * s.h, c0, o, s.x, s.x, a, b, t)); }
+    else { const w = pan(n), c0 = C; steps.push((s) => { f.gemm(0, s.w * s.h, c0, o, s.x, w, s.y); swap(s); }); C = o; }
   }
   const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225], out = d.room((size / 4) ** 2 * 32);
-  const give = (s: { at: number; w: number; C: number }) => { f.turn(s.w * s.w, s.C, s.at, out); return { data: d.see(out, s.w * s.w * s.C).slice(), dims: [1, s.C, s.w, s.w] }; };
-  return (px) => {
-    const x = d.see(big, size * size * 3), ch = px.length / (size * size); for (let c = 0; c < 3; c++) { const k = 1 / (255 * STD[c]), b = MEAN[c] / STD[c]; for (let i = c, j = c; i < x.length; i += 3, j += ch) x[i] = px[j] * k - b; }
-    const s = { x: big, y: big2, w: size }; for (const q of steps) q(s);
-    f.twice(side[2].w, 256, side[2].at, side[3].at); return { feats0: give(side[0]), feats1: give(side[1]), feats2: give(side[2]) };
+  let grey: Record<string, Float32Array> | null = null; // what each map says of plain grey
+  /** From rows of the part to whole maps, one after the other. */
+  const give = (k: string, part: Part | null) => {
+    const s = side[k], n = size / (4 << +k); f.turn(s.w * s.h, s.C, s.at, out); const all = d.see(out, s.w * s.h * s.C); if (!part) return { data: all.slice(), dims: [1, s.C, n, n] };
+    const y = new Float32Array(n * n * s.C), z = size / n, x0 = part[0] / z, y0 = part[1] / z; for (let c = 0; c < s.C; c++) { y.fill(grey![k][c], c * n * n, (c + 1) * n * n); for (let j = 0; j < s.h; j++) { const a = (c * s.h + j) * s.w; y.set(all.subarray(a, a + s.w), (c * n + y0 + j) * n + x0); } } return { data: y, dims: [1, s.C, n, n] };
+  };
+  const look = (px: Uint8ClampedArray | Uint8Array, [x0, y0, x1, y1]: Part) => {
+    const w = x1 - x0, h = y1 - y0, x = d.see(big, w * h * 3), ch = px.length / (size * size); for (let c = 0; c < 3; c++) { const k = 1 / (255 * STD[c]), b = MEAN[c] / STD[c]; for (let j = 0, i = c; j < h; j++) for (let l = 0, o = ((y0 + j) * size + x0) * ch + c; l < w; l++, i += 3, o += ch) x[i] = px[o] * k - b; }
+    const s = { x: big, y: big2, w, h }; for (const q of steps) q(s); f.twice(side[2].w, side[2].h, 256, side[2].at, side[3].at);
+  };
+  return (px, part = null) => {
+    if (part && !grey) { const g = new Uint8Array(size * size * 3).map((_, i) => [124, 116, 104][i % 3]), m = Math.min(size, 160); look(g, [0, 0, m, m]); grey = {}; for (const k of ['0', '1', '2']) { const s = side[k]; grey[k] = d.see(s.at + ((s.h >> 1) * s.w + (s.w >> 1)) * s.C * 4, s.C).slice(); } }
+    look(px, part ?? [0, 0, size, size]); return { feats0: give('0', part), feats1: give('1', part), feats2: give('2', part) };
   };
 };
 
@@ -81,7 +92,7 @@ export const eyesOf = (d: Desk, net: Net, size: number): ((px: Uint8ClampedArray
 export interface Mind {
   /** `mem`, `pos`: m rows of 64, `at`: their places. Everything is given back in the same order of places as `feats`: 256 maps of side by side. */
   start(mem: Float32Array, pos: Float32Array, at: Int32Array): void;
-  round(k: 0 | 1, x: Float32Array, from: number, to: number): Float32Array; // x: n rows of 256, the whole. Gives the rows from..to
+  round(k: 0 | 1, x: Float32Array, from: number, to: number, few?: Few | null): Float32Array; // x: n rows of 256, the whole. Gives the rows from..to, or those that stand in `few` there
   first(feats: Float32Array): Float32Array; last(x: Float32Array): Float32Array;
 }
 /** The second network: what is remembered of earlier pictures, brought to the places of this one. */
@@ -92,7 +103,7 @@ export const mindOf = (d: Desk, net: Net, side: number, most = 4096): Mind => {
   const ln = two('LayerNormalization').map((n) => [d.put(net.num(n.in[1])), d.put(net.num(n.in[2]))]), big = two('Mul').filter((n) => n.in.some((x) => net.dims(x).length === 3 && net.dims(x)[1] === N)).map((n) => n.in.find((x) => net.dims(x)[1] === N)!), co = d.put(net.num(big[0])), si = d.put(net.num(big.find((x) => x !== big[0])!));
   const tab = two('Gather').map((n) => net.num(n.in[0])), place = net.num(other(two('Add').find((n) => n.in.some((x) => net.dims(x).length === 3 && net.dims(x)[1] === N))!));
   const L = [0, 1].map((r) => ({ q: pan(lin[r * 8]), k: pan(lin[r * 8 + 1]), v: pan(lin[r * 8 + 2]), o: pan(lin[r * 8 + 3]), q2: pan(lin[r * 8 + 4]), o2: pan(lin[r * 8 + 5]), w1: pan(lin[r * 8 + 6]), w2: (() => { const { w, b } = lin[r * 8 + 7], z = new Float32Array(H * C + C); for (let c = 0; c < C; c++) for (let h = 0; h < H; h++) z[h * C + c] = w[c * H + h]; z.set(b, H * C); return d.put(z); })(), n: ln.slice(r * 3, r * 3 + 3) }));
-  const X = d.room(N * C), Y = d.room(N * C), Q = d.room(N * C), Z = d.room(N * C), K = d.room((N + 8) * C + N), V = d.room(N * C), mV = [0, 1].map(() => d.room(most * C)), mK = [0, 1].map(() => d.room(most * (C + 1))), mt = d.room(most * C), mc = d.room(most * C), ms = d.room(most * C), mi = d.room(most * 64), t = d.room(37 * most + 24 * H), NEAR = 1e-4; let M = 0;
+  const X = d.room(N * C), Y = d.room(N * C), Q = d.room(N * C), Z = d.room(N * C), cs = d.room(N * C), ss = d.room(N * C), K = d.room((N + 8) * C + N), V = d.room(N * C), mV = [0, 1].map(() => d.room(most * C)), mK = [0, 1].map(() => d.room(most * (C + 1))), mt = d.room(most * C), mc = d.room(most * C), ms = d.room(most * C), mi = d.room(most * 64), t = d.room(37 * most + 24 * H), NEAR = 1e-4; let M = 0;
   return {
     start(mem, pos, at) {
       M = at.length; if (M > most) throw new Error('too much to remember'); const a = d.see(mc, M * C), b = d.see(ms, M * C); for (let i = 0; i < M; i++) { a.set(tab[0].subarray(at[i] * C, at[i] * C + C), i * C); b.set(tab[1].subarray(at[i] * C, at[i] * C + C), i * C); }
@@ -100,19 +111,24 @@ export const mindOf = (d: Desk, net: Net, side: number, most = 4096): Mind => {
       for (const r of [0, 1]) { f.gemm(0, M, 64, C, mi, mm[2 + r], mt); f.spin(M, C, mt, mc, ms, 0.25, mt); f.panels(M, C, mt, mK[r]); }
     },
     first(feats) { const x = new Float32Array(N * C); for (let c = 0; c < C; c++) for (let i = 0; i < N; i++) x[i * C + c] = feats[c * N + i] + place[i * C + c]; return x; },
-    round(r, x, from, to) {
-      const l = L[r], n = to - from, at = (p: number) => p + from * C * 4; d.see(X, N * C).set(x); f.norm(N, C, X, l.n[0][0], l.n[0][1], Y, 1e-5);
-      f.gemm(0, n, C, C, at(Y), l.q, Q); f.spin(n, C, Q, at(co), at(si), 0.25, Q); f.gemm(0, N, C, C, Y, l.k, Z); f.spin(N, C, Z, co, si, 0.25, Z); f.panels(N, C, Z, K); f.gemm(0, N, C, C, Y, l.v, V);
-      f.gather(n, N, C, Q, K, V, NEAR, t, Z); f.gemm(1, n, C, C, Z, l.o, at(X)); f.norm(n, C, at(X), l.n[1][0], l.n[1][1], Y, 1e-5);
-      f.gemm(0, n, C, C, Y, l.q2, Q); f.spin(n, C, Q, at(co), at(si), 0.25, Q); f.gather(n, M, C, Q, mK[r], mV[r], NEAR, t, Z); f.gemm(1, n, C, C, Z, l.o2, at(X));
-      f.norm(n, C, at(X), l.n[2][0], l.n[2][1], Y, 1e-5); f.wide(n, C, H, Y, at(X), l.w1, l.w2, t); return d.see(at(X), n * C).slice();
+    round(r, x, from, to, few) {
+      const l = L[r], n = to - from, m = few?.rows.length ?? N, at = (p: number) => p + from * C * 4; let co1 = co, si1 = si; d.see(X, N * C).set(x);
+      if (few) { // only some places ask and answer: their rows are put side by side
+        const x = d.see(X, N * C); few.rows.forEach((k, i) => x.copyWithin(i * C, k * C, k * C + C)); for (const [p, z] of [[co, cs], [si, ss]]) { const a = d.see(p, N * C), b = d.see(z, m * C); few.rows.forEach((k, i) => b.set(a.subarray(k * C, k * C + C), i * C)); } co1 = cs; si1 = ss;
+      }
+      f.norm(m, C, X, l.n[0][0], l.n[0][1], Y, 1e-5); const o = at(X), cn = at(co1), sn = at(si1);
+      f.gemm(0, n, C, C, at(Y), l.q, Q); f.spin(n, C, Q, cn, sn, 0.25, Q); f.gemm(0, m, C, C, Y, l.k, Z); f.spin(m, C, Z, co1, si1, 0.25, Z); f.panels(m, C, Z, K); f.gemm(0, m, C, C, Y, l.v, V);
+      if (few) { const k = d.see(K, (m + 8) * (C + 1)); few.worth.forEach((w, i) => { k[(i >> 3) * 8 * (C + 1) + (i & 7)] = w; }); }
+      f.gather(n, m, C, Q, K, V, NEAR, t, Z); f.gemm(1, n, C, C, Z, l.o, o); f.norm(n, C, o, l.n[1][0], l.n[1][1], Y, 1e-5);
+      f.gemm(0, n, C, C, Y, l.q2, Q); f.spin(n, C, Q, cn, sn, 0.25, Q); f.gather(n, M, C, Q, mK[r], mV[r], NEAR, t, Z); f.gemm(1, n, C, C, Z, l.o2, o);
+      f.norm(n, C, o, l.n[2][0], l.n[2][1], Y, 1e-5); f.wide(n, C, H, Y, o, l.w1, l.w2, t); return d.see(o, n * C).slice();
     },
     last(x) { d.see(X, N * C).set(x); f.norm(N, C, X, ln[6][0], ln[6][1], Y, 1e-5); f.turn(N, C, Y, Z); return d.see(Z, N * C).slice(); },
   };
 };
 
 /** The third network: what later pictures need to know of this one, from its map and the outline found in it: 512 rows of 64 and their places. */
-export const keepOf = (d: Desk, net: Net, side: number): ((feats: Float32Array, mask: Float32Array, byHand: boolean) => { tokens: Float32Array; pos: Float32Array }) => {
+export const keepOf = (d: Desk, net: Net, side: number): ((feats: Float32Array, mask: Float32Array, byHand: boolean, near?: Uint8Array | null) => { tokens: Float32Array; pos: Float32Array }) => {
   const f = d.f, N = side * side, C = 256, G = 256, D = 64, k = side / 16, S = side * 4, known = (x: string) => net.dims(x).length > 0, two = (op: string) => net.nodes.filter((n) => n.op === op), tiny = 1e-6;
   const conv = two('Conv'), W = (n: Node1) => net.dims(n.in[1]), flat = (n: Node1) => d.panels(net.num(n.in[1]), W(n)[0], W(n)[1], net.num(n.in[2])), near = (n: Node1) => { const [o, c] = W(n), q = net.num(n.in[1]), z = new Float32Array(q.length); for (let a = 0; a < o; a++) for (let i = 0; i < c; i++) for (let p = 0; p < 9; p++) z[a * c * 9 + p * c + i] = q[a * c * 9 + i * 9 + p]; return d.panels(z, o, 9 * c, net.num(n.in[2])); };
   const each = (n: Node1) => { const q = net.num(n.in[1]), o = W(n)[0], a = q.length / o, z = new Float32Array(q.length + o); for (let c = 0; c < o; c++) for (let p = 0; p < a; p++) z[p * o + c] = q[c * a + p]; z.set(net.num(n.in[2]), q.length); return d.put(z); };
@@ -127,11 +143,12 @@ export const keepOf = (d: Desk, net: Net, side: number): ((feats: Float32Array, 
   const ffn = (i: number, w: number, x: number) => { norm(i, G, x, a); f.mix(G, D, C, a, x, mm[w], mm[w + 2], t); };
   /** What the windows' own askers take from the few places of their window. */
   const own = (asks: number, keys: number, vals: number, w: number) => { for (let i = 0; i < G; i++) f.gather(1, kk, D, asks + i * D * 4, keys + i * panel, vals + i * kk * D * 4, 1e-7, t, b + i * D * 4); f.gemm(1, G, D, D, b, mm[w], l); };
-  return (feats, mask, byHand) => {
-    d.see(Z, N * C).set(feats); f.turn(C, N, Z, Y); f.gemm(0, N, C, C, Y, look, X);
+  return (feats, mask, byHand, near) => {
+    const few = near ? fewOf(near) : null; d.see(Z, N * C).set(feats); f.turn(C, N, Z, Y); f.gemm(0, N, C, C, Y, look, X);
     d.see(B, S * S).set(mask); f.large(S, B, byHand ? 1 : 0, A, T); f.rough(S * 4, A, rough, B); let w = S * 2; const step = (i: number, C0: number, C1: number, h: number, x: number, y: number) => { f.norm(w * w, C0, x, ln[i][0], ln[i][1], x, tiny); f.gelu(w * w * C0, x); f.half(w, w, C0, C1, x, h, y, t); w /= 2; };
     step(0, 4, 16, half2, B, A); step(1, 16, 64, half3, A, B); step(2, 64, 256, half4, B, A); f.norm(N, C, A, ln[3][0], ln[3][1], A, tiny); f.gelu(N * C, A); f.gemm(1, N, C, C, A, join, X);
-    for (const i of [0, 1]) { f.deep(7, side, side, C, 1, X, wide[i], Y, pad); f.norm(N, C, Y, ln[4 + i][0], ln[4 + i][1], Y, tiny); f.mix(N, C, 1024, Y, X, ge[i * 2], ge[i * 2 + 1], t); }
+    for (const i of [0, 1]) { f.deep(7, side, side, C, 1, X, wide[i], Y, pad); f.norm(N, C, Y, ln[4 + i][0], ln[4 + i][1], Y, tiny); if (!few) { f.mix(N, C, 1024, Y, X, ge[i * 2], ge[i * 2 + 1], t); continue; }
+      const { rows } = few, x = d.see(X, N * C), y = d.see(Y, N * C), a = d.see(A, N * C); for (let j = 0; j < rows.length; j++) { const k = rows[j] * C; y.copyWithin(j * C, k, k + C); a.set(x.subarray(k, k + C), j * C); } f.mix(rows.length, C, 1024, Y, A, ge[i * 2], ge[i * 2 + 1], t); x.set(few.fill(x, d.see(A, N * C))); }
     f.gemm(0, N, C, D, X, out, F);
     // Two sets of askers: 256 that look everywhere, and one for each of 256 windows.
     const v = d.see(F, N * D), p = d.see(P, N * D); for (let i = 0, o = 0; i < 16; i++) for (let j = 0; j < 16; j++) for (let y = 0; y < k; y++) for (let x = 0; x < k; x++, o += D) { const at = ((i * k + y) * side + j * k + x) * D; p.set(v.subarray(at, at + D), o); }
