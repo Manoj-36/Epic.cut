@@ -78,7 +78,7 @@ const cutting = async (o: CutOp): Promise<Done> => {
   const p = get().project; if (o.do === 'cutSilence' || o.do === 'cutNoise') await ears(p.tracks.flatMap((t) => t.clips).filter((c) => audible(p, c) && !isMusic(p, c)));
   let cuts = cutsFor(p, o, env()).sort((a, b) => a.a - b.a);
   const name = o.do === 'cutSilence' ? 'silent part' : o.do === 'cutNoise' ? 'noisy part' : o.do === 'cutWords' ? 'word' : 'place';
-  if (!cuts.length) throw new No(o.do === 'cutSilence' ? (o.longer ? `No pause longer than ${say(o.longer)} was found.` : 'No silent parts were found.') : 'No part with steady noise and no voice was found. For noise under a voice there is Isolate voice.', o.do === 'cutNoise' ? ['reduce the background noise', 'cut the silent parts'] : ['cut the noisy parts', 'remove pauses longer than 0.3 seconds']);
+  if (!cuts.length) throw new No(o.do === 'cutSilence' ? (o.longer ? `No pause longer than ${say(o.longer)} was found.` : 'No silent parts were found.') : 'No part with steady noise and no voice was found. Noise under a voice cannot be cut out.', o.do === 'cutNoise' ? ['reduce the background noise', 'cut the silent parts'] : ['cut the noisy parts', 'remove pauses longer than 0.3 seconds']);
   if (o.do === 'word' && o.act !== 'cut' && o.act !== 'line') {
     const first = cuts[0], n = cuts.length, times = n > 1 ? `It is said ${n} times` : 'It is said once';
     if (o.act === 'go') { const c = cuts.find((x) => x.a > player.now() + 0.1) ?? first; player.pause(); player.seek(c.a + 0.01); return { say: `“${o.word}” at ${say(c.a)}. ${times}` }; }
@@ -182,10 +182,10 @@ const takeOut = async (o: Extract<Op, { do: 'cutout' }>, part: Step['part']): Pr
     return { ...r, say: `${r.say}${rough ? '. It was done with the quick finder for people. For cleaner edges choose with points under Remove BG' : got.size ? '. Under Remove BG you can correct it with points' : ''}` };
   });
 };
-const TABS = new Set(['adjust', 'cutout', 'crop', 'mask', 'isolate']);
+const TABS = new Set(['adjust', 'cutout', 'crop', 'mask']);
 const open = (panel: string): Done => {
   const phone = isPhone(); if (panel === 'record') panel = 'audio'; const c = primary() ?? mainTrack(get().project).clips.find((x) => player.now() >= x.start && player.now() < clipEnd(x));
-  if (panel === 'canvas') set(phone ? { sheet: 'canvas' } : { sel: [] }); else if (TABS.has(panel)) { if (!c) throw new No('Add a video first.', ['open media']); set({ sel: [c.id] }); if (panel === 'crop') set({ mode: 'crop', sheet: null }); else set({ inspect: panel === 'isolate' && !phone ? 'audio' : panel, sheet: phone ? `i:${panel}` : null, ...(panel === 'mask' ? { mode: 'mask' as const } : {}) }); } else set({ panel, sheet: phone ? panel : null });
+  if (panel === 'canvas') set(phone ? { sheet: 'canvas' } : { sel: [] }); else if (TABS.has(panel)) { if (!c) throw new No('Add a video first.', ['open media']); set({ sel: [c.id] }); if (panel === 'crop') set({ mode: 'crop', sheet: null }); else set({ inspect: panel, sheet: phone ? `i:${panel}` : null, ...(panel === 'mask' ? { mode: 'mask' as const } : {}) }); } else set({ panel, sheet: phone ? panel : null });
   return { say: '' };
 };
 

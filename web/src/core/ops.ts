@@ -291,13 +291,6 @@ export const detachAudio = (p: Project, id: string) => {
   return c.id;
 };
 
-/** A clip whose voice was found keeps only that, and what was behind it gets a sound clip of its own beside it. */
-export const splitParts = (p: Project, id: string): string | null => {
-  const f = findClip(p, id); if (!f?.clip.parts) return null; const { id: file, voice, back } = f.clip.parts;
-  const c: Clip = { ...structuredClone(f.clip), id: uid(), kind: 'audio', trans: null, effect: '', filter: '', voice: 'none', kf: f.clip.kf.volume ? { volume: structuredClone(f.clip.kf.volume) } : {}, parts: { id: file, voice: 0, back: back || 1 } };
-  delete c.from; delete c.voiceAmount; delete c.voiceMore; delete c.enhance; delete c.even; f.clip.parts = { id: file, voice: voice || 1, back: 0 }; place(p, c); return c.id;
-};
-
 /** The sound that was taken off a video clip, or what is left of it. */
 export const soundsOff = (p: Project, id: string): Clip[] => p.tracks.flatMap((t) => (t.kind === 'audio' && !t.locked ? t.clips.filter((c) => c.from === id) : []));
 /** Puts it back: the clip sounds again as loud as its sound was, and the clip of its own goes. */

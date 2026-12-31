@@ -189,7 +189,6 @@ const HONEST: Rule[] = [
   (p) => p.own('tts') && cannot('Epic Cut cannot read text aloud. You can record your own voice instead.', 'record my voice'),
   (p) => p.own('genai') && cannot('Epic Cut does not make new pictures, faces or voices. It edits what you add.', 'remove the background', 'make a reel'),
   (p) => p.own('translate') && cannot('Epic Cut cannot translate or dub. Captions come out in the language that is spoken, and you can type over them.', 'add captions'),
-  (p) => p.own('isolate_') && !p.off && { do: 'open', panel: 'isolate' },
   (p) => p.own('separate') && cannot('Epic Cut cannot pull a voice and music in the same recording apart.', 'cut the noisy parts', 'mute the sound'),
   (p) => p.own('stab') && !p.own('effect', 'add') && p.own('fix', 'make', 'remove', 'stab', 'down') && !p.peek(['effect'], 3) && !p.word(/^shaky$/) && cannot('Epic Cut cannot steady a shaky video. Slowing it down hides some of the shake.', 'make it half speed', 'cut the start by 1 second'),
   (p) => p.own('stab') && p.word(/^shaky$/) && (p.has('fix', 'remove', 'down', 'no') || p.own('too') || !p.own('add', 'make', 'effect')) && cannot('Epic Cut cannot steady a shaky video. Slowing it down hides some of the shake.', 'make it half speed'),

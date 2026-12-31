@@ -140,7 +140,7 @@ const stickerPic = (id: string) => {
 };
 export const fxName = (k: Clip) => (k.effect && EFFECTS.find((e) => e.id === k.effect)?.name) || (k.filter && FILTERS.find((e) => e.id === k.filter)?.name) || 'Adjustment';
 const fxRow = (k: Clip) => fxName(k) + (k.mainOnly ? ' · Main video' : '');
-export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxRow(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1].replace(/^d-/, '') : k.sticker!.startsWith('label:') ? k.sticker!.split(':')[3] : k.sticker!.startsWith('draw:') ? 'Drawn line' : 'Sticker') : k.place && !k.assetId ? `Place ${k.place.n}` : k.solid ? (k.space ? 'Surface' : 'Color') : (k.parts && !k.parts.voice ? 'Background of ' : '') + (p.assets.find((a) => a.id === k.assetId)?.name.replace(/(?<=.)\.\w{2,4}$/, '') ?? 'Missing file'));
+export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxRow(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1].replace(/^d-/, '') : k.sticker!.startsWith('label:') ? k.sticker!.split(':')[3] : k.sticker!.startsWith('draw:') ? 'Drawn line' : 'Sticker') : k.place && !k.assetId ? `Place ${k.place.n}` : k.solid ? (k.space ? 'Surface' : 'Color') : p.assets.find((a) => a.id === k.assetId)?.name.replace(/(?<=.)\.\w{2,4}$/, '') ?? 'Missing file');
 
 const GROUPS = ['#7fd4ff', '#c3f07a', '#ffb3d1', '#ffd05c', '#b9a5ff', '#7ff0c8'], marks = new Map<string, string>();
 const groupColor = (g: string) => { let v = marks.get(g); if (!v) { if (marks.size > 200) marks.clear(); marks.set(g, (v = GROUPS[marks.size % GROUPS.length])); } return v; };

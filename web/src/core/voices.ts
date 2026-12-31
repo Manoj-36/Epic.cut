@@ -26,4 +26,4 @@ export const worked = (c: Clip) => (c.voice !== 'none' && (!FIRST.has(c.voice) |
 /** Louder than twice the file: held under full level so that it does not crackle. */
 export const pushed = (c: Clip) => !!c.even || (!!c.guard && Math.max(c.volume, ...(c.kf.volume ?? []).map((k) => k.v)) > 2.0001);
 /** All that shapes a clip's sound, apart from volume and fades. */
-export const treated = (c: Clip) => JSON.stringify([c.voice, c.voiceAmount, c.voiceMore, c.clean, c.enhance, c.even?.gain, c.parts]);
+export const treated = (c: Clip) => JSON.stringify([c.voice, c.voiceAmount, c.voiceMore, c.clean, c.enhance, c.even?.gain]);

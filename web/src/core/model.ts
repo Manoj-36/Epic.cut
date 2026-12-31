@@ -207,7 +207,6 @@ export interface Clip {
   effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing
   voiceAmount?: number; voiceMore?: number; // the two sliders of the audio effect, 0 to 1, as it starts when missing
   clean?: number; enhance?: number; // noise taken out, voice made clearer, 0 to 1
-  parts?: { id: string; voice: number; back: number }; // its voice and its background set apart: the found voice, one of Project.files, and how loud each of the two is, 1 as filmed (engine/parts.ts)
   guard?: boolean; // its volume was once put above 200%, from then on loud peaks are held instead of cut off
   even?: { to: number; gain: number }; // brought to this loudness (LUFS) by this gain, before volume and fades
   slowmo?: 'blend' | 'flow'; // where it runs slower than it was filmed: the pictures between two filmed ones laid over each other, or moved on along the way things go
@@ -233,8 +232,8 @@ export const backPics = (p: Project): string[] => [...new Set([...(p.cover?.asse
 /** A camera or microphone that recorded the same talk as the others: project-wide second = at + file second * k. Files with the same `source` come from one device. */
 export interface Angle { assetId: string; source: string; name: string; at: number; k: number; dur: number }
 
-/** Small files that are not footage: colour tables, fonts, outlines of things that were cut out, how the camera moved, and voices found in a recording. Kept next to the media, by id. */
-export interface Extra { id: string; kind: 'lut' | 'font' | 'matte' | 'scene' | 'steady' | 'voice'; name: string; size: number }
+/** Small files that are not footage: colour tables, fonts, outlines of things that were cut out, and how the camera moved. Kept next to the media, by id. */
+export interface Extra { id: string; kind: 'lut' | 'font' | 'matte' | 'scene' | 'steady'; name: string; size: number }
 
 export type Origin = 'template' | 'copy' | 'podcast';
 export interface Project {

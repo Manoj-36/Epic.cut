@@ -1,7 +1,7 @@
 // Mixes every audible clip into 48 kHz stereo blocks. Preview and export use this same code,
 // so what plays is what gets exported.
 import { type Clip, type Project, clamp, clipEnd, keyed, sourceTime, speedAt } from '../core/model.ts';
-import { type Sounding, partsOf } from './parts.ts';
+import type { AudioReader } from './media.ts';
 import { pushed, treated, voiceOf, worked } from '../core/voices.ts';
 import { BLOCK, type Stage, cleanStage, enhanceStage, voiceStage } from './voices.ts';
 import { Cleaner, type Net, readNet } from './clean.ts';
@@ -76,9 +76,7 @@ const reaches = new Map<string, [number, number]>();
 export class Mixer {
   private works = new Map<string, Work>();
   private st = new Map<string, State>();
-  constructor(private reader: (assetId: string) => Sounding | null) {}
-  /** The sound that a clip plays from. */
-  private of(c: Clip): Sounding | null { const r = this.reader(c.assetId!); return r && partsOf(c, r); }
+  constructor(private reader: (assetId: string) => AudioReader | null) {}
   reset() { this.st.clear(); this.works.clear(); }
 
   /** Loads the sound needed for a block. */
@@ -87,7 +85,7 @@ export class Mixer {
     if (!net && audible(p).some((c) => c.clean)) await learn();
     for (const c of audible(p)) {
       if (clipEnd(c) <= t - 0.01 || c.start >= t + dur) continue;
-      const r = this.of(c);
+      const r = this.reader(c.assetId!);
       if (!r) continue;
       if (worked(c)) {
         const run = runOf(p, c), w = run.whole, [pre, post] = reach(run), z = this.works.get(run.id), f = Math.round(t * RATE) - Math.round(w.start * RATE), on = z && z.run.key === run.key && Math.abs(z.pos - Math.max(0, f)) < 2;
@@ -105,7 +103,7 @@ export class Mixer {
     for (const c of audible(p)) {
       const cs = Math.round(c.start * RATE), ce = Math.round(clipEnd(c) * RATE);
       if (ce <= frame || cs >= frame + n) continue;
-      const r = this.of(c);
+      const r = this.reader(c.assetId!);
       if (!r) continue;
       const a = Math.max(0, cs - frame), b = Math.min(n, ce - frame), m = b - a, at = frame + a - cs;
       const l = new Float32Array(m), rr = new Float32Array(m);
@@ -134,7 +132,7 @@ export class Mixer {
   /** How loud a clip is after its effects and before its volume, and the gain that brings it to `to` LUFS. */
   async loudness(p: Project, c: Clip, to: number, top: number, tell?: (k: number) => boolean) {
     const one: Clip = { ...c, id: `${c.id}~`, start: 0, volume: 1, kf: {}, fadeIn: 0, fadeOut: 0, muted: false, off: false }; delete one.even;
-    const q: Project = { ...p, tracks: [{ ...p.tracks[0], muted: false, clips: [one] }] }, m = new Loudness(), r = this.of(c); if (!r) return null;
+    const q: Project = { ...p, tracks: [{ ...p.tracks[0], muted: false, clips: [one] }] }, m = new Loudness(), r = this.reader(c.assetId!); if (!r) return null;
     const run = () => runOf(q, one); let w: Work | null = null; const N = Math.floor((c.dur * RATE) / BLOCK) * BLOCK, l = new Float32Array(9600), rr = new Float32Array(9600);
     for (let f = 0; f < N; f += 9600) { const n = Math.min(9600, N - f); await this.prepare(q, f / RATE, n / RATE); w ??= new Work(run(), 0, (a, k, x, y, s) => this.raw(one, r, a, k, x, y, 1, s), null); if (worked(one)) w.read(n, l, rr, 0); else this.voice(one, r, f, n, l, rr); for (let o = 0; o < n; o += BLOCK) m.push(l.subarray(o, o + BLOCK), rr.subarray(o, o + BLOCK)); if (tell && !tell(f / N)) return null; }
     this.st.delete(one.id); return { was: m.value(), gain: m.gainFor(to, top) };
@@ -154,7 +152,7 @@ export class Mixer {
     return s;
   }
 
-  private voice(c: Clip, r: Sounding, at: number, n: number, L: Float32Array, R: Float32Array) {
+  private voice(c: Clip, r: AudioReader, at: number, n: number, L: Float32Array, R: Float32Array) {
     const pitch = c.voice === 'deep' ? 0.74 : c.voice === 'high' ? 1.45 : 1;
     const s = this.state(c.id, at);
     s.next = at + n;
@@ -175,7 +173,7 @@ export class Mixer {
     }
   }
 
-  private raw(c: Clip, r: Sounding, at: number, n: number, L: Float32Array, R: Float32Array, pitch: number, s: State | null): void {
+  private raw(c: Clip, r: AudioReader, at: number, n: number, L: Float32Array, R: Float32Array, pitch: number, s: State | null): void {
     const plain = !c.curve && Math.abs(c.speed - 1) < 1e-3 && pitch === 1;
     const src = (f: number) => sourceTime(c, c.start + f / RATE);
     if (at < 0) { const k = Math.min(n, -at); L.fill(0, 0, k); R.fill(0, 0, k); if (k === n) return; const l = L.subarray(k), q = R.subarray(k); return this.raw(c, r, 0, n - k, l, q, pitch, s); }

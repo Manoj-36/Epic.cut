@@ -47,7 +47,7 @@ const FIRST: Record<string, string[]> = {
   audio: ['audio', 'fade', 'split', 'speed'], fx: ['effect', 'layer', 'filter', 'adjust', 'mask', 'dup'], over: ['addover', 'split', 'blend', 'layer', 'audio', 'anim'], many: ['more', 'split', 'group', 'ungroup', 'dup'],
 };
 /** What a sound can be given, on its own or in a video. */
-const sounds = (tab: (id: string) => () => void): Item[] => [['isolate', 'isolate', 'Isolate voice', tab('isolate')], ['voice', 'voice', 'Audio effects', tab('voice')], ['clean', 'clean', 'Reduce noise', tab('clean')], ['enhance', 'enhance', 'Enhance voice', tab('enhance')], ['loud', 'loud', 'Loudness', tab('loud')]];
+const sounds = (tab: (id: string) => () => void): Item[] => [['voice', 'voice', 'Audio effects', tab('voice')], ['clean', 'clean', 'Reduce noise', tab('clean')], ['enhance', 'enhance', 'Enhance voice', tab('enhance')], ['loud', 'loud', 'Loudness', tab('loud')]];
 /** The row of a text, in the order people know it. */
 const TEXT_ROW = ['addtext', 'text', 'anim', 'del', 'split', 'dup', 'lasting', 'art', 'fonts', 'bubbles', 'track', 'lines', 'layer', 'basic', 'many', 'texts', 'caplines', 'key', 'kf'];
 const textTools = (c: Clip, tab: (id: string) => () => void): Item[] => {
@@ -70,7 +70,7 @@ const textKinds = (): Item[] => [['new', 'addText', 'Add text', () => addText()]
 const KEYED = (c: Clip) => Object.values(c.kf).some((l) => (l?.length ?? 0) > 1);
 export const clipTools = (clip: Clip, many = 1, adding = false, picked = 0, looks = get().looks): Item[] => {
   const main = findClip(get().project, clip.id)?.track.kind === 'main';
-  const links = followers(get().project, clip.id), c = clip, pic = hasPicture(c), video = c.kind === 'video', moves = video && !c.still, snd = soundOf(c), tab = (id: string) => () => { if (c.kind !== 'audio' && !['audio', 'isolate', 'voice', 'clean', 'enhance', 'loud', 'fade', 'beats'].includes(id)) seekInto(primary() ?? c); /* what is changed has to be in the picture */ openTab(id); };
+  const links = followers(get().project, clip.id), c = clip, pic = hasPicture(c), video = c.kind === 'video', moves = video && !c.still, snd = soundOf(c), tab = (id: string) => () => { if (c.kind !== 'audio' && !['audio', 'voice', 'clean', 'enhance', 'loud', 'fade', 'beats'].includes(id)) seekInto(primary() ?? c); /* what is changed has to be in the picture */ openTab(id); };
   const with_ = (m: 'crop' | 'mask', id?: string) => () => { seekInto(primary() ?? c); set({ mode: m, sheet: id ? `i:${id}` : null, ...(id ? { inspect: id } : {}) }); };
   const all: (Item | false)[] = many > 1 || adding ? [
     ['more', adding ? 'check' : 'plus', adding ? `Done, ${many}` : 'Select more', () => set({ adding: !adding })],

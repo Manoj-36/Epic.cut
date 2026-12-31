@@ -8,7 +8,6 @@ import { type Device, LIMITS, guess } from './device.ts';
 import { type OpenSound, askPage, openSound, tune } from './media.ts';
 import { CEILING } from './loud.ts';
 import { Mixer, RATE, audible } from './mixer.ts';
-import { VoiceFile, voiceFiles } from './parts.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -87,7 +86,7 @@ const play = async (t: number, id: number) => {
 };
 
 /** What of a project can be heard. Edits that leave this alone need no new mix. */
-const heard = (p: Project) => JSON.stringify(audible(p).map((c: Clip) => [c.id, c.assetId, c.start, c.dur, c.in, c.span, c.speed, c.curve, c.reverse, c.keepPitch, c.volume, c.fadeIn, c.fadeOut, c.voice, c.kf.volume, c.voiceAmount, c.voiceMore, c.clean, c.enhance, c.even, c.parts && [c.parts, voiceFiles.has(c.parts.id)]]));
+const heard = (p: Project) => JSON.stringify(audible(p).map((c: Clip) => [c.id, c.assetId, c.start, c.dur, c.in, c.span, c.speed, c.curve, c.reverse, c.keepPitch, c.volume, c.fadeIn, c.fadeOut, c.voice, c.kf.volume, c.voiceAmount, c.voiceMore, c.clean, c.enhance, c.even]));
 let sounds = '';
 const changed = () => {
   const was = sounds; sounds = project ? heard(project) : '';
@@ -109,9 +108,7 @@ let head = 0;
 const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   add: async (_id, aid: string, blob: Blob) => { forget(aid); files.set(aid, { blob, job: null, sound: null }); if (!playing) rest(head); return true; },
   forget: async (_id, aid: string) => { forget(aid); return true; },
-  /** The voice that was found in a recording. */
-  voice: async (_id, id: string, b: Blob) => { voiceFiles.set(id, await VoiceFile.open(b)); changed(); return true; },
-  clear: async () => { stop(); project = null; sounds = ''; voiceFiles.clear(); for (const id of [...files.keys()]) forget(id); return true; },
+  clear: async () => { stop(); project = null; sounds = ''; for (const id of [...files.keys()]) forget(id); return true; },
   /** The waveform and the beats of a file. */
   peaks: async (id, aid: string, seconds: number) => {
     const f = files.get(aid);
@@ -132,11 +129,6 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   loudness: async (id, cid: string, to: number) => {
     const p = project, c = p?.tracks.flatMap((t) => t.clips).find((x) => x.id === cid), f = c && files.get(c.assetId!); if (!p || !c || !f) return null;
     await open(f); let last = 0; return new Mixer((a) => files.get(a)?.sound?.reader ?? null).loudness(p, c, to, CEILING, (k) => { const t = performance.now(); if (t - last > 200) { last = t; post({ type: 'progress', id, value: k }); } return !gone.has(f); });
-  },
-  /** A stretch of one file's sound at 48 kHz, both sides, for the finder of voices. */
-  sides: async (_id, aid: string, from: number, n: number) => {
-    const f = files.get(aid); if (f) await open(f); const rd = f?.sound?.reader; if (!rd) return null; const l = new Float32Array(n), r = new Float32Array(n);
-    await rd.ensure(from - 0.01, from + n / RATE + 0.01); rd.sample(from, 1 / RATE, n, l, r); return { l, r };
   },
   /** A stretch of one file's sound as one channel, for the speech worker. Comes with a little extra at both ends, so its resampler has something to lean on. */
   piece: async (_id, aid: string, from: number, to: number) => {

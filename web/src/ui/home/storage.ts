@@ -88,7 +88,6 @@ const keepNext = async () => {
 const nap = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** Files that are here but could not be read this time. */
 const shy = new Set<string>();
-export const stillHere = (id: string) => shy.has(id);
 /** What the last try to read a file said, for the list in About and licences. */
 const whys = new Map<string, string>();
 const fileOf = async (id: string, was?: { name: string; size: number }): Promise<Blob | null> => {
@@ -105,14 +104,6 @@ const fileOf = async (id: string, was?: { name: string; size: number }): Promise
     } catch (e) { shut = true; why = `list: ${(e as Error).name}`; }
   }
   whys.set(id, why); if (shut) shy.add(id); noteLost({ name: r?.name ?? was?.name ?? id, why, kept: r?.at }); return null;
-};
-
-/** What went wrong at first, for tests. */
-const tries: string[] = []; Object.assign(window.epic as object, { tries });
-/** Hands a kept file to the player. A phone that has just started may have no decoder free for a moment, and says then that it cannot play the file at all. */
-const back = async (a: Asset, b: Blob, mine: () => boolean): Promise<boolean> => {
-  let why = ''; for (let n = 0; n < 4; n++) { if (n) await nap(700 * n); if (!mine()) return false; try { await player.restore(a, b); return true; } catch (e) { why = String((e as Error)?.message ?? e).slice(0, 120); console.warn('open again', n, why); tries.push(why); } }
-  noteLost({ name: a.name, why: `opening: ${why}` }); return false;
 };
 
 const measure = async () => { try { const e = await navigator.storage.estimate(); put({ usage: e.usage ?? 0, quota: e.quota ?? 0 }); } catch { /* not told */ } };
@@ -202,7 +193,6 @@ const enter = async (p: Project, my = ++turn): Promise<boolean> => {
 };
 
 export const createProject = async (ratio: string, files: File[] = [], name = '', from?: Origin) => {
-  await Promise.race([started, nap(4000)]); // on a slow phone the list may still be on its way when the first video is picked
   await flush();
   const n = 1 + Math.max(0, ...shelf.cards.filter((c) => !c.deleted).map((c) => +(/^Project (\d+)$/.exec(c.name)?.[1] ?? 0))), p = newProject(name || `Project ${n}`, ratio);
   if (from) p.from = from;
@@ -257,7 +247,7 @@ export const openProject = async (id: string) => {
   const p = upgrade(raw);
   place({ opening: id }); // if opening it brings the tab down, the next visit starts at Home instead of trying again
   if (!(await enter(p, my))) return;
-  const cut = new Set(p.tracks.flatMap((t) => t.clips.flatMap((c) => [c.matte, c.scene, c.space?.scene, c.steady?.id, c.parts?.id]))); p.files = p.files.filter((x) => (x.kind !== 'matte' && x.kind !== 'scene' && x.kind !== 'steady' && x.kind !== 'voice') || cut.has(x.id)); // older tries
+  const cut = new Set(p.tracks.flatMap((t) => t.clips.flatMap((c) => [c.matte, c.scene, c.space?.scene, c.steady?.id]))); p.files = p.files.filter((x) => (x.kind !== 'matte' && x.kind !== 'scene' && x.kind !== 'steady') || cut.has(x.id)); // older tries
   for (const x of p.files) { const b = await fileOf(x.id, x); if (b) await player.giveExtra(x, b).catch(() => {}); }
   const used = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.assetId)));
   // What is on the timeline first, so there is a picture as soon as possible.
@@ -267,7 +257,7 @@ export const openProject = async (id: string) => {
     if (!mine()) return;
     const b = await fileOf(a.id, a); if (!mine()) return;
     if (!b) { missing.push(a); continue; }
-    if (await back(a, b, mine)) continue; if (!mine()) return; missing.push(a); player.blobs.delete(a.id); shy.add(a.id); // it is here, only not to be opened just now
+    try { await player.restore(a, b); } catch { if (!mine()) return; missing.push(a); player.blobs.delete(a.id); }
   }
   if (!mine()) return;
   put({ missing, opening: null });
@@ -288,8 +278,8 @@ export const pickFiles = (accept: string, many = true, camera = false) => new Pr
 export const MEDIA = 'video/*,image/*,audio/*,.mov,.mp4,.m4v,.webm,.mkv,.mp3,.m4a,.wav,.aac,.flac,.ogg,.heic';
 
 /** Reads files of the open project again that were refused before. */
-export const retry = async () => {
-  const left: Asset[] = []; for (const a of shelf.missing) { const b = await fileOf(a.id, a); if (!b) { left.push(a); continue; } if (await back(a, b, () => true)) { shy.delete(a.id); listen(a); } else { left.push(a); player.blobs.delete(a.id); shy.add(a.id); } }
+const retry = async () => {
+  const left: Asset[] = []; for (const a of shelf.missing) { const b = await fileOf(a.id, a); if (!b) { left.push(a); continue; } try { await player.restore(a, b); listen(a); } catch { left.push(a); player.blobs.delete(a.id); } }
   put({ missing: left }); toast(left.length ? 'Still not readable. Close this page and open it again.' : 'All files are back.', { bad: !!left.length }); if (!left.length) mend();
 };
 /** What a file is, without taking it into the project. */
@@ -449,7 +439,7 @@ export const openBackup = async (f: File) => {
     for (const x of p.files) { const id = uid('x'); swap.set(x.id, id); x.id = id; }
     const own = (id?: string) => (id ? swap.get(id) ?? id : id);
     p.bg.assetId = own(p.bg.assetId); if (p.cover?.assetId) p.cover.assetId = own(p.cover.assetId);
-    for (const t of p.tracks) for (const c of t.clips) { if (c.bg?.assetId) c.bg.assetId = own(c.bg.assetId); if (c.assetId) c.assetId = own(c.assetId); if (c.grade?.lut) c.grade.lut.id = own(c.grade.lut.id)!; if (c.matte) c.matte = own(c.matte); if (c.scene) c.scene = own(c.scene); if (c.steady) c.steady.id = own(c.steady.id)!; if (c.parts) c.parts.id = own(c.parts.id)!; if (c.space) c.space.scene = own(c.space.scene)!; if (c.follow) c.follow.asset = own(c.follow.asset)!; if (c.text) c.text.font = ownFont(own(fontId(c.text.font)), c.text.font); }
+    for (const t of p.tracks) for (const c of t.clips) { if (c.bg?.assetId) c.bg.assetId = own(c.bg.assetId); if (c.assetId) c.assetId = own(c.assetId); if (c.grade?.lut) c.grade.lut.id = own(c.grade.lut.id)!; if (c.matte) c.matte = own(c.matte); if (c.scene) c.scene = own(c.scene); if (c.steady) c.steady.id = own(c.steady.id)!; if (c.space) c.space.scene = own(c.space.scene)!; if (c.follow) c.follow.asset = own(c.follow.asset)!; if (c.text) c.text.font = ownFont(own(fontId(c.text.font)), c.text.font); }
     await flush();
     await enter(p);
     let at = 12 + n; const missing = new Set(p.assets);
@@ -510,10 +500,6 @@ const protect = async () => {
   for (const r of await readAll<FileRecord>('files')) { if (((r.twin || !worth.database) && (r.cached || !worth.cache)) || r.where === 'folder' || !live.has(r.id)) continue; while (player.playing || copying || document.hidden) await nap(1500); const got = await readBack(r); if (!got.file || copying || (await read<FileRecord>('files', r.id))?.at !== r.at) continue; copying = true; try { if (await further(r, got.file)) await write('files', r.id, r); } catch { return; } finally { copying = false; } }
 };
 const hook = () => {
-  // What came in before anyone listened. Without this such a video was edited, saved with its project, and never kept itself.
-  const p = get().project, early = [...p.assets, ...p.files].filter((a) => player.blobs.has(a.id));
-  for (const a of early) queue.push({ a, b: player.blobs.get(a.id)! });
-  if (early.length) { changed(p); void keepNext(); }
   onProject.add(changed);
   onAsset.add((a, b) => { queue.push({ a, b }); void keepNext(); });
   onExtra.add((a, b) => { queue.push({ a, b }); void keepNext(); });
