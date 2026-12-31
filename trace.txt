@@ -1,0 +1,4 @@
+12.8 go 2475 ms slow "http://127.0.0.1:5290/"
+18.0 eval 4090 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+23.0 eval 6161 ms slow "(async () => { await epic.createProject('9:16', [await T.file('noisy.mp4')]); })(...[])"
+88.2 eval 2482 ms FAILED the page on the phone went away "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
