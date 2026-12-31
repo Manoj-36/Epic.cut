@@ -1,30 +1,29 @@
 {
- "round": 1,
+ "round": 2,
  "parts": [
   {
-   "name": "voice-chrome",
+   "name": "voice2-chrome",
    "browser": "chrome",
    "serve": "built",
-   "filter": "^62-isolate|^61-soundtools|^00-smoke",
+   "filter": "^62-isolate",
    "angle": "",
    "args": ""
   },
   {
-   "name": "voice-edge",
+   "name": "voice2-chrome-sound",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^61-soundtools|^44-sound|^06",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "voice2-edge",
    "browser": "edge",
    "serve": "built",
-   "filter": "^62-isolate|^61-soundtools|^00-smoke",
+   "filter": "^62-isolate",
    "angle": "",
    "args": ""
-  },
-  {
-   "name": "voice-safari",
-   "browser": "safari",
-   "serve": "built",
-   "filter": "^62-isolate|^61-soundtools|^00-smoke",
-   "angle": "",
-   "args": "",
-   "on": "macos-15"
   }
  ]
 }
