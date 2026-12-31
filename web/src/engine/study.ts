@@ -7,7 +7,9 @@ import { FrameSource } from './media.ts';
 import { Peaks } from './analyze.ts';
 import { type Big, type Moment, bigOf, greys, moment, smallSize } from './frames.ts';
 import { describe } from './describe.ts';
-import { D, type Bars, type Cut, type Detail, type Feat, S, barsOf, feat, wordsOf } from './shots.ts';
+import { steady } from './steady.ts';
+import { D, type Bars, type Cut, type Detail, type Feat, S, feat, wordsOf } from './shots.ts';
+import { type Fine, innerOf, settled, surroundOf } from './surround.ts';
 import { AudioSampleSink, type EncodedPacket } from 'mediabunny';
 import { type Study, beatShare } from '../core/template.ts';
 import type { FoundText } from '../ai/text/types.ts';
@@ -27,10 +29,10 @@ type Ctx = OffscreenCanvasRenderingContext2D;
 
 /** Draws a frame upright into a box, leaving out the bars. */
 const put = (x: Ctx, img: Img, rotation: number, X: number, Y: number, W: number, H: number, bars: Bars) => {
-  const w = W / (1 - 2 * bars.left), h = H / (1 - 2 * bars.top);
+  const r = innerOf(bars), w = W / (r.x1 - r.x0), h = H / (r.y1 - r.y0);
   x.save();
   x.beginPath(); x.rect(X, Y, W, H); x.clip();
-  x.translate(X + W / 2, Y + H / 2); x.rotate((rotation * Math.PI) / 180);
+  x.translate(X + W / 2 + (0.5 - (r.x0 + r.x1) / 2) * w, Y + H / 2 + (0.5 - (r.y0 + r.y1) / 2) * h); x.rotate((rotation * Math.PI) / 180);
   if (rotation % 180) x.drawImage(img, -h / 2, -w / 2, h, w); else x.drawImage(img, -w / 2, -h / 2, w, h);
   x.restore();
 };
@@ -81,15 +83,15 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   if (dur < 1) throw new Error('This video is too short to study.');
   const stop = () => { if (cancelled()) throw new Error('cancelled'); };
 
-  // A first look at a few moments finds black bars or a blurred frame round the picture.
-  const looks: Uint8Array[] = [], src = new FrameSource(m, 1), first = new Sheet(D, D, 4, 2, (d) => looks.push(greys(d, D, D)));
-  try { for (let i = 0; i < 8; i++) { stop(); const t = (dur * (i + 0.5)) / 8; await src.exact(t); const b = src.best(t); if (b) first.add(b.img, rotation, t, NONE); } } finally { src.close(); }
-  first.read();
-  const bars = barsOf(looks);
+  // A first look at a few moments finds bars, a card or a blurred frame round the picture.
+  const looks: Uint8ClampedArray[] = [], fine: Fine[] = [], src = new FrameSource(m, 1), k = 640 / Math.max(width, height), fw = Math.round(width * k), fh = Math.round(height * k), first = new Sheet(D, D, 4, 2, (d) => looks.push(d.slice())), near = new Sheet(fw, fh, 1, 1, (d) => fine.push({ d: d.slice(), w: fw, h: fh }));
+  try { for (let i = 0; i < 8; i++) { stop(); const t = (dur * (i + 0.5)) / 8; await src.exact(t); const b = src.best(t); if (b) { first.add(b.img, rotation, t, NONE); near.add(b.img, rotation, t, NONE); } } } finally { src.close(); }
+  first.read(); near.read();
+  const bars = settled(surroundOf(looks), fine), inner = innerOf(bars); fine.length = 0;
   progress(0.04);
 
   const more = moreOf(m), text = await import('../ai/text/index.ts').then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base, more, own: lessons.filter((l) => l.on && l.kind === 'word').map((l) => l.to) }), () => null); open.push(more); if (text) open.push(text);
-  const wide = width * (1 - 2 * bars.left), high = height * (1 - 2 * bars.top), z = smallSize(wide / high), bh = Math.max(64, Math.round((BIG * high) / wide / 2) * 2), th = Math.max(64, Math.round((BIG * height) / width / 2) * 2);
+  const wide = width * (inner.x1 - inner.x0), high = height * (inner.y1 - inner.y0), z = smallSize(wide / high), bh = Math.max(64, Math.round((BIG * high) / wide / 2) * 2), th = Math.max(64, Math.round((BIG * height) / width / 2) * 2);
   const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
   const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
   const page = text ? new OffscreenCanvas(BIG, th) : null, px = page?.getContext('2d', { alpha: false, willReadFrequently: true });
@@ -128,11 +130,14 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   let texts: FoundText[] | undefined;
   if (text) texts = await text.finish((v: number) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; });
   stop();
-  if (texts?.length) onlyWords(o.shots, texts, f, z);
+  // The small copies show only what lies inside the bars; the words are placed on the whole screen.
+  const inn = innerOf(bars), kx = inn.x1 - inn.x0, ky = inn.y1 - inn.y0, within = (ts: FoundText[]) => (bars.kind === 'none' ? ts : ts.map((q) => ({ ...q, x: (q.x - inn.x0) / kx, y: (q.y - inn.y0) / ky, w: q.w / kx, h: q.h / ky }))), back = (ts: FoundText[]) => (bars.kind === 'none' ? ts : ts.map((q) => ({ ...q, x: inn.x0 + q.x * kx, y: inn.y0 + q.y * ky, w: q.w * kx, h: q.h * ky })));
+  if (texts?.length) onlyWords(o.shots, within(texts), f, z);
   const joins: Cut[] = []; let at = 0; for (const [i, q] of o.shots.entries()) { if (i) joins.push({ at, id: q.trans, dur: q.transDur, a: 0, b: 0 }); at += q.dur; }
-  if (texts?.length) texts = settle(texts, f, z, joins.map((j) => j.at), dur);
+  if (texts?.length) texts = back(settle(within(texts), f, z, joins.map((j) => j.at), dur));
   // Each word by itself in the sharpest pictures: its own weight, font, colour and size, and the picture at which it comes and goes.
   if (texts?.length) { const had = texts, { relook } = await import('../ai/text/relook.ts'); texts = await relook(had, { width, height, more, fps: m.info.fps, duration: dur, brief: (navigator.hardwareConcurrency || 4) <= 2, cancelled }).catch((e: Error) => { if (e.message === 'cancelled') throw e; return had; }); }
+  if (texts?.length && o.runs) texts = back(steady(within(texts), o.runs, f, z));
   if (texts?.length && o.layers) o.layers = wordLayers(o.layers, texts);
   if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A colored card' : `${n} colored cards`} came back in one plain color, without the texture.`] : []), ...text.notes]; }
   const came = ink.find(joins.map((j) => j.at), texts ?? [], dur); if (ink.tips.size) texts = texts?.filter((q) => !ink.tips.has(q));

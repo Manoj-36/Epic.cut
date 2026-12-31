@@ -27,11 +27,12 @@ export interface Shelf {
   copying: { id: string; name: string; size: number; at: number } | null;
   /** Assets of the open project whose file is not on this device. */
   missing: Asset[];
+  trying: boolean; // some of them are here and only could not be opened: it is tried again by itself
   opening: string | null;
   /** Files that could not be stored: they work until the page is closed. */
   loose: string[];
 }
-let shelf: Shelf = { ready: false, mode: 'memory', cards: [], usage: 0, quota: 0, saved: 'yes', copying: null, missing: [], opening: null, loose: [] };
+let shelf: Shelf = { ready: false, mode: 'memory', cards: [], usage: 0, quota: 0, saved: 'yes', copying: null, missing: [], trying: false, opening: null, loose: [] };
 const subs = new Set<() => void>();
 const put = (p: Partial<Shelf>) => { shelf = { ...shelf, ...p }; for (const f of subs) f(); };
 export const useShelf = <T,>(f: (s: Shelf) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(shelf));
@@ -85,6 +86,10 @@ const keepNext = async () => {
   void measure();
 };
 
+/** Begins to keep a file before it is in a project. */
+export const keepEarly = (a: { id: string; name: string }, b: Blob) => { queue.push({ a, b }); void keepNext(); };
+/** How much of these files is kept already, 0 to 1. What cannot be kept here counts too: nothing more will come of it. */
+export const keptShare = (ids: string[]) => { if (shelf.mode !== 'device' || !ids.length) return 1; let n = 0; for (const id of ids) n += hand === id ? (shelf.copying?.id === id ? shelf.copying.at : 0) : queue.some((q) => q.a.id === id) ? 0 : 1; return n / ids.length; };
 const nap = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** Files that are here but could not be read this time. */
 const shy = new Set<string>();
@@ -130,6 +135,19 @@ const writeCard = async (c: Card) => {
   try { await write('cards', c.id, { ...c, cover } satisfies Kept); } catch (e) { if (!cover) throw e; await write('cards', c.id, { ...c, cover: null } satisfies Kept); }
 };
 const readCards = async (): Promise<Card[]> => (await readAll<Kept>('cards')).map((c) => ({ ...c, cover: c.cover && !(c.cover instanceof Blob) ? new Blob([c.cover.bytes], { type: c.cover.type }) : c.cover ?? null }));
+/** The page is going away and may not live to see its last write end. That project is noted in the one place that is written at once. */
+const LAST = 'epic.last-edit'; let landing: Project | null = null;
+const noteLast = () => {
+  const p = dirty ?? landing; if (!p || shelf.mode !== 'device') return;
+  try { const text = JSON.stringify({ p, open: get().view === 'editor' }, (_, v: unknown) => { if (v instanceof ArrayBuffer || ArrayBuffer.isView(v) || v instanceof Blob) throw new Error('not as text'); return v; }); if (text.length < 1.5e6) local.set(LAST, text); } catch { /* the ordinary write is all there is */ }
+};
+/** The next visit: what was noted is written properly, unless something as new is there already. */
+const bringLast = async () => {
+  const text = local.get(LAST); if (!text) return; local.set(LAST, null);
+  const { p, open } = JSON.parse(text) as { p: Project; open: boolean }, had = await read<Project>('projects', p.id), card = (await readCards()).find((c) => c.id === p.id);
+  if (!p.id || (had && had.modified >= p.modified) || card?.deleted) return;
+  await write('projects', p.id, p); await writeCard(cardOf(p, card?.cover ?? null)); if (open) now = { ...now, open: p.id };
+};
 let saidUnsaved = false; // once until saving works again; the sign at the top stays
 /** Writes the latest state now. Edits in between are gathered for a moment so dragging a slider is one save. */
 export const flush = () => {
@@ -139,8 +157,9 @@ export const flush = () => {
   const card = cardOf(p, shelf.cards.find((c) => c.id === p.id)?.cover ?? null);
   put({ cards: [card, ...shelf.cards.filter((c) => c.id !== p.id)] });
   if (shelf.mode !== 'device') { memory.set(p.id, p); put({ saved: 'yes' }); return writing; }
+  landing = p;
   writing = writing.then(async () => {
-    try { await write('projects', p.id, p); await writeCard(card); saidUnsaved = false; if (!dirty) put({ saved: 'yes' }); mirror(); }
+    try { await write('projects', p.id, p); await writeCard(card); if (landing === p) { landing = null; local.set(LAST, null); } saidUnsaved = false; if (!dirty) put({ saved: 'yes' }); mirror(); }
     catch (e) { put({ saved: 'no' }); if (!saidUnsaved) { saidUnsaved = true; toast(isFull(e) ? 'This device is out of space, so the last changes are not saved.' : `The last changes could not be saved. ${TAB}`, { bad: true }); } dirty ??= p; timer = window.setTimeout(flush, 5000); }
   });
   return writing;
@@ -193,7 +212,7 @@ const enter = async (p: Project, my = ++turn): Promise<boolean> => {
   if (my !== turn) return false;
   place({ open: p.id });
   void claim(p.id);
-  put({ missing: [], opening: p.id, saved: 'yes' });
+  put({ missing: [], trying: false, opening: p.id, saved: 'yes' });
   await player.clear();
   if (my !== turn) return false;
   set({ sound: {} }); sounds = get().sound;
@@ -245,7 +264,7 @@ export const fileFor = (a: Asset) => fileOf(a.id, a);
 /** A new project with files that were already looked at. `fresh` ones are copied to this device, the others are here. */
 export const createWith = async (ratio: string, use: { a: Asset; blob: Blob; fresh: boolean }[]) => {
   const p = await createProject(ratio); for (const x of use) await takeIn(x.a, x.blob, x.fresh); const as = use.map((x) => x.a), v = as.find((a) => a.kind !== 'audio');
-  if (ratio === 'auto' && v) shapeLike(v); addAssets(as, undefined, 0); if (isPhone()) select(null); return p;
+  if (ratio === 'auto' && v) shapeLike(v); addAssets(as, undefined, 0); if (isPhone()) select(null); void flush(); /* not in a moment: the page may be closed at once */ return p;
 };
 
 export const openProject = async (id: string) => {
@@ -272,7 +291,7 @@ export const openProject = async (id: string) => {
   if (!mine()) return;
   put({ missing, opening: null });
   place({ opening: null });
-  if (missing.some((a) => shy.has(a.id))) toast('Some files could not be read just now. They are still here.', { bad: true, action: { label: 'Try again', run: () => void retry() } });
+  if (missing.some((a) => shy.has(a.id))) keepTrying(id);
   else if (!missing.length) mend();
   for (const a of p.assets) { if (get().project.id !== id) return; if (missing.includes(a) || (!a.hasAudio && a.kind !== 'audio')) continue; const s = await read<Sound>('sounds', a.id).catch(() => undefined); if (s) { sounds = { ...get().sound, [a.id]: s }; set({ sound: sounds }); } else listen(a); }
 };
@@ -287,16 +306,25 @@ export const pickFiles = (accept: string, many = true, camera = false) => new Pr
 });
 export const MEDIA = 'video/*,image/*,audio/*,.mov,.mp4,.m4v,.webm,.mkv,.mp3,.m4a,.wav,.aac,.flac,.ogg,.heic';
 
+/** Whether a missing file was never copied, because the page was closed before that. */
+export const neverKept = (id: string) => whys.get(id) === 'never kept';
+/** A phone that hands a file out only later is no reason to call it missing: it is asked again by itself, for a minute and whenever the page comes back. */
+let asks = 0;
+const keepTrying = (project: string) => {
+  const mine = ++asks; put({ trying: true });
+  void (async () => { for (const ms of [1000, 2500, 5000, 10000, 20000, 25000]) { await nap(ms); while (document.hidden) await nap(500); if (mine !== asks || get().project.id !== project || !shelf.missing.some((a) => shy.has(a.id))) break; await retry(true); } if (mine === asks) put({ trying: false }); })();
+};
+globalThis.document?.addEventListener('visibilitychange', () => { if (!document.hidden && !shelf.opening && !shelf.trying && shelf.missing.some((a) => shy.has(a.id))) keepTrying(get().project.id); });
 /** Reads files of the open project again that were refused before. */
-export const retry = async () => {
+export const retry = async (quiet = false) => {
   const left: Asset[] = []; for (const a of shelf.missing) { const b = await fileOf(a.id, a); if (!b) { left.push(a); continue; } if (await back(a, b, () => true)) { shy.delete(a.id); listen(a); } else { left.push(a); player.blobs.delete(a.id); shy.add(a.id); } }
-  put({ missing: left }); toast(left.length ? 'Still not readable. Close this page and open it again.' : 'All files are back.', { bad: !!left.length }); if (!left.length) mend();
+  put({ missing: left }); if (!quiet) toast(left.length ? 'Still not readable. Close this page and open it again.' : 'All files are back.', { bad: !!left.length }); if (!left.length) mend();
 };
 /** What a file is, without taking it into the project. */
 const lookAt = async (f: File): Promise<Asset | string> => { const id = uid('q'); try { return await player.importFile(id, f, f.name); } catch (e) { return (e as Error).message; } finally { await player.forget(id).catch(() => {}); } };
 const told = (a: Asset) => (a.kind === 'image' ? 'a photo' : `a ${a.kind === 'audio' ? 'sound' : 'video'} of ${long(a.duration)}`), list = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0] ?? '');
 /** Puts a file in the place of a missing one, with everything that was done to it. */
-const standIn = async (a: Asset, f: File, b: Asset | null) => {
+export const standIn = async (a: Asset, f: File, b: Asset | null) => {
   const now: Asset = b ? { ...b, id: a.id, name: a.name } : a; await player.restore(now, f);
   if (b) { const swap = (p: Project): Project => ({ ...p, assets: p.assets.map((x) => (x.id === a.id ? now : x)) }); set({ project: swap(get().project), past: get().past.map(swap), future: get().future.map(swap) }); changed(get().project); }
   queue.push({ a: now, b: f }); void keepNext(); listen(now); put({ missing: shelf.missing.filter((x) => x.id !== a.id) }); if (!shelf.missing.length) mend();
@@ -495,6 +523,7 @@ const start = async () => {
   void noteVisit().catch(() => {});
   void navigator.storage?.persist?.().catch(() => false);
   hook();
+  await bringLast().catch(() => {});
   const cards = await readCards().catch(() => [] as Card[]);
   put({ cards: cards.sort((a, b) => b.modified - a.modified) });
   const last = now.open, tried = now.opening;
@@ -525,7 +554,7 @@ const hook = () => {
   });
   // Phones may close a hidden tab without warning, so everything is written the moment it is left.
   // Leaving in the middle of opening is not a crash: the next visit goes on with the same project.
-  const left = () => { place({ opening: null }); void flush().then(mirrorNow); };
+  const left = () => { noteLast(); place({ opening: null }); void flush().then(mirrorNow); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) left(); else if (shelf.opening && now.open === shelf.opening) place({ opening: shelf.opening }); });
   addEventListener('pagehide', left);
   setInterval(() => { if (get().view === 'editor' && !player.playing && shelf.cards.find((c) => c.id === get().project.id)?.cover === null) void saveCover(); }, 8000);

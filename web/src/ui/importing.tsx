@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { endWork, showWork } from './work.tsx';
 import { isApple } from './home/apple.ts';
 import { useShelf } from './home/storage.ts';
+import { isOpening } from './media/opening.ts';
 import { get, set, useStore } from './store.ts';
 
 const FOOTAGE = /video|image|audio/;
@@ -46,6 +47,6 @@ export const ImportCard = () => {
   useEffect(() => () => endWork('import'), []);
   // The clip is there already; its copy for the next visit takes a little longer. Whoever closes the page meanwhile should know.
   const copy = useShelf((q) => q.copying), id = copy?.id, [slow, setSlow] = useState(false); useEffect(() => { setSlow(false); if (!id) return; const h = setTimeout(() => setSlow(true), 1500); return () => clearTimeout(h); }, [id]);
-  useEffect(() => { if (copy && slow) showWork({ id: 'copy', say: 'Keeping your clips here', note: 'Stay until this is done, and they are there next time too.', at: copy.at, hide: true }, true); else endWork('copy'); }, [copy, slow]);
+  useEffect(() => { if (copy && slow && !isOpening()) showWork({ id: 'copy', say: 'Keeping your clips here', note: 'Stay until this is done, and they are there next time too.', at: copy.at, hide: true }, true); else endWork('copy'); }, [copy, slow]);
   return null;
 };
