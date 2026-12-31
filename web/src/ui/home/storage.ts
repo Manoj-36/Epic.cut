@@ -88,6 +88,7 @@ const keepNext = async () => {
 const nap = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** Files that are here but could not be read this time. */
 const shy = new Set<string>();
+export const stillHere = (id: string) => shy.has(id);
 /** What the last try to read a file said, for the list in About and licences. */
 const whys = new Map<string, string>();
 const fileOf = async (id: string, was?: { name: string; size: number }): Promise<Blob | null> => {
@@ -286,8 +287,8 @@ export const pickFiles = (accept: string, many = true, camera = false) => new Pr
 export const MEDIA = 'video/*,image/*,audio/*,.mov,.mp4,.m4v,.webm,.mkv,.mp3,.m4a,.wav,.aac,.flac,.ogg,.heic';
 
 /** Reads files of the open project again that were refused before. */
-const retry = async () => {
-  const left: Asset[] = []; for (const a of shelf.missing) { const b = await fileOf(a.id, a); if (!b) { left.push(a); continue; } try { await player.restore(a, b); listen(a); } catch { left.push(a); player.blobs.delete(a.id); } }
+export const retry = async () => {
+  const left: Asset[] = []; for (const a of shelf.missing) { const b = await fileOf(a.id, a); if (!b) { left.push(a); continue; } if (await back(a, b, () => true)) { shy.delete(a.id); listen(a); } else { left.push(a); player.blobs.delete(a.id); shy.add(a.id); } }
   put({ missing: left }); toast(left.length ? 'Still not readable. Close this page and open it again.' : 'All files are back.', { bad: !!left.length }); if (!left.length) mend();
 };
 /** What a file is, without taking it into the project. */

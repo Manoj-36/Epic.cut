@@ -9,7 +9,7 @@ import { useStageUi } from './ui.ts';
 import { StageView } from './view.ts';
 import { FramingStage } from './Framing.tsx';
 import { Marks } from '../track/Marks.tsx';
-import { findMissing, useShelf } from '../home/storage.ts';
+import { findMissing, retry, stillHere, useShelf } from '../home/storage.ts';
 import { useKept } from '../media/pick.ts';
 import { Btn } from '../kit.tsx';
 import './stage.css';
@@ -28,7 +28,7 @@ const Inline = ({ id, close }: { id: string; close: () => void }) => {
 const Gone = () => {
   const l = useShelf((s) => s.missing), opening = useShelf((s) => s.opening), pics = useKept(l.slice(0, 4).map((a) => a.id)), n = l.length; if (!n || opening) return null; const [some, these] = n > 1 ? [`${n} clips are`, 'them'] : ['This clip is', 'it'];
   return <div className="st-gone" role="alert"><div className="st-lost" aria-hidden="true">{l.slice(0, 4).map((a, i) => <span key={a.id}>{pics[i] ? <img src={pics[i]!} alt="" /> : <Icon n={a.kind === 'audio' ? 'audio' : 'media'} s={20} />}{a.kind !== 'image' && <b>{fmtTime(a.duration)}</b>}</span>)}{n > 4 && <span>+{n - 4}</span>}</div>
-    <b>{some} not kept in Epic Cut any more</b><p>{isPhone() ? 'Look in your Photos' : 'Look where you took it from'} and choose {these} again. {n > 1 ? 'One is enough to go on with that one. ' : ''}Your edits are all here.</p><Btn kind="primary" icon="media" onClick={() => void findMissing()}>Choose again</Btn></div>;
+    {l.every((a) => stillHere(a.id)) ? <><b>{n > 1 ? `${n} clips` : 'This clip'} could not be opened just now</b><p>{n > 1 ? 'They are' : 'It is'} still here, and so are your edits.</p><Btn kind="primary" icon="media" onClick={() => void retry()}>Try again</Btn></> : <><b>{some} not kept in Epic Cut any more</b><p>{isPhone() ? 'Look in your Photos' : 'Look where you took it from'} and choose {these} again. {n > 1 ? 'One is enough to go on with that one. ' : ''}Your edits are all here.</p><Btn kind="primary" icon="media" onClick={() => void findMissing()}>Choose again</Btn></>}</div>;
 };
 
 /** A slow phone may need a while for the first picture. A black screen without a word looks broken. */
