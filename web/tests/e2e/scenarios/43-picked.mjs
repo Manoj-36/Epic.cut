@@ -39,9 +39,9 @@ const mod = (t, id, name) => t.ev(async (id, name) => { const S = await import('
 const half = (l, n) => l.filter((_, i) => i % 2 === n);
 export default {
   /** Points 1, 2, 5 and the same after a jump, and nearly nothing at almost no strength. */
-  ...Object.fromEntries([0, 1].map((n) => [`picked${n + 1}`, async (t) => {
+  ...Object.fromEntries([0, 1, 2, 3].map((n) => [`picked${n + 1}`, async (t) => {
     const F = await figure(t), at = [0.9, 1.6, 2.3], plain = await shots(t, F.make(''), at), sit = {}, bad = [], apart = {}, same = [], jumps = {}, off = [], faint = {}, much = [];
-    for (const id of half(STAND, n)) {
+    for (const id of STAND.filter((_, i) => i % 4 === n)) {
       const w = id === 'censor' ? { effectWay: 2 } : id === 'bodybox' ? { effectLabel: ' ', effectSize: 2 } : {}, p = F.make(id, w), on = await shots(t, p, at), old = near.get(id), was = await shots(t, F.make(old, needOf(old) ? {} : needOf(id) === 'face' ? { worn: MADE } : {}), at);
       apart[id] = Math.max(...on.map((d, i) => diff(d, was[i]))); if (apart[id] < 8 && needOf(id) !== 'face') same.push(`${id} ${apart[id].toFixed(1)}`);
       if (needOf(id) === 'cut') { const j = on.map((d, i) => sits(id, d, plain[i], at[i])).slice(id === 'highlight' || id === 'autozoom' ? (id === 'autozoom' ? 1 : 0) : 0, id === 'highlight' ? 2 : 3); sit[id] = Math.min(...j); if (sit[id] < 95) bad.push(`${id} ${j.map((x) => x.toFixed(0)).join('/')}`); }
