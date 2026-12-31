@@ -12,6 +12,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
     { name: 'TinyASR', by: 'Telegram', use: 'Captions in Kannada, Tamil, Telugu, Malayalam, Hindi and English', licence: APACHE },
     { name: 'YODAS v3', by: 'ESPnet', use: 'Recorded talk that taught TinyASR', licence: 'CC BY 3.0' },
     { name: 'Silero VAD', by: 'Silero Team', use: 'Finding speech for captions', licence: 'MIT' },
+    { name: 'CMU Pronouncing Dictionary', by: 'Carnegie Mellon University', use: 'English words in Kannada letters', licence: 'BSD 2-clause' },
     { name: 'SPRING-INX', by: 'SPRING Lab, IIT Madras', use: 'Recorded talk for English words in Kannada captions', licence: 'CC BY 4.0' },
     { name: 'FLEURS', by: 'Google', use: 'Recorded reading that taught the Kannada captions', licence: 'CC BY 4.0' },
     { name: 'MILE Kannada speech corpus', by: 'MILE Lab, IISc Bangalore, with the Department of Kannada and Culture', use: 'Recorded reading that taught the Kannada captions', licence: 'CC BY 2.0' },
