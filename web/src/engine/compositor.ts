@@ -542,8 +542,10 @@ export class Compositor {
   }
   /** The way the middle of somebody took over the last moments, 16 points, the newest first. */
   private wake(c: Clip, m: Matte | undefined, t: number): Rider {
-    const dt = PICKED_TRAIL * (c.effectSize ?? 1), l = t - c.start, tr = new Float32Array(96), b = [2, 2, -1, -1]; let last: number[] | null = null;
-    for (let j = 0; j < 16; j++) { const z = l - j * dt, q = z < -1e-6 ? null : this.reach(c, m, fileAt(c, c.start + z)); if (q) { last = [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; b[0] = Math.min(b[0], last[0]); b[1] = Math.min(b[1], last[1]); b[2] = Math.max(b[2], last[0]); b[3] = Math.max(b[3], last[1]); } if (last) tr.set([last[0], last[1], q ? 1 : 0], j * 3); }
+    const dt = PICKED_TRAIL * (c.effectSize ?? 1), l = t - c.start, tr = new Float32Array(96), b = [2, 2, -1, -1], way: ([number, number] | null)[] = [];
+    for (let j = 0; j < 20; j++) { const z = l - j * dt, q = z < -1e-6 ? null : this.reach(c, m, fileAt(c, c.start + z)); way.push(q && [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]); }
+    // Steps make somebody bob; the way itself is what is left when a few points are taken together. The newest stays where they are.
+    let last: number[] | null = null; for (let j = 0; j < 16; j++) { const q = way[j]; if (q) { const n = [0, 0]; let w = 0; for (let i = Math.max(0, j - 4); i <= Math.min(19, j + 4); i++) { const v = way[i], g = Math.exp(-((i - j) ** 2) / 7) * (Math.abs(i - j) <= j + 1 ? 1 : 0); if (v) { n[0] += v[0] * g; n[1] += v[1] * g; w += g; } } last = n.map((v) => v / w); b[0] = Math.min(b[0], last[0]); b[1] = Math.min(b[1], last[1]); b[2] = Math.max(b[2], last[0]); b[3] = Math.max(b[3], last[1]); } if (last) tr.set([last[0], last[1], q ? 1 : 0], j * 3); }
     return { trail: tr, box: [...b, 2, 2, -1, -1] };
   }
   /** The outline at four earlier moments, small, one in each channel. Straight from the outline file, so any moment looks the same however one got there. */
@@ -996,9 +998,10 @@ export class Compositor {
           if (this.part(man, { m: FULL, at: [0, 0, man.w, man.h] }, bb)) this.layer(raw, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, man.w, man.h, man.w, man.h, time, { rotation: pic.rotation, cut: line });
           this.gl.disable(this.gl.SCISSOR_TEST); on = { man, who, bb, side: first[0] < 0.5 ? 1 : -1, fig: 1 };
           if (c.effect === 'colourechoes') on.past = this.before(c, mine, man, t, f.w, f.h);
-          if (c.effect === 'motiontail') Object.assign(on, this.wake(c, mine, t));
-          if (c.effect === 'bodybox') on.reach = this.reach(c, mine, c.kind === 'image' ? 0 : at) ?? undefined;
-          if (KEEPS[c.effect]) { Object.assign(on, this.ring(c, man, t)); if (only) return; }
+          if (need === 'face') { const spots = c.worn && this.spots(c, c.worn, c.effect, t, at, f.w, f.h); on = spots ? { ...on, ...spots } : null; }
+          if (on && c.effect === 'motiontail') Object.assign(on, this.wake(c, mine, t));
+          if (on && c.effect === 'bodybox') on.reach = this.reach(c, mine, c.kind === 'image' ? 0 : at) ?? undefined;
+          if (on && KEEPS[c.effect]) { Object.assign(on, this.ring(c, man, t)); if (only) return; }
         } else if (PASTS[c.effect] && c.kind === 'video' && !c.still) on = this.lately(c, tex, t);
         else if (need && c.worn) on = this.spots(c, c.worn, c.effect, t, at, f.w, f.h);
         if (only) return; this.gain = null;
