@@ -1,0 +1,42 @@
+pass 29-cutout/object (android-2-tall-low-end-cut49, 105.7s)
+     {"ms to the first suggestion, tool included":13157,"ms to the outline":5626,"ms for a frame as well":13,"ms for 1.2 s of video":33084,"file":{"bytes":21189,"pace":"{\"cut3\":826.8}"},"red kept, else kept (% of the car)":[[0.03,100,42],[0.1,100,47],[0.18,100,46],[0.3,88,40],[0.5,97,39],[0.75,99,47],[1.1,99,42]]}
+pass 29-cutout/picture (android-2-tall-low-end-cut49, 19.2s)
+     {"kept without a tap: middle and share":["0.63","0.59","0.41"]}
+    the page stands still; what the phone is busy with:
+Tasks: 310 total,   1 running, 309 sleeping,   0 stopped,   0 zombie
+  Mem:  2532420K total,  1878100K used,   654320K free,     6344K buffers
+ Swap:  1899308K total,   513792K used,  1385516K free,   838656K cached
+200%cpu   0%user   0%nice   4%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  408 system       -3   0  11G 6.6M 5.7M S  4.0   0.2   0:16.03 android.hardware.graphics.composer3-service.ranchu
+ 5604 root         20   0  10G 4.9M 4.0M R  0.0   0.2   0:00.01 top -b -n 1 -m 8
+ 3508 u0_a136      20   0  15G 142M 107M S  0.0   5.7   0:00.37 com.google.android.apps.messaging:rcs
+ 3404 root         20   0    0    0    0 I  0.0   0.0   0:00.17 [kworker/u4:4-loop35]
+ 3314 u0_a165      20   0  15G  87M  62M S  0.0   3.5   0:00.03 com.google.android.marvin.talkback
+ 3305 u0_a191      20   0  15G  78M  53M S  0.0   3.1   0:00.03 com.google.android.healthconnect.controller
+ 3290 u0_a136      20   0  16G 171M 122M S  0.0   6.9   0:01.96 com.google.android.apps.messaging
+ 3286 u0_a129      20   0  31G 129M  92M S  0.0   5.2   0:00.39 com.google.android.apps.safetyhub
+
+FAIL 29-cutout/closed (android-2-tall-low-end-cut49, 310.0s) no answer from the phone in 300 s: script
+pass 29-cutout/alone (android-2-tall-low-end-cut49, 48.8s)
+FAIL 29-cutout/troubles (android-2-tall-low-end-cut49, 65.8s) waited too long for word that it failed: [[],null,[],1]
+FAIL 31-cut-points/auto (android-2-tall-low-end-cut49, 33.0s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/alone (android-2-tall-low-end-cut49, 33.8s) waited too long for the cut-out: [[],null]
+pass 31-cut-points/brush (android-2-tall-low-end-cut49, 21.5s)
+    ✗ something is kept without a tap: []
+FAIL 31-cut-points/points (android-2-tall-low-end-cut49, 16.9s) Cannot read properties of undefined (reading 'type')
+TypeError: Cannot read properties of undefined (reading 'type')
+    at <anonymous>:1:74
+    at <anonymous>:1:193
+    at <anonymous>:1:344
+     {"picture, share of the height":"0.59"}
+FAIL 31-cut-points/fingers (android-2-tall-low-end-cut49, 22.8s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+FAIL 31-cut-points/through (android-2-tall-low-end-cut49, 36.7s) Cannot read properties of undefined (reading 'type')
+TypeError: Cannot read properties of undefined (reading 'type')
+    at <anonymous>:1:119
+    at <anonymous>:1:126
+    at <anonymous>:1:277
+FAIL 31-cut-points/reopen (android-2-tall-low-end-cut49, 37.4s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/otherProject (android-2-tall-low-end-cut49, 22.7s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+
+4 passed, 9 failed, 0 skipped on android-2-tall-low-end-cut49
