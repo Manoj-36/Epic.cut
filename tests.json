@@ -1,0 +1,5357 @@
+[
+ {
+  "id": "23-overlays/signs",
+  "device": "high",
+  "checks": [
+   {
+    "name": "phones have the signs",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.564
+ },
+ {
+  "id": "23-overlays/blends",
+  "device": "high",
+  "checks": [
+   {
+    "name": "fourteen ways",
+    "ok": true,
+    "detail": [
+     [
+      "Normal",
+      "Multiply",
+      "Screen",
+      "Overlay",
+      "Darken",
+      "Lighten",
+      "Color dodge",
+      "Color burn",
+      "Linear burn",
+      "Add",
+      "Hard light",
+      "Soft light",
+      "Difference",
+      "Exclusion"
+     ],
+     [
+      [
+       "main",
+       0
+      ],
+      [
+       "overlay",
+       1
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "each is what its name says",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.207
+ },
+ {
+  "id": "23-overlays/edges",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a frame, then rounder, then a circle",
+    "ok": true,
+    "detail": [
+     1,
+     0.9467178649237464,
+     0.7855446623093675
+    ]
+   },
+   {
+    "name": "a feathered edge is wider",
+    "ok": true,
+    "detail": [
+     378,
+     1384
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.374
+ },
+ {
+  "id": "23-overlays/blurSides",
+  "device": "high",
+  "checks": [
+   {
+    "name": "ahead and behind",
+    "ok": true,
+    "detail": [
+     [
+      319.48690236307016,
+      49
+     ],
+     [
+      338.6864564530686,
+      48
+     ],
+     [
+      300.2918017992611,
+      48
+     ]
+    ]
+   },
+   {
+    "name": "twice is longer",
+    "ok": true,
+    "detail": [
+     [
+      319.48690236307016,
+      49
+     ],
+     [
+      319.64649072801046,
+      77
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.64
+ },
+ {
+  "id": "25-editing/linked",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both texts moved with their clips",
+    "ok": true,
+    "detail": {
+     "cmyb88wohhppnr": 0,
+     "cmyb88wojic1dl": 1,
+     "cmyb88wojjfxra": 3,
+     "cmyb88wojkaiwt": 1.5,
+     "cmyb88wolm3xzh": 3.5
+    }
+   },
+   {
+    "name": "one undo puts everything back",
+    "ok": true,
+    "detail": {
+     "cmyb88wohhppnr": 0,
+     "cmyb88wojic1dl": 2,
+     "cmyb88wojjfxra": 4,
+     "cmyb88wojkaiwt": 2.5,
+     "cmyb88wolm3xzh": 4.5
+    }
+   },
+   {
+    "name": "deleting a clip takes its text along and says so",
+    "ok": true,
+    "detail": {
+     "s": {
+      "cmyb88wohhppnr": 0,
+      "cmyb88wojjfxra": 2,
+      "cmyb88wolm3xzh": 2.5
+     },
+     "r": [
+      "Also removed the linked clip that was over it"
+     ]
+    }
+   },
+   {
+    "name": "with the switch off they stay",
+    "ok": true,
+    "detail": {
+     "cmyb88wohhppnr": 0,
+     "cmyb88wojic1dl": 1,
+     "cmyb88wojjfxra": 3,
+     "cmyb88wojkaiwt": 2.5,
+     "cmyb88wolm3xzh": 4.5
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.354
+ },
+ {
+  "id": "25-editing/gaps",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the gap shows the background colour",
+    "ok": true,
+    "detail": [
+     32,
+     64,
+     96
+    ]
+   },
+   {
+    "name": "the clip after the gap is in the right place",
+    "ok": true,
+    "detail": 135
+   },
+   {
+    "name": "180 frames",
+    "ok": true,
+    "detail": 180
+   },
+   {
+    "name": "frames before and after are right",
+    "ok": true,
+    "detail": [
+     0,
+     59,
+     120,
+     179
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.041
+ },
+ {
+  "id": "25-editing/offClips",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the sticker shows",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "switched off it is gone and the video shows",
+    "ok": true,
+    "detail": 30
+   },
+   {
+    "name": "a main clip that is off is a stretch of background",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and silent",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.322
+ },
+ {
+  "id": "25-editing/curvesAndColours",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plain grey",
+    "ok": true,
+    "detail": [
+     128,
+     128,
+     128
+    ]
+   },
+   {
+    "name": "master curve lifts the middle to 75%",
+    "ok": true,
+    "detail": [
+     192,
+     192,
+     192
+    ]
+   },
+   {
+    "name": "the red curve changes red alone",
+    "ok": true,
+    "detail": [
+     65,
+     129,
+     129
+    ]
+   },
+   {
+    "name": "red without strength is grey",
+    "ok": true,
+    "detail": [
+     128,
+     128,
+     128
+    ]
+   },
+   {
+    "name": "the aqua sliders leave red alone",
+    "ok": true,
+    "detail": [
+     224,
+     32,
+     32
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.282
+ },
+ {
+  "id": "25-editing/colourTable",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the file is in the project",
+    "ok": true,
+    "detail": {
+     "name": "swap",
+     "files": 1
+    }
+   },
+   {
+    "name": "red and blue change places",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   },
+   {
+    "name": "half strength is half way",
+    "ok": true,
+    "detail": [
+     129,
+     129,
+     129
+    ]
+   },
+   {
+    "name": "the finished file has it too",
+    "ok": true,
+    "detail": [
+     62,
+     130,
+     191
+    ]
+   },
+   {
+    "name": "a wrong file is refused in words",
+    "ok": true,
+    "detail": {
+     "y": null,
+     "said": [
+      "This is not a color table (.cube) that Epic Cut can read."
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.22
+ },
+ {
+  "id": "25-editing/deepBlends",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all six match",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.61
+ },
+ {
+  "id": "25-editing/movingStrengths",
+  "device": "high",
+  "checks": [
+   {
+    "name": "adjustments fade in",
+    "ok": true,
+    "detail": [
+     [
+      64,
+      64,
+      64
+     ],
+     [
+      112,
+      112,
+      112
+     ],
+     [
+      185,
+      185,
+      185
+     ]
+    ]
+   },
+   {
+    "name": "a mask moves over the middle",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      64,
+      64,
+      64
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.313
+ },
+ {
+  "id": "25-editing/backgroundPicture",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the picture fills the space round the video",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      63,
+      91,
+      119,
+      41,
+      69,
+      98,
+      37,
+      63,
+      94,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      171,
+      157,
+      144,
+      169,
+      148,
+      126,
+      207,
+      198,
+      193,
+      73,
+      97,
+      123,
+      53,
+      76,
+      105,
+      46,
+      70,
+      99,
+      171,
+      93,
+      92,
+      157,
+      98,
+      80,
+      39,
+      31,
+      31
+     ]
+    ]
+   },
+   {
+    "name": "it is in the file",
+    "ok": true,
+    "detail": 110064
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.483
+ },
+ {
+  "id": "25-editing/scenes",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the clip is split at its scene changes",
+    "ok": true,
+    "detail": {
+     "n": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "said": [
+      "Split into 4 clips"
+     ],
+     "work": null
+    }
+   }
+  ],
+  "measures": {
+   "cuts": {
+    "n": [
+     0,
+     2,
+     4,
+     6
+    ],
+    "said": [
+     "Split into 4 clips"
+    ],
+    "work": null
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.678
+ },
+ {
+  "id": "25-editing/copyLook",
+  "device": "high",
+  "checks": [
+   {
+    "name": "only the chosen parts went over",
+    "ok": true,
+    "detail": [
+     [
+      "golden",
+      "glow",
+      0.7,
+      "pop",
+      0.3
+     ],
+     [
+      "golden",
+      "",
+      1,
+      "pop",
+      1
+     ],
+     [
+      "golden",
+      "",
+      1,
+      "pop",
+      1
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.183
+ },
+ {
+  "id": "25-editing/order",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the later one is in front",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "brought forwards",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.137
+ },
+ {
+  "id": "25-editing/sameInFile",
+  "device": "high",
+  "checks": [
+   {
+    "name": "195 frames",
+    "ok": true,
+    "detail": 195
+   },
+   {
+    "name": "the same frame fits best everywhere",
+    "ok": true,
+    "detail": [
+     {
+      "f": 0,
+      "off": [
+       null,
+       0.82,
+       8
+      ]
+     },
+     {
+      "f": 17,
+      "off": [
+       8.81,
+       1.21,
+       11.27
+      ]
+     },
+     {
+      "f": 45,
+      "off": [
+       10.44,
+       2.52,
+       12.57
+      ]
+     },
+     {
+      "f": 59,
+      "off": [
+       10.85,
+       3.18,
+       44.34
+      ]
+     },
+     {
+      "f": 60,
+      "off": [
+       44.41,
+       1.02,
+       2.98
+      ]
+     },
+     {
+      "f": 88,
+      "off": [
+       3.42,
+       1.24,
+       3.9
+      ]
+     },
+     {
+      "f": 119,
+      "off": [
+       2.98,
+       1.12,
+       13.13
+      ]
+     },
+     {
+      "f": 125,
+      "off": [
+       0.64,
+       0.64,
+       0.72
+      ]
+     },
+     {
+      "f": 136,
+      "off": [
+       8.26,
+       1.44,
+       10.47
+      ]
+     },
+     {
+      "f": 160,
+      "off": [
+       7.94,
+       0.87,
+       10.19
+      ]
+     },
+     {
+      "f": 194,
+      "off": [
+       7.88,
+       0.72,
+       null
+      ]
+     }
+    ]
+   },
+   {
+    "name": "and its colours are the same but for what the video format loses (2.5 of 255 without any look)",
+    "ok": true,
+    "detail": [
+     {
+      "f": 0,
+      "off": [
+       null,
+       0.82,
+       8
+      ]
+     },
+     {
+      "f": 17,
+      "off": [
+       8.81,
+       1.21,
+       11.27
+      ]
+     },
+     {
+      "f": 45,
+      "off": [
+       10.44,
+       2.52,
+       12.57
+      ]
+     },
+     {
+      "f": 59,
+      "off": [
+       10.85,
+       3.18,
+       44.34
+      ]
+     },
+     {
+      "f": 60,
+      "off": [
+       44.41,
+       1.02,
+       2.98
+      ]
+     },
+     {
+      "f": 88,
+      "off": [
+       3.42,
+       1.24,
+       3.9
+      ]
+     },
+     {
+      "f": 119,
+      "off": [
+       2.98,
+       1.12,
+       13.13
+      ]
+     },
+     {
+      "f": 125,
+      "off": [
+       0.64,
+       0.64,
+       0.72
+      ]
+     },
+     {
+      "f": 136,
+      "off": [
+       8.26,
+       1.44,
+       10.47
+      ]
+     },
+     {
+      "f": 160,
+      "off": [
+       7.94,
+       0.87,
+       10.19
+      ]
+     },
+     {
+      "f": 194,
+      "off": [
+       7.88,
+       0.72,
+       null
+      ]
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "difference to the frame before, the same, the next": [
+    {
+     "f": 0,
+     "off": [
+      null,
+      0.82,
+      8
+     ]
+    },
+    {
+     "f": 17,
+     "off": [
+      8.81,
+      1.21,
+      11.27
+     ]
+    },
+    {
+     "f": 45,
+     "off": [
+      10.44,
+      2.52,
+      12.57
+     ]
+    },
+    {
+     "f": 59,
+     "off": [
+      10.85,
+      3.18,
+      44.34
+     ]
+    },
+    {
+     "f": 60,
+     "off": [
+      44.41,
+      1.02,
+      2.98
+     ]
+    },
+    {
+     "f": 88,
+     "off": [
+      3.42,
+      1.24,
+      3.9
+     ]
+    },
+    {
+     "f": 119,
+     "off": [
+      2.98,
+      1.12,
+      13.13
+     ]
+    },
+    {
+     "f": 125,
+     "off": [
+      0.64,
+      0.64,
+      0.72
+     ]
+    },
+    {
+     "f": 136,
+     "off": [
+      8.26,
+      1.44,
+      10.47
+     ]
+    },
+    {
+     "f": 160,
+     "off": [
+      7.94,
+      0.87,
+      10.19
+     ]
+    },
+    {
+     "f": 194,
+     "off": [
+      7.88,
+      0.72,
+      null
+     ]
+    }
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.6,
+   "decode": 154
+  },
+  "console": [],
+  "seconds": 11.186
+ },
+ {
+  "id": "25-editing/musicUnderSpeech",
+  "device": "high",
+  "checks": [
+   {
+    "name": "down to 30% under the words and the same elsewhere",
+    "ok": true,
+    "detail": {
+     "before": [
+      0.08394757223598798,
+      0.0839463883662435,
+      0.08394595279776172
+     ],
+     "after": [
+      0.08394757223598798,
+      0.02518391650874042,
+      0.08394595279776172
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "level": {
+    "before": [
+     0.08394757223598798,
+     0.0839463883662435,
+     0.08394595279776172
+    ],
+    "after": [
+     0.08394757223598798,
+     0.02518391650874042,
+     0.08394595279776172
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [
+   "page: TypeError: Cannot read properties of null (reading 'text')\n    at clipName (http://127.0.0.1:58082/src/ui/timeline/paint.ts:213:62)\n    at clip (http://127.0.0.1:58082/src/ui/timeline/paint.ts:374:16)\n    at TimelineView.paint (http://127.0.0.1:58082/src/ui/timeline/view.ts:531:5)\n    at frame (http://127.0.0.1:58082/src/ui/timeline/view.ts:398:68)"
+  ],
+  "seconds": 4.218
+ },
+ {
+  "id": "25-editing/ownFont",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the words are drawn in it",
+    "ok": true,
+    "detail": {
+     "was": 347,
+     "now": 248,
+     "same": 251
+    }
+   },
+   {
+    "name": "a wrong file is refused in words",
+    "ok": true,
+    "detail": [
+     null,
+     [
+      "x.ttf: This is not a font file. TTF, OTF, WOFF and WOFF2 work."
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.244
+ },
+ {
+  "id": "25-editing/templateWithTable",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the table came along",
+    "ok": true,
+    "detail": {
+     "files": [
+      "swap"
+     ],
+     "lut": true,
+     "at": 0.2
+    }
+   },
+   {
+    "name": "and colours the new clip the same way",
+    "ok": true,
+    "detail": [
+     [
+      139,
+      114,
+      87,
+      124,
+      97,
+      71,
+      91,
+      59,
+      36,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53
+     ],
+     [
+      139,
+      114,
+      87,
+      124,
+      97,
+      71,
+      91,
+      59,
+      36,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.537
+ },
+ {
+  "id": "25-editing/movingPictures",
+  "device": "high",
+  "checks": [
+   {
+    "name": "each moment shows the right picture of the GIF",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "moves.gif: the square travels and leaves nothing behind",
+    "ok": true,
+    "detail": [
+     [
+      2,
+      122,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ],
+     [
+      442,
+      562,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ]
+    ]
+   },
+   {
+    "name": "moves.webp: the square travels and leaves nothing behind",
+    "ok": true,
+    "detail": [
+     [
+      2,
+      122,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ],
+     [
+      442,
+      562,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ]
+    ]
+   },
+   {
+    "name": "and in the finished file",
+    "ok": true,
+    "detail": [
+     200,
+     323
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.128
+ },
+ {
+  "id": "25-editing/linkedCost",
+  "device": "high",
+  "checks": [
+   {
+    "name": "under 8 ms",
+    "ok": true,
+    "detail": {
+     "median": 2.9,
+     "worst": 14.4
+    }
+   }
+  ],
+  "measures": {
+   "msPerLinkedTrim": {
+    "median": 2.9,
+    "worst": 14.4
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.002
+ },
+ {
+  "id": "25-editing/oldProject",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it opens with everything filled in",
+    "ok": true,
+    "detail": {
+     "files": [],
+     "linked": true,
+     "gaps": false,
+     "n": 3,
+     "said": [
+      "Opened \"Test\""
+     ]
+    }
+   },
+   {
+    "name": "and can be edited",
+    "ok": true,
+    "detail": {
+     "cmyb8a5ixflfnt4": 0,
+     "cmyb8a5iyfm8ii7": 1,
+     "cmyb8a5iyfnfel3": 3,
+     "cmyb8a5iyfocpx6": 1.5
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.182
+ },
+ {
+  "id": "25-editing/groupOnScreen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both are grouped and selected",
+    "ok": true,
+    "detail": {
+     "sel": [
+      "cmyb8a770fviybu",
+      "cmyb8a770fxzsfj"
+     ],
+     "g": [
+      "cmyb8a770fviybu",
+      "cmyb8a770fxzsfj"
+     ],
+     "adding": false
+    }
+   },
+   {
+    "name": "tapping one selects both",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "dragging one moves both",
+    "ok": true,
+    "detail": {
+     "cmyb8a770fs8wbo": 0,
+     "cmyb8a770ftuqva": 2,
+     "cmyb8a770fuyqwp": 4,
+     "cmyb8a770fviybu": 2,
+     "cmyb8a770fxzsfj": 3.5
+    }
+   },
+   {
+    "name": "the end of the group can be trimmed",
+    "ok": true,
+    "detail": {
+     "d": 0.5,
+     "st": {
+      "cmyb8a770fs8wbo": 0,
+      "cmyb8a770ftuqva": 2,
+      "cmyb8a770fuyqwp": 4,
+      "cmyb8a770fviybu": 2,
+      "cmyb8a770fxzsfj": 3.5
+     }
+    }
+   },
+   {
+    "name": "another tap chooses just that clip",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 65
+  },
+  "console": [],
+  "seconds": 6.811
+ },
+ {
+  "id": "27-keys-screen/onTheTimeline",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a tap on a diamond goes to it and chooses its keys",
+    "ok": true,
+    "detail": {
+     "now": 2.5,
+     "picks": [
+      {
+       "prop": "x",
+       "t": 2.5
+      },
+      {
+       "prop": "scale",
+       "t": 2.5
+      }
+     ]
+    }
+   },
+   {
+    "name": "dragging moves all keys of that moment",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": -0.2,
+       "e": "ease"
+      },
+      {
+       "t": 1.5,
+       "v": 0.2,
+       "e": "linear"
+      },
+      {
+       "t": 2,
+       "v": 0,
+       "e": "linear"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 0.5,
+       "e": "ease"
+      },
+      {
+       "t": 2,
+       "v": 1,
+       "e": "linear"
+      }
+     ]
+    }
+   },
+   {
+    "name": "the playhead goes along",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "Delete takes the keys and not the clip",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": -0.2,
+       "e": "ease"
+      },
+      {
+       "t": 1.5,
+       "v": 0.2,
+       "e": "linear"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 0.5,
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   {
+    "name": "one undo brings them back",
+    "ok": true,
+    "detail": [
+     {
+      "x": [
+       {
+        "t": 0.5,
+        "v": -0.2,
+        "e": "ease"
+       },
+       {
+        "t": 1.5,
+        "v": 0.2,
+        "e": "linear"
+       },
+       {
+        "t": 2.5,
+        "v": 0,
+        "e": "linear"
+       }
+      ],
+      "scale": [
+       {
+        "t": 0.5,
+        "v": 0.5,
+        "e": "ease"
+       },
+       {
+        "t": 2.5,
+        "v": 1,
+        "e": "linear"
+       }
+      ]
+     },
+     1
+    ]
+   },
+   {
+    "name": "no keys panel in the way",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.961
+ },
+ {
+  "id": "27-keys-screen/panel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a first key covers place, size, turn and opacity",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "scale",
+     "rotation",
+     "opacity"
+    ]
+   },
+   {
+    "name": "back to the key before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and on to the next",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a lane moves its own key only",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": 0,
+       "e": "ease"
+      },
+      {
+       "t": 2,
+       "v": 0.3,
+       "e": "ease"
+      }
+     ],
+     "y": [
+      {
+       "t": 0.5,
+       "v": 0,
+       "e": "ease"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 1,
+       "e": "ease"
+      },
+      {
+       "t": 2.6,
+       "v": 1.8,
+       "e": "ease"
+      }
+     ],
+     "rotation": [
+      {
+       "t": 0.5,
+       "v": 0,
+       "e": "ease"
+      }
+     ],
+     "opacity": [
+      {
+       "t": 0.5,
+       "v": 1,
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   {
+    "name": "a box chooses keys on many lanes",
+    "ok": true,
+    "detail": [
+     {
+      "prop": "scale",
+      "t": 2.6
+     },
+     {
+      "prop": "x",
+      "t": 2
+     }
+    ]
+   },
+   {
+    "name": "a tap adds more",
+    "ok": true,
+    "detail": [
+     {
+      "prop": "scale",
+      "t": 2.6
+     },
+     {
+      "prop": "x",
+      "t": 2
+     },
+     {
+      "prop": "x",
+      "t": 0.5
+     },
+     {
+      "prop": "y",
+      "t": 0.5
+     },
+     {
+      "prop": "scale",
+      "t": 0.5
+     },
+     {
+      "prop": "rotation",
+      "t": 0.5
+     },
+     {
+      "prop": "opacity",
+      "t": 0.5
+     }
+    ]
+   },
+   {
+    "name": "pasted on the other clip at the playhead, with the same spacing",
+    "ok": true,
+    "detail": {
+     "scale": [
+      {
+       "t": 0.3999999999999999,
+       "v": 1,
+       "e": "ease"
+      },
+      {
+       "t": 2.5,
+       "v": 1.8,
+       "e": "ease"
+      }
+     ],
+     "x": [
+      {
+       "t": 0.3999999999999999,
+       "v": 0,
+       "e": "ease"
+      },
+      {
+       "t": 1.9,
+       "v": 0.3,
+       "e": "ease"
+      }
+     ],
+     "y": [
+      {
+       "t": 0.3999999999999999,
+       "v": 0,
+       "e": "ease"
+      }
+     ],
+     "rotation": [
+      {
+       "t": 0.3999999999999999,
+       "v": 0,
+       "e": "ease"
+      }
+     ],
+     "opacity": [
+      {
+       "t": 0.3999999999999999,
+       "v": 1,
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   {
+    "name": "and deleted again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undone twice",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.522
+ },
+ {
+  "id": "27-keys-screen/shapes",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a shape goes to the movements under the playhead",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": -0.2,
+       "e": "bounceOut"
+      },
+      {
+       "t": 1.5,
+       "v": 0.2,
+       "e": "linear"
+      },
+      {
+       "t": 2.5,
+       "v": 0,
+       "e": "linear"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 0.5,
+       "e": "bounceOut"
+      },
+      {
+       "t": 2.5,
+       "v": 1,
+       "e": "linear"
+      }
+     ]
+    }
+   },
+   {
+    "name": "or to all",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": -0.2,
+       "e": "bounceOut"
+      },
+      {
+       "t": 1.5,
+       "v": 0.2,
+       "e": "bounceOut"
+      },
+      {
+       "t": 2.5,
+       "v": 0,
+       "e": "bounceOut"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 0.5,
+       "e": "bounceOut"
+      },
+      {
+       "t": 2.5,
+       "v": 1,
+       "e": "bounceOut"
+      }
+     ]
+    }
+   },
+   {
+    "name": "dragging a handle makes a curve of its own",
+    "ok": true,
+    "detail": {
+     "t": 0.5,
+     "v": -0.2,
+     "e": "curve",
+     "b": [
+      0.5555991812329587,
+      0.6253885024780876,
+      0.35,
+      1
+     ]
+    }
+   },
+   {
+    "name": "in one undo step",
+    "ok": true,
+    "detail": [
+     3,
+     4
+    ]
+   },
+   {
+    "name": "motion blur slider",
+    "ok": true,
+    "detail": 0.61
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.244
+ },
+ {
+  "id": "27-keys-screen/bySelf",
+  "device": "high",
+  "checks": [
+   {
+    "name": "changes at two moments make two keys",
+    "ok": true,
+    "detail": {
+     "rotation": [
+      {
+       "t": 0.3,
+       "v": 10,
+       "e": "ease"
+      },
+      {
+       "t": 2,
+       "v": 80,
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   {
+    "name": "off again: plain values",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.384
+ },
+ {
+  "id": "27-keys-screen/speedGraph",
+  "device": "high",
+  "checks": [
+   {
+    "name": "keys stay with their picture",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0.2499932228401726,
+      "v": 0,
+      "e": "linear"
+     },
+     {
+      "t": 3.0049550992549445,
+      "v": 0.3,
+      "e": "linear"
+     }
+    ]
+   },
+   {
+    "name": "a point follows the finger",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      4
+     ],
+     [
+      0.35,
+      4
+     ],
+     [
+      0.43999999248367455,
+      1.5999999491632206
+     ],
+     [
+      0.65,
+      0.35
+     ],
+     [
+      0.8,
+      4
+     ],
+     [
+      1,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "keys still with their picture",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0.24993916556015547,
+      "v": 0,
+      "e": "linear"
+     },
+     {
+      "t": 2.0484396806139586,
+      "v": 0.3,
+      "e": "linear"
+     }
+    ]
+   },
+   {
+    "name": "a tap adds a point",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      4
+     ],
+     [
+      0.17000017788636917,
+      0.5000000550184782
+     ],
+     [
+      0.35,
+      4
+     ],
+     [
+      0.43999999248367455,
+      1.5999999491632206
+     ],
+     [
+      0.65,
+      0.35
+     ],
+     [
+      0.8,
+      4
+     ],
+     [
+      1,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "and it can go again",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      4
+     ],
+     [
+      0.35,
+      4
+     ],
+     [
+      0.43999999248367455,
+      1.5999999491632206
+     ],
+     [
+      0.65,
+      0.35
+     ],
+     [
+      0.8,
+      4
+     ],
+     [
+      1,
+      4
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.559
+ },
+ {
+  "id": "27-keys-screen/exportIsPreview",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every frame looks as in the preview",
+    "ok": true,
+    "detail": {
+     "0.35": [
+      2.31,
+      23.92,
+      24.44
+     ],
+     "0.8": [
+      3.31,
+      9.11,
+      9.98
+     ],
+     "1.45": [
+      4.82,
+      5.78,
+      5.3
+     ],
+     "1.95": [
+      3.19,
+      19.95,
+      28.4
+     ],
+     "2.05": [
+      4.83,
+      31.64,
+      32.29
+     ],
+     "2.7": [
+      1.12,
+      10.47,
+      3.23
+     ],
+     "3.3": [
+      0.63,
+      3.36,
+      4.82
+     ],
+     "3.9": [
+      0.62,
+      4.56,
+      0.62
+     ]
+    }
+   },
+   {
+    "name": "and is the right one",
+    "ok": true,
+    "detail": {
+     "0.35": [
+      2.31,
+      23.92,
+      24.44
+     ],
+     "0.8": [
+      3.31,
+      9.11,
+      9.98
+     ],
+     "1.45": [
+      4.82,
+      5.78,
+      5.3
+     ],
+     "1.95": [
+      3.19,
+      19.95,
+      28.4
+     ],
+     "2.05": [
+      4.83,
+      31.64,
+      32.29
+     ],
+     "2.7": [
+      1.12,
+      10.47,
+      3.23
+     ],
+     "3.3": [
+      0.63,
+      3.36,
+      4.82
+     ],
+     "3.9": [
+      0.62,
+      4.56,
+      0.62
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "difference to the same frame, the one before and the one after, 0 to 255": {
+    "0.35": [
+     2.31,
+     23.92,
+     24.44
+    ],
+    "0.8": [
+     3.31,
+     9.11,
+     9.98
+    ],
+    "1.45": [
+     4.82,
+     5.78,
+     5.3
+    ],
+    "1.95": [
+     3.19,
+     19.95,
+     28.4
+    ],
+    "2.05": [
+     4.83,
+     31.64,
+     32.29
+    ],
+    "2.7": [
+     1.12,
+     10.47,
+     3.23
+    ],
+    "3.3": [
+     0.63,
+     3.36,
+     4.82
+    ],
+    "3.9": [
+     0.62,
+     4.56,
+     0.62
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.958
+ },
+ {
+  "id": "27-keys-screen/longProject",
+  "device": "high",
+  "checks": [
+   {
+    "name": "keys cost next to nothing while playing",
+    "ok": true,
+    "detail": {
+     "no keys": {
+      "fps": 21,
+      "medianGap": 33,
+      "p95Gap": 35,
+      "worstGap": 991,
+      "scale": 1,
+      "soundGaps": 0,
+      "undecoded": 2,
+      "load": 0
+     },
+     "keys": {
+      "fps": 29.2,
+      "medianGap": 33,
+      "p95Gap": 50,
+      "worstGap": 65,
+      "scale": 0.9,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     },
+     "keys and motion blur": {
+      "fps": 29.5,
+      "medianGap": 33,
+      "p95Gap": 50,
+      "worstGap": 65,
+      "scale": 0.9,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     }
+    }
+   },
+   {
+    "name": "motion blur is affordable",
+    "ok": true,
+    "detail": {
+     "no keys": {
+      "fps": 21,
+      "medianGap": 33,
+      "p95Gap": 35,
+      "worstGap": 991,
+      "scale": 1,
+      "soundGaps": 0,
+      "undecoded": 2,
+      "load": 0
+     },
+     "keys": {
+      "fps": 29.2,
+      "medianGap": 33,
+      "p95Gap": 50,
+      "worstGap": 65,
+      "scale": 0.9,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     },
+     "keys and motion blur": {
+      "fps": 29.5,
+      "medianGap": 33,
+      "p95Gap": 50,
+      "worstGap": 65,
+      "scale": 0.9,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     }
+    }
+   },
+   {
+    "name": "sound has no holes",
+    "ok": true,
+    "detail": {
+     "no keys": {
+      "fps": 21,
+      "medianGap": 33,
+      "p95Gap": 35,
+      "worstGap": 991,
+      "scale": 1,
+      "soundGaps": 0,
+      "undecoded": 2,
+      "load": 0
+     },
+     "keys": {
+      "fps": 29.2,
+      "medianGap": 33,
+      "p95Gap": 50,
+      "worstGap": 65,
+      "scale": 0.9,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     },
+     "keys and motion blur": {
+      "fps": 29.5,
+      "medianGap": 33,
+      "p95Gap": 50,
+      "worstGap": 65,
+      "scale": 0.9,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     }
+    }
+   },
+   {
+    "name": "a dragged key keeps up",
+    "ok": true,
+    "detail": {
+     "median": 0.3,
+     "worst": 1.3
+    }
+   }
+  ],
+  "measures": {
+   "36 clips and more, 258 keys": {
+    "no keys": {
+     "fps": 21,
+     "medianGap": 33,
+     "p95Gap": 35,
+     "worstGap": 991,
+     "scale": 1,
+     "soundGaps": 0,
+     "undecoded": 2,
+     "load": 0
+    },
+    "keys": {
+     "fps": 29.2,
+     "medianGap": 33,
+     "p95Gap": 50,
+     "worstGap": 65,
+     "scale": 0.9,
+     "soundGaps": 0,
+     "undecoded": 3,
+     "load": 0
+    },
+    "keys and motion blur": {
+     "fps": 29.5,
+     "medianGap": 33,
+     "p95Gap": 50,
+     "worstGap": 65,
+     "scale": 0.9,
+     "soundGaps": 0,
+     "undecoded": 3,
+     "load": 0
+    }
+   },
+   "one step of a dragged key, ms": {
+    "median": 0.3,
+    "worst": 1.3
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 290
+  },
+  "console": [],
+  "seconds": 24.168
+ },
+ {
+  "id": "33-cuts/known1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "flashzoom 0.18, shredder 0.18, tvroll 0.01, rgbsplit 0.01",
+   "shows least": "keyhole 37.6, rgbsplit 37.7, burncracks 47.5, prismflash 47.8",
+   "closest to an older one": "lensflare 30.5, lightsweep 34.8, rainbowswirl 57.9, clouddive 67.4"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 36.469
+ },
+ {
+  "id": "33-cuts/known2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "rollzoom 0.70, swirl 0.14, wavewarp 0.10, countin 0.06",
+   "shows least": "bokehmix 37.9, godrays 40.9, rgbshake 44.6, paperplane 47.3",
+   "closest to an older one": "bokehmix 31.3, blinkeye 39.6, lightning 42.3, jolt 44.4"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 39.803
+ },
+ {
+  "id": "33-cuts/known3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "swingin 0.34, pullin 0.34, bookpage 0.18, dooropen 0.09",
+   "shows least": "butterfly 32.7, sparkledust 34.6, crosszoom 45.5, puzzle 47.8",
+   "closest to an older one": "aperture 33.3, filmburn 37.4, crosswarp 41.3, sparkledust 43.8"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 36.432
+ },
+ {
+  "id": "33-cuts/settings1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "43 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "blocksin color 3.5, coloursmash size 7.1, lightsweep color 9.0, petals strength 9.1"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 57.751
+ },
+ {
+  "id": "33-cuts/settings2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "43 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "waterdrop strength 2.9, godrays color 5.1, photostack color 8.4, godrays strength 10.8"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 59.238
+ },
+ {
+  "id": "33-cuts/settings3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "38 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "sparkledust color 1.8, coderain color 3.3, shakecut strength 5.8, lightstreaks color 9.8"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 51.951
+ },
+ {
+  "id": "33-cuts/moves",
+  "device": "high",
+  "checks": [
+   {
+    "name": "31 clip moves show and come to rest",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "shows least": "animLoop c-flip 31.4, animLoop c-pop 32.8, animLoop c-pendulum 33.2, animLoop c-pulse 41.2"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.863
+ },
+ {
+  "id": "33-cuts/panel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "four tabs: In, Out, Combo, Loop",
+    "ok": true,
+    "detail": [
+     "In ·",
+     "Out ·",
+     "Combo",
+     "Loop"
+    ]
+   },
+   {
+    "name": "all four are in sight",
+    "ok": true,
+    "detail": [
+     1260.859375,
+     1345,
+     1366
+    ]
+   },
+   {
+    "name": "kinds: All and Basic first",
+    "ok": true,
+    "detail": [
+     "All",
+     "Basic",
+     "Slide",
+     "Bounce",
+     "Spin",
+     "Open",
+     "Paper and ink",
+     "Shake and glitch"
+    ]
+   },
+   {
+    "name": "a tap puts the way in on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the favorite is kept on its own page",
+    "ok": true,
+    "detail": [
+     "Swipe in"
+    ]
+   },
+   {
+    "name": "ways out have names of their own",
+    "ok": true,
+    "detail": [
+     "None",
+     "Fade out",
+     "Float up",
+     "Float down",
+     "Glide left",
+     "Glide right"
+    ]
+   },
+   {
+    "name": "an old name finds the new one",
+    "ok": true,
+    "detail": [
+     "Float down"
+    ]
+   },
+   {
+    "name": "combos have a page of their own",
+    "ok": true,
+    "detail": [
+     "None",
+     "Slow zoom in",
+     "Slow zoom out",
+     "Slow pan left",
+     "Slow pan right",
+     "Zoom pulse",
+     "Fade zoom",
+     "Zoom in and out",
+     "Slide through",
+     "Rise through",
+     "Spin through",
+     "Flip through",
+     "Pop in and out",
+     "Snap zoom",
+     "Shake zoom",
+     "Rotate zoom",
+     "Tilt pan",
+     "Tilt side to side",
+     "Pendulum"
+    ]
+   },
+   {
+    "name": "a combo that comes and goes takes the place of both",
+    "ok": true,
+    "detail": [
+     "",
+     "",
+     "c-spin"
+    ]
+   },
+   {
+    "name": "and a way in takes its place again",
+    "ok": true,
+    "detail": [
+     "pop",
+     ""
+    ]
+   },
+   {
+    "name": "every name is whole",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.255
+ },
+ {
+  "id": "33-cuts/wall",
+  "device": "high",
+  "checks": [
+   {
+    "name": "fourteen tabs, Trending and Basic first",
+    "ok": true,
+    "detail": [
+     "Trending",
+     "Basic",
+     "Camera",
+     "Zoom",
+     "Slide",
+     "Light",
+     "Glitch",
+     "Spin",
+     "Distort",
+     "Mask",
+     "Wipe",
+     "3D",
+     "Paper",
+     "Nature"
+    ]
+   },
+   {
+    "name": "all 176 are there",
+    "ok": true,
+    "detail": 176
+   },
+   {
+    "name": "every name is whole",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "each has a finished picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.192
+ },
+ {
+  "id": "39-known/knownSeen1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "dvcam 15.7, paper 18.7, waterring 19.0, soulout 21.0"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "swing 2.2, dizzy 1.8, xray 1.0, blink 0.7"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, first half: least change at the usual strength": "dvcam 15.7, paper 18.7, waterring 19.0, soulout 21.0",
+   "new, first half: most change at a strength of 0.4 percent": "swing 2.2, dizzy 1.8, xray 1.0, blink 0.7"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.139
+ },
+ {
+  "id": "39-known/knownSeen2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "camfocus 16.0, ripple 19.1, leaves 22.3, butterflies 22.8"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "diamondzoom 1.2, pullback 0.7, blurshake 0.6, electric 0.5"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, second half: least change at the usual strength": "camfocus 16.0, ripple 19.1, leaves 22.3, butterflies 22.8",
+   "new, second half: most change at a strength of 0.4 percent": "diamondzoom 1.2, pullback 0.7, blurshake 0.6, electric 0.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.137
+ },
+ {
+  "id": "39-known/knownAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "confetti 5.1, petals 7.7, fringe 10.3, bubbles 10.4"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "vertigo 1.0, leds 0.8, code 0.6, thermal 0.6"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawn again: least change at the usual strength": "confetti 5.1, petals 7.7, fringe 10.3, bubbles 10.4",
+   "drawn again: most change at a strength of 0.4 percent": "vertigo 1.0, leds 0.8, code 0.6, thermal 0.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.037
+ },
+ {
+  "id": "39-known/knownInOut",
+  "device": "high",
+  "checks": [
+   {
+    "name": "15 ways end on the untouched picture, on clips and layers of 3 and 0.8 seconds",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "each begins or ends far from the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last step is a small one",
+    "ok": true,
+    "detail": "zoomout 0.6, zoomaway 0.6, flashin 0.5, flashout 0.5"
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "largest rest once a way in is done or before a way out begins": "0.000",
+   "last step before the picture itself": "zoomout 0.6, zoomaway 0.6, flashin 0.5, flashout 0.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 25.535
+ },
+ {
+  "id": "39-known/knownBehind",
+  "device": "high",
+  "checks": [
+   {
+    "name": "what is behind changes",
+    "ok": true,
+    "detail": "bodyblur 30.3, bodyspot 49.4, bodyglitch 53.3, bodydream 77.6, bodytrippy 83.1, bodycomic 95.5"
+   },
+   {
+    "name": "the person stays",
+    "ok": true,
+    "detail": "bodydream 30.9, bodyspot 6.7, bodyblur 0.0, bodycomic 0.0"
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "change behind the person": "bodyblur 30.3, bodyspot 49.4, bodyglitch 53.3, bodydream 77.6, bodytrippy 83.1, bodycomic 95.5",
+   "change of the person": "bodydream 30.9, bodyspot 6.7, bodyblur 0.0, bodycomic 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 55
+  },
+  "console": [],
+  "seconds": 4.889
+ },
+ {
+  "id": "39-known/knownWays",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every way of an effect looks different",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.697
+ },
+ {
+  "id": "39-layers-all/wholeTimeline",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing chosen: every layer is there, the main video last",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": "Hello 0:00.5 to 0:02.5·Text",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": "Bye 0:05.5 to 0:07.5·Text",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": "Glow 0:04.5 to 0:06.5·On everything below",
+      "grip": true
+     },
+     {
+      "k": "mono",
+      "text": "Mono 0:00 to 0:08·On everything below",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": "B_coffee 0:00.4 to 0:03.4·Overlay",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": "B_coffee 0:00.2 to 0:03.2·Overlay",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": "B_coffee 0:05 to 0:07·Overlay",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": "B_coffee 0:00 to 0:04·Main video",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": "B_coffee 0:04 to 0:08·Main video",
+      "grip": false
+     }
+    ]
+   },
+   {
+    "name": "each says when it plays",
+    "ok": true,
+    "detail": [
+     "Hello 0:00.5 to 0:02.5·Text",
+     "Bye 0:05.5 to 0:07.5·Text",
+     "Glow 0:04.5 to 0:06.5·On everything below",
+     "Mono 0:00 to 0:08·On everything below",
+     "B_coffee 0:00.4 to 0:03.4·Overlay",
+     "B_coffee 0:00.2 to 0:03.2·Overlay",
+     "B_coffee 0:05 to 0:07·Overlay",
+     "B_coffee 0:00 to 0:04·Main video",
+     "B_coffee 0:04 to 0:08·Main video"
+    ]
+   },
+   {
+    "name": "at first all is black and white",
+    "ok": true,
+    "detail": {
+     "main": 0,
+     "one": 0,
+     "two": 0
+    }
+   },
+   {
+    "name": "dropped on an overlay the filter is on it alone",
+    "ok": true,
+    "detail": [
+     [
+      "m1",
+      ""
+     ],
+     [
+      "m2",
+      ""
+     ],
+     [
+      "one",
+      "mono"
+     ],
+     [
+      "later",
+      ""
+     ],
+     [
+      "two",
+      ""
+     ],
+     [
+      "glow",
+      ""
+     ],
+     [
+      "hello",
+      ""
+     ],
+     [
+      "bye",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "and so in the picture",
+    "ok": true,
+    "detail": {
+     "main": 69,
+     "one": 0,
+     "two": 98
+    }
+   },
+   {
+    "name": "it stands under its clip in the list",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": "Hello 0:00.5 to 0:02.5·Text",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": "Bye 0:05.5 to 0:07.5·Text",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": "Glow 0:04.5 to 0:06.5·On everything below",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": "B_coffee 0:00.4 to 0:03.4·Overlay",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": "B_coffee 0:00.2 to 0:03.2·Overlay",
+      "grip": true
+     },
+     {
+      "k": "one:filter",
+      "text": "Mono Only on this clip",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": "B_coffee 0:05 to 0:07·Overlay",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": "B_coffee 0:00 to 0:04·Main video",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": "B_coffee 0:04 to 0:08·Main video",
+      "grip": false
+     }
+    ]
+   },
+   {
+    "name": "and in the exported file",
+    "ok": true,
+    "detail": {
+     "main": 69,
+     "one": 2,
+     "two": 97
+    }
+   },
+   {
+    "name": "from there on another overlay",
+    "ok": true,
+    "detail": {
+     "main": 69,
+     "one": 98,
+     "two": 0
+    }
+   },
+   {
+    "name": "between the rows it is a layer again, right over the main video",
+    "ok": true,
+    "detail": [
+     [
+      "hello",
+      "bye",
+      "glow",
+      "two",
+      "one",
+      "later",
+      "new",
+      "m1",
+      "m2"
+     ],
+     {
+      "main": 0,
+      "one": 98,
+      "two": 98
+     }
+    ]
+   },
+   {
+    "name": "and in the exported file",
+    "ok": true,
+    "detail": {
+     "main": 2,
+     "one": 98,
+     "two": 97
+    }
+   },
+   {
+    "name": "a text goes under an overlay it never meets, and stays",
+    "ok": true,
+    "detail": [
+     "bye",
+     "glow",
+     "two",
+     "one",
+     "later",
+     "hello",
+     "new",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "name": "an effect goes on a text",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap chooses it and goes to its time",
+    "ok": true,
+    "detail": [
+     [
+      "later"
+     ],
+     5.001
+    ]
+   },
+   {
+    "name": "To front counts all of them",
+    "ok": true,
+    "detail": [
+     "later",
+     "bye",
+     "two",
+     "one",
+     "hello",
+     "new",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "name": "Down is one row",
+    "ok": true,
+    "detail": [
+     "bye",
+     "later",
+     "two",
+     "one",
+     "hello",
+     "new",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "name": "undo brings all of it back",
+    "ok": true,
+    "detail": [
+     "hello",
+     "bye",
+     "glow",
+     "mono",
+     "two",
+     "one",
+     "later",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.1,
+   "decode": 133
+  },
+  "console": [],
+  "seconds": 38.162
+ },
+ {
+  "id": "39-layers/repeat",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a further text brings nothing but itself: 24 ways",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and it is seen",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the exported file has no second person",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "the person stays in front of the text",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "exported: places changed away from the second text": [
+    0,
+    0,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 61.062
+ },
+ {
+  "id": "39-layers/order",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the text is in front at first",
+    "ok": true,
+    "detail": [
+     382,
+     "heart text person video"
+    ]
+   },
+   {
+    "name": "four rows, the video last",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Down puts it behind the person",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "the person covers it in the picture",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and in the exported file",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "to the front of all",
+    "ok": true,
+    "detail": "text heart person video"
+   },
+   {
+    "name": "to the back, over the video",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "its grip drags it one up",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "undo brings the order back",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "export against preview, steps of 255": 3.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 30.081
+ },
+ {
+  "id": "39-layers/drag",
+  "device": "high",
+  "checks": [
+   {
+    "name": "at first the text is over the person",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "dragged above the text it stays there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back below it",
+    "ok": true,
+    "detail": {
+     "from": {
+      "x": 284,
+      "y": 648.25,
+      "h": 32
+     },
+     "text": {
+      "x": 284,
+      "y": 685.25,
+      "h": 30
+     },
+     "aim": 694.85,
+     "way": [
+      23,
+      [
+       "move",
+       284,
+       648,
+       5088
+      ],
+      [
+       "down",
+       284,
+       648,
+       5089
+      ],
+      [
+       "move",
+       284,
+       651,
+       5103
+      ],
+      [
+       "move",
+       284,
+       693,
+       5403
+      ],
+      [
+       "move",
+       284,
+       695,
+       5420
+      ],
+      [
+       "up",
+       284,
+       695,
+       5431
+      ]
+     ],
+     "now": [
+      {
+       "x": 284,
+       "y": 684.25,
+       "h": 32
+      },
+      {
+       "x": 284,
+       "y": 647.25,
+       "h": 30
+      }
+     ]
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 43
+  },
+  "console": [],
+  "seconds": 6.26
+ },
+ {
+  "id": "43-picked/picked1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits right, per cent: 5",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumped to against played up to: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "left at a strength of 0.4 percent: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "bodybox 98.5, keepcentre 99.6, heatbody 99.7, highlight 100.0, greenbody 100.0",
+   "apart from the closest": "bodybox 21.7, faceblur 23.4, keepcentre 45.7, highlight 72.9, greenbody 74.1, heatbody 119.1",
+   "jumped to against played up to": "bodybox 0.0, keepcentre 0.0, heatbody 0.0, highlight 0.0, greenbody 0.0, faceblur 0.0",
+   "left at a strength of 0.4 percent": "greenbody 0.0, bodybox 0.1, faceblur 0.2, heatbody 0.5, highlight 0.6, keepcentre 1.2"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 65
+  },
+  "console": [],
+  "seconds": 23.806
+ },
+ {
+  "id": "43-picked/picked2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits right, per cent: 5",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumped to against played up to: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "left at a strength of 0.4 percent: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "autozoom 99.6, toonbody 99.8, colormask 100.0, greenback 100.0, censor 100.0",
+   "apart from the closest": "bobblehead 28.5, colormask 38.1, censor 38.1, autozoom 45.0, toonbody 48.3, greenback 153.6",
+   "jumped to against played up to": "autozoom 0.0, colormask 0.0, toonbody 0.0, greenback 0.0, bobblehead 0.0, censor 0.0",
+   "left at a strength of 0.4 percent": "toonbody 0.0, censor 0.2, colormask 0.2, greenback 0.6, bobblehead 0.7, autozoom 1.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 82
+  },
+  "console": [],
+  "seconds": 23.643
+ },
+ {
+  "id": "43-picked/pickedTrail",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing changes while somebody stands",
+    "ok": true,
+    "detail": [
+     "0.05",
+     "0.04",
+     "0.04"
+    ]
+   },
+   {
+    "name": "ribbons lie where somebody was",
+    "ok": true,
+    "detail": [
+     97.04506279241566,
+     98.81642214276908,
+     100
+    ]
+   },
+   {
+    "name": "the person stays as they are",
+    "ok": true,
+    "detail": [
+     100,
+     100,
+     100
+    ]
+   },
+   {
+    "name": "ribbons lie behind",
+    "ok": true,
+    "detail": [
+     15.431418367796834,
+     22.869066562584443,
+     22.84302086109563
+    ]
+   },
+   {
+    "name": "and hardly any before",
+    "ok": true,
+    "detail": [
+     0.8631429079907457,
+     0.8106738726566458,
+     0
+    ]
+   },
+   {
+    "name": "the same after a jump",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "motiontail 97.0",
+   "of the person untouched, behind them coloured, before them coloured, per cent": "100/100/100, 15/23/23, 1/1/0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 108
+  },
+  "console": [],
+  "seconds": 7.237
+ },
+ {
+  "id": "43-picked/pickedHead",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a true, larger copy on the same neck",
+    "ok": true,
+    "detail": [
+     100,
+     100,
+     100
+    ]
+   },
+   {
+    "name": "plainly larger",
+    "ok": true,
+    "detail": [
+     1.5000000000000004,
+     1.4500000000000004,
+     1.5000000000000004
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "bobblehead 100.0",
+   "times as large": [
+    1.5000000000000004,
+    1.4500000000000004,
+    1.5000000000000004
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 107
+  },
+  "console": [],
+  "seconds": 4.296
+ },
+ {
+  "id": "43-picked/pickedWays",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the reveal ends on the untouched picture",
+    "ok": true,
+    "detail": 0.000013563368055555555
+   },
+   {
+    "name": "every way looks different",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 102
+  },
+  "console": [],
+  "seconds": 14.729
+ },
+ {
+  "id": "43-picked/pickedFaces",
+  "device": "high",
+  "checks": [
+   {
+    "name": "track-face.mp4: it is on",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "track-face.mp4: covered at 99% of the moments or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "track-two.mp4: it is on",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "track-two.mp4: covered at 99% of the moments or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "Big Head is on and shows",
+    "ok": true,
+    "detail": 35.24167209201389
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "track-face.mp4: moments at which eyes, nose and mouth are covered": "100.0% of 149",
+   "track-two.mp4: moments at which eyes, nose and mouth are covered": "100.0% of 142"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.808
+ },
+ {
+  "id": "43-picked/pickedNobody",
+  "device": "high",
+  "checks": [
+   {
+    "name": "faceblur: says that nobody was found and changes nothing",
+    "ok": true,
+    "detail": [
+     "No face was found in this clip, so nothing was changed."
+    ]
+   },
+   {
+    "name": "bodybox: says that nobody was found and changes nothing",
+    "ok": true,
+    "detail": [
+     "Nobody was found in this clip, so nothing was changed."
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.632
+ },
+ {
+  "id": "43-picked/pickedQuick",
+  "device": "high",
+  "checks": [
+   {
+    "name": "phones get the quick outline",
+    "ok": true,
+    "detail": true
+   },
+   {
+    "name": "change with the quick outline: 11",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "change with the quick outline": "motiontail 0.1, bodybox 12.1, toonbody 16.0, censor 18.4, greenback 44.8, highlight 47.8, colormask 48.3, greenbody 55.1, autozoom 68.2, keepcentre 76.0, heatbody 76.4"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 41
+  },
+  "console": [],
+  "seconds": 13.058
+ },
+ {
+  "id": "43-picked/pickedFile1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "file against preview: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview": "motiontail 0.4, colormask 0.5, bobblehead 0.6, toonbody 0.6, censor 0.6, autozoom 0.8, greenback 1.1"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 51
+  },
+  "console": [],
+  "seconds": 20.148
+ },
+ {
+  "id": "43-picked/pickedFile2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "file against preview: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview": "faceblur 0.4, greenbody 0.5, highlight 0.7, bodybox 0.7, keepcentre 0.8, heatbody 0.9"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 51
+  },
+  "console": [],
+  "seconds": 16.294
+ },
+ {
+  "id": "43-picked/pickedByFinger",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones",
+  "tier": null,
+  "console": [],
+  "seconds": 2.157
+ },
+ {
+  "id": "61-soundtools/everythingInTheBar",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a phone has the bar",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.047
+ },
+ {
+  "id": "61-soundtools/tapHearSet",
+  "device": "high",
+  "checks": [
+   {
+    "name": "more than 45 to choose from",
+    "ok": true,
+    "detail": 50
+   },
+   {
+    "name": "a tap lays it on and plays it",
+    "ok": true,
+    "detail": {
+     "voice": "telephone",
+     "on": true
+    }
+   },
+   {
+    "name": "it stops again by itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "its strength can be set",
+    "ok": true,
+    "detail": 0.4
+   },
+   {
+    "name": "None takes it off",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a telephone has no low end",
+    "ok": true,
+    "detail": {
+     "tel": 0.10752598278947517,
+     "dry": 0.3884580300535804
+    }
+   },
+   {
+    "name": "five kinds to look through",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.385
+ },
+ {
+  "id": "61-soundtools/noiseOut",
+  "device": "high",
+  "checks": [
+   {
+    "name": "on, and a different sound",
+    "ok": true,
+    "detail": {
+     "clean": 0.8,
+     "was": {
+      "rms": 0.2166525896866906,
+      "top": 0.7261818647384644
+     },
+     "now": {
+      "rms": 0.215860794217766,
+      "top": 0.7233211994171143
+     }
+    }
+   },
+   {
+    "name": "quicker than the sound lasts",
+    "ok": true,
+    "detail": "25.0 times"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.062
+ },
+ {
+  "id": "61-soundtools/loudnessAndVolume",
+  "device": "high",
+  "checks": [
+   {
+    "name": "measured and set",
+    "ok": true,
+    "detail": {
+     "to": -14,
+     "gain": 0.886
+    }
+   },
+   {
+    "name": "the other clips follow",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "up to 1000",
+    "ok": true,
+    "detail": [
+     10,
+     true
+    ]
+   },
+   {
+    "name": "and still nothing over the top",
+    "ok": true,
+    "detail": {
+     "rms": 0.381557438429086,
+     "top": 0.9822608828544617
+    }
+   },
+   {
+    "name": "the middle of the slider is 100",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.432
+ },
+ {
+  "id": "61-soundtools/soundEffects",
+  "device": "high",
+  "checks": [
+   {
+    "name": "more than 75 of them",
+    "ok": true,
+    "detail": 82
+   },
+   {
+    "name": "kept ones have a place",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap plays it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the plus adds it at the playhead",
+    "ok": true,
+    "detail": 1.5
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.388
+ },
+ {
+  "id": "61-soundtools/exportIsPreview",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sample for sample",
+    "ok": true,
+    "detail": 0.00003567337989807129
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.309
+ },
+ {
+  "id": "95-screen/firstScreen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens on the project list",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on Start empty opens the editor",
+    "ok": true,
+    "detail": [
+     "All projects",
+     "Project",
+     "Undo",
+     "Redo",
+     "Edit",
+     "3D text",
+     "Search tools, effects and sounds",
+     "Export settings, 1080P",
+     "Export",
+     "Media",
+     "Audio",
+     "Text",
+     "Stickers",
+     "Effects",
+     "Transitions",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Templates",
+     "Add files",
+     "Try sample clips",
+     "Previous cut (Up)",
+     "Play",
+     "Next cut (Down)",
+     "Add a keyframe",
+     "Loop is off",
+     "9:16",
+     "Full-screen preview",
+     "9:16, Reels, Shorts",
+     "16:9, YouTube",
+     "1:1, Square",
+     "4:3, Classic",
+     "3:4, Portrait",
+     "5.8\", Phone",
+     "4:5, Feed",
+     "2:1, Wide",
+     "2.35:1, Film",
+     "1.85:1, Movie",
+     "21:9, Cinema",
+     "1:2, Tall",
+     "24",
+     "25",
+     "30",
+     "50",
+     "60",
+     "Color",
+     "Blur",
+     "Gradient",
+     "Picture",
+     "No background",
+     "Pick a color from the picture",
+     "Background #000000",
+     "Background #3a3d42",
+     "Background #85898f",
+     "Background #d3d5d8",
+     "Background #ffffff",
+     "Background #fbc0bc",
+     "Background #f2857d",
+     "Background #e74c40",
+     "Background #c8291e",
+     "Background #83221b",
+     "Background #461916",
+     "Background #fbd9bc",
+     "Background #f2b47d",
+     "Background #e78e40",
+     "Background #c86d1e",
+     "Background #834c1b",
+     "Background #462c16",
+     "Background #fbedbc",
+     "Background #f2d97d",
+     "Background #e7c340",
+     "Background #c8a31e",
+     "Background #836d1b",
+     "Background #463b16",
+     "Background #d6fbbc",
+     "Background #aef27d",
+     "Background #86e740",
+     "Background #65c81e",
+     "Background #46831b",
+     "Background #2a4616",
+     "Background #bcfbe4",
+     "Background #7df2c7",
+     "Background #40e7aa",
+     "Background #1ec889",
+     "Background #1b835d",
+     "Background #164634",
+     "Background #bce8fb",
+     "Background #7dcff2",
+     "Background #40b5e7",
+     "Background #1e95c8",
+     "Background #1b6483",
+     "Background #163746",
+     "Background #bccbfb",
+     "Background #7d98f2",
+     "Background #4067e7",
+     "Background #1e45c8",
+     "Background #1b3383",
+     "Background #162146",
+     "Background #f2bcfb",
+     "Background #e37df2",
+     "Background #d140e7",
+     "Background #b11ec8",
+     "Background #751b83",
+     "Background #3f1646",
+     "Fold layers",
+     "Split at the playhead (S)",
+     "Delete left of the playhead (Q)",
+     "Delete right of the playhead (W)",
+     "Delete (Del)",
+     "Duplicate (Ctrl D)",
+     "Copy (Ctrl C)",
+     "Freeze this frame",
+     "Reverse",
+     "Split at scene changes",
+     "Detach sound",
+     "Move to an overlay",
+     "Copy look (Ctrl Alt C)",
+     "Switch off (V)",
+     "Basic",
+     "Speed",
+     "Tracking",
+     "Remove BG",
+     "Animations",
+     "Sound",
+     "Adjust",
+     "Mask",
+     "Chroma key",
+     "Retouch",
+     "Video quality",
+     "Relight",
+     "Keyframes",
+     "Layers",
+     "Transcript: cut the video by its words",
+     "Cover",
+     "Type an edit (Ctrl K)",
+     "Zoom out (minus key)",
+     "Zoom in (equals key)",
+     "Fit the whole project (Shift Z)",
+     "How the timeline works",
+     "Mute main video track",
+     "Hide main video track",
+     "Lock main video track"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.114
+ },
+ {
+  "id": "95-screen/everythingHasAName",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every control on the first editor screen has a name",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.556
+ },
+ {
+  "id": "95-screen/touchTargets",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.004
+ },
+ {
+  "id": "95-screen/playButton",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plays",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "sel": [],
+     "sheet": null,
+     "panel": "media",
+     "playing": true,
+     "now": 0.83,
+     "zoom": 60,
+     "past": 0,
+     "clips": [
+      [
+       "main",
+       3
+      ]
+     ],
+     "main": [
+      [
+       "cmyb8q75d3ce086t",
+       0,
+       2
+      ],
+      [
+       "cmyb8q75d3cf4q2x",
+       2,
+       2
+      ],
+      [
+       "cmyb8q75d3cg8qg8",
+       4,
+       2
+      ]
+     ]
+    }
+   },
+   {
+    "name": "stops",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stays put",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 323
+  },
+  "console": [],
+  "seconds": 4.169
+ },
+ {
+  "id": "95-screen/undoRedoButtons",
+  "device": "high",
+  "checks": [
+   {
+    "name": "undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "redo",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.034
+ },
+ {
+  "id": "95-screen/splitButton",
+  "device": "high",
+  "checks": [
+   {
+    "name": "cuts at the playhead",
+    "ok": true,
+    "detail": [
+     [
+      "cmyb8qcpw3cowqb6",
+      0,
+      1
+     ],
+     [
+      "cmyb8qdcc3kbq4",
+      1,
+      1
+     ],
+     [
+      "cmyb8qcpw3cp6c6d",
+      2,
+      2
+     ],
+     [
+      "cmyb8qcpw3cq57ko",
+      4,
+      2
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.903
+ },
+ {
+  "id": "95-screen/deleteButton",
+  "device": "high",
+  "checks": [
+   {
+    "name": "removes the clip and closes the gap",
+    "ok": true,
+    "detail": [
+     [
+      "cmyb8qeyt3ctfkub",
+      0,
+      2
+     ],
+     [
+      "cmyb8qeyt3cv8q9u",
+      2,
+      2
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.865
+ },
+ {
+  "id": "95-screen/tapSelects",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.001
+ },
+ {
+  "id": "95-screen/nothingSelectedTools",
+  "device": "high",
+  "checks": [
+   {
+    "name": "offers Media",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Audio",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Text",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Stickers",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Effects",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Transitions",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Captions",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Filters",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Adjust",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Templates",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D text, Search tools, effects and sounds, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:3, Classic, 3:4, Portrait, 5.8\", Phone, 4:5, Feed, 2:1, Wide, 2.35:1, Film, 1.85:1, Movie, 21:9, Cinema, 1:2, Tall, 24, 25, 30, 50, 60, Color, Blur, Gradient, Picture, No background, Pick a color from the picture, Background #000000, Background #3a3d42, Background #85898f, Background #d3d5d8, Background #ffffff, Background #fbc0bc, Background #f2857d, Background #e74c40, Background #c8291e, Background #83221b, Background #461916, Background #fbd9bc, Background #f2b47d, Background #e78e40, Background #c86d1e, Background #834c1b, Background #462c16, Background #fbedbc, Background #f2d97d, Background #e7c340, Background #c8a31e, Background #836d1b, Background #463b16, Background #d6fbbc, Background #aef27d, Background #86e740, Background #65c81e, Background #46831b, Background #2a4616, Background #bcfbe4, Background #7df2c7, Background #40e7aa, Background #1ec889, Background #1b835d, Background #164634, Background #bce8fb, Background #7dcff2, Background #40b5e7, Background #1e95c8, Background #1b6483, Background #163746, Background #bccbfb, Background #7d98f2, Background #4067e7, Background #1e45c8, Background #1b3383, Background #162146, Background #f2bcfb, Background #e37df2, Background #d140e7, Background #b11ec8, Background #751b83, Background #3f1646, Apply to all, Fold layers, Split at the playhead (S), Delete left of the playhead (Q), Delete right of the playhead (W), Delete (Del), Duplicate (Ctrl D), Copy (Ctrl C), Freeze this frame, Reverse, Split at scene changes, Detach sound, Move to an overlay, Copy look (Ctrl Alt C), Switch off (V), Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Video quality, Relight, Keyframes, Layers, Transcript: cut the video by its words, Cover, Type an edit (Ctrl K), Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.789
+ },
+ {
+  "id": "95-screen/dragTimelineScrubs",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the playhead follows the finger",
+    "ok": true,
+    "detail": 3.5
+   },
+   {
+    "name": "it does not start playing",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.45
+ },
+ {
+  "id": "95-screen/pinchZooms",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.044
+ },
+ {
+  "id": "95-screen/dragEdgeTrims",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the right clip is chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it got shorter by what was dragged",
+    "ok": true,
+    "detail": [
+     [
+      "cmyb8qqrc3dd61kj",
+      0,
+      1.4
+     ],
+     [
+      "cmyb8qqrc3de89ml",
+      1.4,
+      2
+     ],
+     [
+      "cmyb8qqrc3dfth8z",
+      3.4,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "the next clip closed up",
+    "ok": true,
+    "detail": [
+     [
+      "cmyb8qqrc3dd61kj",
+      0,
+      1.4
+     ],
+     [
+      "cmyb8qqrc3de89ml",
+      1.4,
+      2
+     ],
+     [
+      "cmyb8qqrc3dfth8z",
+      3.4,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "one undo step",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 70
+  },
+  "console": [],
+  "seconds": 4.842
+ },
+ {
+  "id": "95-screen/holdAndDragReorders",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the first clip moved later",
+    "ok": true,
+    "detail": [
+     [
+      "cmyb8quhp3djxq1k",
+      0,
+      2
+     ],
+     [
+      "cmyb8quhp3dia5wh",
+      2,
+      2
+     ],
+     [
+      "cmyb8quhp3dkfwik",
+      4,
+      2
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 69
+  },
+  "console": [],
+  "seconds": 5.349
+ },
+ {
+  "id": "95-screen/panelsOpen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all library panels open and hold something",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.119
+ },
+ {
+  "id": "95-screen/addTextByTapping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a text clip appears",
+    "ok": true,
+    "detail": [
+     [
+      "main",
+      3
+     ],
+     [
+      "text",
+      1
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.679
+ },
+ {
+  "id": "95-screen/speedSlider",
+  "device": "high",
+  "checks": [
+   {
+    "name": "speed and length change together",
+    "ok": true,
+    "detail": [
+     6.355791970797039,
+     0.31467360939272415,
+     1
+    ]
+   },
+   {
+    "name": "the drag is one undo step",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.779
+ },
+ {
+  "id": "95-screen/exportDialog",
+  "device": "high",
+  "checks": [
+   {
+    "name": "offers sizes and frame rates",
+    "ok": true,
+    "detail": [
+     "All projects",
+     "Project",
+     "Undo",
+     "Redo",
+     "Edit",
+     "3D text",
+     "Search tools, effects and sounds",
+     "Export settings, 1080P",
+     "Export",
+     "Media",
+     "Audio",
+     "Text",
+     "Stickers",
+     "Effects",
+     "Transitions",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Templates",
+     "Add files",
+     "Samples",
+     "Add code.mp4 to the timeline",
+     "Add code.mp4 on top of the video",
+     "Previous cut (Up)",
+     "Play",
+     "Next cut (Down)",
+     "Add a keyframe",
+     "Loop is off",
+     "9:16",
+     "Full-screen preview",
+     "9:16, Reels, Shorts",
+     "16:9, YouTube",
+     "1:1, Square",
+     "4:3, Classic",
+     "3:4, Portrait",
+     "5.8\", Phone",
+     "4:5, Feed",
+     "2:1, Wide",
+     "2.35:1, Film",
+     "1.85:1, Movie",
+     "21:9, Cinema",
+     "1:2, Tall",
+     "24",
+     "25",
+     "30",
+     "50",
+     "60",
+     "Color",
+     "Blur",
+     "Gradient",
+     "Picture",
+     "No background",
+     "Pick a color from the picture",
+     "Background #000000",
+     "Background #3a3d42",
+     "Background #85898f",
+     "Background #d3d5d8",
+     "Background #ffffff",
+     "Background #fbc0bc",
+     "Background #f2857d",
+     "Background #e74c40",
+     "Background #c8291e",
+     "Background #83221b",
+     "Background #461916",
+     "Background #fbd9bc",
+     "Background #f2b47d",
+     "Background #e78e40",
+     "Background #c86d1e",
+     "Background #834c1b",
+     "Background #462c16",
+     "Background #fbedbc",
+     "Background #f2d97d",
+     "Background #e7c340",
+     "Background #c8a31e",
+     "Background #836d1b",
+     "Background #463b16",
+     "Background #d6fbbc",
+     "Background #aef27d",
+     "Background #86e740",
+     "Background #65c81e",
+     "Background #46831b",
+     "Background #2a4616",
+     "Background #bcfbe4",
+     "Background #7df2c7",
+     "Background #40e7aa",
+     "Background #1ec889",
+     "Background #1b835d",
+     "Background #164634",
+     "Background #bce8fb",
+     "Background #7dcff2",
+     "Background #40b5e7",
+     "Background #1e95c8",
+     "Background #1b6483",
+     "Background #163746",
+     "Background #bccbfb",
+     "Background #7d98f2",
+     "Background #4067e7",
+     "Background #1e45c8",
+     "Background #1b3383",
+     "Background #162146",
+     "Background #f2bcfb",
+     "Background #e37df2",
+     "Background #d140e7",
+     "Background #b11ec8",
+     "Background #751b83",
+     "Background #3f1646",
+     "Fold layers",
+     "Split at the playhead (S)",
+     "Delete left of the playhead (Q)",
+     "Delete right of the playhead (W)",
+     "Delete (Del)",
+     "Duplicate (Ctrl D)",
+     "Copy (Ctrl C)",
+     "Freeze this frame",
+     "Reverse",
+     "Split at scene changes",
+     "Detach sound",
+     "Move to an overlay",
+     "Copy look (Ctrl Alt C)",
+     "Switch off (V)",
+     "Basic",
+     "Speed",
+     "Tracking",
+     "Remove BG",
+     "Animations",
+     "Sound",
+     "Adjust",
+     "Mask",
+     "Chroma key",
+     "Retouch",
+     "Video quality",
+     "Relight",
+     "Keyframes",
+     "Layers",
+     "Transcript: cut the video by its words",
+     "Cover",
+     "Type an edit (Ctrl K)",
+     "Zoom out (minus key)",
+     "Zoom in (equals key)",
+     "Fit the whole project (Shift Z)",
+     "How the timeline works",
+     "Mute main video track",
+     "Hide main video track",
+     "Lock main video track",
+     "Add clips",
+     "Close",
+     "480P",
+     "720P",
+     "1080P",
+     "2K",
+     "4K",
+     "24",
+     "25",
+     "30",
+     "50",
+     "60",
+     "5",
+     "10",
+     "20",
+     "50",
+     "100",
+     "Video",
+     "Sound only",
+     "This frame",
+     "GIF",
+     "MP4",
+     "MP4 AV1",
+     "WebM",
+     "Export"
+    ]
+   },
+   {
+    "name": "says nothing is uploaded or shows a file size",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.31
+ },
+ {
+  "id": "95-screen/keyboard",
+  "device": "high",
+  "checks": [
+   {
+    "name": "right arrow steps one frame",
+    "ok": true,
+    "detail": 0.03333333333333333
+   },
+   {
+    "name": "S splits",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Delete removes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Ctrl Z undoes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "End goes to the end",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Space plays",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Space stops",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Space on a focused button presses it",
+    "ok": true,
+    "detail": {
+     "before": 1,
+     "after": 0,
+     "playing": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 96
+  },
+  "console": [],
+  "seconds": 4.813
+ },
+ {
+  "id": "95-screen/keepsWorkAfterReload",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens where the person left off",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the project and its clip are back",
+    "ok": true,
+    "detail": {
+     "id": "pmyb8rh1a0660c",
+     "n": 1,
+     "files": 1
+    }
+   },
+   {
+    "name": "and its picture",
+    "ok": true,
+    "detail": 255
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.585
+ },
+ {
+  "id": "95-screen/sideways",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.082
+ },
+ {
+  "id": "95-screen/timelineStaysLight",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the page itself needs under 8 ms for a repaint",
+    "ok": true,
+    "detail": 0.5999999998603016
+   },
+   {
+    "name": "no freeze over 200 ms",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "pageFrames": {
+    "paints": 104,
+    "paintMedian": 0.6,
+    "paintP95": 0.9,
+    "idleP95": 18,
+    "median": 17,
+    "p95": 18,
+    "worst": 19,
+    "longTasks": 0,
+    "longest": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.499
+ },
+ {
+  "id": "96-reach/found",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.963
+ },
+ {
+  "id": "96-reach/inEditor",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.071
+ },
+ {
+  "id": "96-reach/sheets",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.013
+ },
+ {
+  "id": "96-reach/texts",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.012
+ },
+ {
+  "id": "96-reach/cutout",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.019
+ },
+ {
+  "id": "96-reach/exportDialog",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.058
+ },
+ {
+  "id": "98-places/tools",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.033
+ },
+ {
+  "id": "98-places/cornersAreFree",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 2
+ },
+ {
+  "id": "98-places/handlesJoin",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.052
+ },
+ {
+  "id": "98-places/layers",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.994
+ },
+ {
+  "id": "98-places/split",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.053
+ },
+ {
+  "id": "98-places/restAndAdd",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.022
+ },
+ {
+  "id": "98-places/quietAdds",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.999
+ },
+ {
+  "id": "98-places/textRow",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the row of a phone",
+  "tier": null,
+  "console": [],
+  "seconds": 1.994
+ }
+]
