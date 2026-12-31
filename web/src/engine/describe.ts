@@ -16,7 +16,7 @@ const hex = (c: number[]) => '#' + c.map((v) => Math.round(clamp(v, 0, 255)).toS
 
 interface Base { a: number; b: number; at: number; cut: Cut | null; solid?: string; lead?: number; anim?: string }
 /** A stretch explained as a whole: what lies on what, on a ground of one colour. `ground` null: on the picture that is there. */
-interface Whole { a: number; b: number; ground: string | null; on: { start: number; end: number; box: StudyLayer['box']; keys?: StudyLayer['keys']; layer: number; e: number; rot?: number; solid?: string; fade?: number }[] }
+interface Whole { kind: 'zoom' | 'row' | 'pile'; a: number; b: number; ground: string | null; on: { start: number; end: number; box: StudyLayer['box']; keys?: StudyLayer['keys']; layer: number; e: number; rot?: number; solid?: string; fade?: number }[] }
 interface Skin { effect?: string; effectAmount?: number; tones?: [string, string]; look?: Grading; name: string }
 
 /** The look of a stretch, from the colours and the surface. */
@@ -108,8 +108,8 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   // One view that travels over pictures: nothing is cut there, so whatever looked like a cut or a panel was the travel.
   // The same goes for prints thrown one over the other.
   const nests: Whole[] = [];
-  for (const t of went) { const q = nestOf(t, f, s.big, z); if (q) { nests.push({ a: q.a, b: q.b, ground: '#000000', on: layersOf(q, f, z) }); continue; } const r = stripOf(t, f, s.big, z); if (r) nests.push({ a: r.a, b: r.b, ground: (bars.kind === 'color' && bars.color) || (r.ground ?? '#000000'), on: rowLayers(r, f, z) }); }
-  for (const p of pilesOf(f, z)) nests.push({ a: p.a, b: p.b, ground: p.ground, on: printLayers(p, f, z) });
+  for (const t of went) { const q = nestOf(t, f, s.big, z); if (q) { nests.push({ kind: 'zoom', a: q.a, b: q.b, ground: '#000000', on: layersOf(q, f, z) }); continue; } const r = stripOf(t, f, s.big, z); if (r) nests.push({ kind: 'row', a: r.a, b: r.b, ground: (bars.kind === 'color' && bars.color) || (r.ground ?? '#000000'), on: rowLayers(r, f, z) }); }
+  for (const p of pilesOf(f, z)) if (!nests.some((q) => q.a < p.b && q.b > p.a)) nests.push({ kind: 'pile', a: p.a, b: p.b, ground: p.ground, on: printLayers(p, f, z) });
   const inside = (i: number) => nests.some((q) => i > q.a && i < q.b);
   if (nests.length) { cuts = cuts.filter((c) => !inside(c.a) && !inside(c.b)); st.layers = st.layers.filter((l) => !inside((l.a + l.b) >> 1)); st.cuts = st.cuts.filter((c) => !inside(c.i)); st.solid = st.solid.filter((q) => !inside((q.a + q.b) >> 1)); for (let i = looks.length; i--;) if (inside(looks[i])) looks.splice(i, 1); }
 
@@ -196,7 +196,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   if (light) notes.push(`${light === 1 ? 'Light over a cut has' : `Light over ${light} cuts has`} a color and shape of its own. Our own light is used instead.`);
   // Boxes were measured inside the bars; put them back into the whole picture.
   if (bars.kind !== 'none') { const r = innerOf(bars), kx = r.x1 - r.x0, ky = r.y1 - r.y0; for (const l of layers) for (const b of [l.box, ...(l.keys ?? []).map((k) => k.box)]) { b.x = r.x0 + b.x * kx; b.w *= kx; b.y = r.y0 + b.y * ky; b.h *= ky; } }
-  return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes, ...(nests.length ? { runs: nests.map((q) => ({ start: tAt(q.a), end: q.b >= n - 2 ? s.duration : tAt(q.b) })) } : {}) };
+  return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes, ...(nests.length ? { runs: nests.map((q) => ({ kind: q.kind, pics: q.on.filter((l) => !l.solid).length, start: tAt(q.a), end: q.b >= n - 2 ? s.duration : tAt(q.b) })) } : {}) };
 };
 
 /** Share of the cells that differ, leaving out those that are black in both. */

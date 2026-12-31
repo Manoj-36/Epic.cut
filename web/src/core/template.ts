@@ -1,6 +1,6 @@
 // A template is the edit without the footage: slots with lengths, moves, looks and transitions, plus words and effects.
 import type { FoundText } from '../ai/text/types.ts';
-import { type Adjust, type Asset, type Background, type Clip, type Mask, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, mainTrack, newClip, newTrack, projectDuration, retime, stretch, uid, RATIOS, ZERO_ADJUST } from './model.ts';
+import { type Adjust, type Aim, type Asset, type Background, type Clip, type Mask, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, mainTrack, newClip, newTrack, projectDuration, retime, stretch, uid, RATIOS, ZERO_ADJUST } from './model.ts';
 import { SPEED_CURVES, TEXT_PRESETS } from './catalog.ts';
 import { fitted } from './geometry.ts';
 import { clipFromAsset, normalize, place } from './ops.ts';
@@ -35,7 +35,7 @@ export interface Study {
   strokes?: StrokeSlot[]; // lines drawn by hand
   beatLock?: number; // share of the cuts that sit on beats, 0 when there is no beat
   notes?: string[]; // what had no match, in plain words
-  runs?: { start: number; end: number }[]; // stretches that were read as a whole: a zoom through pictures, a row that scrolls, prints in a pile
+  runs?: { start: number; end: number; kind: 'zoom' | 'row' | 'pile'; pics: number }[]; // stretches that were read as a whole: a zoom through pictures, a row that scrolls, prints in a pile
 }
 
 export interface Slot {
@@ -253,10 +253,26 @@ export const placesOf = (p: Project): PlaceRow[] => {
   return [...m.values()].sort((a, b) => a.n - b.n);
 };
 /** Cuts the sides, or top and bottom, off a file so that it has the shape of its place. */
-const cropTo = (c: Clip, a: Asset) => {
-  const want = c.place?.aspect; if (!want || !a.width || !a.height) return;
-  const has = a.width / a.height, cut = has > want ? (1 - want / has) / 2 : (1 - has / want) / 2;
-  c.crop = has > want ? { l: cut, r: cut, t: 0, b: 0 } : { l: 0, r: 0, t: cut, b: cut };
+const cropTo = (p: Project, c: Clip, a: Asset) => {
+  const aim = c.place?.aim, want = c.place?.aspect ?? (aim ? p.width / p.height : 0); if (!want || !a.width || !a.height) return;
+  const has = a.width / a.height, z = aim?.z ?? 1, w = Math.min(1, want / has) / z, h = Math.min(1, has / want) / z, l = (1 - w) * (aim?.x ?? 0.5), t = (1 - h) * (aim?.y ?? 0.5);
+  c.crop = { l, r: Math.max(0, 1 - w - l), t, b: Math.max(0, 1 - h - t) };
+};
+export interface Fit { aim: Aim; wide: boolean; tall: boolean; from: number; last: number; sound: boolean | null }
+/** What can still be chosen about the file in a place. wide, tall: there is more of it to the sides, or above and below. from, last: where it starts now and could start at the latest. sound: null when the file has none. */
+export const fitOf = (p: Project, n: number): Fit | null => {
+  const cs = p.tracks.flatMap((t) => t.clips).filter((c) => c.place?.n === n && c.assetId).sort((a, b) => a.start - b.start), c = cs[0], a = p.assets.find((x) => x.id === c?.assetId); if (!c || !a) return null;
+  const aim = c.place!.aim ?? { x: 0.5, y: 0.5, z: 1 }, want = c.place!.aspect ?? p.width / p.height, has = a.width / Math.max(1, a.height), run = cs.filter((q) => q.kind === 'video' && !q.still), end = Math.max(0, ...run.map((q) => q.in + q.span));
+  return { aim, wide: has > want * 1.01 || aim.z > 1.01, tall: has < want * 0.99 || aim.z > 1.01, from: run[0]?.in ?? 0, last: run.length ? Math.max(0, (run[0].in + a.duration) - end) : 0, sound: a.kind === 'video' && a.hasAudio ? !c.muted : null };
+};
+/** Chooses which part of the file is seen in a place, from which moment on, and whether it is heard. The place keeps its length, shape and moves. */
+export const adjustPlace = (p: Project, n: number, o: { aim?: Aim; from?: number; sound?: boolean }) => {
+  const now = fitOf(p, n); if (!now) return; const by = o.from === undefined ? 0 : clamp(o.from, 0, now.last) - now.from;
+  for (const t of p.tracks) for (const c of t.clips) if (c.place?.n === n && c.assetId) {
+    if (o.aim) { c.place = { ...c.place, aim: { x: clamp(o.aim.x, 0, 1), y: clamp(o.aim.y, 0, 1), z: clamp(o.aim.z, 1, 4) } }; const a = p.assets.find((x) => x.id === c.assetId); if (a) cropTo(p, c, a); }
+    if (by && c.kind === 'video') c.in = Math.max(0, c.in + by);
+    if (o.sound !== undefined) c.muted = !o.sound;
+  }
 };
 /** Puts a file into a clip and keeps everything else about the clip: its time, place, look and moves. */
 const putFile = (p: Project, c: Clip, a: Asset) => {
@@ -266,7 +282,8 @@ const putFile = (p: Project, c: Clip, a: Asset) => {
   for (const t of p.tracks) for (const q of t.clips) if (q !== c && q.assetId === a.id && q.start <= c.start + 1e-6 && !q.still && q.place?.n !== c.place?.n) from = Math.max(from, q.in + q.span);
   Object.assign(c, { kind: own.kind, assetId: a.id, in: 0, span: own.span, speed: 1, curve: null, reverse: false });
   delete c.solid;
-  cropTo(c, a);
+  if (c.place?.aim) { c.place = { ...c.place }; delete c.place.aim; c.crop = { l: 0, t: 0, r: 0, b: 0 }; } // another file is looked at afresh
+  cropTo(p, c, a);
   if (a.kind !== 'video' || c.still) { if (c.still) { const mate = p.tracks.flatMap((t) => t.clips).find((q) => q !== c && q.place?.n === c.place?.n && q.assetId === a.id && Math.abs(clipEnd(q) - c.start) < 0.02); c.in = mate ? Math.max(0, mate.in + mate.span - 0.04) : 0; c.span = 0; } c.dur = dur; return; }
   if (c.place?.curve) c.curve = structuredClone(c.place.curve);
   let need = dur / stretch(c); // source seconds this place uses

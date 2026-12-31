@@ -10,8 +10,8 @@ const median = (v: number[]) => { if (!v.length) return 0; const w = [...v].sort
 /** How a view changes from one moment to another: what was at p from the middle is then at s * p + (x, y). In widths of the view. */
 export interface Step { s: number; x: number; y: number }
 export const SAME: Step = { s: 1, x: 0, y: 0 };
-/** First a, then b. */
-export const then = (a: Step, b: Step): Step => ({ s: a.s * b.s, x: b.s * a.x + b.x, y: b.s * a.y + b.y });
+/** First a, then b. (Never call an export "then": a module that has one is taken for a promise by import().) */
+export const follow = (a: Step, b: Step): Step => ({ s: a.s * b.s, x: b.s * a.x + b.x, y: b.s * a.y + b.y });
 export const undo = (a: Step): Step => ({ s: 1 / a.s, x: -a.x / a.s, y: -a.y / a.s });
 
 interface Plane { d: Float32Array; w: number; h: number; off?: Uint8Array } // off: points that belong to words lying still on top
@@ -26,7 +26,9 @@ export const stillOn = (f: Moment[], z: Size): Uint8Array | undefined => {
   const { w, h } = z, c = new Float32Array(w * h), out = new Uint8Array(w * h); let last = 0, n = 0, any = 0;
   for (let i = 1; i < f.length; i++) { const a = f[last].m, b = f[i].m; let d = 0; for (let k = 0; k < a.length; k += 2) d += Math.abs(a[k] - b[k]); if (d * 2 < a.length * 3) continue; for (let k = 0; k < c.length; k++) c[k] += Math.min(60, Math.abs(a[k] - b[k])); last = i; n++; }
   if (n < 12) return undefined;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v: number[] = []; for (let q = -6; q <= 6; q += 3) for (let p = -8; p <= 8; p += 4) if (x + p >= 0 && y + q >= 0 && x + p < w && y + q < h) v.push(c[(y + q) * w + x + p]); if (c[y * w + x] < median(v) * 0.72) { any++; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) if (x + p >= 0 && y + q >= 0 && x + p < w && y + q < h) out[(y + q) * w + x + p] = 1; } }
+  /** What most of the line of points around a place changes by. Without it a moving picture with ribs would look like lines of words. */
+  const across = (x: number, y: number) => { const v: number[] = []; for (let p = -15; p <= 15; p += 3) if (x + p >= 0 && x + p < w) v.push(c[y * w + x + p]); v.sort((p, q) => q - p); return v[v.length >> 2]; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v: number[] = []; for (let q = -6; q <= 6; q += 3) for (let p = -8; p <= 8; p += 4) if (x + p >= 0 && y + q >= 0 && x + p < w && y + q < h) v.push(c[(y + q) * w + x + p]); if (c[y * w + x] < median(v) * 0.72 && c[y * w + x] < across(x, y) * 0.8) { any++; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) if (x + p >= 0 && y + q >= 0 && x + p < w && y + q < h) out[(y + q) * w + x + p] = 1; } }
   return any && any < w * h * 0.2 ? out : undefined;
 };
 /** Smaller and smaller copies of a moment, only for the moments in use. */
@@ -117,7 +119,7 @@ export const travels = (f: Moment[], z: Size): Travel[] => {
     if (gone <= 5 && a && b && ((Math.sign(a.l) === Math.sign(b.l) && Math.min(Math.abs(a.l), Math.abs(b.l)) > 0.004) || (Math.hypot(a.x, a.y) > 0.004 && a.x * b.x + a.y * b.y > 0))) {
       // Straight over the gap when that can be seen, otherwise on at the pace of both sides; more of it where the picture changed more.
       const part: number[] = []; for (let k = i; k <= j; k++) { let d = 0; const p = f[k - 1].m, q = f[k].m; for (let c = 0; c < p.length; c += 3) d += Math.abs(p[c] - q[c]); part.push(d); }
-      const most = Math.max(1, ...part), big = part.map((d) => (d < most * 0.25 ? 0 : d)), all = big.reduce((x, y) => x + y) || 1, mid: Step = { s: Math.exp((a.l + b.l) / 2), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; let guess: Step = SAME; for (let k = 0; k < gone; k++) guess = then(guess, mid);
+      const most = Math.max(1, ...part), big = part.map((d) => (d < most * 0.25 ? 0 : d)), all = big.reduce((x, y) => x + y) || 1, mid: Step = { s: Math.exp((a.l + b.l) / 2), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; let guess: Step = SAME; for (let k = 0; k < gone; k++) guess = follow(guess, mid);
       const over = gone > 1 ? stepOf(P, i - 1, j, guess) : null;
       for (let k = i; k <= j; k++) { const q = over ? big[k - i] / all : 1; steps[k] = over ? { s: over.s ** q, x: over.x * q, y: over.y * q } : mid; }
     }
@@ -161,21 +163,23 @@ const sure = (o: { sides: number[]; n: number }) => { const v = o.sides.filter((
 
 /** An endless zoom: still pictures that lie small in one another, one after the other filling the view. Null when the travel is something else. */
 export const nestOf = (t: Travel, f: Moment[], big: Big[], z: Size): Nest | null => {
-  const at: Step[] = [SAME]; for (const s of t.steps) at.push(then(at[at.length - 1], s));
+  const at: Step[] = [SAME]; for (const s of t.steps) at.push(follow(at[at.length - 1], s));
   const N = at.length, total = Math.log(at[N - 1].s), out = total < 0, h = z.h / z.w, far = t.steps.reduce((v, s) => v + Math.abs(Math.log(s.s)), 0);
   if (Math.abs(total) < 1 || Math.abs(total) < far * 0.8) return null;
   // How far along the zoom each moment is; the picture that is left behind gets smaller in the looks on that side.
   const way = at.map((g) => Math.abs(Math.log(g.s))), looks = big.map((b) => ({ b, i: f.findIndex((m) => Math.abs(m.t - b.t) < 0.004) - t.a })).filter((q) => q.i >= 0 && q.i < N); if (!out) looks.reverse();
   const seen = way.map((_, e) => {
     if (e && t.steps[e - 1].s === 1 && t.steps[e - 1].x === 0 && t.steps[e - 1].y === 0) return null;
-    const inv = undo(at[e]), l: { b: Big; g: Step }[] = []; for (const { b, i } of looks) { if (out ? i < e : i > e) continue; const g = then(inv, at[i]); if (g.s > 0.93) continue; if (g.s < 0.14) break; l.push({ b, g }); }
+    const inv = undo(at[e]), l: { b: Big; g: Step }[] = []; for (const { b, i } of looks) { if (out ? i < e : i > e) continue; const g = follow(inv, at[i]); if (g.s > 0.93) continue; if (g.s < 0.14) break; l.push({ b, g }); }
     // Where exactly it lies is best seen while it is still large: footage may go on moving inside its frame.
     const o = frameOf(l, h), c = sure(o); if (c > 0.3) { const large = frameOf(l.filter((q) => q.g.s > 0.55), h); if (sure(large) > c * 0.8) o.r = large.r; } return { e, w: way[e], c, o };
   }).filter((q) => q !== null);
   const firm = seen.filter((q) => q.c > 0.42 && seen.every((p) => Math.abs(p.w - q.w) > 0.45 || p.c <= q.c)).filter((q, i, all) => !i || q.w - all[i - 1].w > 0.3);
   if (!firm.length || (firm.length < 2 && firm[0].c < 0.55)) return null;
   // Pictures follow each other in even steps. Where one step is as wide as two, a frame that hardly shows is looked for in between.
-  const gaps = firm.slice(1).map((q, i) => q.w - firm[i].w).sort((p, q) => p - q), step = gaps.length > 1 ? gaps[gaps.length >> 2] : gaps[0] ?? 2, all = [...firm];
+  const gaps = firm.slice(1).map((q, i) => q.w - firm[i].w).sort((p, q) => p - q), all = [...firm]; let step = gaps.length > 1 ? gaps[gaps.length >> 2] : gaps[0] ?? 2;
+  // No picture is put into the next one at a fortieth of its size. A step that wide has a faint frame half way.
+  if (step > 3) { const k = firm.findIndex((q, i) => i > 0 && Math.abs(q.w - firm[i - 1].w - step) < 1e-6), mid = k > 0 ? (firm[k].w + firm[k - 1].w) / 2 : way[0], best = Math.max(0, ...seen.filter((q) => Math.abs(q.w - mid) < step * 0.12).map((q) => q.c)); if (k > 0 && best > 0.25) step /= 2; }
   const fill = (from: number, to: number, open: -1 | 0 | 1) => {
     const k = open ? Math.floor((to - from) / step + 0.25) : Math.round((to - from) / step) - 1; if (k < 1 || k > 12 || step < 0.6) return;
     for (let j = 1; j <= k; j++) { const want = open < 0 ? to - j * step : from + (open ? j * step : (j * (to - from)) / (k + 1)), best = seen.filter((q) => Math.abs(q.w - want) < step * 0.3).sort((p, q) => q.c - Math.abs(q.w - want) / step - (p.c - Math.abs(p.w - want) / step))[0]; if (best && best.c > (open ? 0.2 : 0.1)) all.push(best); }
@@ -185,7 +189,7 @@ export const nestOf = (t: Travel, f: Moment[], big: Big[], z: Size): Nest | null
   all.sort((p, q) => p.w - q.w);
   // The widest picture has no frame of its own to be seen: it is as large as all that was looked at after the last frame.
   const rest = out ? [all[all.length - 1].e, N - 1] : [0, all[0].e], home = out ? N - 1 : 0, b = { x0: -0.5, y0: -h / 2, x1: 0.5, y1: h / 2 };
-  for (let i = rest[0]; i <= rest[1]; i++) { const v = moved({ x: 0, y: 0, w: 1, h }, then(undo(at[i]), at[home])); if (v.w > 1.02) continue; b.x0 = Math.min(b.x0, v.x - v.w / 2); b.x1 = Math.max(b.x1, v.x + v.w / 2); b.y0 = Math.min(b.y0, v.y - v.h / 2); b.y1 = Math.max(b.y1, v.y + v.h / 2); }
+  for (let i = rest[0]; i <= rest[1]; i++) { const v = moved({ x: 0, y: 0, w: 1, h }, follow(undo(at[i]), at[home])); if (v.w > 1.02) continue; b.x0 = Math.min(b.x0, v.x - v.w / 2); b.x1 = Math.max(b.x1, v.x + v.w / 2); b.y0 = Math.min(b.y0, v.y - v.h / 2); b.y1 = Math.max(b.y1, v.y + v.h / 2); }
   const wide: Pic = { e: home, r: { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, w: b.x1 - b.x0, h: b.y1 - b.y0 } }, pics = all.map((q): Pic => ({ e: q.e, r: q.o.r }));
   return { a: t.a, b: t.b, out, at, pics: out ? [...pics, wide] : [wide, ...pics] };
 };
@@ -202,7 +206,7 @@ export const thinned = (ks: Key[], hair = 0.004): Key[] => {
 };
 /** The pictures of a zoom as layers: when each one is seen, where it lies all that time, and which lies on top. Boxes are shares of the view. */
 export const layersOf = (n: Nest, f: Moment[], z: Size): { start: number; end: number; box: Key['box']; keys: Key[]; layer: number; e: number }[] => {
-  const h = z.h / z.w, N = n.at.length, boxes = n.pics.map(({ r, e }) => n.at.map((g) => moved(r, then(undo(n.at[e]), g))));
+  const h = z.h / z.w, N = n.at.length, boxes = n.pics.map(({ r, e }) => n.at.map((g) => moved(r, follow(undo(n.at[e]), g))));
   const covers = (q: Spot) => q.x - q.w / 2 < -0.497 && q.x + q.w / 2 > 0.497 && q.y - q.h / 2 < -h / 2 + 0.003 && q.y + q.h / 2 > h / 2 - 0.003, gone = (q: Spot) => q.w < 0.012 || Math.abs(q.x) - q.w / 2 > 0.5 || Math.abs(q.y) - q.h / 2 > h / 2;
   // Until the next picture shows, one picture is all there is and fills the view. Where the measured move says otherwise, that was footage moving by itself.
   n.pics.forEach((p, k) => { if (n.out ? k < n.pics.length - 1 : k > 0) for (let i = n.out ? 0 : p.e + 1; i < (n.out ? p.e : N); i++) if (!covers(boxes[k][i])) boxes[k][i] = boxes[k][p.e]; });
@@ -219,7 +223,7 @@ export const layersOf = (n: Nest, f: Moment[], z: Size): { start: number; end: n
 export interface Strip { a: number; b: number; up: boolean; at: number[]; parts: [number, number][]; ground?: string } // up: the row stands upright; at: how far the row has moved; parts: where each picture begins and ends along the row, in widths of the view, 0 is the middle of the first view
 /** Pictures in a row that scrolls by. Null when the travel is something else. */
 export const stripOf = (t: Travel, f: Moment[], big: Big[], z: Size): Strip | null => {
-  const g: Step[] = [SAME]; for (const s of t.steps) g.push(then(g[g.length - 1], s));
+  const g: Step[] = [SAME]; for (const s of t.steps) g.push(follow(g[g.length - 1], s));
   const h = z.h / z.w, sum = (k: 'x' | 'y') => t.steps.reduce((v, s) => v + Math.abs(s[k]), 0), sx = sum('x'), sy = sum('y') / h, up = sy > sx, go = Math.max(sx, sy);
   if (go < 0.8 || Math.min(sx, sy) > go * 0.06 || t.steps.reduce((v, s) => v + Math.abs(Math.log(s.s)), 0) > 0.12) return null;
   const at = g.map((s) => (up ? s.y : s.x)), len = up ? h : 1, lo = Math.min(...at.map((v) => -v)) - len / 2, hi = Math.max(...at.map((v) => -v)) + len / 2;
@@ -273,14 +277,14 @@ export const rowLayers = (s: Strip, f: Moment[], z: Size) => {
 /** How the camera went over one still picture between two moments, when that is more than an even push or pan: keys of size and shift, 1 and 0 where the picture just fills the view. */
 export const pathOf = (went: Travel[], f: Moment[], z: Size, a: number, b: number): { t: number; s: number; x: number; y: number }[] | null => {
   const t = went.find((q) => Math.min(b - 1, q.b) - Math.max(a, q.a) > (b - 1 - a) * 0.85); if (!t || b - a < 5) return null;
-  const x0 = Math.max(a, t.a), x1 = Math.min(b - 1, t.b), g: Step[] = [SAME]; for (let i = x0; i < x1; i++) g.push(then(g[g.length - 1], t.steps[i - t.a]));
+  const x0 = Math.max(a, t.a), x1 = Math.min(b - 1, t.b), g: Step[] = [SAME]; for (let i = x0; i < x1; i++) g.push(follow(g[g.length - 1], t.steps[i - t.a]));
   const pull = t.steps.slice(x0 - t.a, x1 - t.a).map((q) => Math.log(q.s)); if (pull.some((v, i) => i && Math.min(Math.abs(v), Math.abs(pull[i - 1])) > 0.08 && v * pull[i - 1] < 0)) return null; // in and out again within a blink is a slip of the measuring
-  const wide = g.reduce((p, q) => (q.s < p.s ? q : p)), h = z.h / z.w, on = g.map((q) => then(undo(wide), q)), n = on.length - 1, top = Math.max(...on.map((q) => q.s)), far = Math.max(...on.map((q) => Math.max(Math.abs(q.x), Math.abs(q.y))));
+  const wide = g.reduce((p, q) => (q.s < p.s ? q : p)), h = z.h / z.w, on = g.map((q) => follow(undo(wide), q)), n = on.length - 1, top = Math.max(...on.map((q) => q.s)), far = Math.max(...on.map((q) => Math.max(Math.abs(q.x), Math.abs(q.y))));
   if ((top < 1.055 && far < 0.06) || top > 2.5) return null;
   // An even push or pan has a simpler form already.
   const off = on.reduce((v, q, i) => { const u = i / n, e = (k: 's' | 'x' | 'y') => Math.abs(on[0][k] + (on[n][k] - on[0][k]) * u - q[k]); return Math.max(v, e('s') / 2, e('x'), e('y')); }, 0); if (off < 0.012) return null;
   // Waves, clouds and people walking pass from one moment to the next. Only when the ends still show the same picture, laid over each other, did the camera do it.
-  const P = planes(f, z), same = (i: number, j: number) => { const q = fits(P(x0 + i)[1], P(x0 + j)[1], then(undo(on[i]), on[j]), 16); return q.good > 0.86 && q.rough < 0.4; }; if (![[0, n >> 1], [n >> 1, n], [0, n]].every(([i, j]) => same(i, j))) return null;
+  const P = planes(f, z), same = (i: number, j: number) => { const q = fits(P(x0 + i)[1], P(x0 + j)[1], follow(undo(on[i]), on[j]), 16); return q.good > 0.86 && q.rough < 0.4; }; if (![[0, n >> 1], [n >> 1, n], [0, n]].every(([i, j]) => same(i, j))) return null;
   const more = on.reduce((v, q) => Math.max(v, (1 + 2 * Math.abs(q.x)) / q.s, (1 + (2 * Math.abs(q.y)) / h) / q.s), 1); if (more > 1.35) return null; // the picture has to cover the view all the time
   return thinned(on.map((q, i) => ({ t: f[x0 + i].t - f[a].t, box: { x: 0.5 + q.x, y: 0.5 + q.y / h, w: q.s * more, h: q.s * more } })), 0.006).map((k) => ({ t: k.t, s: k.box.w, x: k.box.x - 0.5, y: k.box.y - 0.5 }));
 };
