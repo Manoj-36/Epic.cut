@@ -1,0 +1,163 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "voice14-all-o",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": false,
+    "detail": {
+     "have": [
+      true,
+      false
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "console": [],
+  "seconds": 16.98
+ },
+ {
+  "id": "05-keep/early",
+  "device": "voice14-all-o",
+  "checks": [
+   {
+    "name": "the video was kept",
+    "ok": true,
+    "detail": [
+     "hd.mp4"
+    ]
+   },
+   {
+    "name": "and is there after a reload",
+    "ok": true,
+    "detail": [
+     "Picked early",
+     1,
+     ""
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 14.758
+ },
+ {
+  "id": "62-isolate/stopAndKeep",
+  "device": "voice14-all-o",
+  "checks": [
+   {
+    "name": "made",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopped",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "made small it goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again, it is there",
+    "ok": true,
+    "detail": [
+     "editor",
+     [
+      "voice"
+     ],
+     null
+    ]
+   },
+   {
+    "name": "and sounds the same",
+    "ok": true,
+    "detail": [
+     0.00008076589132421492,
+     0.00008076589132421492
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "said while opening": [
+    ""
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 44.48
+ },
+ {
+  "id": "63-again/plain",
+  "device": "voice14-all-o",
+  "checks": [
+   {
+    "name": "time 1",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "time 2",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "time 3",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "time 4",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "time 5",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "time 6",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "said": [
+    [
+     "fine"
+    ],
+    [
+     "fine"
+    ],
+    [
+     "fine"
+    ],
+    [
+     "fine"
+    ],
+    [
+     "fine"
+    ],
+    [
+     "fine"
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 40.129
+ }
+]
