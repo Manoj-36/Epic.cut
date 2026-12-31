@@ -3,7 +3,7 @@
 name: PC
 on:
   push:
-    branches: [pctests]
+    branches: [models-tests]
     paths: ['.github/pc.json']
 permissions:
   contents: write # only for the branches pc-results-*, where the lists and pictures of a run go
