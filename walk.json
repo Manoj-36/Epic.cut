@@ -1,0 +1,431 @@
+[
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "android-2-tall-low-end-cap",
+  "checks": [
+   {
+    "name": "writes what was said",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyb37vaa92te6",
+      "start": 0.51,
+      "dur": 2.84,
+      "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+      "words": [
+       {
+        "text": "ನಮಸ್ಕಾರ",
+        "at": 0.51,
+        "p": 0.999999999328697
+       },
+       {
+        "text": "ಮೈಸೂರು",
+        "at": 1.51,
+        "p": 0.9999999991092317
+       },
+       {
+        "text": "ನೀರು",
+        "at": 2.51,
+        "p": 0.9999999991175024
+       }
+      ]
+     },
+     {
+      "id": "cmyb37vabbnkmy",
+      "start": 4.21,
+      "dur": 1.1400000000000006,
+      "text": "ಕನ್ನಡ",
+      "words": [
+       {
+        "text": "ಕನ್ನಡ",
+        "at": 4.21,
+        "p": 0.9999999991139674
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "each word at its moment",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಮೈಸೂರು",
+      "at": 1.51,
+      "p": 0.9999999991092317
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175024
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139674
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a tapped word is corrected and keeps its time",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಬೆಂಗಳೂರು",
+      "at": 1.51
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175024
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139674
+     }
+    ]
+   },
+   {
+    "name": "and the next word is open",
+    "ok": true,
+    "detail": "<input class=\"px-word\" dir=\"auto\" size=\"5\" aria-label=\"Correct the word ನೀರು\" enterkeyhint=\"next\" autocapitalize=\"off\" value=\"ನೀರು\">"
+   },
+   {
+    "name": "undo brings the word back",
+    "ok": false,
+    "detail": ""
+   },
+   {
+    "name": "undo once more takes all captions away",
+    "ok": false,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "seconds": 12.493
+  },
+  "state": "FAIL",
+  "why": "waited 15 s for () => /Generate captions/.test(document.body.textContent)",
+  "console": [],
+  "seconds": 53.304
+ },
+ {
+  "id": "45-captions/oneBar",
+  "device": "android-2-tall-low-end-cap",
+  "checks": [
+   {
+    "name": "nothing about files before",
+    "ok": true,
+    "detail": "Captions from speechಕನ್ನಡKannadaதமிழ்Tamil · Not yetతెలుగుTelugu · Not yetമലയാളംMalayalam · Not yetहिन्दीHindi · Not yetEnglishNot yetFew wordsTwo linesLong linesGenerate captionsRead every line before you export."
+   },
+   {
+    "name": "starts at the left end",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "never goes back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "keeps moving",
+    "ok": true,
+    "detail": 643.1999999999971
+   },
+   {
+    "name": "it says that it prepares, and moves meanwhile",
+    "ok": true,
+    "detail": 72
+   },
+   {
+    "name": "nothing about files on the way",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and the captions are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second time brings nothing in",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the captions come in the end",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "steps": 125,
+   "longest without moving, ms": 643,
+   "where": {
+    "from": 0,
+    "to": 0,
+    "after": 433,
+    "says": "Captions in KannadaCancelPreparing Kannada captions0%You can"
+   },
+   "where the first part ends": 1
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 30.806
+ },
+ {
+  "id": "45-captions/realPeople",
+  "device": "android-2-tall-low-end-cap",
+  "checks": [
+   {
+    "name": "kn: most words are right",
+    "ok": true,
+    "detail": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ"
+   },
+   {
+    "name": "kn: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಪಿರಮಿಡ್",
+      "at": 1.8400000000000003,
+      "p": 1
+     },
+     {
+      "text": "ಧ್ವನಿ",
+      "at": 2.2800000000000002,
+      "p": 1
+     },
+     {
+      "text": "ಮತ್ತು",
+      "at": 2.8400000000000003,
+      "p": 1
+     },
+     {
+      "text": "ಬೆಳಕಿನ",
+      "at": 3.16,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "ta: most words are right",
+    "ok": true,
+    "detail": "இது வேதியியல் பிகேச் என அழைக்கப்படுகிறது நீங்கள் சிவப்பு முட்டைக்கோஸ் ஆற்றைப் பயன்படுத்தி ஒரு குறிகாட்டியை உருவாக்கலாம் லக்கா சிங் பஜனியை வழங்கினார் பாடகர் ராஜு கண்டல்வளும் அவருடன் வந்திருந்தார் ரோம் நகரில் பல இடங்களில் ஏராளமான பெரிய தொலைக்காட்சி திரைகள் அமைக்கப்பட்டு மக்கள் இந்த விழாவை காண முடிந்தது"
+   },
+   {
+    "name": "ta: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "இது",
+      "at": 0.8500000000000001,
+      "p": 1
+     },
+     {
+      "text": "வேதியியல்",
+      "at": 1.01,
+      "p": 1
+     },
+     {
+      "text": "பிகேச்",
+      "at": 1.73,
+      "p": 1
+     },
+     {
+      "text": "என",
+      "at": 2.21,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "te: most words are right",
+    "ok": true,
+    "detail": "చిన్న ద్వీపాలలో చాలా వరకు స్వతంత్ర దేశాలు లేదా ఫ్రాన్స్తో సంబంధం కలిగి ఉన్నాయి ఇంకా వీటిని luxury beach రిజార్ట్స్ అని పిలుస్తారు కొన్ని క్రియలు objects మధ్య తేడాను గుర్తించడానికి ఇది ఒక ముఖ్యమైన మార్గం మీరు మీ సొంతం ఆలోచనలతో కాకుండా ప్రభుత్వాల సలహా కూడా తీసుకోవాలని అనుకోవచ్చు అయితే వారి సలహా వారి పౌరుల కోసం రూపొందించబడింది"
+   },
+   {
+    "name": "te: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "చిన్న",
+      "at": 0,
+      "p": 1
+     },
+     {
+      "text": "ద్వీపాలలో",
+      "at": 0.24,
+      "p": 1
+     },
+     {
+      "text": "చాలా",
+      "at": 0.96,
+      "p": 1
+     },
+     {
+      "text": "వరకు",
+      "at": 1.12,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "ml: most words are right",
+    "ok": true,
+    "detail": "ഈ നഗരം രാജ്യത്തെ മറ്റു നഗരങ്ങളിൽ നിന്ന് പൂർണ്ണമായും വ്യത്യസ്തമാണ് കാരണം ഇതിന് ആഫ്രിക്കൻ വാസനയെക്കാൾ അറബി വാസനയാണ് കൂടുതൽ സഹഗുസ്തിക്കാരും ലൂണയ്ക്ക് ആദരാഞ്ജലികൾ അർപ്പിച്ചു മുറിവുകൾക്കായി അദ്ദേഹം ഒരു ചിത്രം സജ്ജമാക്കിയിട്ടില്ല ചൈനയുടെ സാമ്പത്തിക ഉൽപാദനത്തെ അടിസ്ഥാനമാക്കിയാണ് അവ നിർമ്മിക്കുക എന്ന് പറഞ്ഞു"
+   },
+   {
+    "name": "ml: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ഈ",
+      "at": 0.51,
+      "p": 1
+     },
+     {
+      "text": "നഗരം",
+      "at": 0.8300000000000001,
+      "p": 1
+     },
+     {
+      "text": "രാജ്യത്തെ",
+      "at": 1.91,
+      "p": 1
+     },
+     {
+      "text": "മറ്റു",
+      "at": 2.4299999999999997,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "hi: most words are right",
+    "ok": true,
+    "detail": "कुछ अणुओं में अस्थिर केंद्रक होता है जिसका मतलब यह है कि उनमें थोड़े या बिना किसी झटके से टूटने की प्रवृत्ति होती है ग्रीनलैंड को बहुत कम जगह बसाया गया था नॉर्स्स सगासमय वे कहते हैं कि एरिक रेड हत्या के लिए आइसलैंड से निर्वासित किया गया था और आगे पश्चिम की यात्रा करते समय greenland मिला जिसे ग्रीनलैंड नाम दिया गया इंटरनेट पर ये खोज शत्रुतापूर्ण पर्यावरण पाठ्यक्रम के लिए अक्सर आपको एक स्थानीय कंपनी का पता प्रदान करेगी"
+   },
+   {
+    "name": "hi: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "कुछ",
+      "at": 0.63,
+      "p": 1
+     },
+     {
+      "text": "अणुओं",
+      "at": 0.95,
+      "p": 1
+     },
+     {
+      "text": "में",
+      "at": 1.5899999999999999,
+      "p": 1
+     },
+     {
+      "text": "अस्थिर",
+      "at": 1.75,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "en: most words are right",
+    "ok": true,
+    "detail": "all nouns alongside the world safe for you always begin with a capital letter even in the middle of a sentence the hospital has followed protocol for infection control including separating the patient from others to prevent possible infection of others"
+   },
+   {
+    "name": "en: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "All",
+      "at": 0.48,
+      "p": 1
+     },
+     {
+      "text": "nouns",
+      "at": 0.8,
+      "p": 1
+     },
+     {
+      "text": "alongside",
+      "at": 1.3199999999999998,
+      "p": 1
+     },
+     {
+      "text": "the",
+      "at": 1.92,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kn words right": 93.8,
+   "kn ready, listening, s": [
+    10.112,
+    28.711
+   ],
+   "kn text": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ | ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. | ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ | ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. | ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ | ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು | ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ.",
+   "ta words right": 83.3,
+   "ta ready, listening, s": [
+    2.578,
+    22.17
+   ],
+   "ta text": "இது வேதியியல் பிகேச் என அழைக்கப்படுகிறது | நீங்கள் சிவப்பு முட்டைக்கோஸ் ஆற்றைப் | பயன்படுத்தி ஒரு குறிகாட்டியை உருவாக்கலாம். | லக்கா சிங் பஜனியை வழங்கினார் பாடகர் ராஜு | கண்டல்வளும் அவருடன் வந்திருந்தார். | ரோம் நகரில் பல இடங்களில் ஏராளமான பெரிய | தொலைக்காட்சி திரைகள் அமைக்கப்பட்டு | மக்கள் இந்த விழாவை காண முடிந்தது.",
+   "te words right": 83,
+   "te ready, listening, s": [
+    2.113,
+    23.925
+   ],
+   "te text": "చిన్న ద్వీపాలలో చాలా వరకు | స్వతంత్ర దేశాలు లేదా ఫ్రాన్స్తో సంబంధం కలిగి ఉన్నాయి | ఇంకా వీటిని luxury beach రిజార్ట్స్ అని పిలుస్తారు. | కొన్ని క్రియలు objects మధ్య తేడాను | గుర్తించడానికి ఇది ఒక ముఖ్యమైన మార్గం. | మీరు మీ సొంతం ఆలోచనలతో కాకుండా | ప్రభుత్వాల సలహా కూడా తీసుకోవాలని అనుకోవచ్చు | అయితే వారి సలహా వారి పౌరుల కోసం | రూపొందించబడింది.",
+   "ml words right": 81.3,
+   "ml ready, listening, s": [
+    2.096,
+    26.326
+   ],
+   "ml text": "ഈ നഗരം രാജ്യത്തെ മറ്റു നഗരങ്ങളിൽ | നിന്ന് പൂർണ്ണമായും വ്യത്യസ്തമാണ് കാരണം ഇതിന് | ആഫ്രിക്കൻ വാസനയെക്കാൾ അറബി വാസനയാണ് കൂടുതൽ. | സഹഗുസ്തിക്കാരും ലൂണയ്ക്ക് ആദരാഞ്ജലികൾ അർപ്പിച്ചു. | മുറിവുകൾക്കായി അദ്ദേഹം ഒരു ചിത്രം സജ്ജമാക്കിയിട്ടില്ല. | ചൈനയുടെ സാമ്പത്തിക ഉൽപാദനത്തെ അടിസ്ഥാനമാക്കിയാണ് അവ | നിർമ്മിക്കുക എന്ന് പറഞ്ഞു.",
+   "hi words right": 93.9,
+   "hi ready, listening, s": [
+    2.957,
+    21.297
+   ],
+   "hi text": "कुछ अणुओं में अस्थिर केंद्रक होता है | जिसका मतलब यह है कि उनमें थोड़े या बिना | किसी झटके से टूटने की प्रवृत्ति होती है. | ग्रीनलैंड को बहुत कम जगह बसाया गया था, | नॉर्स्स सगासमय वे कहते हैं कि | एरिक रेड हत्या के लिए आइसलैंड से निर्वासित | किया गया था और आगे पश्चिम की यात्रा करते समय | Greenland मिला जिसे ग्रीनलैंड नाम दिया गया. | इंटरनेट पर ये खोज शत्रुतापूर्ण पर्यावरण पाठ्यक्रम | के लिए अक्सर आपको एक स्थानीय | कंपनी का पता प्रदान करेगी.",
+   "en words right": 95.1,
+   "en ready, listening, s": [
+    3.625,
+    7.169
+   ],
+   "en text": "All nouns alongside the world safe for you | always begin with a capital letter | even in the middle of a sentence. | The hospital has followed protocol for | infection control, | including separating the patient from | others to prevent possible infection | of others."
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 175.3
+ }
+]
