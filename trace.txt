@@ -1,0 +1,5 @@
+13.7 eval 2188 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+16.2 eval 2499 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+19.8 eval 6139 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+55.4 eval 5998 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+85.9 eval 1501 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
