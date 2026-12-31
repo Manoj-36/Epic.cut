@@ -134,7 +134,7 @@ const Isolate = ({ c }: { c: Clip }) => {
   const slide = (label: string, key: 'voice' | 'back') => <Slider label={label} value={p![key]} min={0} max={2} step={0.01} reset={1} fmt={(v) => `${Math.round(v * 100)}%`} parse={(s) => parseFloat(s) / 100} onChange={(v) => void setParts([...get().sel], { [key]: v }, `parts-${key}`)} />;
   return (
     <>
-      <div className="px-levels" role="radiogroup" aria-label="Isolate voice">{APART.map((l) => <button type="button" key={l.id} role="radio" aria-checked={now === l.id} className={now === l.id ? 'on' : ''} onClick={() => void put(l.id)}><Icon n={l.icon} s={22} /><span>{l.name}</span></button>)}</div>
+      <div className="px-levels three" role="radiogroup" aria-label="Isolate voice">{APART.map((l) => <button type="button" key={l.id} role="radio" aria-checked={now === l.id} className={now === l.id ? 'on' : ''} onClick={() => void put(l.id)}><Icon n={l.icon} s={22} /><span>{l.name}</span></button>)}</div>
       {!p ? <Hint>Sets a voice apart from traffic, wind, crowds and other noise. You can then turn the background down or take it out.</Hint> : <>
         {!all && <><Hint>The clip is longer now than what was separated.</Hint><div className="px-stack"><Btn icon="voice" onClick={() => void setParts([c.id], {})}>Separate the rest too</Btn></div></>}
         {slide('Voice', 'voice')}{slide('Background', 'back')}
