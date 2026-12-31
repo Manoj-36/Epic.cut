@@ -1,0 +1,78 @@
+[
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "iphone-3-16-im",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 6159
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmyc26tmr4anf3",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 6159,
+   "ms until every file is back after a reload": 13,
+   "remembered before closing": {
+    "open": "pmyc26tmr4anf3",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": null,
+    "opening": null
+   },
+   "not checked": "this automated Safari forgets everything when it closes, like a private tab"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 38.607
+ },
+ {
+  "id": "99-phone/study",
+  "device": "iphone-3-16-im",
+  "checks": [
+   {
+    "name": "it was read",
+    "ok": true,
+    "detail": "\nOne long zoom through 8 pictures, each inside the next\nNatural colors\nBars along the edges\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\n\nUse it now\n\nSave for later\n\n"
+   },
+   {
+    "name": "about one place for each picture",
+    "ok": true,
+    "detail": 8
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 17 s of video here, not a phone's speed": 49757,
+   "found": [
+    "One long zoom through 8 pictures, each inside the next",
+    "Natural colors",
+    "Bars along the edges",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ],
+   "places": 8
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 62.159
+ }
+]
