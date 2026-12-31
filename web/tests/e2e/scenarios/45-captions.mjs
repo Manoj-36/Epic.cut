@@ -18,7 +18,7 @@ const serve = async (t, ...recipes) => {
   await list(t);
 };
 /** In the built app the service worker already keeps the app's own, empty list. */
-const list = (t) => t.ev(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/manifest.json', document.baseURI).href; for (const k of await caches.keys()) { const c = await caches.open(k); if (await c.match(u)) await c.put(u, new Response(m)); } }, t.front.fake[`${HOME}manifest.json`].toString());
+const list = (t) => t.ev(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/manifest.json', document.baseURI).href; for (const k of await caches.keys()) { const c = await caches.open(k); if (k.startsWith('epic-cut-') || await c.match(u)) await c.put(u, new Response(m)); } }, t.front.fake[`${HOME}manifest.json`].toString());
 const show = async (t) => { await t.ev(() => epic.set({ sel: [], panel: 'captions', sheet: 'captions' })); await sleep(300); };
 const ready = async (t, file, ...recipes) => { if (recipes.length) await serve(t, ...recipes); t.front.offline = false; const [a] = await imp(t, file); await t.ev((x) => epic.addAssets([x]), a); await show(t); await t.page.waitForFunction(() => document.querySelector('.px-langs')?.dataset.known === 'true', { timeout: 15000 }); };
 const caps = (t) => t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).sort((a, b) => a.start - b.start).map((c) => ({ id: c.id, start: c.start, dur: c.dur, text: c.text.text, words: (c.words ?? []).map((w) => ({ text: w.text, at: c.start + w.start, p: w.p })) })));
@@ -53,8 +53,8 @@ export default {
     t.check('asks no other site', !t.outside.length, t.outside); await t.page.waitForSelector('.px-word');
     await t.ui.press(/^ಮೈಸೂರು/); await t.page.keyboard.type('ಬೆಂಗಳೂರು'); await t.page.keyboard.press('Enter'); await sleep(400);
     c = await caps(t); const w = c.flatMap((x) => x.words); t.check('a tapped word is corrected and keeps its time', w[1]?.text === 'ಬೆಂಗಳೂರು' && w[1].at === ws[1].at && w[1].p === undefined && c.map((x) => x.text).join(' ').includes('ಬೆಂಗಳೂರು'), w);
-    t.check('and the next word is open', await t.ev(() => document.activeElement?.getAttribute('aria-label')?.includes('ನೀರು')), await t.ev(() => document.activeElement?.outerHTML.slice(0, 200))); await t.page.keyboard.press('Escape');
-    await t.ui.press(/^undo/i); await sleep(100); t.check('undo brings the word back', (await caps(t)).map((x) => x.text).join(' ') === SAID); await t.ui.press(/^undo/i); await sleep(100); t.check('undo once more takes all captions away', !(await caps(t)).length);
+    t.check('and the next word is open', await t.ev(() => document.activeElement?.getAttribute('aria-label')?.includes('ನೀರು')), await t.ev(() => document.activeElement?.outerHTML.slice(0, 200))); await t.page.keyboard.press('Escape'); if (t.phone) await sleep(1500); // its keyboard goes down and everything moves
+    await t.ui.press(/^undo/i); await sleep(t.phone ? 600 : 100); t.check('undo brings the word back', (await caps(t)).map((x) => x.text).join(' ') === SAID); await t.ui.press(/^undo/i); await sleep(t.phone ? 600 : 100); t.check('undo once more takes all captions away', !(await caps(t)).length);
     // The model is on the device now.
     t.front.log.length = 0; await show(t); await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 15000 }); await make(t);
     t.check('works again without downloading anything', (await caps(t)).map((x) => x.text).join(' ') === SAID && !t.front.log.some((u) => /\.(bin|wasm)(?!.*url)/.test(u)), t.front.log.slice(0, 5));
