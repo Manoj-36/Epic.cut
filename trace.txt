@@ -1,0 +1,15 @@
+13.3 eval 2754 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+17.2 eval 5242 ms slow "((x) => T.imp(...x))(...[[\"code.mp4\"]])"
+24.8 fingers 4791 ms slow [{"pts":[[278,438]],"wait":50},{}]
+74.8 eval 1959 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files', 'epic-speech-1']) await caches.delete(n)
+78.4 eval 1602 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+80.6 eval 2595 ms slow "((x) => T.imp(...x))(...[[\"talk.mp4\"]])"
+131.3 eval 1918 ms slow "(() => document.querySelectorAll('.px-live p').length >= 4)(...[])"
+315.1 eval 10587 ms slow "(async (p) => { const x = await epic.player.export(p, { height: 360, fps: 15, format: 'mp4', codec: 'avc', quality: 1, bitrate: 12e6, audioOnly: fals
+325.7 eval 4599 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+330.5 eval 2249 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+333.0 eval 4571 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+337.6 eval 12390 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+355.1 eval 2968 ms slow "((src) => {\n      const W = 128, H = 72, out = {};\n      const see = (x, y) => 128 + 50 * Math.sin(x * 0.35 + 1) * Math.cos(y * 0.3) + 40 * Math.si
+359.8 eval 24400 ms slow "((src) => {\n      const W = 180, H = 320, out = {}, step = [6, -4], see = (x, y) => 128 + 60 * Math.sin(x * 0.11 + 1) * Math.cos(y * 0.07) + 40 * Ma
+385.5 eval 28110 ms slow "((src, SIZES) => {\n      const W = 360, H = 640, out = {}, step = [9, -6], see = (x, y) => 128 + 60 * Math.sin(x * 0.055 + 1) * Math.cos(y * 0.035) 
