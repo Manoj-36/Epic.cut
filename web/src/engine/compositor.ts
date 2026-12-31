@@ -1189,7 +1189,7 @@ export class Compositor {
         this.layer(src, cov, { cx: 0.5, cy: 0.5, sx: 1.1, sy: 1.1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, small.w, small.h, 0, { rotation: pic.rotation });
         const b = this.blur(small.t, small.w, small.h, [0.25, 0.5, 0.7, 1][(bg.soft ?? 3) - 1] ?? 0.7, 'bg');
         const cp = this.prog('copy', COPY);
-        this.into(f); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, b.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 0.72); this.draw(cp, FULL);
+        this.into(f); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, b.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, bg.dim ?? 0.72); this.draw(cp, FULL);
       }
       this.media(c, pic, t, W, H, k);
     };

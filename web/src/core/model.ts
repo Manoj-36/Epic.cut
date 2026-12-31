@@ -133,7 +133,9 @@ export const LOOK_KEYS = ['fill', 'bevel', 'glow', 'line2', 'cast', 'depth', 'bg
 export const bareLook = (t: TextStyle, more: readonly (keyof TextStyle)[] = []) => { for (const k of [...LOOK_KEYS, ...more]) delete t[k]; };
 
 /** A place a template left open. Clips with the same number show the same file. */
-export interface Place { n: number; dur: number; aspect?: number; curve?: [number, number][] | null } // aspect: width over height of the place, when it is not the whole picture
+export interface Place { n: number; dur: number; aspect?: number; curve?: [number, number][] | null; aim?: Aim } // aspect: width over height of the place, when it is not the whole picture; aim: which part of the file the person wants to see in it
+/** x and y: 0 the left or upper end of the file, 1 the other end, 0.5 the middle. z: how close, 1 shows as much as fits. */
+export interface Aim { x: number; y: number; z: number }
 
 /** Points on one picture of the file, in pixels of the upright picture: 1 belongs to the thing, 0 does not. A frame around it is its upper left (2) and lower right corner (3), before all points. */
 export type Tap = [x: number, y: number, keep: 0 | 1 | 2 | 3];
@@ -224,7 +226,7 @@ export interface Space { scene: string; shot: number; t: number; at: [number, nu
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
 export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
 
-export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string; soft?: number } // soft: how strong the blur is, 1 to 4, 3 when missing
+export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string; soft?: number; dim?: number } // soft: how strong the blur is, 1 to 4, 3 when missing; dim: how bright it is, 0.72 when missing
 /** What shows around a clip: its own background, or the one of the whole edit. */
 export const backOf = (p: Pick<Project, 'bg'>, c?: Pick<Clip, 'bg'> | null): Background => c?.bg ?? p.bg;
 /** Every picture used as a background. */

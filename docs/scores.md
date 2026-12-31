@@ -8,6 +8,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
+| Template from a video: prints on a pile, and a picture blurred behind itself | **86** and **87** (25 and 79 before) | six made-up videos each ([how](template-score.md#other-kinds-of-edits-31-december)) | Make a template from a video with photos thrown on one another |
 | Template from a video, reel 2, all parts | **84.3** without the comparison picture by picture (82.2 before, 59 on 23 December) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
 | Its text: timing 76, place 73, look 78, words 86 | **73 to 86** | reel 2; on [practice videos](practice-videos.md) it never learned from: 87, 88, 83, 93 | Open All texts and compare with the video |
 | Match edit | building alone, with a known recipe: **100** (34 made recipes: 99.9, lowest 95.8). Study and building together: **88 to 91** (91.0, 88.3 and 89.9 on three sets of videos it never learned from, 92.0 on the set it was tuned on; 89.8, 85.5, 87.8 and 89.1 the day before; words read once, not a whole run in the browser), because what the study misses cannot be built ([how](copy-an-edit.md)) | practice videos with a known recipe. Ran through on reel 1 too: 28 cuts, 3 transitions, 14 texts, not scored there | Match edit from a reel with a few clear texts, then look what is missing |
@@ -31,6 +32,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
+| Template from a video: endless zooms, scrolling rows, framed pictures, cards, punch-ins, slides, grids, pop-ups | **92 to 98** (28 to 92 before); a third real video, pictures zooming out into one another: **94.6** (35.6 before) | 66 made-up videos and one real one ([how](template-score.md#other-kinds-of-edits-31-december)) | Make a template from a video whose pictures zoom into each other |
 | Effects (30 December): 278 | **100**: 278 of 278 are drawn, change the picture, keep its shape and look the same in the file | made-up projects with public pictures, as an iPhone, a weak Android phone and a computer (`30-looks`, `36-worn`, `39-known`); every picture looked at once by eye | Effects, search a name you know from CapCut |
 | 14 effects on who or what was picked (31 December): Motion Trail, Bounding Box, Blur Faces, Blur Object and ten more | **98.5 to 100**: twelve sit where the person or thing is, Motion Trail and Big Head pass checks without a percentage, [each measured](looks.md#effects-on-who-or-what-was-picked-31-december) | made-up footage with a known truth and public pictures, **not his videos**, as an iPhone, a weak Android phone and a computer (`43-picked`, `28-follow/hide`) | Effects, Body effects, Tracking. Blur Object: draw a frame round a license plate |
 | Transitions (30 December): 176 | **100**: 176 of 176 begin on the first picture, end on the second and differ from each other | the same (`33-cuts`, `39-known`) | Tap a cut |

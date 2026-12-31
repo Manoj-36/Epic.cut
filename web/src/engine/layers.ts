@@ -183,13 +183,13 @@ const part = (l: { o: Float32Array }, p: number, a: number, b: number) => { let 
 const during = (big: Big[], from: number, to: number) => { const all = big.filter((b) => b.t >= from - 0.002 && b.t < to - 0.004), hop = Math.max(1, Math.floor(all.length / 9)); return all.filter((_, i) => i % hop === 0).slice(0, 10); };
 
 /** Cuts a stretch of the video into panels where dead straight seams run all the way across. Horizons and walls hardly ever do. */
-const panels = (f: Moment[], z: Size, bs: Big[], i: number): Rect[] => {
+const panels = (f: Moment[], z: Size, bs: Big[], i: number, least = 0): Rect[] => {
   const V = lines(bs, true), H = lines(bs, false), out: Rect[] = [], plain = (r: Rect) => flatness(f[i], z, r).range < 10;
   const cut = (r: { x0: number; y0: number; x1: number; y1: number }, deep: number) => {
     let best = 0, at = 0, up = false;
     for (const u of [true, false]) {
       const l = u ? V : H, lo = u ? r.x0 : r.y0, hi = u ? r.x1 : r.y1; if (hi - lo < 0.2) continue;
-      for (let p = Math.ceil((lo + 0.008) * l.L); p < (hi - 0.008) * l.L; p++) { const s = part(l, p, u ? r.y0 : r.x0, u ? r.y1 : r.x1), neat = [0.5, 1 / 3, 2 / 3, 0.25, 0.75].some((x) => Math.abs(x - p / l.L) < 0.02), v = s - (neat ? 0.48 : 0.62); if (v > best) { best = v; at = p / l.L; up = u; } }
+      for (let p = Math.ceil((lo + 0.008) * l.L); p < (hi - 0.008) * l.L; p++) { const s = part(l, p, u ? r.y0 : r.x0, u ? r.y1 : r.x1), neat = [0.5, 1 / 3, 2 / 3, 0.25, 0.75].some((x) => Math.abs(x - p / l.L) < 0.02), v = s - Math.max(neat ? 0.48 : deep ? 0.62 : 0.76, deep ? 0 : least); if (v > best) { best = v; at = p / l.L; up = u; } }
     }
     if (deep > 6 || best <= 0) { out.push({ x0: Math.round(r.x0 * z.w), y0: Math.round(r.y0 * z.h), x1: Math.round(r.x1 * z.w), y1: Math.round(r.y1 * z.h) }); return; }
     cut(up ? { ...r, x1: at } : { ...r, y1: at }, deep + 1); cut(up ? { ...r, x0: at } : { ...r, y0: at }, deep + 1);
@@ -207,7 +207,7 @@ const framed = (z: Size, bs: Big[]): Rect | null => {
   for (let a = 0; a < vs.length; a++) for (let b = a + 1; b < vs.length; b++) for (let c = 0; c < hs.length; c++) for (let d = c + 1; d < hs.length; d++) {
     const x0 = vs[a].p / V.L, x1 = vs[b].p / V.L, y0 = hs[c].p / H.L, y1 = hs[d].p / H.L, w = x1 - x0, h = y1 - y0; if (w < 0.16 || h < 0.1) continue;
     const mx = w * 0.14, my = h * 0.14, on = [part(V, vs[a].p, y0 + my, y1 - my), part(V, vs[b].p, y0 + my, y1 - my), part(H, hs[c].p, x0 + mx, x1 - mx), part(H, hs[d].p, x0 + mx, x1 - mx)], low = Math.min(...on), mean = on.reduce((p, q) => p + q, 0) / 4;
-    if (low < 0.36 || mean < 0.52) continue;
+    if (low < 0.36 || mean < 0.52 || (w * h < 0.2 && (low < 0.56 || mean < 0.72))) continue; // a small one may as well be a window or a sign in the picture
     // Beyond its corners the lines must end.
     const past = Math.max(part(V, vs[a].p, 0, y0 - 0.02), part(V, vs[b].p, 0, y0 - 0.02), part(H, hs[c].p, 0, x0 - 0.02), part(H, hs[d].p, x1 + 0.02, 1)); if (past > 0.4) continue;
     const v = mean * Math.sqrt(w * h); if (v > top) { top = v; r = { x0: Math.round(x0 * z.w), y0: Math.round(y0 * z.h), x1: Math.round(x1 * z.w), y1: Math.round(y1 * z.h) }; }
@@ -234,7 +234,7 @@ const follow = (f: Moment[], z: Size, r0: Rect, a: number, b: number) => {
 };
 
 /** Puts the box changes together into layers with a beginning and an end. `cuts` are whole-picture changes already found, as [first moment after, last moment before]. */
-export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; b: number; soft: boolean }[], trace?: (...x: unknown[]) => void): Stack => {
+export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; b: number; soft: boolean }[], trace?: (...x: unknown[]) => void, asOne: (a: number, b: number) => boolean = () => false): Stack => {
   const n = f.length, fps = (n - 1) / Math.max(1e-3, f[n - 1].t - f[0].t), W = z.w * z.h, ev = boxEvents(f, z), by = new Map(ev.map((e) => [e.i, e]));
   const layers: Layer[] = [], under: Stack['cuts'] = [], drop = new Set<number>(); let live: Layer[] = [];
   const large = (r: Rect) => areaOf(r) > W * 0.035 && r.x1 - r.x0 >= z.w * 0.16 && r.y1 - r.y0 >= z.h * 0.1;
@@ -312,10 +312,10 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   const scan = (a: number, b: number) => {
     const next = steps.find((s) => s.i > a && s.kind === 'box' && s.i < b)?.i ?? b, end = Math.min(next, b, n - 1), bs = during(big, f[a].t, f[end].t);
     if (bs.length < 2 || f[end].t - f[a].t < 0.24) return; // too short to be sure that a line stands still
-    const ps = panels(f, z, bs, (a + end) >> 1);
+    const one = asOne(a, end), ps = panels(f, z, bs, (a + end) >> 1, one ? 0.8 : 0); // the camera went closer to all of it at once: one picture, unless the seam is beyond doubt
     trace?.('scan', f[a].t, f[end].t, bs.length, ps.length);
     if (ps.length > 1) { for (const r of ps) if (flatness(f[a], z, r).range >= 10 || flatness(f[(a + end) >> 1], z, r).range >= 10) start(r, a, null); return; }
-    const p = framed(z, bs); if (p && flatness(f[(a + end) >> 1], z, p).range >= 10) start(p, a, null);
+    const p = one ? null : framed(z, bs); if (p && flatness(f[(a + end) >> 1], z, p).range >= 10) start(p, a, null);
   };
   const nextAll = (i: number) => steps.find((s) => s.i > i && s.kind === 'all')?.from ?? n - 1;
   scan(0, nextAll(0) + 1);

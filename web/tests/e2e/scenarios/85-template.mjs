@@ -49,6 +49,16 @@ export default {
     t.check('the file is cropped to the shape of its place', Math.abs(w / h - c.place.aspect) < 0.01, [w / h, c.place.aspect]); t.check('it keeps its time', Math.abs(c.dur - rows[2].dur) < 0.01, c.dur);
     await shot(t, '5-one'); t.check('no complaints', !(await t.ev(() => T.toasts())).some((x) => /could not|failed/i.test(x)), await t.ev(() => T.toasts()));
   }, { open: { editor: false } }),
+  /** The file in a place: where it starts, which part of it shows, and its sound. The place keeps its length. */
+  async adjust(t) {
+    await imp(t, 'hd.mp4'); const tpl = { v: 1, id: 't', name: 'Two', ratio: '9:16', duration: 4, bpm: 0, filter: '', adjust: {}, clipCount: 2, slots: [1, 2].map(() => ({ dur: 2, trans: null, kf: {}, effect: '', effectAmount: 0.5, animLoop: '', flash: false })) };
+    const p = await t.ev(() => epic.get().project); template.applyTemplate(p, template.readTemplate(JSON.stringify(tpl)), []); template.fillPlace(p, 1, p.assets[0]); await t.ev((q) => { epic.load(q); epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' }); }, p); await sleep(700);
+    await t.ev(() => document.querySelector('[aria-label^="Place 1"]').click()); await sleep(400);
+    const clip = () => t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).find((c) => c.place?.n === 1)), slide = (name, v) => t.ev((n, x) => { const i = [...document.querySelectorAll('.fx-look input[type=range]')].find((q) => (q.getAttribute('aria-label') ?? q.closest('label,div')?.textContent ?? '').includes(n)); if (!i) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, x); i.dispatchEvent(new Event('input', { bubbles: true })); return true; }, name, v);
+    const a = await clip(), before = await t.ev(() => T.look(0.5, 90, 160)); t.check('the start can be moved', await slide('Starts at', 3)); t.check('so can the framing', await slide('Left or right', 0)); await sleep(500);
+    const b = await clip(); t.check('starts later, as long as before', Math.abs(b.in - 3) < 0.06 && Math.abs(b.dur - a.dur) < 1e-6, [b.in, b.dur]); t.check('shows the left end', b.crop.l < 0.001 && b.crop.r > 0.5, b.crop); t.check('the picture changed', JSON.stringify(await t.ev(() => T.look(0.5, 90, 160))) !== JSON.stringify(before));
+    await t.ev(() => document.querySelector('.fx-look input[role=switch]').click()); await sleep(200); t.check('its sound is on', (await clip()).muted === false); await t.ev(() => document.querySelector('.fx-look').scrollIntoView({ block: 'end' })); await sleep(200); await shot(t, '6-adjust');
+  },
   async stopAndErrors(t) {
     await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(500); const before = await settled(t);
     await choose(t, () => t.ui.press(/^Choose a video/), 'long.mp4'); await until(t, () => document.querySelector('.fx-work')); await sleep(700); await t.ui.press(/^Stop$/); await sleep(1500);
