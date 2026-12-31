@@ -1,0 +1,13 @@
+18.7 eval 5204 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+25.1 eval 13935 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+39.1 eval 1638 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+70.8 eval 1674 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files']) await caches.delete(n).catch(() => {});
+75.9 eval 4681 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+81.4 eval 2720 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+114.9 eval 445 ms FAILED the page on the phone went away "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+116.7 go 1 ms FAILED the phone browser is gone "http://127.0.0.1:5290/__blank"
+116.7 again 7819 ms slow ""
+127.2 eval 2752 ms slow "({r:document.readyState,u:location.href})"
+131.1 eval 1783 ms slow "(async () => { await epic.createProject('9:16', [await T.file('noisy.mp4')]); })(...[])"
+135.5 fingers 2410 ms slow [{"pts":[[180,370]],"wait":50},{}]
+175.4 eval 3389 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
