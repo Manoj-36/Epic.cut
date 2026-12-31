@@ -315,7 +315,7 @@ export const OWN_TONES: Record<string, [string, string]> = {
   edgeglow: ['#ffc46b', '#ff5fd0'], electric: ['#3f8bff', '#b45cff'], comicburst: ['#ffd21f', '#ff3b2f'], butterflies: ['#2f8bff', '#c9f1ff'],
   detailrow: ['#e62b26', '#ffffff'], detailcurve: ['#e62b26', '#ffffff'], squaresign: ['#e62826', '#fcf9ff'],
 };
-const oneTone = new Set(['colormask', 'greenback', 'greenbody', 'highlight', 'chalkline', 'colourframe', 'colourbars', 'plainground']);
+const oneTone = new Set(['greenback', 'greenbody', 'highlight', 'chalkline', 'colourframe', 'colourbars', 'plainground']);
 /** Effects that can be done in more than one way: the names of the ways, the first is what they do until somebody chooses. */
 export const WAYS: Record<string, string[]> = {
   faceblur: ['Blur', 'Pixels', 'Black bar'], censor: ['Pixels', 'Blur', 'Black'], colormask: ['Plain', 'Stripes', 'Dots'], bodybox: ['Box', 'Corners'], autozoom: ['In and stay', 'In and out'], heatbody: ['Rainbow', 'Fire'], highlight: ['Once', 'Again and again'],
