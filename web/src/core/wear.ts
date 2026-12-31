@@ -16,7 +16,7 @@ export const BEHIND_FX = L('bodyblur bodydream bodycomic bodyglitch bodytrippy b
 /** What is done with somebody, or with whatever was cut out, once it is picked: engine/shaders.picked.ts. */
 export const PICKED_CUT = L('motiontail bodybox autozoom keepcentre colormask greenback greenbody heatbody toonbody highlight censor'), PICKED_FACE = L('bobblehead faceblur');
 /** Seconds between two of the 16 points of a motion trail. */
-export const PICKED_TRAIL = 0.05;
+export const PICKED_TRAIL = 0.065;
 const NEED = new Map<string, Need>([...[...FACE_FX, ...DRAWN_FACE, ...PICKED_FACE].map((x) => [x, 'face'] as const), ...[...HAND_FX, ...DRAWN_HAND].map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX, ...DRAWN_CUT, ...BEHIND_FX, ...PICKED_CUT].map((x) => [x, 'cut'] as const)]);
 /** What an effect has to know, or nothing for all the others. */
 export const needOf = (id: string): Need | undefined => NEED.get(id);
