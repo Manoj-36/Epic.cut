@@ -1,0 +1,106 @@
+[
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "iphone-4-17-im",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 11403
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmyc2gndt4oi5r",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "the preview shows after closing the browser and opening it again",
+    "ok": true,
+    "detail": 6364
+   },
+   {
+    "name": "everything is there after closing the browser and opening it again",
+    "ok": true,
+    "detail": {
+     "id": "pmyc2gndt4oi5r",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 11403,
+   "ms until every file is back after a reload": 6,
+   "remembered before closing": {
+    "open": "pmyc2gndt4oi5r",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": "pmyc2gndt4oi5r",
+    "opening": null
+   },
+   "first thing after opening again": [
+    "editor",
+    []
+   ],
+   "ms until the preview shows after closing the browser and opening it again": 6364,
+   "ms until every file is back after closing the browser and opening it again": 8
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 113.423
+ },
+ {
+  "id": "99-phone/study",
+  "device": "iphone-4-17-im",
+  "checks": [
+   {
+    "name": "it was read",
+    "ok": true,
+    "detail": "\nOne long zoom through 8 pictures, each inside the next\nNatural colors\nBars along the edges\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\n\nUse it now\n\nSave for later\n\n"
+   },
+   {
+    "name": "about one place for each picture",
+    "ok": true,
+    "detail": 8
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 17 s of video here, not a phone's speed": 66252,
+   "found": [
+    "One long zoom through 8 pictures, each inside the next",
+    "Natural colors",
+    "Bars along the edges",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ],
+   "places": 8
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 83.096
+ }
+]
