@@ -65,7 +65,7 @@ export default {
     const sw = await t.ev(async () => { const r = await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 6000))]); return !!r; }); if (!sw) skip('only in the built app (vite preview)');
     await t.page.waitForFunction(() => navigator.serviceWorker.controller, { timeout: 20000 });
     await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await make(t); t.check('makes captions behind the policy', (await caps(t)).map((x) => x.text).join(' ') === SAID);
-    t.front.offline = true; await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic, { timeout: 30000 }); await t.ev(() => epic.player.ready);
+    t.front.offline = true; await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => !!window.epic, { timeout: 30000 }); await t.ev(() => epic.player.ready);
     await t.ev(async () => { epic.set({ view: 'editor' }); const [a] = await epic.importFiles([new File([await (await fetch('/__media/talk.mp4')).blob()], 'talk.mp4', { type: 'video/mp4' })]); epic.addAssets([a]); epic.set({ sel: [], panel: 'captions', sheet: 'captions' }); globalThis.T = { flush: () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))) }; });
     await sleep(300); if (await t.ui.box(/^Make$/)) await t.ui.press(/^Make$/); // the captions from before are listed first
     await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 20000 }); await make(t); t.front.offline = false;
