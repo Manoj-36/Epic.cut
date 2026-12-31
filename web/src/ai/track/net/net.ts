@@ -38,6 +38,7 @@ export class Desk {
   static async open(program: BufferSource | WebAssembly.Module) { const r = await WebAssembly.instantiate(program as BufferSource, {}); return new Desk((r as unknown as WebAssembly.WebAssemblyInstantiatedSource).instance ?? (r as unknown as WebAssembly.Instance)); }
   room(floats: number) { const a = this.at; this.at += (floats * 4 + 63) & ~63; if (this.f.grow(this.at) < 0) throw new Error('out of memory'); return a; }
   see(at: number, floats: number) { return new Float32Array(this.mem.buffer, at, floats); }
+  bytes(at: number, n: number) { return new Int8Array(this.mem.buffer, at, n); }
   put(x: Float32Array) { const a = this.room(x.length); this.see(a, x.length).set(x); return a; }
   /** Weights of `rows` outputs by `cols` inputs (or the other way round when `turned`) as panels with their offsets. */
   panels(w: Float32Array, C: number, K: number, b: Float32Array | null, turned = false) { const a = this.room(C * (K + 1)), p = this.see(a, C * (K + 1)); let i = 0; for (let c = 0; c < C; c += 8) { for (let d = 0; d < 8; d++) p[i++] = b?.[c + d] ?? 0; for (let k = 0; k < K; k++) for (let d = 0; d < 8; d++) p[i++] = turned ? w[k * C + c + d] : w[(c + d) * K + k]; } return a; }

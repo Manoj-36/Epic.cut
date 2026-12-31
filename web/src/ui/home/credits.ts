@@ -5,10 +5,11 @@ const APACHE = 'Apache 2.0', OFL = 'SIL Open Font License 1.1';
 export const CREDITS: { title: string; items: Credit[] }[] = [
   { title: 'Models', items: [
     { name: 'EdgeTAM', by: 'Meta', use: 'Remove BG', licence: APACHE },
-    { name: 'Selfie segmenter', by: 'Google MediaPipe', use: 'Remove background, quick', licence: APACHE },
+    { name: 'PP-HumanSeg', by: 'PaddlePaddle', use: 'Remove background, quick', licence: APACHE },
     { name: 'Face, body and hand landmarks', by: 'Google MediaPipe', use: 'Tracking', licence: APACHE },
     { name: 'YuNet', by: 'Shiqi Yu', use: 'Follow, faces', licence: 'MIT' },
     { name: 'VitTrack', by: 'OpenCV', use: 'Follow, objects', licence: APACHE },
+    { name: 'LocoTrack', by: 'Seokju Cho and others, Korea University and Adobe Research', use: 'Follow, custom point', licence: APACHE },
     { name: 'TinyASR', by: 'Telegram', use: 'Captions in Kannada, Tamil, Telugu, Malayalam, Hindi and English', licence: APACHE },
     { name: 'YODAS v3', by: 'ESPnet', use: 'Recorded talk that taught TinyASR', licence: 'CC BY 3.0' },
     { name: 'Silero VAD', by: 'Silero Team', use: 'Finding speech for captions', licence: 'MIT' },
