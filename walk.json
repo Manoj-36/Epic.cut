@@ -1,0 +1,196 @@
+[
+ {
+  "id": "63-say/typed",
+  "device": "android-4-normal-say37",
+  "checks": [
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one can listen to it first",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and nothing is on the timeline yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it comes to the timeline",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "at the playhead, as long as such a sentence takes",
+    "ok": true,
+    "detail": [
+     1,
+     4.71
+    ]
+   },
+   {
+    "name": "its words are the captions, as they were typed",
+    "ok": true,
+    "detail": [
+     "ನಮಸ್ಕಾರ!",
+     "ನಾನು ಇಂದು ಮೈಸೂರಿನಲ್ಲಿ 25 ಹೊಸ video ಮಾಡಿದೆ."
+    ]
+   },
+   {
+    "name": "each at its own time, one after the other",
+    "ok": true,
+    "detail": [
+     1.05,
+     2.035,
+     2.435,
+     2.785,
+     3.7350000000000003,
+     4.585,
+     4.96,
+     5.285
+    ]
+   },
+   {
+    "name": "one hears it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one step back takes it off",
+    "ok": true,
+    "detail": [
+     "main"
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds to the first sound, opening included": 18.465
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 43.218
+ },
+ {
+  "id": "63-say/fromTexts",
+  "device": "android-4-normal-say37",
+  "checks": [
+   {
+    "name": "it stands among the tools of a text",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Text to speech",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "a text is read",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "where it stands",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stands among the tools of a text",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Text to speech",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "Edit captions",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "all captions are read",
+    "ok": true,
+    "detail": [
+     "2 captions are read aloud now."
+    ]
+   },
+   {
+    "name": "each in its place, none into the next",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      0.8
+     ],
+     [
+      3,
+      2.15
+     ],
+     [
+      5,
+      0.975
+     ]
+    ]
+   },
+   {
+    "name": "one step back takes both off",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 43.257
+ }
+]
