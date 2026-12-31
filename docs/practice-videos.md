@@ -64,6 +64,8 @@ These numbers come from the line finder run alone, outside the browser, on the s
 
 Found now: every point is also followed over time (`ink.ts`). Under a pen it takes one strong colour at one moment and keeps it, and along the line that moment runs on. So lines through letters of their own colour, thick ones and loops are found. The older look at single pictures (`strokes.ts`) stays, and what both find is joined.
 
+On 31 December: a line begins as much before it is first seen as its speed says, ends with the words that leave with it, a ring that comes in one go round a word is found, and short uneven lines (twigs, wires, glints on water) are left out. All eleven exam videos: 82.2 before, **83.8** now, none of them lower, 4 false lines instead of 6. The practice set stayed as it was. Reel 1, which has no drawn line: 2 false ones instead of 8.
+
 Still wrong: dark lines on dark film (half of what is missing in the practice set, some can hardly be seen by eye), lines that last less than 0.3 s, thin lines while the picture zooms, and the width of short waves.
 
 ## Is it worth training a model on them?

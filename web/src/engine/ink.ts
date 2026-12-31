@@ -72,7 +72,7 @@ export class Ink {
 
   /** A letter or digit nobody read: curled, and in one row with words that came at about that time. It counts when it was there at once. */
   private digit(b: { x0: number; y0: number; x1: number; y1: number }, len: number, t: number) {
-    const { w, h } = this, y = (b.y0 + b.y1) / 2; return len > Math.hypot(b.x1 - b.x0, b.y1 - b.y0) * 1.9 && this.texts.some((q) => { const n = q.text?.split('\n').length || 1, H = (q.h * h) / n, off = Math.max(b.x0 - (q.x + q.w / 2) * w, (q.x - q.w / 2) * w - b.x1); return Math.abs(q.start - t) < 0.5 && Math.abs(y - q.y * h) < H * 0.5 * n && off < H * 1.5 && b.y1 - b.y0 < H * 3; });
+    const { w, h } = this, y = (b.y0 + b.y1) / 2; if (this.texts.some((q) => q.w * w > (b.x1 - b.x0) * 0.5 && Math.abs(q.start - t) < 0.8 && Math.abs(q.x * w - (b.x0 + b.x1) / 2) < (b.x1 - b.x0) * 0.2 && Math.abs(q.y * h - y) < (b.y1 - b.y0) * 0.25)) return false; /* a ring with a word in it */ return len > Math.hypot(b.x1 - b.x0, b.y1 - b.y0) * 1.9 && this.texts.some((q) => { const n = q.text?.split('\n').length || 1, H = (q.h * h) / n, off = Math.max(b.x0 - (q.x + q.w / 2) * w, (q.x - q.w / 2) * w - b.x1); return Math.abs(q.start - t) < 0.5 && Math.abs(y - q.y * h) < H * 0.5 * n && off < H * 1.5 && b.y1 - b.y0 < H * 3; });
   }
   /** Is this one letter a piece of a line: do its points go on well beyond it, in the same colour, and were they there first? */
   private tip(q: Word): boolean {
@@ -149,11 +149,15 @@ export class Ink {
       if (grew < step * 0.9 && !(len > diag * 0.12 && clean)) { note('sudden'); continue; }
       if (grew >= step * 0.9 && up < (clean ? (grew < step * 2.6 && len > diag * 0.1 ? 0 : 0.5) : full ? (sat > 130 ? 0.45 : 0.55) : 0.75)) { note('jumbled'); continue; }
       if (ink.gap < (len > diag * 0.3 && up > 0.9 && b.clear > 0.98 ? 45 : 58) || !(sat > (wide < 1.4 && len > diag * 0.2 && up > 0.8 ? 70 : 95) || Math.min(...col) > 185 || Math.max(...col) < 45) || mess > 40) { note('pale'); continue; }
+      // Ink is even. Twigs, wires and glints on water that a camera filmed are not: short, of many shades, in many bits, or thinner than a pen when dark.
+      if (!(up > 0.95 && b.clear > 0.95) && len < diag * 0.3 && (mess > 18 && ink.gap < 170 || Math.max(...col) < 60 && wide < 1.3 || sat < 112 && sat > 60 && Math.min(...col) < 170 || Math.min(...col) > 170 && mine.length > 5) || wide < 1 && mess > 24) { note('uneven'); continue; }
       // Parts of letters, and the gaps between them, are short and lie among words.
       const among = all.reduce((n, i) => { const x = ((r.px[i] % w) + 0.5) / w, y = (((r.px[i] / w) | 0) + 0.5) / h; return n + Number(texts.some((q) => q.start < ts[stop] && q.end > ts[b.a] - 0.05 && Math.abs(x - q.x) < q.w * 0.5 + 0.004 && Math.abs(y - q.y) < q.h * 0.5 + 0.004)); }, 0) / all.length;
       const tall = Math.max(0, ...texts.filter((q) => q.start < ts[stop] && q.end > ts[b.a] && q.x + q.w / 2 > b.x0 / w && q.x - q.w / 2 < b.x1 / w && q.y + q.h / 2 > b.y0 / h && q.y - q.h / 2 < b.y1 / h).map((q) => (q.h * h) / (q.text?.split('\n').length || 1)));
       if (among > 0.6 && len < diag * 0.2 && !(clean && grew > step * 1.6) && !(b.x1 - b.x0 > tall * 2 && mine.length < 3 && up > 0.8)) { note('among'); continue; }
-      if (Math.min(...col) > 170 && len > span * 3.4 && up < 0.6 && wide < 3) { note('curly'); continue; }
+      if (Math.min(...col) > 170 && (len > span * 3.4 && up < 0.6 && wide < 3 || len > span * 2.8 && up < 0.75 && wide < 1.5)) { note('curly'); continue; }
+      // Black that is still there after the picture has changed twice is a dark place in all of them.
+      if (Math.max(...col) < 60 && cuts.filter((c) => c > ts[b.z] + 0.05 && c < ts[stop] - 0.2).length > 1) { note('dark on'); continue; }
       note('LINE');
       { const px = new Uint8Array(N); for (const i of all) for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const q = r.px[i] + dy * w + dx; if (q >= 0 && q < N) px[q] = 1; } taken.push({ px, a: b.a, z: stop }); }
       const start = Math.max(0, ts[b.a] - step * 0.5), cut = cuts.find((c) => c > ts[stop] - 0.02 && c < ts[stop] + step * 2.6), over = stop >= ts.length - 2 ? end : cut ?? ts[stop] + step * (has[stop + 1] > top * 0.08 ? 1.1 : 0.5), /* the last of it still fading */ xs = line.map((q) => q[0] / w), ys = line.map((q) => q[1] / h), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -236,14 +240,21 @@ const simple = (p: [number, number, number][], tol: number): [number, number, nu
   return far > tol ? [...simple(p.slice(0, k + 1), tol).slice(0, -1), ...simple(p.slice(k), tol)] : [a, b];
 };
 const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), rim = (s: StrokeSlot, m = 0.008) => [s.box.x - s.box.w / 2 - m, s.box.y - s.box.h / 2 - m, s.box.x + s.box.w / 2 + m, s.box.y + s.box.h / 2 + m], size = (b: number[]) => (b[2] - b[0]) * (b[3] - b[1]);
+/** How far a point is from a line. */
+const away = (p: number[], l: number[][]) => { let d = 1e9; for (let i = 1; i < l.length; i++) { const [x, y] = l[i - 1], u = l[i][0] - x, v = l[i][1] - y, k = Math.max(0, Math.min(1, ((p[0] - x) * u + (p[1] - y) * v) / (u * u + v * v || 1))); d = Math.min(d, Math.hypot(p[0] - x - u * k, p[1] - y - v * k)); } return d; };
 /** What both ways of looking found, each line once: where they agree on one, the fuller of the two, and the earlier start. */
 export const bothWays = (ink: StrokeSlot[], ridge: StrokeSlot[]): StrokeSlot[] => {
   const out = ink.map((s) => ({ ...s }));
   for (const q of ridge) {
     const b = rim(q), same = out.map((s, i) => { const a = rim(s), w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); return { i, a, o: w > 0 && h > 0 && s.start < q.end && q.start < s.end && Math.max(...rgb(s.color).map((v, k) => Math.abs(v - rgb(q.color)[k]))) < 90 ? (w * h) / Math.min(size(a), size(b)) : 0 }; }).filter((x) => x.o > 0.5);
     if (!same.length) { out.push(q); continue; }
-    const k = same.sort((x, y) => size(y.a) - size(x.a))[0]; if (size(b) <= size(k.a) * 1.25) continue;
+    const k = same.sort((x, y) => size(y.a) - size(x.a))[0]; if (size(b) <= size(k.a) * 1.12) { const l = out[k.i]; if (q.end > l.end && q.end < l.end + 0.25) l.end = q.end; continue; }
     const early = Math.min(q.start, ...same.map((x) => out[x.i].start)), to = q.end; for (const i of same.map((x) => x.i).sort((x, y) => y - x)) out.splice(i, 1); out.push({ ...q, start: early, draw: Math.min(to - early, q.draw + q.start - early) });
+  }
+  // A tangle of points that lies on a longer line was a part of it, seen before the words came over it.
+  for (const a of [...out].sort((x, y) => x.pts.length - y.pts.length)) {
+    const on = out.find((b) => b !== a && size(rim(b)) > size(rim(a)) * 1.5 && b.start < a.end && a.start < b.end && Math.max(...rgb(a.color).map((v, k) => Math.abs(v - rgb(b.color)[k]))) < 60 && a.pts.filter((p) => away(p, b.pts) < 0.014).length > a.pts.length * 0.5);
+    if (!on) continue; const to = on.start + on.draw; on.start = Math.min(on.start, a.start); on.draw = to - on.start; on.end = Math.max(on.end, a.end); out.splice(out.indexOf(a), 1);
   }
   // Three and more side by side in one row, of one colour and there from one moment on: the letters of a word nobody read.
   const mate = (a: StrokeSlot, b: StrokeSlot) => Math.abs(a.start - b.start) < 0.12 && Math.abs(a.end - b.end) < 0.2 && Math.max(...rgb(a.color).map((v, k) => Math.abs(v - rgb(b.color)[k]))) < 70 && Math.abs(a.box.y - b.box.y) < Math.min(a.box.h, b.box.h) * 0.5 && (a === b || Math.abs(a.box.x - b.box.x) > (a.box.w + b.box.w) * 0.4) && Math.max(a.box.h, b.box.h) < Math.min(a.box.h, b.box.h) * 2.2;
