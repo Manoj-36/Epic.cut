@@ -89,7 +89,7 @@ export default {
   async holdAndRename(t) {
     await fill(t, [['Alpha', 'astro.png'], ['Beta', 'pic.jpg']]);
     const at = await t.ev(() => { const r = document.querySelector('.row-open').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
-    if (t.d.touch) { const s = await t.page.touchscreen.touchStart(...at); await sleep(650); await (s?.end?.() ?? t.page.touchscreen.touchEnd()); } else { await t.page.mouse.move(...at); await t.page.mouse.down(); await sleep(650); await t.page.mouse.up(); } await sleep(300);
+    if (t.d.touch) { const s = await t.page.touchscreen.touchStart(...at); await sleep(1100); await (s?.end?.() ?? t.page.touchscreen.touchEnd()); } else { await t.page.mouse.move(...at); await t.page.mouse.down(); await sleep(650); await t.page.mouse.up(); } await sleep(300);
     t.check('holding a project chooses it', /^1 selected/.test(await text(t, '.shelf-top .count')) && (await t.ev(() => epic.get().view)) === 'home', await text(t, '.shelf-top'));
     await t.ui.press(/^Rename$/); await sleep(300); await t.page.keyboard.type('Holiday'); await t.page.keyboard.press('Enter'); await sleep(500); t.check('has its new name', (await names(t)).join() === 'Holiday,Alpha', await names(t));
     await t.ui.press(/^Search projects$/); await sleep(300); await t.page.keyboard.type('alp'); await sleep(300); t.check('search finds by name', (await names(t)).join() === 'Alpha', await names(t)); await t.page.keyboard.press('Escape'); await t.page.keyboard.press('Escape'); await sleep(300); t.check('Escape closes the search', (await names(t)).length === 2 && !(await t.ev(() => !!document.querySelector('.shelf-find'))));
