@@ -67,14 +67,14 @@ export class Reader {
       output: (f) => {
         try { const k = line.find(f.timestamp / 1e6 - m.base); if (k >= 0) { f = still(f, true); line.put(k, { ...this.copy(f), i: want[k] }); } } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); }
       },
-      error: (e) => { bad = e; wake?.(); },
+      error: (e) => { bad = e; console.info('reader:', String(e)); wake?.(); },
     });
     dec.ondequeue = () => wake?.();
     try {
       dec.configure({ ...m.config!, hardwareAcceleration: 'no-preference' });
       const end = t[want[want.length - 1]] + m.base; let pk: EncodedPacket | null = await startFor(m, t[want[0]]), extra = 0, flushed = false;
       for (;;) {
-        if (bad) throw new Error('This video could not be read to the end.');
+        if (bad) throw new Error('This video could not be read to the end. ' + String(bad).slice(0, 160));
         const got = line.take(flushed); if (got) { yield got[1]; continue; }
         if (line.done || flushed) return;
         if (!pk || extra > 20) { await dec.flush(); flushed = true; continue; }
@@ -134,7 +134,7 @@ export class Close {
       dec.configure({ ...m.config!, hardwareAcceleration: 'no-preference' });
       const end = t[b] + m.base; let pk: EncodedPacket | null = await startFor(m, t[a]), extra = 0, flushed = false;
       for (;;) {
-        if (bad) throw new Error('This video could not be read to the end.');
+        if (bad) throw new Error('This video could not be read to the end. ' + String(bad).slice(0, 160));
         const got = line.take(flushed); if (got) { open = got[1]; yield [a + got[0], open]; open.close(); open = null; continue; }
         if (line.done || flushed) return;
         if (!pk || extra > 20) { await dec.flush(); flushed = true; continue; }
