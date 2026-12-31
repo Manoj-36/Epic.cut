@@ -1,0 +1,38 @@
+    Safari did not start: fetch failed
+    Safari did not start: fetch failed
+    Safari did not start: : session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+pass 23-overlays/signs (iphone-1-se-l32, 166.6s)
+pass 23-overlays/blends (iphone-1-se-l32, 10.1s)
+pass 23-overlays/edges (iphone-1-se-l32, 7.3s)
+{"middle and width":{"both":[319.4881808983079,49],"ahead":[338.6862905040504,48],"behind":[300.2927601046325,48],"twice":[319.6540454697426,77]}}
+pass 23-overlays/blurSides (iphone-1-se-l32, 5.6s)
+pass 24-more/cover (iphone-1-se-l32, 22.5s)
+pass 24-more/find (iphone-1-se-l32, 33.0s)
+pass 24-more/transcript (iphone-1-se-l32, 14.8s)
+pass 24-more/beatAndLook (iphone-1-se-l32, 10.9s)
+pass 61-soundtools/everythingInTheBar (iphone-1-se-l32, 6.6s)
+skip 61-soundtools/tapHearSet (iphone-1-se-l32, 3.7s) the sums run on the build computer
+FAIL 61-soundtools/noiseOut (iphone-1-se-l32, 10.0s) Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+eval@[native code]
+@
+FAIL 61-soundtools/loudnessAndVolume (iphone-1-se-l32, 10.4s) Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+eval@[native code]
+@
+    ✗ a tap plays it
+FAIL 61-soundtools/soundEffects (iphone-1-se-l32, 23.3s)
+FAIL 61-soundtools/exportIsPreview (iphone-1-se-l32, 10.2s) Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+eval@[native code]
+@
+pass 98-places/tools (iphone-1-se-l32, 10.4s)
+pass 98-places/cornersAreFree (iphone-1-se-l32, 9.1s)
+pass 98-places/handlesJoin (iphone-1-se-l32, 8.4s)
+pass 98-places/layers (iphone-1-se-l32, 16.2s)
+pass 98-places/split (iphone-1-se-l32, 22.2s)
+pass 98-places/restAndAdd (iphone-1-se-l32, 23.5s)
+pass 98-places/quietAdds (iphone-1-se-l32, 11.9s)
+pass 98-places/textRow (iphone-1-se-l32, 8.2s)
+
+17 passed, 4 failed, 1 skipped on iphone-1-se-l32
