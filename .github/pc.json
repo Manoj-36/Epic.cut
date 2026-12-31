@@ -1,5 +1,5 @@
 {
- "round": 33,
+ "round": 34,
  "parts": [
   {
    "browser": "chrome",
@@ -7,7 +7,7 @@
    "angle": "",
    "args": "",
    "name": "chrome-a",
-   "filter": "^(07|24|62|94|98-desk|45)"
+   "filter": "^(05|06|07|24|62|94|98-desk|45)"
   },
   {
    "browser": "chrome",
@@ -15,7 +15,7 @@
    "angle": "",
    "args": "",
    "name": "chrome-b",
-   "filter": "^(33-cuts|61|23|25|27|98-places|70|95|96)"
+   "filter": "^(33-cuts|61|23|25|27|98-places|95|96|39|43-picked)"
   },
   {
    "browser": "chrome",
@@ -23,7 +23,7 @@
    "angle": "",
    "args": "",
    "name": "chrome-c",
-   "filter": "^(28|29|35|22|44|46|39|50)"
+   "filter": "^(28|29|35|22|44|46|50|34)"
   },
   {
    "browser": "edge",
@@ -31,7 +31,7 @@
    "angle": "",
    "args": "",
    "name": "edge-a",
-   "filter": "^(07|24|62|94|98-desk|45)"
+   "filter": "^(05|06|07|24|62|94|98-desk|45)"
   },
   {
    "browser": "edge",
@@ -39,7 +39,7 @@
    "angle": "",
    "args": "",
    "name": "edge-b",
-   "filter": "^(33-cuts|61|23|25|27|98-places|70|95|96)"
+   "filter": "^(33-cuts|61|23|25|27|98-places|95|96|39|43-picked)"
   },
   {
    "browser": "edge",
@@ -47,7 +47,25 @@
    "angle": "",
    "args": "",
    "name": "edge-c",
-   "filter": "^(28|29|35|22|44|46|39|50)"
+   "filter": "^(28|29|35|22|44|46|50|34)"
+  },
+  {
+   "browser": "safari",
+   "serve": "built",
+   "angle": "",
+   "args": "",
+   "name": "safari-keep",
+   "filter": "^05-keep/",
+   "on": "macos-15"
+  },
+  {
+   "browser": "safari",
+   "serve": "built",
+   "angle": "",
+   "args": "",
+   "name": "safari-lay",
+   "filter": "^(39-layers-all|43-picked/(pickedHead|pickedTrail)|62-isolate)",
+   "on": "macos-15"
   },
   {
    "browser": "chrome",
@@ -55,16 +73,7 @@
    "angle": "",
    "args": "",
    "name": "low-a",
-   "filter": "^(07|24|62|94|98-desk|45)",
-   "size": "low"
-  },
-  {
-   "browser": "chrome",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "low-b",
-   "filter": "^(33-cuts|61|23|25|27|98-places|70|95|96)",
+   "filter": "^(05|06|07|24|62|94|98-desk|45)",
    "size": "low"
   }
  ]
