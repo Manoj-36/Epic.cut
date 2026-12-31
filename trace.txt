@@ -1,0 +1,4 @@
+16.4 eval 3567 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+20.1 eval 2434 ms slow "(() => { window.epic?.set({ view: 'editor' }); })(...[])"
+24.0 eval 9737 ms slow "(async (n) => { const fs = []; for (const x of n) fs.push(await T.file(x)); globalThis.__made = await epic.createProject('9:16', fs); })(...[[\"hd.mp
+36.3 eval 1874 ms slow "(() => epic.player.ready)(...[])"
