@@ -1,0 +1,9 @@
+14.6 eval 2729 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+17.6 eval 6805 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+60.6 eval 7299 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+84.2 eval 1830 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+112.9 eval 3 ms FAILED T is not defined
+ReferenceError: T is not defined
+    at <anonymous>:1:53
+    at <anonymous>:1:276
+    at <anonymous>:1:434 "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
