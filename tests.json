@@ -1,0 +1,965 @@
+[
+ {
+  "id": "00-smoke/starts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "imports a video",
+    "ok": true,
+    "detail": {
+     "id": "amybkbpn12kjke",
+     "kind": "video",
+     "name": "code.mp4",
+     "size": 230266,
+     "duration": 10,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "puts it on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "draws a picture",
+    "ok": true,
+    "detail": {
+     "mean": 25.441399305554132,
+     "sd": 46.78081220184481,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      59,
+      87,
+      116,
+      57,
+      85,
+      114,
+      45,
+      72,
+      103,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": {
+     "decoders": 1,
+     "maxDecoders": 1,
+     "frames": 6,
+     "maxFrames": 6,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "bootMs": 1510,
+   "worker": {
+    "decoders": 1,
+    "maxDecoders": 1,
+    "frames": 6,
+    "maxFrames": 6,
+    "decodeErrors": 0,
+    "heldMB": 0,
+    "glErrors": [],
+    "lost": false
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.021
+ },
+ {
+  "id": "28-follow/face",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the sunglasses stay on the eyes",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 2.1,
+     "on": [
+      225,
+      103
+     ]
+    }
+   },
+   {
+    "name": "as few ordinary keys",
+    "ok": true,
+    "detail": 57
+   },
+   {
+    "name": "they sit between the eyes",
+    "ok": true,
+    "detail": [
+     225,
+     103
+    ]
+   },
+   {
+    "name": "one undo takes them away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the spotlight darkens what is around",
+    "ok": true,
+    "detail": [
+     {
+      "top": 52.39791666666667,
+      "fx": {
+       "asset": "amybkbr3y2fsx7",
+       "what": "face",
+       "part": "face",
+       "size": true,
+       "turn": true,
+       "hide": true,
+       "off": [
+        0,
+        0,
+        1.7,
+        0
+       ],
+       "shape": [
+        0.9243684368042562,
+        1.081819716234815
+       ]
+      }
+     },
+     120.38361111111111
+    ]
+   },
+   {
+    "name": "the clip itself gets keys",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 5 s of video, all in": 3480,
+   "sunglasses": {
+    "typical": 0.8,
+    "worst": 2.1,
+    "on": [
+     225,
+     103
+    ],
+    "keys": 57
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.5,
+   "decode": 46
+  },
+  "console": [],
+  "seconds": 10.063
+ },
+ {
+  "id": "28-follow/several",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it is on the face that was tapped",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 1.4,
+     "on": [
+      226,
+      103
+     ]
+    }
+   },
+   {
+    "name": "and on the one after the cut",
+    "ok": true,
+    "detail": {
+     "typical": 1.5,
+     "worst": 3.9,
+     "on": [
+      225,
+      103
+     ]
+    }
+   },
+   {
+    "name": "hidden while nobody is there",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 3,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 4.13333,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "a patch for each person",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "every face is covered in every part",
+    "ok": true,
+    "detail": [
+     [
+      0.4,
+      2.3
+     ],
+     [
+      1.3,
+      2.1
+     ],
+     [
+      2.3,
+      3.8
+     ],
+     [
+      2.7,
+      3
+     ],
+     [
+      4.6,
+      1.4
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "the tapped face, then after the cut": {
+    "d": {
+     "typical": 0.7,
+     "worst": 1.4,
+     "on": [
+      226,
+      103
+     ]
+    },
+    "e": {
+     "typical": 1.5,
+     "worst": 3.9,
+     "on": [
+      225,
+      103
+     ]
+    },
+    "keys": 28
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.4,
+   "decode": 71
+  },
+  "console": [],
+  "seconds": 12.104
+ },
+ {
+  "id": "28-follow/point",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stays on the spot",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 2.3,
+     "on": [
+      270,
+      264
+     ]
+    }
+   },
+   {
+    "name": "one point sets place only",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "opacity"
+    ]
+   },
+   {
+    "name": "both targets show",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two points stay on as well",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 1.7,
+     "on": [
+      255,
+      261
+     ]
+    }
+   },
+   {
+    "name": "and tell the size",
+    "ok": true,
+    "detail": [
+     0.6901472967516064,
+     0.6968989507254745
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the clip": 7865,
+   "star on the point": {
+    "typical": 0.7,
+    "worst": 2.3,
+    "on": [
+     270,
+     264
+    ],
+    "keys": 17
+   },
+   "two points": {
+    "typical": 0.6,
+    "worst": 1.7,
+    "on": [
+     255,
+     261
+    ],
+    "grows": 0.69,
+    "want": 0.697
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.6,
+   "decode": 73
+  },
+  "console": [],
+  "seconds": 22.414
+ },
+ {
+  "id": "28-follow/object",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Stop ends it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the star stays on the car",
+    "ok": true,
+    "detail": {
+     "typical": 2.1,
+     "worst": 5.3,
+     "on": [
+      255,
+      257
+     ]
+    }
+   },
+   {
+    "name": "hidden after the cut, where it was not marked",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 2.5,
+      "v": 0,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "keys before stay",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it still stays on",
+    "ok": true,
+    "detail": {
+     "typical": 1.7,
+     "worst": 4.7,
+     "on": [
+      258,
+      255
+     ]
+    }
+   },
+   {
+    "name": "seen in both parts",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 2.4,
+      "worst": 7.2,
+      "on": [
+       256,
+       256
+      ]
+     },
+     [
+      {
+       "t": 0,
+       "v": 1,
+       "e": "hold"
+      },
+      {
+       "t": 4,
+       "v": 0,
+       "e": "hold"
+      }
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "cuts in it": [
+    2.5
+   ],
+   "star on the car": {
+    "typical": 2.1,
+    "worst": 5.3,
+    "on": [
+     255,
+     257
+    ],
+    "keys": 15
+   },
+   "told": [
+    "cut-out: its files are here"
+   ],
+   "after following again from 2 s": {
+    "typical": 1.7,
+    "worst": 4.7,
+    "on": [
+     258,
+     255
+    ]
+   },
+   "after the cut": {
+    "typical": 2.4,
+    "worst": 7.2,
+    "on": [
+     256,
+     256
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.4,
+   "decode": 38
+  },
+  "console": [],
+  "seconds": 38.07
+ },
+ {
+  "id": "28-follow/hide",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing is changed yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a layer with the effect is there and chosen",
+    "ok": true,
+    "detail": [
+     "fx",
+     "blurobject"
+    ]
+   },
+   {
+    "name": "the screen shows none of it",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "covered at 95% of the moments or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "only that part of the picture changes",
+    "ok": true,
+    "detail": [
+     3.7,
+     3.3,
+     1.6
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "red still seen on the screen, of 10,000 points: waiting, then at 1.2, 2 and 0.5 s": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ms until a new moment shows none": [
+    321,
+    326,
+    331
+   ],
+   "moments at which it is covered": "100.0% of 73",
+   "of the picture changed, per cent": [
+    3.7,
+    3.3,
+    1.6
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.5,
+   "decode": 58
+  },
+  "console": [],
+  "seconds": 23.486
+ },
+ {
+  "id": "28-follow/hands",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it tells that the hand was away",
+    "ok": true,
+    "detail": "Add files Samples 00:06 track-hands"
+   },
+   {
+    "name": "the star stays on the hand while the hands cross",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 2.3,
+     "on": [
+      242,
+      213
+     ]
+    }
+   },
+   {
+    "name": "and is on it again after it was away",
+    "ok": true,
+    "detail": {
+     "typical": 0.2,
+     "worst": 0.9,
+     "on": [
+      243,
+      212
+     ]
+    }
+   },
+   {
+    "name": "hidden while the hand is away",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 4.2,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 5.03333,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "it stays on the fingertip",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 0.8,
+      "worst": 2.3,
+      "on": [
+       180,
+       112
+      ]
+     },
+     [
+      176,
+      112
+     ]
+    ]
+   },
+   {
+    "name": "the other hand needs no new run",
+    "ok": true,
+    "detail": {
+     "typical": 0.9,
+     "worst": 2.1,
+     "on": [
+      270,
+      214
+     ]
+    }
+   },
+   {
+    "name": "a blur follows it too",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "star on the left hand, and when it is back": {
+    "d": {
+     "typical": 0.7,
+     "worst": 2.3,
+     "on": [
+      242,
+      213
+     ]
+    },
+    "e": {
+     "typical": 0.2,
+     "worst": 0.9,
+     "on": [
+      243,
+      212
+     ]
+    },
+    "keys": 39
+   },
+   "seen and not seen": [
+    [
+     0,
+     1
+    ],
+    [
+     4.2,
+     0
+    ],
+    [
+     5.03,
+     1
+    ]
+   ],
+   "star on the first finger": {
+    "typical": 0.8,
+    "worst": 2.3,
+    "on": [
+     180,
+     112
+    ]
+   },
+   "the other hand": {
+    "typical": 0.9,
+    "worst": 2.1,
+    "on": [
+     270,
+     214
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.6,
+   "decode": 59
+  },
+  "console": [],
+  "seconds": 49.863
+ },
+ {
+  "id": "28-follow/textFollows",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the text stays above the face",
+    "ok": true,
+    "detail": {
+     "typical": 1.6,
+     "worst": 4,
+     "on": [
+      134,
+      -38
+     ]
+    }
+   },
+   {
+    "name": "it stands where it was put",
+    "ok": true,
+    "detail": [
+     -0.001205335000000007,
+     -0.29982288700000004
+    ]
+   },
+   {
+    "name": "Stop following leaves it in place",
+    "ok": true,
+    "detail": {}
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "text": {
+    "typical": 1.6,
+    "worst": 4,
+    "on": [
+     134,
+     -38
+    ],
+    "keys": 38
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.5,
+   "decode": 105
+  },
+  "console": [],
+  "seconds": 7.448
+ },
+ {
+  "id": "30-looks/cutout",
+  "device": "high",
+  "checks": [
+   {
+    "name": "part of the picture became background",
+    "ok": true,
+    "detail": {
+     "px": 0.5727500915527344,
+     "toasts": []
+    }
+   },
+   {
+    "name": "the person is still there",
+    "ok": true,
+    "detail": [
+     [
+      97,
+      91,
+      40
+     ],
+     [
+      129,
+      85,
+      70
+     ]
+    ]
+   },
+   {
+    "name": "no WebGL errors after cut-out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "backgroundShare": 0.573,
+   "firstMs": 718
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.793
+ },
+ {
+  "id": "32-cutline/people",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the same answer as the original",
+    "ok": true,
+    "detail": {
+     "opened": 64,
+     "first": 120,
+     "off": 0.1909722222222222,
+     "far": 0,
+     "shapes": [
+      {
+       "W": 320,
+       "H": 192,
+       "ms": 143,
+       "body": 1
+      },
+      {
+       "W": 192,
+       "H": 320,
+       "ms": 147,
+       "body": 1
+      },
+      {
+       "W": 256,
+       "H": 256,
+       "ms": 130,
+       "body": 1
+      }
+     ],
+     "error": 0
+    }
+   },
+   {
+    "name": "no error",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "open, first look, ms a look, how far from the original": {
+    "opened": 64,
+    "first": 120,
+    "off": 0.1909722222222222,
+    "far": 0,
+    "shapes": [
+     {
+      "W": 320,
+      "H": 192,
+      "ms": 143,
+      "body": 1
+     },
+     {
+      "W": 192,
+      "H": 320,
+      "ms": 147,
+      "body": 1
+     },
+     {
+      "W": 256,
+      "H": 256,
+      "ms": 130,
+      "body": 1
+     }
+    ],
+    "error": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.083
+ }
+]
