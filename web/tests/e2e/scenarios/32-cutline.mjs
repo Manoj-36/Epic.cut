@@ -60,18 +60,4 @@ export default {
     const h0 = await heads(), p = await cut(t, { type: 'peek', at: marks[1], size: SIZE, prior: true }), b = await cut(t, { type: 'cut', a: 0, b: B, marks, size: SIZE, every: 4, keepBefore: at }), h1 = await heads(); t.measure('time, head, body: before, after', [h0, h1]); t.measure('ms', [a.all, p.all, b.all, a.weak, b.weak]);
     t.check('the head was there', h0.every((q) => q[1] > 200 && q[2] > 200), h0); t.check('one point takes it away, the body stays', h1.slice(1).every((q) => q[1] < 60 && q[2] > 200), h1); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },
-  /** The quick people finder on this browser's graphics chip against what the original network answers to the same made-up picture (tools/convert_people.py), and pictures of other shapes. */
-  async people(t) {
-    const known = JSON.parse(fs.readFileSync(new URL('../../fixtures/people.json', import.meta.url), 'utf8'));
-    const r = await t.ev(async (known) => {
-      const { Cutout, viewFor } = await import('/src/engine/cutout.ts'), gl = new OffscreenCanvas(8, 8).getContext('webgl2'), S = known.side, b = gl.createBuffer(), t0 = performance.now(), c = await Cutout.load(gl, new URL('models/people.bin', document.baseURI).href), opened = performance.now() - t0;
-      gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      const draw = (W, H) => { const p = new Uint8Array(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let q = [(x * 5 + y * 3) % 256, Math.floor((x * y) / 32) % 256, (y * 7) % 256]; if (Math.hypot((x - W / 2) / 40, (y - 118) / 78) < 1) q = [90, 60, 50]; if (Math.hypot(x - W / 2, y - 42) < 22) q = [200, 150, 130]; p.set([...q, 255], (y * W + x) * 4); } return p; };
-      const see = (id, W, H, time) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, draw(W, H)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); const a = performance.now(), m = c.mask(id, `${id}${time}`, time, x, W, H), f = gl.createFramebuffer(), d = new Uint8Array(W * H * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, m, 0); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, d); return { d, ms: performance.now() - a }; };
-      const a = see('a', S, S, 1), want = Uint8Array.from(atob(known.answer), (q) => q.charCodeAt(0)), s = S / 4; let off = 0, far = 0; for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const e = Math.abs(a.d[((y * 4 + 2) * S + x * 4 + 2) * 4] - want[y * s + x]); off += e; if (e > 40) far++; }
-      const shapes = [[1920, 1080], [1080, 1920], [1000, 1000]].map(([w, h], i) => { const [W, H] = viewFor(w, h); see(`s${i}`, W, H, 1); const l = [2, 3, 4, 5].map((k) => see(`s${i}`, W, H, k)); let on = 0; const d = l[3].d; for (let y = 60; y < 170; y += 10) if (d[(y * W + W / 2) * 4] > 128) on++; return { W, H, ms: Math.round(Math.min(...l.map((q) => q.ms))), body: on / 11 }; });
-      return { opened: Math.round(opened), first: Math.round(a.ms), off: off / (s * s), far: far / (s * s), shapes, error: gl.getError() };
-    }, known);
-    t.measure('open, first look, ms a look, how far from the original', r); t.check('the same answer as the original', r.off < 3 && r.far < 0.015, r); t.check('no error', r.error === 0, r.error);
-  },
 };

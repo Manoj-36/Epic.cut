@@ -75,17 +75,16 @@ All run on the device. Nothing identifies a person.
 
 | Job | Model | Licence | Size |
 | --- | --- | --- | --- |
-| Background removal, fast | PP-HumanSeg v2 Lite as `people.bin`, own WebGL2 runner | Apache-2.0 | 2.8 MB |
+| Background removal, fast | MediaPipe selfie segmenter as `segmenter.bin`, own WebGL2 runner | Apache-2.0 | 0.2 MB |
 | Cut-out of any object | EdgeTAM by Meta, from the Segment Anything family | Apache-2.0 | 21 MB a device |
 | Captions in Kannada | Omnilingual ASR CTC 300M by Meta, taught everyday Kannada; sentence model Goldfish kan_knda; speech from SPRING-INX, FLEURS, the IISc MILE corpus and Google's voice questions | Apache-2.0, CC BY 4.0 and 2.0 | about 376 MB |
 | Captions in Tamil, Telugu, Malayalam, Hindi | Omnilingual ASR CTC 300M by Meta, shrunk; spelling data from AI4Bharat Sangraha | Apache-2.0, CC BY 4.0 | about 270 MB |
 | Captions in English | Whisper base.en by OpenAI | Apache-2.0 | 79 MB |
 | Face, body and object tracking | YuNet, MediaPipe face and pose, VitTrack | MIT, Apache-2.0 | 9 MB |
-| Custom point | own follower, and LocoTrack-S as `dots.bin` in our own program | Apache-2.0 | 7 MB |
 | Reading words in a video | PP-OCRv4 and the finder of PP-OCRv5, Tesseract | Apache-2.0 | 21 MB, and 1 to 3 MB a script |
 | Studying cuts, layers, looks | None: image and sound analysis written for this app | - | - |
 
-MediaPipe's own web runtime was rejected on purpose: it reports usage metrics to Google, which would break the privacy rule. To swap the background model, convert the new ONNX file as `tools/convert_people.py` does and add any new layer type to `SRC` in `cutout.ts`. Models that were looked at and why they were taken or left: [docs/models.md](docs/models.md).
+MediaPipe's own web runtime was rejected on purpose: it reports usage metrics to Google, which would break the privacy rule. To swap the background model, convert the new `.tflite` with `tools/convert_segmenter.py` and add any new layer type to `SRC` in `cutout.ts`.
 
 ## Rules for what comes next
 

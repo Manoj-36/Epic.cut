@@ -96,8 +96,7 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 | Follow hands | Same clip: left hand 97.1% (35 moments), right hand 96.3% (27). Filmed signing hands, some before a face: 100% and 100%, a dim, blurred one 85%. Fingertips 89 to 100%, few checks (23). 120 photos of people: 93% of 147 hands | Two hands that touch, gloves, very quick waving |
 | Smooth slow-mo | Against films taken with twice as many pictures, nearness of the added pictures in dB (more is nearer): drawn hands 42.8, laid over each other 39.8, off 37.4; a sliding box 37.3 against 23.0 and 20.0; motorbike 33.6 against 32.9 and 30.2; cup 39.6 against 39.5 and 36.4. ffmpeg's own motion filter on the same clips: 44.9, 29.3, 33.4, 40.6. A camera shaken at random: 18.7 against 19.3, no way to know what lay between | Slow a clip to 0.5x, choose Better |
 | Effect or filter on the main video only, phone camera, Edit photo, Videos and Photos on Home | every check passes as an iPhone, a cheap phone and a PC | Put a filter on Main video with a picture on top |
-| Quick background removal, people only | **31 December: 82.6 overlap, 84.7 edge** on 8 public clips (68.8 and 69.0 before); filmed upright 86.6 and 82.3 (83.2 and 76.5 before). Below 90 ([models.md](models.md)) | Use only when in a hurry |
-| Custom point, public clips | **31 December: 80.8%** shown and on the spot (67.3 before), 8.6% wrongly shown (12.2 before), 30 clips. Below 90 ([tracking.md](tracking.md)) | Point at anything, also at what is hidden for a while |
+| Quick background removal, people only | the rougher tool he saw first | Use only when in a hurry |
 | Playback and export | even on the test computer; speed on a phone unknown | Play a 1080p project with three layers |
 | Keyframes, speed curves, motion blur | tests pass | Move a text with an easing curve |
 | Effects, transitions, filters, text animations | every one draws and differs from the others | Tell which look cheap |

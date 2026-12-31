@@ -67,7 +67,7 @@ export class Reader {
       output: (f) => {
         try { const k = line.find(f.timestamp / 1e6 - m.base); if (k >= 0) { f = still(f, true); line.put(k, { ...this.copy(f), i: want[k] }); } } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); }
       },
-      error: (e) => { bad = e; console.info('reader:', String(e)); wake?.(); },
+      error: (e) => { bad = e; wake?.(); },
     });
     dec.ondequeue = () => wake?.();
     try {
