@@ -1,0 +1,5 @@
+19.4 eval 2951 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+22.8 eval 2469 ms slow "(() => { window.epic?.set({ view: 'editor' }); })(...[])"
+27.9 eval 4976 ms slow "(async () => { await epic.createProject('9:16', [await T.file('noisy.mp4')]); })(...[])"
+37.2 fingers 1679 ms slow [{"pts":[[180,370]],"wait":50},{}]
+87.8 eval 3729 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
