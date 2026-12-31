@@ -1,0 +1,88 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "voice17-new-se",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": true,
+    "detail": {
+     "have": [
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "files after, ms": [
+    8,
+    []
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 20.924
+ },
+ {
+  "id": "05-keep/nothingIsSwept",
+  "device": "voice17-new-se",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "UnknownError: The operation failed for an unknown transient reason (e.g. out of memory).",
+  "console": [],
+  "seconds": 26.702
+ },
+ {
+  "id": "05-keep/chooseAgain",
+  "device": "voice17-new-se",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "UnknownError: The operation failed for an unknown transient reason (e.g. out of memory).",
+  "console": [],
+  "seconds": 12.785
+ },
+ {
+  "id": "05-keep/oneOfTwo",
+  "device": "voice17-new-se",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "UnknownError: The operation failed for an unknown transient reason (e.g. out of memory).",
+  "console": [],
+  "seconds": 6.734
+ },
+ {
+  "id": "05-keep/secondCopy",
+  "device": "voice17-new-se",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones by Apple only",
+  "console": [],
+  "seconds": 1.731
+ },
+ {
+  "id": "05-keep/listsComeBack",
+  "device": "voice17-new-se",
+  "checks": [
+   {
+    "name": "the project is in the list again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with its files",
+    "ok": false,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "console": [],
+  "seconds": 10.956
+ }
+]
