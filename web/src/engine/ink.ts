@@ -150,14 +150,14 @@ export class Ink {
       if (grew >= step * 0.9 && up < (clean ? (grew < step * 2.6 && len > diag * 0.1 ? 0 : 0.5) : full ? (sat > 130 ? 0.45 : 0.55) : 0.75)) { note('jumbled'); continue; }
       if (ink.gap < (len > diag * 0.3 && up > 0.9 && b.clear > 0.98 ? 45 : 58) || !(sat > (wide < 1.4 && len > diag * 0.2 && up > 0.8 ? 70 : 95) || Math.min(...col) > 185 || Math.max(...col) < 45) || mess > 40) { note('pale'); continue; }
       // Ink is even. Twigs, wires and glints on water that a camera filmed are not: short, of many shades, in many bits, or thinner than a pen when dark.
-      if (len < diag * 0.3 && (mess > 18 && ink.gap < 170 || Math.max(...col) < 60 && wide < 1.3 || sat < 112 && sat > 60 && Math.min(...col) < 170 || Math.min(...col) > 170 && mine.length > 5) || wide < 1 && mess > 24) { note('uneven'); continue; }
+      if (!(up > 0.95 && b.clear > 0.95) && len < diag * 0.3 && (mess > 18 && ink.gap < 170 || Math.max(...col) < 60 && wide < 1.3 || sat < 112 && sat > 60 && Math.min(...col) < 170 || Math.min(...col) > 170 && mine.length > 5) || wide < 1 && mess > 24) { note('uneven'); continue; }
       // Parts of letters, and the gaps between them, are short and lie among words.
       const among = all.reduce((n, i) => { const x = ((r.px[i] % w) + 0.5) / w, y = (((r.px[i] / w) | 0) + 0.5) / h; return n + Number(texts.some((q) => q.start < ts[stop] && q.end > ts[b.a] - 0.05 && Math.abs(x - q.x) < q.w * 0.5 + 0.004 && Math.abs(y - q.y) < q.h * 0.5 + 0.004)); }, 0) / all.length;
       const tall = Math.max(0, ...texts.filter((q) => q.start < ts[stop] && q.end > ts[b.a] && q.x + q.w / 2 > b.x0 / w && q.x - q.w / 2 < b.x1 / w && q.y + q.h / 2 > b.y0 / h && q.y - q.h / 2 < b.y1 / h).map((q) => (q.h * h) / (q.text?.split('\n').length || 1)));
       if (among > 0.6 && len < diag * 0.2 && !(clean && grew > step * 1.6) && !(b.x1 - b.x0 > tall * 2 && mine.length < 3 && up > 0.8)) { note('among'); continue; }
       if (Math.min(...col) > 170 && (len > span * 3.4 && up < 0.6 && wide < 3 || len > span * 2.8 && up < 0.75 && wide < 1.5)) { note('curly'); continue; }
-      // Black that is still there after the picture has changed is a dark place in both.
-      if (Math.max(...col) < 60 && cuts.some((c) => c > ts[b.z] + 0.05 && c < ts[stop] - 0.2)) { note('dark on'); continue; }
+      // Black that is still there after the picture has changed twice is a dark place in all of them.
+      if (Math.max(...col) < 60 && cuts.filter((c) => c > ts[b.z] + 0.05 && c < ts[stop] - 0.2).length > 1) { note('dark on'); continue; }
       note('LINE');
       { const px = new Uint8Array(N); for (const i of all) for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const q = r.px[i] + dy * w + dx; if (q >= 0 && q < N) px[q] = 1; } taken.push({ px, a: b.a, z: stop }); }
       const start = Math.max(0, ts[b.a] - step * 0.5), cut = cuts.find((c) => c > ts[stop] - 0.02 && c < ts[stop] + step * 2.6), over = stop >= ts.length - 2 ? end : cut ?? ts[stop] + step * (has[stop + 1] > top * 0.08 ? 1.1 : 0.5), /* the last of it still fading */ xs = line.map((q) => q[0] / w), ys = line.map((q) => q[1] / h), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
