@@ -1,9 +1,9 @@
 // The open places of a template: numbered, with the length each one needs. Fill them one by one or all at once, in any order.
 import { useState } from 'react';
 import { type Asset, type Project, clipEnd } from '../../../core/model.ts';
-import { type PlaceRow, applyTemplate, emptyPlace, fillPlace, fillPlaces, placesOf } from '../../../core/template.ts';
+import { type PlaceRow, adjustPlace, applyTemplate, emptyPlace, fillPlace, fillPlaces, fitOf, placesOf } from '../../../core/template.ts';
 import { Icon } from '../../icons.tsx';
-import { Btn, Chips, Section } from '../../kit.tsx';
+import { Btn, Chips, Section, Slider, Toggle } from '../../kit.tsx';
 import { edit, get, importFiles, player, select, toast, undo, useStore } from '../../store.ts';
 import { many } from './Maker.tsx';
 import { countTexts, openTexts } from '../Texts.tsx';
@@ -13,6 +13,21 @@ const secs = (v: number) => (v < 0.95 ? `${v.toFixed(2).replace(/0$/, '')} s` : 
 let last: Project | null = null, rows: PlaceRow[] = [];
 /** The same list for the same project, so the screen only changes when the places do. */
 const placesIn = (p: Project) => { if (p !== last) { last = p; const n = placesOf(p); if (JSON.stringify(n) !== JSON.stringify(rows)) rows = n; } return rows; };
+
+/** Which part of the chosen file is seen in a place, and from which moment on. Its length and shape belong to the template. */
+const Look = ({ row }: { row: PlaceRow }) => {
+  const p = useStore((s) => s.project), f = fitOf(p, row.n); if (!f) return null;
+  const aim = (o: Partial<typeof f.aim>) => edit((q) => adjustPlace(q, row.n, { aim: { ...f.aim, ...o } }), `aim${row.n}`), all = (v: number) => String(Math.round(v * 100));
+  return (
+    <div className="fx-look">
+      {f.last > 0.05 && <Slider label="Starts at" value={f.from} min={0} max={f.last} step={0.05} fmt={(v) => `${v.toFixed(1)} s`} parse={parseFloat} onChange={(v) => edit((q) => adjustPlace(q, row.n, { from: v }), `from${row.n}`)} />}
+      <Slider label="Closer" value={f.aim.z} min={1} max={4} step={0.02} reset={1} fmt={(v) => `${v.toFixed(1)}×`} parse={parseFloat} onChange={(v) => aim({ z: v })} />
+      {f.wide && <Slider label="Left or right" value={f.aim.x} min={0} max={1} reset={0.5} fmt={all} onChange={(v) => aim({ x: v })} />}
+      {f.tall && <Slider label="Up or down" value={f.aim.y} min={0} max={1} reset={0.5} fmt={all} onChange={(v) => aim({ y: v })} />}
+      {f.sound !== null && <Toggle label="Sound of this clip" value={f.sound} onChange={(v) => edit((q) => adjustPlace(q, row.n, { sound: v }))} />}
+    </div>
+  );
+};
 
 export const Fill = () => {
   const all = useStore((s) => placesIn(s.project)), assets = useStore((s) => s.project.assets), tpl = useStore((s) => s.project.template), sound = useStore((s) => s.sound), texts = useStore((s) => countTexts(s.project));
@@ -57,6 +72,7 @@ export const Fill = () => {
         <div className="fx-choose">
           <header><b>Place {row.n}</b><span>{secs(row.dur)}{row.box ? ', a part of the screen' : ''}</span>{row.assetId && <Btn small onClick={() => edit((p) => emptyPlace(p, row.n))}>Empty it</Btn>}</header>
           <div className="fx-strip"><FileBtn accept="video/*,image/*" icon="upload" onFiles={(f) => void add(f, row.n)}>From this device</FileBtn>{pics.map((a) => <button type="button" key={a.id} title={a.name} aria-label={`Put ${a.name} in place ${row.n}`} aria-pressed={row.assetId === a.id} className={row.assetId === a.id ? 'on' : ''} onClick={() => put([a], row.n)}><Pic a={a} />{a.kind === 'video' && a.duration < row.dur && <i>short</i>}</button>)}</div>
+          {row.assetId && <Look key={row.n} row={row} />}
         </div>
       )}
       {tpl && songs.length > 0 && <><p className="fx-small">{tpl.beats ? 'Music. The cuts move onto the beats of the song you choose; changes you made to the layout start over.' : 'Music'}</p><Chips value={song} onChange={music} items={[{ id: '', name: 'No music' }, ...songs.map((a) => ({ id: a.id, name: a.name.replace(/\.\w+$/, '').slice(0, 28) }))]} /></>}

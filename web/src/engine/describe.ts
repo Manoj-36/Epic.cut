@@ -4,6 +4,9 @@ import type { Grading, Study, StudyLayer, StudyShot, FxSlot } from '../core/temp
 import type { Big, Moment, Size } from './frames.ts';
 import { type Layer, type Rect, areaOf, boxOf, findLayers, overlap } from './layers.ts';
 import { type Tone, crispOf, dotsIn, fadeOf, sameShapes, toneOf } from './looks.ts';
+import { innerOf } from './surround.ts';
+import { pilesOf, printLayers } from './pile.ts';
+import { layersOf, nestOf, pathOf, rowLayers, stripOf, travels } from './travel.ts';
 import { type Bars, type Cut, type Move, align, dist, findShots, gradeOf, motionOf, nearestLook } from './shots.ts';
 
 export interface Seen { f: Moment[]; big: Big[]; z: Size; width: number; height: number; duration: number; bars: Bars; soft?: number } // soft: below this a picture counts as blurred, worked out here
@@ -12,6 +15,8 @@ const median = (v: number[]) => { const w = [...v].sort((a, b) => a - b); return
 const hex = (c: number[]) => '#' + c.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
 
 interface Base { a: number; b: number; at: number; cut: Cut | null; solid?: string; lead?: number; anim?: string }
+/** A stretch explained as a whole: what lies on what, on a ground of one colour. `ground` null: on the picture that is there. */
+interface Whole { kind: 'zoom' | 'row' | 'pile'; a: number; b: number; ground: string | null; on: { start: number; end: number; box: StudyLayer['box']; keys?: StudyLayer['keys']; layer: number; e: number; rot?: number; solid?: string; fade?: number }[] }
 interface Skin { effect?: string; effectAmount?: number; tones?: [string, string]; look?: Grading; name: string }
 
 /** The look of a stretch, from the colours and the surface. */
@@ -84,7 +89,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     const i = Math.max(0, c.a - 2), j = Math.min(n - 1, c.b + 2), m = align(f[i], f[j], asp, true), far = dist(f[i], f[j]); trace?.('scene', c.at, c.id, +m.err.toFixed(2), +m.base.toFixed(2), +far.toFixed(3), +m.x.toFixed(2), +m.y.toFixed(2), f[i].sd);
     return !sameScene(m, far, Math.min(f[i].sd, f[j].sd), !!c.id);
   });
-  const st = findLayers(f, s.big, z, cuts.map((c) => ({ a: c.a, b: c.b, soft: c.b - c.a > 1 })), trace);
+  const went = travels(f, z), st = findLayers(f, s.big, z, cuts.map((c) => ({ a: c.a, b: c.b, soft: c.b - c.a > 1 })), trace, (a, b) => went.some((t) => { const x = Math.max(a, t.a), y = Math.min(b, t.b); let l = 0; for (let i = x; i < y; i++) l += Math.log(t.steps[i - t.a].s); return y - x > (b - a) * 0.7 && Math.abs(l) > 0.04; }));
   for (const { a, b } of st.joined) if (!cuts.some((c) => Math.abs(c.b - b) < 3)) cuts = [...cuts, { a, b, at: f[b].t, dur: 0, id: '' }].sort((p, q) => p.a - q.a); else for (const c of cuts) if (Math.abs(c.b - b) < 3) st.drop.delete(c.b);
   // Strips that follow each other within a blink and fill the frame in order are one wipe, not panels.
   for (const up of [true, false]) {
@@ -99,6 +104,14 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     }
   }
   if (out) { st.layers = st.layers.filter((l) => l.a < out.b - 1); for (const l of st.layers) if (l.b > out.a) l.b = Math.max(l.b, n); }
+
+  // One view that travels over pictures: nothing is cut there, so whatever looked like a cut or a panel was the travel.
+  // The same goes for prints thrown one over the other.
+  const nests: Whole[] = [];
+  for (const t of went) { const q = nestOf(t, f, s.big, z); if (q) { nests.push({ kind: 'zoom', a: q.a, b: q.b, ground: '#000000', on: layersOf(q, f, z) }); continue; } const r = stripOf(t, f, s.big, z); if (r) nests.push({ kind: 'row', a: r.a, b: r.b, ground: (bars.kind === 'color' && bars.color) || (r.ground ?? '#000000'), on: rowLayers(r, f, z) }); }
+  for (const p of pilesOf(f, z)) if (!nests.some((q) => q.a < p.b && q.b > p.a)) nests.push({ kind: 'pile', a: p.a, b: p.b, ground: p.ground, on: printLayers(p, f, z) });
+  const inside = (i: number) => nests.some((q) => i > q.a && i < q.b);
+  if (nests.length) { cuts = cuts.filter((c) => !inside(c.a) && !inside(c.b)); st.layers = st.layers.filter((l) => !inside((l.a + l.b) >> 1)); st.cuts = st.cuts.filter((c) => !inside(c.i)); st.solid = st.solid.filter((q) => !inside((q.a + q.b) >> 1)); for (let i = looks.length; i--;) if (inside(looks[i])) looks.splice(i, 1); }
 
   // The track behind the layers.
   let base: Base[] = [{ a: 0, b: n, at: 0, cut: null }];
@@ -117,12 +130,15 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     if (q.b < n - 1 && !near(q.b)) split(q.b, f[q.b].t, null);
     for (const b of base) { const mid = (b.a + b.b) >> 1; if (mid >= q.a && mid < q.b && Math.min(b.b, q.b) - Math.max(b.a, q.a) > (b.b - b.a) * 0.7) b.solid = plainColour(s, b.a, b.b, st.layers); }
   }
+  for (const q of nests) { for (const i of [q.a, q.b]) if (i > 1 && i < n - 2 && !base.some((b) => Math.abs(b.a - i) <= 2)) split(i, f[i].t, null); for (const b of base) if (inside((b.a + b.b) >> 1)) { b.solid = q.ground ?? undefined; b.cut = null; } }
   base = base.filter((q) => q.b > q.a);
   // Two stretches of the same colour are one, unless something happens between them.
   for (let i = base.length - 1; i > 0; i--) if (base[i].solid && base[i].solid === base[i - 1].solid && !base[i].cut?.id) { base[i - 1].b = base[i].b; base.splice(i, 1); }
   if (out && base.length > 1 && base[base.length - 1].solid && base[base.length - 1].a >= out.a) { base[base.length - 2].b = n; base.pop(); }
 
-  const grade = nearestLook(gradeOf(f.filter((q, i) => i % Math.max(1, Math.floor(n / 120)) === 0 && q.luma > 12).map((q) => q.rgb)));
+  // Colours that belong to the edit are the same in every picture. When two halves of the pictures do not agree on them, they came with the footage.
+  const parts = [...base.filter((q) => !q.solid && !nests.some((r) => inside((q.a + q.b) >> 1))).map((q) => [q.a, q.b]), ...nests.flatMap((q) => q.on.map((l) => [l.e, l.e + 3]))], every = Math.max(1, Math.floor(n / 120)), of = (on: (i: number) => boolean) => nearestLook(gradeOf(f.filter((q, i) => i % every === 0 && q.luma > 12 && on(i)).map((q) => q.rgb))), many = parts.length + st.layers.length >= 4, half = (k: number) => of((i) => (parts.length < 4 ? i * 2 < n : parts.findIndex(([x, y]) => i >= x && i < y) % 2 === 1) === (k === 1));
+  const alike = (p: Grading, q: Grading) => p.filter === q.filter && Object.keys({ ...p.adjust, ...q.adjust }).every((k) => Math.abs((p.adjust[k as 'fade'] ?? 0) - (q.adjust[k as 'fade'] ?? 0)) < 0.1), overall = of(() => true), piled = nests.some((q) => q.on.some((l) => l.rot !== undefined) && q.b - q.a > n / 2), grade = piled ? { filter: '', adjust: {} } : !many || (alike(half(0), overall) && alike(half(1), overall)) ? overall : { filter: '', adjust: {} };
   const shots: StudyShot[] = [], ids: { id: number; a: number; b: number; r: Rect }[] = [];
   let id = 1, vague = 0, light = 0;
   base.forEach((q, i) => {
@@ -135,8 +151,9 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     const on = st.layers.filter((l) => l.a < b && l.b > a), hidden = on.reduce((v, l) => Math.max(v, areaOf(l.r)), 0) / (z.w * z.h);
     if (hidden < 0.3 && tb - ta > 0.25) {
       const last = out && b > out.a ? f[out.a].t : tb - 0.02, m = motionOf(f, ta + (pre && /flash|leak|flare/.test(pre.id) ? pre.dur / 2 : 0), last, asp), stop = freezeOf(f, a, b);
-      Object.assign(o, { zoom: m.zoom, dx: m.dx, dy: m.dy, shaky: m.shaky, still: m.still, flashes: m.flashes.length, flashAt: m.flashes.map((t) => t + ta - start), ramp: stop ? '' : m.ramp });
+      Object.assign(o, { zoom: Math.exp(Math.log(m.zoom) * (m.ramp ? 1 : clamp((end - start) / Math.max(0.1, last - ta), 1, 1.6))), dx: m.dx, dy: m.dy, shaky: m.shaky, still: m.still, flashes: m.flashes.length, flashAt: m.flashes.map((t) => t + ta - start), ramp: stop ? '' : m.ramp });
       if (stop) o.freeze = Math.max(0.1, end - f[stop].t);
+      const path = o.shaky || stop ? null : pathOf(went, f, z, a, b); trace?.('path', start, m.ramp, m.zoom, path); if (path) Object.assign(o, { path: path.map((k) => ({ ...k, t: k.t + ta - start })), ramp: '' });
     }
     // Looks that change inside the shot are laid over it; on a picture behind layers they belong to the picture itself.
     const marks = [a, ...looks.filter((k) => k > a + 1 && k < b - 1), b], parts = marks.slice(1).map((to, k) => ({ a: marks[k], b: to, skin: skinOf(s, marks[k], to, whole, on.map(times), hidden < 0.35 || on.length > 0) }));
@@ -165,16 +182,21 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     const k = Math.min(n - 1, Math.max(l.settled, l.b - 2)), twin = ids.find((q) => q.a <= l.b + 2 && q.b >= l.b - 1 && q.a >= l.a && samePicture(s, k, l.r, Math.min(n - 1, Math.max(q.a, l.b)), q.r)); if (twin) o.same = twin.id;
     return o;
   });
+  const panels = layers.length;
+  for (const q of nests) for (const l of q.on) {
+    const skin = l.solid || l.rot !== undefined ? { name: '' } as Skin : skinOf(s, l.e, l.e + 1, whole, [], false);
+    layers.push({ start: l.start, dur: Math.min(s.duration, l.end) - l.start, box: l.box, ...(l.keys ? { keys: l.keys } : {}), ...(l.rot ? { rot: l.rot } : {}), ...(l.solid ? { solid: l.solid } : {}), ...(l.fade ? { animIn: 'fade', animInDur: l.fade } : {}), layer: l.layer, round: 0, trans: '', transDur: 0, zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: 0, luma: 0, contrast: 0, sat: 0, warm: 0, tint: 0, id: id++, ...(skin.name && skin.effect !== 'blur' ? { effect: skin.effect, effectAmount: skin.effectAmount, tones: skin.tones, look: skin.look } : {}) });
+  }
   // Corners of one frame that keeps changing its picture are measured each time; the middle value is the best guess.
-  for (const l of layers) { const mates = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.box.y - l.box.y) < 0.04 && Math.abs(q.start - l.start) < 2.5 && q.round > 0); const v = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.start - l.start) < 2.5); l.round = mates.length > v.length / 2 ? median(mates.map((q) => q.round)) : 0; }
+  for (const l of layers.slice(0, panels)) { const mates = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.box.y - l.box.y) < 0.04 && Math.abs(q.start - l.start) < 2.5 && q.round > 0); const v = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.start - l.start) < 2.5); l.round = mates.length > v.length / 2 ? median(mates.map((q) => q.round)) : 0; }
 
   if (inn) spans.push({ start: 0, dur: f[inn.b].t, effect: 'blackout', amount: 1, keys: [{ t: 0, v: 1 }, ...(inn.a > 1 ? [{ t: f[inn.a].t, v: 1 }] : []), { t: f[inn.b].t, v: 0 }] });
   if (out) { const a = f[out.a].t, b = f[out.b].t; spans.push({ start: a, dur: s.duration - a, effect: 'blackout', amount: 1, keys: [{ t: 0, v: 0 }, { t: b - a, v: 1 }, ...(s.duration - b > 0.05 ? [{ t: s.duration - a, v: 1 }] : [])] }); }
   if (vague) notes.push(`${vague === 1 ? 'One transition was' : `${vague} transitions were`} not quite like any of ours. The closest one was used.`);
   if (light) notes.push(`${light === 1 ? 'Light over a cut has' : `Light over ${light} cuts has`} a color and shape of its own. Our own light is used instead.`);
   // Boxes were measured inside the bars; put them back into the whole picture.
-  if (bars.kind === 'color' && (bars.top > 0 || bars.left > 0)) for (const l of layers) for (const b of [l.box, ...(l.keys ?? []).map((k) => k.box)]) { const kx = 1 - 2 * bars.left, ky = 1 - 2 * bars.top; b.x = bars.left + b.x * kx; b.w *= kx; b.y = bars.top + b.y * ky; b.h *= ky; }
-  return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes };
+  if (bars.kind !== 'none') { const r = innerOf(bars), kx = r.x1 - r.x0, ky = r.y1 - r.y0; for (const l of layers) for (const b of [l.box, ...(l.keys ?? []).map((k) => k.box)]) { b.x = r.x0 + b.x * kx; b.w *= kx; b.y = r.y0 + b.y * ky; b.h *= ky; } }
+  return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes, ...(nests.length ? { runs: nests.map((q) => ({ kind: q.kind, pics: q.on.filter((l) => !l.solid).length, start: tAt(q.a), end: q.b >= n - 2 ? s.duration : tAt(q.b) })) } : {}) };
 };
 
 /** Share of the cells that differ, leaving out those that are black in both. */

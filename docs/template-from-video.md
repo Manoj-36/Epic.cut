@@ -14,6 +14,10 @@ How well it works, with numbers: [study-accuracy.md](study-accuracy.md).
 | Cuts, transitions, moves, shake, speed, light | `shots.ts` |
 | Pictures on top, split screens, what lies behind them | `layers.ts` |
 | Two-tone, printed dots, blur, black and white, fades | `looks.ts` |
+| What surrounds the pictures: bars, a window, a card, a blurred copy, of any colour | `surround.ts` |
+| Pictures that travel together: endless zooms and rows that scroll | `travel.ts` |
+| Turned prints on a pile | `pile.ts` |
+| Words that lie still over a travel | `steady.ts` |
 | Put together: shots, layers, looks over time, notes | `describe.ts` |
 | Words | `web/src/ai/text/` when it is there (`TextStudy`, see `types.ts`), otherwise the simple finder in `study.ts` |
 | Study → template → project, places, other music | `web/src/core/template.ts` |
@@ -22,6 +26,23 @@ How well it works, with numbers: [study-accuracy.md](study-accuracy.md).
 **Layers** are found by what changes: a new picture on top changes a clean box and nothing around it, and its outline can be seen afterwards. Panels that were there from the start of a shot are found by dead straight seams that run all the way across. A third test looks for an outline around the middle of the picture that appears from one moment to the next. It works when everything behind it moves.
 
 **Places** live in the clip (`clip.place = { n, dur }`). An open place is drawn as a numbered grey stand-in (`standin.ts`), in the preview and in an export. The same picture seen twice in the studied video is one place. `fillPlace` keeps length, move, look and layer. `fillPlaces` takes any number of clips. `refit` moves all cuts, layers, words and looks to the beats of other music.
+
+**Travels** (`travel.ts`) are found by one question: does one common move explain what changed from this moment to the next? The move (place and size) is measured for each pair of moments by lowering the difference step by step, from several first guesses, without the points where words lie still. In a zoom the next picture is looked for along the way as a frame that is there in all moments; in a row, as seams at even distances. Each picture then becomes one layer with keys for place and size, cut by the window. **Piles** (`pile.ts`) are the turned box that covers best what changed between two calm moments.
+
+**After a place is filled** its panel offers where the clip starts, how close it is and which part shows (`adjustPlace`, `cropTo` with `place.aim`), and the clip's own sound. The place keeps its length and moves. Another file starts fresh.
+
+## Beside CapCut and VN
+
+From their help pages, not from trying them. In both a person makes the edit by hand and then marks what others may change. Reading the edit out of a finished video is what Epic Cut adds.
+
+| | CapCut and VN, as described | Epic Cut |
+| --- | --- | --- |
+| Pick clips in order, the length is fixed | yes | yes |
+| Replace one clip, choose its part and its framing | yes | yes, since 31 December |
+| Keep a clip's own sound | VN: a setting of the maker | a switch at each place |
+| Change the words | yes | yes, in the list of all texts |
+| The same file in several places | VN asks whether to change all of them | one place, changes all |
+| The maker locks parts of the edit | yes | not yet |
 
 ## Changing it
 

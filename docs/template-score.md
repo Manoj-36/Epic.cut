@@ -147,3 +147,44 @@ Only this part was scored again, with the line finder run alone on reel 2 and th
 84.3, goal 90. Of its 96 marked texts 11 are missing, and each missing one counts nothing in timing, place and look as well. Read picture by picture at full size, the reader sees 8 of those 11 in no picture at all, or in one: single thin letters, words cut off by the edge of the picture, and words that stand for two to five pictures and are smeared while they fly in ("started", "in", "i felt"). Even with every other fault put right they keep the score under about 88.
 
 Tried and left out the same day: the net for weight and serifs trained again on 180,000 words whose blur had been evened out (84% instead of 80% right on such words, no gain on the reel: look 77.1 instead of 77.5), and taking that net's word for the weight where no font lies well over the letters (three words right, three wrong).
+
+## Other kinds of edits (31 December)
+
+The two reels are cut by cut. Many videos are not: pictures that zoom out into one another, rows that scroll, prints on a pile, pictures in a coloured window or on a card. A template of such a video used to be a heap of short shots and loose panels. `tests/study/kinds.py` makes 13 kinds of them from free photos, two of each kind in three sets, without any of our own code. `kinds.mjs` fills the template with the right photos, draws it with the app, and compares it with the video at 60 times.
+
+The score is the mean of two numbers, fixed before any rule was changed:
+
+- **look:** share of points that differ by no more than 32 of 255 in every colour. Points where both show only the plain ground do not count, so bars cannot lift it.
+- **photos:** one place for one photo, and that place shows it and nothing else. Too many places cost as much as missing ones.
+
+| Set | Videos | Before | Now |
+| --- | --- | --- | --- |
+| Tuning (rules were adjusted on these) | 26 | 59.8 | 92.7 |
+| Second set (looked at now and then) | 26 | 58.9 | 93.0 |
+| Exam (other photos; first scored when the rules were done: 92.6) | 26 | 63.2 | 93.6 |
+
+| Kind of edit (6 videos each) | Before | Now | Lowest now |
+| --- | --- | --- | --- |
+| Endless zoom out, pictures with bars round them | 28.4 | 93.5 | 89.9 |
+| Turned prints thrown on a pile | 25.2 | 86.3 | 79.3 |
+| Row that scrolls up | 35.4 | 93.7 | 91.7 |
+| Row that scrolls sideways | 43.5 | 94.7 | 92.4 |
+| Pictures in a coloured window | 52.8 | 97.7 | 94.7 |
+| Endless zoom in, with bars | 49.7 | 94.1 | 89.3 |
+| Pictures on a card with a border | 55.1 | 93.1 | 85.7 |
+| Endless zoom, full screen | 61.6 | 93.6 | 87 |
+| Quick punch-in on every cut | 84.2 | 98.1 | 97.8 |
+| Same picture blurred behind | 79.0 | 86.9 | 85.7 |
+| Pictures popping up on one another | 91.6 | 94.2 | 89.5 |
+| Slides with slow zoom and dissolve | 89.7 | 92.2 | 88.3 |
+| Grid, filled one by one | 92.3 | 92.4 | 88 |
+
+**Under 90 on average:** turned prints on a pile (places, sizes and turns are right, edges are off by about a point of the small copy, which costs with a white border) and a picture with itself blurred behind (the test blurs a part of the photo that is not in the picture that fills the place, so all points can never be right). 20 of the 78 videos are under 90, the lowest has 79.3.
+
+A third real video, pictures that zoom out into one another with words that lie still, went from **35.6 to 94.6** in the app with words (look 15.7 to 83.7, photos 41.2 to 100, words 50 to 100). It was read as 26 places before, now as its 8 pictures.
+
+**Ordinary edits, 31 videos, scored with `score.mjs` before and after:** the same cuts, transitions and split screens; layers that were reported but not there went from 44 to 30.
+
+**The two reels:** studied again in the app with words, before and after. Every shot, layer and text is the same to the last digit, so their scores above stand. What differs: a few shots carry a camera move, and reel 2 no longer gets a colour filter that half of its pictures did not share.
+
+To run it: `python3 tests/study/kinds.py PHOTOS FOLDER --set=NAME` makes a set (a folder of free photos in, videos and answer sheets out; another name gives other edits), then `node tests/study/kinds.mjs FOLDER REGEX OUT.json --fast` (without words, in seconds) or without `--fast` (in the app, with words). `--sheet=FOLDER` writes a picture of video and template side by side. Look at it: a number alone hides what is wrong. Measured on a computer, not on a phone.

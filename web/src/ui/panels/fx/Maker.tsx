@@ -26,8 +26,9 @@ const tally = (v: string[]) => { const m = new Map<string, number>(); for (const
 const saidOf = (x: string) => { const [k, a, b] = x.split(':'); return k === 'cut' && b !== undefined ? `${b ? nameOf(b) : 'a plain cut'} in place of ${a ? nameOf(a) : 'a plain cut'}` : x; };
 /** What the study found, in words a person would use. */
 export const findings = (s: Study, t: Template): { icon: string; text: string }[] => {
-  const out: { icon: string; text: string }[] = [], real = s.shots.filter((q) => !q.solid && q.same === undefined), cuts = s.shots.slice(1).filter((q) => q.same === undefined), layers = s.layers ?? [];
-  out.push({ icon: 'split', text: `${many(real.length, 'shot')} in ${fmtTime(s.duration)}, ${(real.reduce((a, q) => a + q.dur, 0) / Math.max(1, real.length)).toFixed(1)} seconds each on average` });
+  const out: { icon: string; text: string }[] = [], real = s.shots.filter((q) => !q.solid && q.same === undefined), cuts = s.shots.slice(1).filter((q) => q.same === undefined), runs = s.runs ?? [], layers = (s.layers ?? []).filter((l) => !runs.some((r) => l.layer && l.start >= r.start - 0.1 && l.start < r.end));
+  for (const r of runs) out.push({ icon: 'overlay', text: r.kind === 'zoom' ? `One long zoom through ${many(r.pics, 'picture')}, each inside the next` : r.kind === 'row' ? `${many(r.pics, 'picture')} in a row that scrolls by` : `${many(r.pics, 'picture')} thrown on top of each other` });
+  if (real.length || !runs.length) out.push({ icon: 'split', text: `${many(real.length, 'shot')} in ${fmtTime(s.duration)}, ${(real.reduce((a, q) => a + q.dur, 0) / Math.max(1, real.length)).toFixed(1)} seconds each on average` });
   const kinds = tally(cuts.map((c) => c.trans)).map(([id, n]) => (id ? `${nameOf(id)}${n > 1 ? ` × ${n}` : ''}` : many(n, 'plain cut')));
   if (kinds.length) out.push({ icon: 'transitions', text: kinds.slice(0, 6).join(', ') + (kinds.length > 6 ? ` and ${many(kinds.length - 6, 'more kind')}` : '') });
   const rushes = s.shots.filter((q) => q.animIn && q.animIn !== 'fade').length; if (rushes) out.push({ icon: 'anim', text: `${many(rushes, 'shot')} sliding in from black` });
