@@ -23,6 +23,7 @@ class Pic:
         if w / h > asp: d = int(round(h * asp)); im = im[:, (w - d) // 2:(w - d) // 2 + d]
         else: d = int(round(w / asp)); im = im[(h - d) // 2:(h - d) // 2 + d]
         long = 1400; k = long / max(im.shape[:2]); im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+        s.bare = im
         if border: b = int(min(im.shape[:2]) * border); im = cv2.copyMakeBorder(im, b, b * 1, b, b, cv2.BORDER_CONSTANT, value=(245, 245, 245))
         s.path, s.asp, s.lv = path.name, im.shape[1] / im.shape[0], [im]
         while max(s.lv[-1].shape[:2]) > 24: s.lv.append(cv2.resize(s.lv[-1], None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA))
@@ -44,13 +45,13 @@ def words(text, x, y, size, colour=(255, 255, 255)):
 
 class Edit:
     def __init__(s, name, seed):
-        s.name, s.r = name, random.Random(zlib.crc32(f'{SET}-{name}-{seed}'.encode())); s.n = seed; s.files = FILES[::2] if SET == 'tune' else FILES[1::2]; s.files = s.r.sample(s.files, len(s.files)); s.at = 0
+        s.name, s.r = name, random.Random(zlib.crc32(f'{SET}-{name}-{seed}'.encode())); s.n = seed; s.files = FILES[::2] if SET == 'tune' else FILES[1::2] if SET == 'held' else FILES; s.files = s.r.sample(s.files, len(s.files)); s.at = 0
         s.back, s.pics, s.text, s.over = (0, 0, 0), [], [], None  # pics: (Pic, start, end, place(t), z); over: (window) with everything beyond it painted `back`
     def photo(s, asp, border=0): p = Pic(s.files[s.at % len(s.files)], asp, border); s.at += 1; return p
     def add(s, p, a, b, place, clip=None): s.pics.append((p, a, b, place, clip))
     def photos(s, base):
-        """The pictures as they were put in, for filling the template with the right ones."""
-        for i, q in enumerate(s.pics): cv2.imwrite(f'{base}-p{i}.jpg', q[0].lv[0], [cv2.IMWRITE_JPEG_QUALITY, 93])
+        """The pictures as they were put in, without a border the edit drew, for filling the template with the right ones."""
+        for i, q in enumerate(s.pics): cv2.imwrite(f'{base}-p{i}.jpg', q[0].bare, [cv2.IMWRITE_JPEG_QUALITY, 93])
     def write(s, dur):
         if 'photos' in opt: return s.photos(OUT / f'{SET}-{s.name}-{s.n}')
         n = round(dur * FPS); base = OUT / f'{SET}-{s.name}-{s.n}'; crf = s.r.choice(['23', '25', '27'])

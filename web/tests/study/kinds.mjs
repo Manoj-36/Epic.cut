@@ -15,22 +15,22 @@ const names = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && new RegEx
 const env = await start({ url: process.env.EPIC_URL || 'http://127.0.0.1:5186/' });
 const studyIn = async (t, n) => (fast ? (await import('./score.mjs')).studyFile(path.join(dir, `${n}.mp4`)) : t.ev(async (f) => epic.player.remote.call('studyFile', [await T.file(f), f, new URL('.', document.baseURI).href]), `${n}.mp4`));
 const boxAt = (c, t) => { const u = t - c.start, k = (p, v) => { const a = c.kf[p]; if (!a?.length) return v; if (u <= a[0].t) return a[0].v; for (let i = 1; i < a.length; i++) if (u <= a[i].t) return a[i - 1].v + ((a[i].v - a[i - 1].v) * (u - a[i - 1].t)) / (a[i].t - a[i - 1].t || 1); return a.at(-1).v; }; return { x: 0.5 + k('x', c.x), y: 0.5 + k('y', c.y), s: k('scale', c.scale) }; };
-const iou = (a, b) => { const o = (p, q, r, s) => Math.max(0, Math.min(p + q / 2, r + s / 2) - Math.max(p - q / 2, r - s / 2)), v = o(a.x, a.w, b.x, b.w) * o(a.y, a.h, b.y, b.h); return v / (a.w * a.h + b.w * b.h - v || 1); };
-const cut = (b) => { const x0 = Math.max(0, b.x - b.w / 2), x1 = Math.min(1, b.x + b.w / 2), y0 = Math.max(0, b.y - b.h / 2), y1 = Math.min(1, b.y + b.h / 2); return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) }; };
 const wordsIn = (ts) => ts.flatMap((t) => String(t.text).toLowerCase().split(/\s+/).filter(Boolean));
 try {
   for (const n of names) {
     const truth = JSON.parse(fs.readFileSync(path.join(dir, `${n}.json`))), t = await open(env, { editor: false }), t0 = Date.now();
     const s = await studyIn(t, n), tpl = templateFrom(s, n, 'k'), took = (Date.now() - t0) / 1000, p = project([]); p.tracks = p.tracks.slice(0, 1);
     applyTemplate(p, tpl, []);
-    // Which photo stands in which place: the one whose own path lies closest to the place while it can be seen.
     const files = [...new Set(truth.pics.map((q) => q.file))], clips = p.tracks.flatMap((k, z) => k.clips.filter((c) => c.place).map((c) => ({ c, z }))), votes = new Map();
-    const aspect = p.width / p.height, sure = !!truth.pics[0].path;
-    for (const { c } of clips) for (let i = 0; i < 9; i++) {
-      const at = c.start + (c.dur * (i + 0.5)) / 9, b = boxAt(c, at), a = c.place.aspect ?? aspect, side = { w: Math.max(1, a / aspect), h: Math.max(1, aspect / a) } /* as `cover` lays it out */, m = cut({ x: b.x, y: b.y, w: side.w * b.s, h: side.h * b.s }), v = votes.get(c.place.n) ?? votes.set(c.place.n, new Map()).get(c.place.n);
-      if (!sure) continue;
-      let top = 0.2, f = ''; truth.pics.forEach((q) => { const k = q.path.find((r) => Math.abs(r[0] / truth.fps - at) < 0.6 / truth.fps); if (!k || k[6] < 0.3) return; let e = cut({ x: k[1], y: k[2], w: k[3], h: k[4] }); if (q.clip) { const y0 = Math.max(e.y - e.h / 2, q.clip[1] / truth.h), y1 = Math.min(e.y + e.h / 2, q.clip[3] / truth.h); e = { ...e, y: (y0 + y1) / 2, h: Math.max(0, y1 - y0) }; } if (e.w * e.h < 0.002) return; const w = iou(m, e) + (top && iou(m, e) >= top - 0.02 ? 0.02 : 0); if (w >= top) { top = w; f = q.file; } });
-      v.set(f, (v.get(f) ?? 0) + top * c.dur * m.w * m.h); // a sliver in a corner says less than a full screen
+    // Which photo stands in which place: at 40 times and 9 by 16 points of the screen, the picture on top in the video and the place on top in ours.
+    const aspect = p.width / p.height, sure = !!truth.pics[0].path, drawn = p.tracks.flatMap((k) => k.clips).filter((c) => c.kind === 'image' && !c.mask?.invert);
+    const holds = (b, rot, x, y) => { const a = (rot * Math.PI) / 180, dx = (x - b.x) * aspect, dy = y - b.y; return Math.abs(dx * Math.cos(a) + dy * Math.sin(a)) <= (b.w * aspect) / 2 && Math.abs(dy * Math.cos(a) - dx * Math.sin(a)) <= b.h / 2; };
+    if (sure) for (let i = 0; i < 40; i++) {
+      const frame = Math.floor(((truth.dur * (i + 0.5)) / 40) * truth.fps), at = (frame + 0.5) / truth.fps, ours = drawn.filter((c) => at >= c.start && at < c.start + c.dur).map((c) => { const b = boxAt(c, at), r = c.place?.aspect, a = r ?? aspect, full = c.solid && !(c.crop.l || c.crop.t); return { c, w: full ? 9 : Math.max(1, a / aspect) * b.s, h: full ? 9 : Math.max(1, aspect / a) * b.s, x: b.x, y: b.y }; }), theirs = truth.pics.flatMap((q) => { const k = q.path.find((r) => r[0] === frame); return k && k[6] > 0.5 ? [{ q, x: k[1], y: k[2], w: k[3], h: k[4], rot: k[5] }] : []; });
+      for (let gy = 0; gy < 16; gy++) for (let gx = 0; gx < 9; gx++) {
+        const x = (gx + 0.5) / 9, y = (gy + 0.5) / 16, m = ours.findLast((o) => holds(o, o.c.rotation, x, y)); if (!m?.c.place) continue;
+        const v = votes.get(m.c.place.n) ?? votes.set(m.c.place.n, new Map()).get(m.c.place.n), f = theirs.findLast((o) => holds(o, o.rot, x, y) && (!o.q.clip || (y * truth.h >= o.q.clip[1] && y * truth.h < o.q.clip[3])))?.q.file ?? ''; if (tpl.frame && !f) continue; v.set(f, (v.get(f) ?? 0) + 1);
+      }
     }
     const places = template.placesOf(p), pick = new Map(), clean = new Map();
     for (const r of places) { const v = [...(votes.get(r.n) ?? [])].filter(([f]) => f).sort((a, b) => b[1] - a[1]); const f = sure ? v[0]?.[0] : files[r.n - 1]; if (f) { pick.set(r.n, f); clean.set(r.n, !sure || v[0][1] > 0.8 * v.reduce((q, x) => q + x[1], 0)); } }

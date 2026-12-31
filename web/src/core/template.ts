@@ -17,11 +17,12 @@ export interface StudyShot {
   look?: Grading; solid?: string; freeze?: number; // solid: a plain colour and no picture; freeze: seconds the picture stands still at the end
   animIn?: string; animInDur?: number; animOut?: string; animOutDur?: number;
   effect?: string; effectAmount?: number; tones?: [string, string];
+  path?: { t: number; s: number; x: number; y: number }[]; // how the camera went over the picture, when it was not an even push or pan
   id?: number; same?: number; // same: the id of an earlier shot or layer that shows the same picture
   read?: string; // the transition as it was seen, before any lesson was used
 }
 /** A picture on top of the main one: a panel of a split screen, or a picture in the picture. Keys count from its start. */
-export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; layer?: number; keys?: { t: number; box: Box }[] }
+export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; layer?: number; rot?: number; keys?: { t: number; box: Box }[] }
 export interface Study {
   duration: number; full?: number; width: number; height: number; shots: StudyShot[]; bpm: number; beats: number[];
   bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string };
@@ -121,6 +122,10 @@ export const numberPlaces = (t: Template) => {
 
 const moveKeys = (q: StudyShot, dur: number): Clip['kf'] => {
   const kf: Clip['kf'] = {};
+  if (q.path) {
+    const key = (k: 's' | 'x' | 'y') => q.path!.filter((p) => p.t <= dur + 0.02).map((p) => ({ t: Math.max(0, p.t), v: p[k], e: 'linear' as const })), far = (k: 'x' | 'y') => q.path!.some((p) => Math.abs(p[k]) > 0.004);
+    return { scale: key('s'), ...(far('x') ? { x: key('x') } : {}), ...(far('y') ? { y: key('y') } : {}) };
+  }
   // Footage usually moves by itself, so only a clear push, pull or pan over the shot is recreated.
   const z = clamp(q.zoom, 0.6, 1.6), slow = q.ramp ? 9 : 1;
   if (Math.abs(z - 1) > 0.055 * slow) kf.scale = z > 1 ? [{ t: 0, v: 1, e: 'linear' }, { t: dur, v: z, e: 'linear' }] : [{ t: 0, v: 1 / z, e: 'linear' }, { t: dur, v: 1, e: 'linear' }];
@@ -167,7 +172,7 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
     return slotFrom(q, dur, true);
   });
   const layers = (s.layers ?? []).map((l): LayerSlot => {
-    const dur = Math.max(0.05, l.dur), o: LayerSlot = { ...slotFrom({ ...l, trans: '' }, dur, false), start: l.start, box: l.box, ...(l.layer ? { layer: l.layer } : {}), ...(l.round > 0.02 ? { round: l.round } : {}) };
+    const dur = Math.max(0.05, l.dur), o: LayerSlot = { ...slotFrom({ ...l, trans: '' }, dur, false), start: l.start, box: l.box, ...(l.layer ? { layer: l.layer } : {}), ...(l.rot ? { rot: l.rot } : {}), ...(l.round > 0.02 ? { round: l.round } : {}) };
     if (l.keys && l.keys.length > 1) {
       const key = (f: (b: Box) => number) => l.keys!.map((k) => ({ t: k.t, v: f(k.box), e: 'linear' as const })), moved = (ks: { v: number }[], d: number) => Math.max(...ks.map((k) => k.v)) - Math.min(...ks.map((k) => k.v)) > d;
       const x = key((b) => b.x - l.box.x), y = key((b) => b.y - l.box.y), z = key((b) => Math.sqrt((b.w * b.h) / (l.box.w * l.box.h)));
@@ -309,6 +314,7 @@ export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { m
   const seat = (c: Clip, box: Box) => {
     const aspect = (box.w * W) / (box.h * H), s = (box.w * W) / Math.max(W, H * aspect), x = box.x - 0.5, y = box.y - 0.5;
     Object.assign(c, { fit: 'cover', x, y, scale: s }); if (c.place) c.place.aspect = aspect;
+    if (c.solid) c.crop = aspect < 1 ? { l: (1 - aspect) / 2, r: (1 - aspect) / 2, t: 0, b: 0 } : { l: 0, r: 0, t: (1 - 1 / aspect) / 2, b: (1 - 1 / aspect) / 2 }; // a plain colour is a square
     if (c.kf.scale) c.kf.scale = c.kf.scale.map((k) => ({ ...k, v: k.v * s }));
     if (c.kf.x) c.kf.x = c.kf.x.map((k) => ({ ...k, v: k.v + x }));
     if (c.kf.y) c.kf.y = c.kf.y.map((k) => ({ ...k, v: k.v + y }));

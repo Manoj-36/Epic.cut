@@ -191,7 +191,7 @@ export const nestOf = (t: Travel, f: Moment[], big: Big[], z: Size): Nest | null
 
 type Key = { t: number; box: { x: number; y: number; w: number; h: number } };
 /** Leaves out keys as long as nothing in view moves by more than a hair for it. */
-const thinned = (ks: Key[], hair = 0.004): Key[] => {
+export const thinned = (ks: Key[], hair = 0.004): Key[] => {
   const keep = [0], go = (i: number, j: number) => {
     if (j - i < 2) return; const a = ks[i], b = ks[j]; let far = 0, at = i;
     for (let k = i + 1; k < j; k++) { const q = ks[k].box, u = (ks[k].t - a.t) / (b.t - a.t), d = (p: 'x' | 'y' | 'w' | 'h') => a.box[p] + (b.box[p] - a.box[p]) * u - q[p], off = Math.max(Math.abs(d('x')) + Math.abs(d('w') / q.w) * Math.min(q.w / 2, 0.5 + Math.abs(q.x - 0.5)), Math.abs(d('y')) + Math.abs(d('h') / q.h) * Math.min(q.h / 2, 0.5 + Math.abs(q.y - 0.5))); if (off > far) { far = off; at = k; } }
@@ -265,4 +265,17 @@ export const rowLayers = (s: Strip, f: Moment[], z: Size) => {
     const start = f[s.a + i0].t, rest = s.at.slice(i0, i1 + 1).reduce((b, v) => (Math.abs((p + q) / 2 + v) < Math.abs((p + q) / 2 + b) ? v : b));
     return { start, end: s.a + i1 + 1 < f.length ? f[s.a + i1 + 1].t : Infinity, box: box(rest), keys: thinned(s.at.slice(i0, i1 + 1).map((v, j) => ({ t: f[s.a + i0 + j].t - start, box: box(v) }))), layer: 1 + k, e: s.a + s.at.indexOf(rest) };
   }).filter((l) => l !== null);
+};
+
+/** How the camera went over one still picture between two moments, when that is more than an even push or pan: keys of size and shift, 1 and 0 where the picture just fills the view. */
+export const pathOf = (went: Travel[], f: Moment[], z: Size, a: number, b: number): { t: number; s: number; x: number; y: number }[] | null => {
+  const t = went.find((q) => Math.min(b - 1, q.b) - Math.max(a, q.a) > (b - 1 - a) * 0.85); if (!t || b - a < 5) return null;
+  const x0 = Math.max(a, t.a), x1 = Math.min(b - 1, t.b), g: Step[] = [SAME]; for (let i = x0; i < x1; i++) g.push(then(g[g.length - 1], t.steps[i - t.a]));
+  const pull = t.steps.slice(x0 - t.a, x1 - t.a).map((q) => Math.log(q.s)); if (pull.some((v, i) => i && Math.min(Math.abs(v), Math.abs(pull[i - 1])) > 0.08 && v * pull[i - 1] < 0)) return null; // in and out again within a blink is a slip of the measuring
+  const wide = g.reduce((p, q) => (q.s < p.s ? q : p)), h = z.h / z.w, on = g.map((q) => then(undo(wide), q)), n = on.length - 1, top = Math.max(...on.map((q) => q.s)), far = Math.max(...on.map((q) => Math.max(Math.abs(q.x), Math.abs(q.y))));
+  if ((top < 1.055 && far < 0.06) || top > 2.5) return null;
+  // An even push or pan has a simpler form already.
+  const off = on.reduce((v, q, i) => { const u = i / n, e = (k: 's' | 'x' | 'y') => Math.abs(on[0][k] + (on[n][k] - on[0][k]) * u - q[k]); return Math.max(v, e('s') / 2, e('x'), e('y')); }, 0); if (off < 0.012) return null;
+  const more = on.reduce((v, q) => Math.max(v, (1 + 2 * Math.abs(q.x)) / q.s, (1 + (2 * Math.abs(q.y)) / h) / q.s), 1); if (more > 1.35) return null; // the picture has to cover the view all the time
+  return thinned(on.map((q, i) => ({ t: f[x0 + i].t - f[a].t, box: { x: 0.5 + q.x, y: 0.5 + q.y / h, w: q.s * more, h: q.s * more } })), 0.006).map((k) => ({ t: k.t, s: k.box.w, x: k.box.x - 0.5, y: k.box.y - 0.5 }));
 };
