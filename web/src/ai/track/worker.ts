@@ -114,6 +114,8 @@ const shotsOf = (t: number[], cuts: number[]) => { const half = t.length > 1 ? (
 const sideFor = (w: number, h: number, short: number) => Math.round((short * Math.max(w, h)) / Math.min(w, h));
 /** How many pictures of the follower one look of the network takes as long as. */
 const LOOK = 20;
+/** A device that needs longer than this many ms for a look follows without the network: ten seconds of video would take a minute. */
+const PATIENCE = 700; let slow = false;
 /** How good a spot is, and where a better one is close by. */
 const spotAt = async (m: Extract<ToTrack, { type: 'spot' }>): Promise<{ grip: number; better: [number, number] | null }> => {
   const v = await media(m.from), s = await plan(v, m.t, m.t + 0.05, 1), r = new Reader(v, { t: s.t.slice(0, 1), use: [0] }, sideFor(m.from.info.width, m.from.info.height, 480));
@@ -221,10 +223,14 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
       const free = (held: boolean[]) => Array.from({ length: n }, (_, j) => j).filter((j) => !held[j]);
       // First a few looks a second that are compared with the mark itself: they say where the spot is even after it was hidden, blurred or turned.
       const known = async (from: number, to: number, js: number[]): Promise<Trace | null> => {
-        const d = m.effort.looks ? await dotsOf(m.id) : null; if (!d) return null;
+        const d = m.effort.looks && !slow ? await dotsOf(m.id) : null; if (!d) return null;
         const pace = dt / m.effort.every, step = m.effort.every * Math.max(1, Math.round(1 / m.effort.looks! / dt)), at = here.filter((q) => (to < from ? q.i === from : q.i >= from) && spots(q).length === n), use = s.use.filter((i) => i >= Math.min(from, to) && i <= Math.max(from, to) && (Math.abs(i - from) % step === 0 || i === to || at.some((q) => q.i === i))); if (use.length < 3 || pace <= 0) return null;
-        const c = new Reader(v, { t: s.t, use }, r.w > r.h ? r.w : r.h), way = new Trace(d, new Map(at.map((q) => [q.i, js.map((j) => [(spots(q)[j][0] * c.k) / c.w, (spots(q)[j][1] * c.k) / c.h])]))); total += use.length * LOOK; let first = true;
-        for await (const p of to >= from ? c.forward(from, to) : c.backward(to, from)) { const l = d.see({ w: p.width, h: p.height, d: p.data }); if (first) way.begin(l, p.i); first = false; way.take(l, p.i); tick(LOOK); }
+        const c = new Reader(v, { t: s.t, use }, r.w > r.h ? r.w : r.h), way = new Trace(d, new Map(at.map((q) => [q.i, js.map((j) => [(spots(q)[j][0] * c.k) / c.w, (spots(q)[j][1] * c.k) / c.h])]))); total += use.length * LOOK; let looks = 0, best = Infinity;
+        for await (const p of to >= from ? c.forward(from, to) : c.backward(to, from)) {
+          const was = performance.now(), l = d.see({ w: p.width, h: p.height, d: p.data }); best = Math.min(best, performance.now() - was); if (!looks++) way.begin(l, p.i);
+          if (looks === 3 && best > PATIENCE) { slow = true; total -= (use.length - 2) * LOOK; console.info(`point: a look takes ${Math.round(best)} ms here, without the network`); return null; }
+          way.take(l, p.i); tick(LOOK);
+        }
         way.settle(); return way;
       };
       const go = async (from: number, to: number, held: boolean[] = []) => {
