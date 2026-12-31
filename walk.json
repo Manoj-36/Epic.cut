@@ -1,0 +1,212 @@
+[
+ {
+  "id": "28-follow/point",
+  "device": "android-3-last48",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stays on the spot",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 2.5,
+     "on": [
+      269,
+      266
+     ]
+    }
+   },
+   {
+    "name": "one point sets place only",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "opacity"
+    ]
+   },
+   {
+    "name": "both targets show",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two points stay on as well",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 1.4,
+     "on": [
+      255,
+      262
+     ]
+    }
+   },
+   {
+    "name": "and tell the size",
+    "ok": true,
+    "detail": [
+     0.6994639072415537,
+     0.6968989507254745
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the clip": 28087,
+   "star on the point": {
+    "typical": 0.8,
+    "worst": 2.5,
+    "on": [
+     269,
+     266
+    ],
+    "keys": 17
+   },
+   "two points": {
+    "typical": 0.6,
+    "worst": 1.4,
+    "on": [
+     255,
+     262
+    ],
+    "grows": 0.699,
+    "want": 0.697
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 75.975
+ },
+ {
+  "id": "39-layers/drag",
+  "device": "android-3-last48",
+  "checks": [
+   {
+    "name": "at first the text is over the person",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "dragged above the text it stays there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back below it",
+    "ok": true,
+    "detail": {
+     "from": {
+      "x": 228.00001525878906,
+      "y": 520.1416931152344,
+      "h": 36
+     },
+     "text": {
+      "x": 228.00001525878906,
+      "y": 562.1416931152344,
+      "h": 36
+     },
+     "aim": 573.6616931152344,
+     "way": [
+      22,
+      [
+       "down",
+       228,
+       520,
+       11341
+      ],
+      [
+       "move",
+       228,
+       523,
+       12054
+      ],
+      [
+       "move",
+       228,
+       525,
+       12604
+      ],
+      [
+       "move",
+       228,
+       571,
+       16394
+      ],
+      [
+       "move",
+       228,
+       574,
+       16527
+      ],
+      [
+       "up",
+       228,
+       574,
+       16599
+      ]
+     ],
+     "now": [
+      {
+       "x": 228.00001525878906,
+       "y": 562.1416931152344,
+       "h": 36
+      },
+      {
+       "x": 228.00001525878906,
+       "y": 520.1416931152344,
+       "h": 36
+      }
+     ]
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 18.384
+ },
+ {
+  "id": "80-export/twiceInARow",
+  "device": "android-3-last48",
+  "checks": [
+   {
+    "name": "one.mp4 has 30 frames",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two.mp4 has 30 frames",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 14.125
+ }
+]
