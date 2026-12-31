@@ -1,0 +1,54 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "voice15-keep-b",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": true,
+    "detail": {
+     "have": [
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "files after, ms": [
+    2,
+    []
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 13.805
+ },
+ {
+  "id": "05-keep/early",
+  "device": "voice15-keep-b",
+  "checks": [
+   {
+    "name": "the video was kept",
+    "ok": true,
+    "detail": [
+     "hd.mp4"
+    ]
+   },
+   {
+    "name": "and is there after a reload",
+    "ok": true,
+    "detail": [
+     "Picked early",
+     1,
+     ""
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 15.409
+ }
+]
