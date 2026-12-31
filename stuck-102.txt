@@ -1,0 +1,168 @@
+ 6868   0.0  13888 safaridriver
+ 7297   1.4 122672 /Library/Developer/CoreSimulator/Volumes/iOS_22G86/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.6.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileSafari.app/MobileSafari
+ 7312   0.0  66544 /Library/Developer/CoreSimulator/Volumes/iOS_22G86/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.6.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/GPUExtension.appex/com.apple.WebKit.GPU
+ 7313   0.0  65312 /Library/Developer/CoreSimulator/Volumes/iOS_22G86/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.6.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/com.apple.WebKit.WebContent
+ 7317   0.4 120592 /Library/Developer/CoreSimulator/Volumes/iOS_22G86/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.6.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/com.apple.WebKit.WebContent
+ 7329   0.0  57584 /Library/Developer/CoreSimulator/Volumes/iOS_22G86/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.6.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/com.apple.WebKit.WebContent
+== 7312
+
+Analysis of sampling com.apple.WebKit.GPU (pid 7312) every 1 millisecond
+Process:         com.apple.WebKit.GPU [7312]
+Path:            /Volumes/VOLUME/*/com.apple.WebKit.GPU
+Load Address:    0x1022d0000
+Identifier:      com.apple.WebKit.GPU
+Version:         8621.3.11.10.3
+Code Type:       ARM64
+Platform:        iOS Simulator
+Parent Process:  launchd_sim [3037]
+Target Type:     live task
+
+Date/Time:       2026-12-31 09:17:06.877 +0000
+Launch Time:     2026-12-31 09:14:46.846 +0000
+OS Version:      macOS 15.8.3 (24H241)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         98.9M
+Physical footprint (peak):  235.9M
+Idle exit:                  untracked
+----
+
+Call graph:
+    1069 Thread_26029   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 1069 start  (in dyld) + 6076  [0x102626b98]
+    +   1069 start_sim  (in dyld_sim) + 20  [0x10242d3d4]
+    +     1069 NSExtensionMain  (in Foundation) + 172  [0x180f517bc]
+    +       1069 EXExtensionMain  (in ExtensionFoundation) + 216  [0x1cef96f84]
+    +         1069 -[_EXRunningExtension startWithArguments:count:]  (in ExtensionFoundation) + 392  [0x1cef84a1c]
+    +           1069 ???  (in ExtensionFoundation)  load address 0x1cef82000 + 0x6ade0  [0x1cefecde0]
+    +             1069 ???  (in ExtensionFoundation)  load address 0x1cef82000 + 0x6ad38  [0x1cefecd38]
+    +               1069 xpc_main  (in libxpc.dylib) + 60  [0x1800d95b8]
+    +                 1069 _xpc_main  (in libxpc.dylib) + 60  [0x1800d9404]
+    +                   1069 _xpc_objc_main  (in libxpc.dylib) + 332  [0x1800d7010]
+    +                     1069 -[NSRunLoop(NSRunLoop) run]  (in Foundation) + 60  [0x180f0e55c]
+    +                       1069 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 208  [0x180f0e38c]
+    +                         1069 CFRunLoopRunSpecific  (in CoreFoundation) + 536  [0x180422b98]
+    +                           1067 __CFRunLoopRun  (in CoreFoundation) + 1148  [0x180423450]
+    +                           ! 1067 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x180428a70]
+    +                           !   1067 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102374ed8]
+    +                           !     1067 mach_msg_overwrite  (in libsystem_kernel.dylib) + 480  [0x10237cc28]
+    +                           !       1067 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102385f44]
+    +                           !         1067 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102374b70]
+    +                           2 __CFRunLoopRun  (in CoreFoundation) + 1788  [0x1804236d0]
+    +                             2 __CFRunLoopDoTimers  (in CoreFoundation) + 284  [0x180428c8c]
+    +                               2 __CFRunLoopDoTimer  (in CoreFoundation) + 916  [0x1804295b0]
+    +                                 2 __CFRUNLOOP_IS_CALLING_OUT_TO_A_TIMER_CALLBACK_FUNCTION__  (in CoreFoundation) + 28  [0x1804298d8]
+    +                                   2 WTF::RunLoop::TimerBase::start(WTF::Seconds, bool)::$_0::__invoke(__CFRunLoopTimer*, void*)  (in JavaScriptCore) + 68  [0x1980de04c]
+    +                                     2 WTF::Detail::CallableWrapper<WTF::RunLoop::Timer::Timer<WebCore::IOSurfacePool>(WTF::Ref<WTF::RunLoop, WTF::RawPtrTraits<WTF::RunLoop>, WTF::DefaultRefDeref
+    +                                       2 WebCore::IOSurfacePool::collectionTimerFired()  (in WebCore) + 196  [0x18fac1698]
+    +                                         2 IOSurfaceClientIsInUse  (in IOSurface) + 160  [0x190a19900]
+    +                                           2 _ioSurfaceSendMessageWithReplySync  (in IOSurface) + 96  [0x190a18058]
+    +                                             2 xpc_connection_send_message_with_reply_sync  (in libxpc.dylib) + 252  [0x1800cd450]
+    +                                               2 dispatch_mach_send_with_result_and_wait_for_reply  (in libdispatch.dylib) + 56  [0x180198d74]
+    +                                                 2 _dispatch_mach_send_and_wait_for_reply  (in libdispatch.dylib) + 564  [0x1801989d8]
+    +                                                   2 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102374ed8]
+    +                                                     2 mach_msg_overwrite  (in libsystem_kernel.dylib) + 480  [0x10237cc28]
+    +                                                       2 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102385f44]
+    +                                                         2 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102374b70]
+    1069 Thread_26035: JavaScriptCore libpas scavenger
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     786 scavenger_thread_main  (in JavaScriptCore) + 1176  [0x19971a550]
+    +     ! 786 _pthread_cond_wait  (in libsystem_pthread.dylib) + 976  [0x10231aa74]
+    +     !   786 __psynch_cvwait  (in libsystem_kernel.dylib) + 8  [0x102378014]
+    +     282 scavenger_thread_main  (in JavaScriptCore) + 1380  [0x19971a61c]
+    +     ! 282 _pthread_cond_wait  (in libsystem_pthread.dylib) + 976  [0x10231aa74]
+    +     !   282 __psynch_cvwait  (in libsystem_kernel.dylib) + 8  [0x102378014]
+    +     1 scavenger_thread_main  (in JavaScriptCore) + 540  [0x19971a2d4]
+    +       1 pas_thread_local_cache_for_all  (in JavaScriptCore) + 644  [0x19972e278]
+    +         1 stop_allocator  (in JavaScriptCore) + 268  [0x19972f31c]
+    1069 Thread_26049: RemoteRenderingBackend work queue
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 WTF::wtfThreadEntryPoint(void*)  (in JavaScriptCore) + 12  [0x198118cd8]
+    +       1069 WTF::Thread::entryPoint(WTF::Thread::NewThreadContext*)  (in JavaScriptCore) + 324  [0x1981168f0]
+    +         1069 WTF::Detail::CallableWrapper<IPC::StreamConnectionWorkQueue::startProcessingThread()::$_0, void>::call()  (in WebKit) + 48  [0x18d0f69b8]
+    +           1069 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x102374aec]
+    1069 Thread_26079: RemoteRenderingBackend work queue
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 WTF::wtfThreadEntryPoint(void*)  (in JavaScriptCore) + 12  [0x198118cd8]
+    +       1069 WTF::Thread::entryPoint(WTF::Thread::NewThreadContext*)  (in JavaScriptCore) + 324  [0x1981168f0]
+    +         1069 WTF::Detail::CallableWrapper<IPC::StreamConnectionWorkQueue::startProcessingThread()::$_0, void>::call()  (in WebKit) + 48  [0x18d0f69b8]
+    +           1069 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x102374aec]
+    1069 Thread_26424
+    + 1069 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x10231598c]
+    +   1069 _pthread_wqthread  (in libsystem_pthread.dylib) + 364  [0x102316bd4]
+    +     1069 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x102376680]
+    1069 Thread_26490: RemoteRenderingBackend work queue
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 WTF::wtfThreadEntryPoint(void*)  (in JavaScriptCore) + 12  [0x198118cd8]
+    +       1069 WTF::Thread::entryPoint(WTF::Thread::NewThreadContext*)  (in JavaScriptCore) + 324  [0x1981168f0]
+    +         1069 WTF::Detail::CallableWrapper<IPC::StreamConnectionWorkQueue::startProcessingThread()::$_0, void>::call()  (in WebKit) + 48  [0x18d0f69b8]
+    +           1069 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x102374aec]
+    1069 Thread_26491: RemoteGraphicsContextGL work queue
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 WTF::wtfThreadEntryPoint(void*)  (in JavaScriptCore) + 12  [0x198118cd8]
+    +       1069 WTF::Thread::entryPoint(WTF::Thread::NewThreadContext*)  (in JavaScriptCore) + 324  [0x1981168f0]
+    +         1069 WTF::Detail::CallableWrapper<IPC::StreamConnectionWorkQueue::startProcessingThread()::$_0, void>::call()  (in WebKit) + 48  [0x18d0f69b8]
+    +           1069 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x102374aec]
+    1069 Thread_26496: ANGLE-Worker
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 std::__thread_proxy[abi:sn190102]<std::tuple<std::unique_ptr<std::__thread_struct>, void (angle::AsyncWorkerPool::*)(), angle::AsyncWorkerPool*>>(void*)  (in libANGLE-shared.dylib) + 72
+    +       1069 angle::AsyncWorkerPool::threadLoop()  (in libANGLE-shared.dylib) + 112  [0x245644068]
+    +         1069 std::condition_variable::wait(std::unique_lock<std::mutex>&)  (in libc++.1.dylib) + 28  [0x18030c328]
+    +           1069 _pthread_cond_wait  (in libsystem_pthread.dylib) + 976  [0x10231aa74]
+    +             1069 __psynch_cvwait  (in libsystem_kernel.dylib) + 8  [0x102378014]
+    1069 Thread_26497: ANGLE-Worker
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 std::__thread_proxy[abi:sn190102]<std::tuple<std::unique_ptr<std::__thread_struct>, void (angle::AsyncWorkerPool::*)(), angle::AsyncWorkerPool*>>(void*)  (in libANGLE-shared.dylib) + 72
+    +       1069 angle::AsyncWorkerPool::threadLoop()  (in libANGLE-shared.dylib) + 112  [0x245644068]
+    +         1069 std::condition_variable::wait(std::unique_lock<std::mutex>&)  (in libc++.1.dylib) + 28  [0x18030c328]
+    +           1069 _pthread_cond_wait  (in libsystem_pthread.dylib) + 976  [0x10231aa74]
+    +             1069 __psynch_cvwait  (in libsystem_kernel.dylib) + 8  [0x102378014]
+    1069 Thread_26498: ANGLE-Worker
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 std::__thread_proxy[abi:sn190102]<std::tuple<std::unique_ptr<std::__thread_struct>, void (angle::AsyncWorkerPool::*)(), angle::AsyncWorkerPool*>>(void*)  (in libANGLE-shared.dylib) + 72
+    +       1069 angle::AsyncWorkerPool::threadLoop()  (in libANGLE-shared.dylib) + 112  [0x245644068]
+    +         1069 std::condition_variable::wait(std::unique_lock<std::mutex>&)  (in libc++.1.dylib) + 28  [0x18030c328]
+    +           1069 _pthread_cond_wait  (in libsystem_pthread.dylib) + 976  [0x10231aa74]
+    +             1069 __psynch_cvwait  (in libsystem_kernel.dylib) + 8  [0x102378014]
+    1069 Thread_27808: com.apple.coremedia.JVTlib
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 ???  (in H264SW.videocodec)  load address 0x2490ad000 + 0x15aef4  [0x249207ef4]
+    +       1069 _dispatch_semaphore_wait_slow  (in libdispatch.dylib) + 128  [0x18017e7c0]
+    +         1069 _dispatch_sema4_wait  (in libdispatch.dylib) + 24  [0x18017e238]
+    +           1069 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x102374aec]
+    1069 Thread_27809: com.apple.coremedia.JVTlib
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 ???  (in H264SW.videocodec)  load address 0x2490ad000 + 0x15aef4  [0x249207ef4]
+    +       1069 _dispatch_semaphore_wait_slow  (in libdispatch.dylib) + 128  [0x18017e7c0]
+    +         1069 _dispatch_sema4_wait  (in libdispatch.dylib) + 24  [0x18017e238]
+    +           1069 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x102374aec]
+    1069 Thread_27810: com.apple.coremedia.JVTlib
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 ???  (in H264SW.videocodec)  load address 0x2490ad000 + 0x15aef4  [0x249207ef4]
+    +       1069 _dispatch_semaphore_wait_slow  (in libdispatch.dylib) + 128  [0x18017e7c0]
+    +         1069 _dispatch_sema4_wait  (in libdispatch.dylib) + 24  [0x18017e238]
+    +           1069 semaphore_wait_trap  (in libsystem_kernel.dylib) + 8  [0x102374aec]
+    1069 Thread_27811: com.apple.coremedia.asyncpixeltransfer
+    + 1069 thread_start  (in libsystem_pthread.dylib) + 8  [0x102315998]
+    +   1069 _pthread_start  (in libsystem_pthread.dylib) + 104  [0x10231a5ac]
+    +     1069 figThreadMain  (in CoreMedia) + 220  [0x18b2561b8]
+    +       1069 vtDecompressionDuctAsyncPixelTransfer_WorkerThread  (in VideoToolbox) + 36  [0x19feb87a4]
+    +         1069 FigSemaphoreWaitRelative  (in CoreMedia) + 140  [0x18b2d0d60]
+    +           1069 WaitOnCondition  (in CoreMedia) + 16  [0x18b255794]
+    +             1069 _pthread_cond_wait  (in libsystem_pthread.dylib) + 976  [0x10231aa74]
+    +               1069 __psynch_cvwait  (in libsystem_kernel.dylib) + 8  [0x102378014]
+    1069 Thread_32054
+    + 1069 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x10231598c]
+== 7313
