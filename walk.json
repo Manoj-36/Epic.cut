@@ -1,0 +1,335 @@
+[
+ {
+  "id": "29-cutout/object",
+  "device": "iphone-1-se-cut50",
+  "checks": [
+   {
+    "name": "the kept part is shown on the car",
+    "ok": false,
+    "detail": [
+     [
+      0.22729625374944157,
+      0.3603663483630098,
+      0.30225694444444445
+     ],
+     0.017235040880375682,
+     0.24553857928440462
+    ]
+   },
+   {
+    "name": "the clip has an outline of its own",
+    "ok": false,
+    "detail": {
+     "c": {
+      "id": "cmybt8dcd2big2",
+      "kind": "video",
+      "start": 0,
+      "dur": 1.2,
+      "in": 1.9,
+      "span": 1.2,
+      "speed": 1,
+      "curve": null,
+      "reverse": false,
+      "still": false,
+      "keepPitch": true,
+      "volume": 1,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "muted": false,
+      "voice": "none",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "rotation": 0,
+      "opacity": 1,
+      "flipH": false,
+      "flipV": false,
+      "fit": "cover",
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      },
+      "adjust": {
+       "exposure": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "temp": 0,
+       "tint": 0,
+       "highlights": 0,
+       "shadows": 0,
+       "fade": 0,
+       "vignette": 0,
+       "sharpen": 0,
+       "grain": 0,
+       "bright": 0,
+       "whites": 0,
+       "blacks": 0,
+       "brilliance": 0,
+       "clarity": 0
+      },
+      "filter": "",
+      "filterAmount": 1,
+      "effect": "",
+      "effectAmount": 0.6,
+      "blend": "normal",
+      "mask": {
+       "shape": "none",
+       "x": 0,
+       "y": 0,
+       "w": 0.6,
+       "h": 0.6,
+       "rotation": 0,
+       "feather": 0.05,
+       "invert": false
+      },
+      "chroma": {
+       "on": false,
+       "color": "#00ff00",
+       "similarity": 0.35,
+       "smooth": 0.1
+      },
+      "cutout": true,
+      "animIn": "",
+      "animInDur": 0.5,
+      "animOut": "",
+      "animOutDur": 0.5,
+      "animLoop": "",
+      "trans": null,
+      "kf": {},
+      "assetId": "amybt8d0m2jve8",
+      "matte": "xmybt975430nvk",
+      "cutMarks": [
+       {
+        "t": 2.1999999999999997,
+        "taps": [
+         [
+          0,
+          0,
+          2
+         ],
+         [
+          326.3157894736842,
+          922.4291497975709,
+          3
+         ]
+        ]
+       }
+      ]
+     },
+     "files": [
+      {
+       "id": "xmybt975430nvk",
+       "kind": "matte",
+       "name": "Cut-out of track-thing",
+       "size": 84478
+      }
+     ],
+     "pace": "{\"cut3\":651.6}"
+    }
+   },
+   {
+    "name": "undo brings the ground back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the car stays and the ground goes, also before the tap and after the cut",
+    "ok": false,
+    "detail": [
+     [
+      0.03,
+      100,
+      23434
+     ],
+     [
+      0.1,
+      100,
+      26082
+     ],
+     [
+      0.18,
+      100,
+      27134
+     ],
+     [
+      0.3,
+      100,
+      29900
+     ],
+     [
+      0.5,
+      100,
+      32214
+     ],
+     [
+      0.75,
+      100,
+      33051
+     ],
+     [
+      1.1,
+      100,
+      24889
+     ]
+    ]
+   },
+   {
+    "name": "it exports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out, no errors",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, tool included": 5893,
+   "ms to the outline": 6,
+   "ms for a frame as well": 2575,
+   "ms for 1.2 s of video": 26975,
+   "file": {
+    "bytes": 84478,
+    "pace": "{\"cut3\":651.6}"
+   },
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     100,
+     23434
+    ],
+    [
+     0.1,
+     100,
+     26082
+    ],
+    [
+     0.18,
+     100,
+     27134
+    ],
+    [
+     0.3,
+     100,
+     29900
+    ],
+    [
+     0.5,
+     100,
+     32214
+    ],
+    [
+     0.75,
+     100,
+     33051
+    ],
+    [
+     1.1,
+     100,
+     24889
+    ]
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 70.146
+ },
+ {
+  "id": "29-cutout/picture",
+  "device": "iphone-1-se-cut50",
+  "checks": [
+   {
+    "name": "the person is kept without a tap",
+    "ok": true,
+    "detail": [
+     0.6358283344441976,
+     0.6171434125749833,
+     0.3907118055555555
+    ]
+   },
+   {
+    "name": "the face is solid",
+    "ok": false,
+    "detail": 0
+   },
+   {
+    "name": "the whole person stays, the wall, the flag and the rocket go",
+    "ok": false,
+    "detail": {
+     "lost": [
+      [
+       224,
+       110
+      ],
+      [
+       224,
+       40
+      ],
+      [
+       190,
+       70
+      ],
+      [
+       300,
+       250
+      ]
+     ],
+     "left": []
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kept without a tap: middle and share": [
+    "0.64",
+    "0.62",
+    "0.39"
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 17.642
+ },
+ {
+  "id": "29-cutout/alone",
+  "device": "iphone-1-se-cut50",
+  "checks": [
+   {
+    "name": "the clip has its outline",
+    "ok": false,
+    "detail": []
+   },
+   {
+    "name": "it was tried first",
+    "ok": true,
+    "detail": [
+     "/assets/worker-BtS0PUnl.js",
+     "/assets/worker-ChydvF7x.js",
+     "/assets/worker-CwarIVqR.js",
+     "/assets/worker-DR7T7aJC.js",
+     "/assets/worker-KgQqnC7A.js",
+     "/assets/worker-u3cFBsak.js"
+    ]
+   },
+   {
+    "name": "nothing else goes wrong",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "console": [],
+  "seconds": 12.678
+ }
+]
