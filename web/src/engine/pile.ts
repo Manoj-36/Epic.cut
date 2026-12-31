@@ -42,13 +42,20 @@ const rimOf = (m: Moment, z: Size, r: Turned): { rim: number; color: string } =>
 };
 const plainOf = (m: Moment): string | null => { const mid = median([...m.m.filter((_, i) => i % 7 === 0)]); let off = 0; for (const v of m.m) if (Math.abs(v - mid) > 8) off++; if (off > m.m.length * 0.02) return null; const c = [0, 0, 0], n = m.hue.length / 3; for (let i = 0; i < m.hue.length; i++) c[i % 3] += m.hue[i] / n; return '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); };
 
+/** Prints of one pile have the same border. Where it was not seen on one of them (white on snow), or measured a little off, it takes that of the others. */
+const likeRims = (all: Print[]) => {
+  const seen = all.filter((p) => p.rim); if (seen.length * 2 < all.length || seen.length < 2) return;
+  const short = (p: Print) => Math.min(p.w, p.h), wide = median(seen.map((p) => (p.rim * p.w) / short(p))), light = seen.filter((p) => p.rimColor === seen[0].rimColor).length * 2 >= seen.length ? seen[0].rimColor : seen[seen.length - 1].rimColor;
+  for (const p of all) { p.rim = (wide * short(p)) / p.w; p.rimColor = light; }
+};
+
 /** Stretches in which one print after the other lands on what lay there before. */
 export const pilesOf = (f: Moment[], z: Size): Pile[] => {
   // Calm stretches, and what is new in each compared with the one before.
   const calm: { a: number; b: number }[] = []; let from = 0; const busy = (i: number) => { let n = 0; const a = f[i - 1].m, b = f[i].m; for (let k = 0; k < a.length; k += 2) if (Math.abs(a[k] - b[k]) > 7) n++; return n * 2 > a.length * 0.004; };
   for (let i = 1; i <= f.length; i++) if (i === f.length || busy(i)) { if (f[i - 1].t - f[from].t > 0.12) calm.push({ a: from, b: i - 1 }); from = i; }
   const out: Pile[] = []; let now: Pile | null = null;
-  const done = () => { if (now && now.prints.length > 1 && now.prints.filter((p) => Math.abs(p.rot) > 1.5).length * 2 >= now.prints.length) out.push(now); now = null; };
+  const done = () => { if (now && now.prints.length > 1 && now.prints.filter((p) => Math.abs(p.rot) > 1.5).length * 2 >= now.prints.length) { likeRims(now.prints); out.push(now); } now = null; };
   for (let k = 1; k < calm.length; k++) {
     const p = calm[k - 1], q = calm[k], { o, n } = changed(f[p.b], f[q.a], z), got = n < z.w * z.h * 0.8 && f[q.a].t - f[p.b].t < 0.9 ? boxFor(o, z) : null;
     if (!got || got.fit < 0.72 || got.r.w < z.w * 0.2) { done(); continue; }
