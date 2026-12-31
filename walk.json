@@ -1,0 +1,400 @@
+[
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "android-1-small-low-end-way",
+  "checks": [
+   {
+    "name": "writes what was said",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyayr3xoarsl9",
+      "start": 0.51,
+      "dur": 2.84,
+      "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+      "words": [
+       {
+        "text": "ನಮಸ್ಕಾರ",
+        "at": 0.51,
+        "p": 0.999999999328697
+       },
+       {
+        "text": "ಮೈಸೂರು",
+        "at": 1.51,
+        "p": 0.9999999991092317
+       },
+       {
+        "text": "ನೀರು",
+        "at": 2.51,
+        "p": 0.9999999991175024
+       }
+      ]
+     },
+     {
+      "id": "cmyayr3xpc58u5",
+      "start": 4.21,
+      "dur": 1.1400000000000006,
+      "text": "ಕನ್ನಡ",
+      "words": [
+       {
+        "text": "ಕನ್ನಡ",
+        "at": 4.21,
+        "p": 0.9999999991139674
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "each word at its moment",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಮೈಸೂರು",
+      "at": 1.51,
+      "p": 0.9999999991092317
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175024
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139674
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a tapped word is corrected and keeps its time",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಬೆಂಗಳೂರು",
+      "at": 1.51
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175024
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139674
+     }
+    ]
+   },
+   {
+    "name": "and the next word is open",
+    "ok": true,
+    "detail": "<input class=\"px-word\" dir=\"auto\" size=\"5\" aria-label=\"Correct the word ನೀರು\" enterkeyhint=\"next\" autocapitalize=\"off\" value=\"ನೀರು\">"
+   },
+   {
+    "name": "undo brings the word back",
+    "ok": false,
+    "detail": ""
+   },
+   {
+    "name": "undo once more takes all captions away",
+    "ok": false,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "seconds": 7.953
+  },
+  "state": "FAIL",
+  "why": "waited 15 s for () => /Generate captions/.test(document.body.textContent)",
+  "console": [],
+  "seconds": 44.854
+ },
+ {
+  "id": "45-captions/offlineBuilt",
+  "device": "android-1-small-low-end-way",
+  "checks": [
+   {
+    "name": "makes captions behind the policy",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and again after a restart without a network",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 21.859
+ },
+ {
+  "id": "45-captions/oneBar",
+  "device": "android-1-small-low-end-way",
+  "checks": [
+   {
+    "name": "nothing about files before",
+    "ok": true,
+    "detail": "Captions from speechಕನ್ನಡKannadaதமிழ்Tamil · Not yetతెలుగుTelugu · Not yetമലയാളംMalayalam · Not yetहिन्दीHindi · Not yetEnglishNot yetFew wordsTwo linesLong linesGenerate captionsRead every line before you export."
+   },
+   {
+    "name": "starts at the left end",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "never goes back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "keeps moving",
+    "ok": true,
+    "detail": 499.8999999999942
+   },
+   {
+    "name": "it says that it prepares, and moves meanwhile",
+    "ok": true,
+    "detail": 112
+   },
+   {
+    "name": "nothing about files on the way",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and the captions are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second time brings nothing in",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the captions come in the end",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "steps": 158,
+   "longest without moving, ms": 500,
+   "where the first part ends": 9
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 22.819
+ },
+ {
+  "id": "50-time/slowmo",
+  "device": "android-1-small-low-end-way",
+  "checks": [
+   {
+    "name": "a film with half the pictures",
+    "ok": true,
+    "detail": 15
+   },
+   {
+    "name": "Faster is nearer than off",
+    "ok": true,
+    "detail": {
+     "off": 37.81055908343635,
+     "blend": 40.51994340266104,
+     "flow": 18.480280080792614
+    }
+   },
+   {
+    "name": "Better quality is nearer still",
+    "ok": false,
+    "detail": {
+     "off": 37.81055908343635,
+     "blend": 40.51994340266104,
+     "flow": 18.480280080792614
+    }
+   },
+   {
+    "name": "the choice is kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it plays",
+    "ok": true,
+    "detail": 0.7440999999999767
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "nearness to the real pictures, dB": {
+    "off": 37.8,
+    "blend": 40.5,
+    "flow": 18.5
+   }
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 38.781
+ },
+ {
+  "id": "97-way/knownStep",
+  "device": "android-1-small-low-end-way",
+  "checks": [
+   {
+    "name": "finds the step to a tenth of a point",
+    "ok": true,
+    "detail": {
+     "chip": "WebGL 2.0 (OpenGL ES 3.0 Chromium) ANGLE (Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0)",
+     "now": 0.024,
+     "now, ms": 569,
+     "arrays": 0.024,
+     "arrays, ms": 1724
+    }
+   }
+  ],
+  "measures": {
+   "off by, points": {
+    "chip": "WebGL 2.0 (OpenGL ES 3.0 Chromium) ANGLE (Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0)",
+    "now": 0.024,
+    "now, ms": 569,
+    "arrays": 0.024,
+    "arrays, ms": 1724
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 3.765
+ },
+ {
+  "id": "97-way/between",
+  "device": "android-1-small-low-end-way",
+  "checks": [
+   {
+    "name": "the grey copy",
+    "ok": true,
+    "detail": {
+     "grey": 52.6,
+     "grey, ms": 6437,
+     "tween": 14.9,
+     "tween, ms": 3677,
+     "tween, no cut check": 14.9,
+     "tween, no cut check, ms": 1059,
+     "tween, plain reads": 68.1,
+     "tween, plain reads, ms": 563
+    }
+   },
+   {
+    "name": "the picture between",
+    "ok": false,
+    "detail": {
+     "grey": 52.6,
+     "grey, ms": 6437,
+     "tween": 14.9,
+     "tween, ms": 3677,
+     "tween, no cut check": 14.9,
+     "tween, no cut check, ms": 1059,
+     "tween, plain reads": 68.1,
+     "tween, plain reads, ms": 563
+    }
+   }
+  ],
+  "measures": {
+   "nearness, dB": {
+    "grey": 52.6,
+    "grey, ms": 6437,
+    "tween": 14.9,
+    "tween, ms": 3677,
+    "tween, no cut check": 14.9,
+    "tween, no cut check, ms": 1059,
+    "tween, plain reads": 68.1,
+    "tween, plain reads, ms": 563
+   }
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 14.892
+ },
+ {
+  "id": "97-way/inARow",
+  "device": "android-1-small-low-end-way",
+  "checks": [
+   {
+    "name": "near the real one",
+    "ok": false,
+    "detail": {
+     "full, the way in the middle, coarse to fine": [
+      "0.1 0",
+      "0.6 0.1",
+      "1.4 -0.2",
+      "1.4 -0.3",
+      "1.3 -0.3"
+     ],
+     "full, tween": 14.5,
+     "full, tween, own k": 14.5,
+     "full, tween, no cut check": 14.5,
+     "full, tween, plain reads": 44.6,
+     "light, the way in the middle, coarse to fine": [
+      "0.1 -0.1",
+      "0.5 0",
+      "1.4 -0.4",
+      "1.5 -0.5"
+     ],
+     "light, tween": 14.5,
+     "light, tween, own k": 14.5,
+     "light, tween, no cut check": 14.5,
+     "light, tween, plain reads": 44.5
+    }
+   }
+  ],
+  "measures": {
+   "step 9 -6": {
+    "full, the way in the middle, coarse to fine": [
+     "0.1 0",
+     "0.6 0.1",
+     "1.4 -0.2",
+     "1.4 -0.3",
+     "1.3 -0.3"
+    ],
+    "full, tween": 14.5,
+    "full, tween, own k": 14.5,
+    "full, tween, no cut check": 14.5,
+    "full, tween, plain reads": 44.6,
+    "light, the way in the middle, coarse to fine": [
+     "0.1 -0.1",
+     "0.5 0",
+     "1.4 -0.4",
+     "1.5 -0.5"
+    ],
+    "light, tween": 14.5,
+    "light, tween, own k": 14.5,
+    "light, tween, no cut check": 14.5,
+    "light, tween, plain reads": 44.5
+   }
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 19.274
+ }
+]

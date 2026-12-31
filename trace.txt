@@ -1,0 +1,15 @@
+12.3 eval 2470 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+15.2 eval 1562 ms slow "(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/man
+16.7 eval 3336 ms slow "((x) => T.imp(...x))(...[[\"talk.mp4\"]])"
+21.0 fingers 1666 ms slow [{"pts":[[96.5,440]],"wait":50},{}]
+59.4 fingers 1768 ms slow [{"pts":[[96.5,440]],"wait":50},{}]
+68.6 fingers 2238 ms slow [{"pts":[[48.11328125,330]],"wait":50},{}]
+80.8 fingers 2122 ms slow [{"pts":[[96.5,440]],"wait":50},{}]
+101.0 eval 9433 ms slow "(async (p) => { const x = await epic.player.export(p, { height: 360, fps: 15, format: 'mp4', codec: 'avc', quality: 1, bitrate: 12e6, audioOnly: fals
+110.5 eval 4065 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+114.6 eval 1880 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+116.6 eval 4575 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+121.3 eval 12349 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+139.0 eval 2656 ms slow "((src) => {\n      const W = 128, H = 72, out = {};\n      const see = (x, y) => 128 + 50 * Math.sin(x * 0.35 + 1) * Math.cos(y * 0.3) + 40 * Math.si
+142.8 eval 13540 ms slow "((src) => {\n      const W = 180, H = 320, out = {}, step = [6, -4], see = (x, y) => 128 + 60 * Math.sin(x * 0.11 + 1) * Math.cos(y * 0.07) + 40 * Ma
+157.8 eval 17825 ms slow "((src, SIZES) => {\n      const W = 360, H = 640, out = {}, step = [9, -6], see = (x, y) => 128 + 60 * Math.sin(x * 0.055 + 1) * Math.cos(y * 0.035) 
