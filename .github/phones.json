@@ -1,32 +1,16 @@
 {
-  "android": [],
-  "ios": [
-    {
-      "name": "iphone-2-13-mini-elf",
-      "mac": "macos-26",
-      "phone": "iPhone 13 mini",
-      "ios": 26,
-      "walk": "^(45-captions/|97-way/|50-time/slowmo|24-more/writePage)",
-      "short": "1",
-      "limit": "2220"
-    },
-    {
-      "name": "iphone-2-13-mini-elfb",
-      "mac": "macos-15",
-      "phone": "iPhone 13 mini",
-      "ios": 18,
-      "walk": "^(45-captions/|97-way/|50-time/slowmo|24-more/writePage)",
-      "short": "1",
-      "limit": "2220"
-    },
-    {
-      "name": "iphone-4-17-elf",
-      "mac": "macos-26",
-      "phone": "iPhone 17",
-      "ios": 26,
-      "walk": "^45-captions/(make|offline|realPeople)",
-      "short": "1",
-      "limit": "2220"
-    }
-  ]
+ "android": [
+  {
+   "name": "android-1-small-low-end-bar",
+   "api": 35,
+   "size": "720x1280",
+   "dpi": 320,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^45-captions/oneBar",
+   "short": "1",
+   "limit": "2220"
+  }
+ ],
+ "ios": []
 }
