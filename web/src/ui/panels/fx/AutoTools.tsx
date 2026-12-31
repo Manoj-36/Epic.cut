@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { RATIOS, type Asset, mainTrack } from '../../../core/model.ts';
 import { Btn, Chips, Section } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
-import { player, primary, get, toast, undo, useStore } from '../../store.ts';
+import { player, primary, get, set, toast, undo, useStore } from '../../store.ts';
 import { autoBeat, autoColour, autoReel, autoReframe } from './auto.ts';
 import { PickMedia } from './PickMedia.tsx';
 
@@ -34,6 +34,7 @@ export const AutoTools = () => {
     <Section title="Do it for me">
       <Row icon="beats" name="Cut to the beat" about="Moves every cut to the music on the timeline" open={open === 'beat'} onClick={() => flip('beat')} />
       {open === 'beat' && <div className="fx-open"><Chips value={every} onChange={setEvery} items={[{ id: '1', name: 'Every beat' }, { id: '2', name: 'Every 2 beats' }, { id: '4', name: 'Every 4 beats' }]} /><Btn kind="primary" onClick={beat}>Move the cuts</Btn></div>}
+      <Row icon="motion" name="Auto motion graphics" about="Titles, pictures and small clips on the words you say" onClick={() => set({ sheet: 'motion' })} />
       <Row icon="wand" name="Make a reel" about="Finds the best moments and cuts them to a song" open={open === 'reel'} busy={busy('reel')} onClick={() => flip('reel')} />
       {open === 'reel' && !job && <div className="fx-open">
         <PickMedia value={picked} onChange={setPicked} />

@@ -56,7 +56,7 @@ const free = (t: Track, start: number, dur: number, skip?: string) =>
 /** Puts a clip on the first track of its kind with room, or on a new one. */
 export const place = (p: Project, c: Clip, prefer?: string) => {
   const kind = trackKindFor(c);
-  const same = p.tracks.filter((t) => t.kind === kind && !t.locked);
+  const same = p.tracks.filter((t) => t.kind === kind && !t.locked && !t.clips.some((x) => x.made)); // what was laid by itself keeps its tracks, they stand lower
   const t = same.find((x) => x.id === prefer && free(x, c.start, c.dur)) ?? same.find((x) => free(x, c.start, c.dur));
   if (t) t.clips.push(c);
   else { const nt = newTrack(kind); nt.clips.push(c); p.tracks.push(nt); }

@@ -13,7 +13,7 @@ tv|1|tv television channel show netflix|टीवी चैनल|ಟಿವಿ �
 radio|1|radio|रेडियो|ರೇಡಿಯೋ|ரேடியோ வானொலி|రేడియో|റേഡിയോ
 typewriter|1|typewriter write writing writer script|लिखना लिखने स्क्रिप्ट|ಬರೆಯ ಬರವಣಿಗೆ ಸ್ಕ್ರಿಪ್ಟ್|எழுத ஸ்கிரிப்ட்|రాయడం స్క్రిప్ట్|എഴുത് സ്ക്രിപ്റ്റ്
 book|3|book books read reading study|किताब पढ़ना पढ़ाई पुस्तक|ಪುಸ್ತಕ ಓದು|புத்தக படிக்க|పుస్తకం చదువు|പുസ്തകം വായന
-notebook|1|notes notebook plan list checklist|नोट्स योजना प्लान|ಯೋಜನೆ ಪ್ಲಾನ್ ನೋಟ್ಸ್|திட்டம் குறிப்பு|ప్లాన్ నోట్స్|പ്ലാൻ പദ്ധതി
+notebook|1|notes notebook|नोट्स|ನೋಟ್ಸ್|குறிப்பு|నోట్స్|
 pencil|1|pencil draw drawing sketch|पेंसिल|ಪೆನ್ಸಿಲ್|பென்சில்|పెన్సిల్|പെൻസിൽ
 letter|1|letter mail email envelope|चिट्ठी ईमेल मेल|ಪತ್ರ ಇಮೇಲ್|கடிதம் ஈமெயில்|ఉత్తరం ఈమెయిల్|കത്ത് ഇമെയിൽ
 newspaper|1|news newspaper headline article media|खबर समाचार अखबार|ಸುದ್ದಿ ಪತ್ರಿಕೆ|செய்தி நாளிதழ்|వార్త పత్రిక న్యూస్|വാർത്ത പത്രം
@@ -38,7 +38,7 @@ trophy|1|trophy win winner winning success successful award best|जीत स�
 medal|1|medal champion first|मेडल|ಪದಕ|பதக்கம்|పతకం|മെഡൽ
 crown|1|crown king queen boss|राजा रानी ताज|ರಾಜ ರಾಣಿ ಕಿರೀಟ|ராஜா ராணி கிரீடம்|రాజు రాణి కిరీటం|രാജാവ് റാണി കിരീടം
 target|1|target goal goals focus aim|लक्ष्य फोकस|ಗುರಿ ಫೋಕಸ್|இலக்கு|లక్ష్యం ఫోకస్|ലക്ഷ്യം
-rocket|3|rocket launch startup growth grow growing boost|रॉकेट स्टार्टअप ग्रोथ|ರಾಕೆಟ್ ಬೆಳವಣಿಗೆ ಸ್ಟಾರ್ಟಪ್|ராக்கெட் வளர்ச்சி|రాకెట్ ఎదుగుదల స్టార్టప్|റോക്കറ്റ് വളർച്ച
+rocket|3|rocket launch startup|रॉकेट स्टार्टअप|ರಾಕೆಟ್ ಸ್ಟಾರ್ಟಪ್|ராக்கெட்|రాకెట్ ఎదుగుదల స్టార్టప్|റോക്കറ്റ്
 ladder|1|ladder climb level step career|सीढ़ी करियर|ಏಣಿ ಮೆಟ್ಟಿಲು ವೃತ್ತಿ|ஏணி படி|నిచ్చెన మెట్టు కెరీర్|ഏണി
 key|1|key secret unlock solution access|चाबी राज़ समाधान|ಕೀಲಿ ರಹಸ್ಯ ಪರಿಹಾರ|சாவி ரகசிய தீர்வு|తాళంచెవి రహస్య పరిష్కారం|താക്കോൽ രഹസ്യം പരിഹാരം
 lock|1|lock locked security secure password privacy private safe|ताला सुरक्षा पासवर्ड|ಬೀಗ ಭದ್ರತೆ ಪಾಸ್‌ವರ್ಡ್ ಸುರಕ್ಷ|பூட்டு பாதுகாப்பு|తాళం భద్రత పాస్‌వర్డ్|പൂട്ട് സുരക്ഷ
@@ -49,22 +49,22 @@ glasses|1|glasses spectacles|चश्मा|ಕನ್ನಡಕ|கண்ணா�
 magnet|1|magnet attract audience followers|फॉलोअर्स|ಫಾಲೋವರ್ಸ್|ஃபாலோயர்ஸ்|ఫాలోవర్స్|ഫോളോവേഴ്സ്
 megaphone|1|announce announcement loud marketing promote advertising viral|मार्केटिंग वायरल|ಮಾರ್ಕೆಟಿಂಗ್ ಪ್ರಚಾರ ವೈರಲ್|விளம்பரம் வைரல்|మార్కెటింగ్ ప్రచారం వైరల్|പരസ്യം വൈറൽ
 bell|1|bell notification subscribe reminder|घंटी सब्सक्राइब|ಗಂಟೆಮಣಿ ಸಬ್‌ಸ್ಕ್ರೈಬ್|சப்ஸ்கிரைப்|గంటమోగు సబ్‌స్క్రైబ్|സബ്സ്ക്രൈബ്
-robot|3|robot ai artificial automation bot chatgpt claude|रोबोट एआई|ರೋಬೋಟ್ ಎಐ|ரோபோ ஏஐ|రోబో ఏఐ|റോബോട്ട് എഐ
+robot|3|robot ai artificial automation bot chatgpt|रोबोट एआई|ರೋಬೋಟ್ ಎಐ|ரோபோ ஏஐ|రోబో ఏఐ|റോബോട്ട് എഐ
 gear|1|gear settings system process machine engine|मशीन सिस्टम|ಯಂತ್ರ ವ್ಯವಸ್ಥೆ|இயந்திர|యంత్రం వ్యవస్థ|യന്ത്രം
 tools|1|tool tools fix repair build building|औज़ार ठीक|ಉಪಕರಣ ರಿಪೇರಿ|கருவி|పనిముట్టు రిపేర్|ഉപകരണം
 hammer|1|hammer hard|हथौड़ा|ಸುತ್ತಿಗೆ|சுத்தியல்|సుత్తి|ചുറ്റിക
 scissors|1|cut cutting edit editing editor trim|एडिटिंग एडिट काट|ಎಡಿಟಿಂಗ್ ಎಡಿಟ್ ಕತ್ತರಿ|எடிட்டிங் வெட்ட|ఎడిటింగ్ కత్తెర|എഡിറ്റിംഗ് കത്രിക
-filmroll|1|video videos reel reels clip clips footage|वीडियो रील|ವಿಡಿಯೋ ವೀಡಿಯೊ ರೀಲ್ಸ್ ರೀಲ್|வீடியோ ரீல்|వీడియో రీల్|വീഡിയോ റീൽ
+filmroll|1|reel reels clip clips footage|रील|ರೀಲ್ಸ್ ರೀಲ್|ரீல்|రీల్|റീൽ
 paint|1|paint painting art artist design designer color colour|कला डिज़ाइन रंग|ಕಲೆ ಡಿಸೈನ್ ಬಣ್ಣ|கலை வண்ணம் டிசைன்|కళ రంగు డిజైన్|കല നിറം ഡിസൈൻ
 puzzle|1|puzzle problem problems complicated confusing|समस्या परेशानी|ಸಮಸ್ಯೆ ತೊಂದರೆ|பிரச்சனை|సమస్య|പ്രശ്നം
 chess|1|strategy chess game move|रणनीति शतरंज|ತಂತ್ರ ಚದುರಂಗ|உத்தி சதுரங்க|వ్యూహం చదరంగం|തന്ത്രം ചെസ്സ്
 gamepad|3|gaming gamer games play playing console|गेम खेल|ಗೇಮ್ ಆಟ|கேம் விளையாட்டு|గేమ్ ఆట|ഗെയിം കളി
 dice|1|luck lucky chance risk random|किस्मत जोखिम|ಅದೃಷ್ಟ|அதிர்ஷ்ட|అదృష్టం|ഭാഗ്യം
-bomb|1|bomb danger dangerous explode explosion|खतरा बम|ಅಪಾಯ ಬಾಂಬ್|ஆபத்து குண்டு|ప్రమాదం బాంబు|അപകടം ബോംബ്
+bomb|1|bomb explode explosion|बम|ಬಾಂಬ್|குண்டு|బాంబు|ബോംബ്
 fire|3|fire hot burn trending|आग|ಬೆಂಕಿ|நெருப்பு தீ|నిప్పు మంట|തീ
 trash|1|trash garbage delete waste useless|कचरा बेकार|ಕಸ ವ್ಯರ್ಥ|குப்பை வீண்|చెత్త వ్యర్థ|മാലിന്യം
 battery|1|battery energy charge power tired|बैटरी ऊर्जा एनर्जी|ಬ್ಯಾಟರಿ ಶಕ್ತಿ|பேட்டரி சக்தி|బ్యాటరీ శక్తి|ബാറ്ററി ഊർജം
-plug|1|electricity electric connect connection internet wifi|बिजली इंटरनेट|ವಿದ್ಯುತ್ ಇಂಟರ್ನೆಟ್ ಕರೆಂಟ್|மின்சார இணைய|విద్యుత్ ఇంటర్నెట్ కరెంట్|വൈദ്യുതി ഇന്റർനെറ്റ്
+plug|1|electricity electric|बिजली|ವಿದ್ಯುತ್ ಕರೆಂಟ್|மின்சார இணைய|విద్యుత్ కరెంట్|വൈദ്യുതി
 globe|1|world globe global earth international country|दुनिया देश विश्व|ಪ್ರಪಂಚ ಜಗತ್ತು ದೇಶ|உலக நாடு|ప్రపంచం దేశం|ലോകം രാജ്യം
 compass|1|direction compass guide lost|दिशा|ದಿಕ್ಕು|திசை|దిశ|ദിശ
 map|1|map location place route|जगह नक्शा|ಜಾಗ ಸ್ಥಳ ನಕ್ಷೆ|இடம் வரைபடம்|స్థలం ప్రదేశం మ్యాప్|സ്ഥലം മാപ്പ്
@@ -130,12 +130,19 @@ sofa|3|sofa room furniture relax comfortable lazy|कमरा सोफा आ�
 door|3|door open opportunity opportunities|दरवाज़ा मौका अवसर|ಬಾಗಿಲು ಅವಕಾಶ|கதவு வாய்ப்பு|తలుపు అవకాశం|വാതിൽ അവസരം
 mirror|1|mirror yourself myself self|आईना खुद|ಕನ್ನಡಿ|முகக்கண்ணாடி|అద్దం|കണ്ണാടി
 chain|1|habit habits chain stuck addiction|आदत|ಅಭ್ಯಾಸ|பழக்கம்|అలవాటు|ശീലം
-handshake|1|deal partner together friend friends agreement collaboration trust|दोस्त भरोसा साथ|ಸ್ನೇಹಿತ ಗೆಳೆಯ ನಂಬಿಕೆ|நண்பர் நம்பிக்கை|స్నేహితుడు నమ్మకం|സുഹൃത്ത് വിശ്വാസം
+handshake|1|deal partner agreement collaboration trust|भरोसा|ನಂಬಿಕೆ|நம்பிக்கை|నమ్మకం|സുഹൃത്ത് വിശ്വാസം
 chat|1|chat message messages comment comments talk conversation whatsapp|मैसेज बात कमेंट|ಸಂದೇಶ ಮಾತು ಕಾಮೆಂಟ್ ಮೆಸೇಜ್|செய்தியனுப்பு பேச்சு கமெண்ட்|మెసేజ్ మాట కామెంట్|സന്ദേശം സംസാര കമന്റ്
 server|3|server data database code coding software developer programming website app|डेटा सॉफ्टवेयर कोडिंग वेबसाइट ऐप|ಡೇಟಾ ಸಾಫ್ಟ್‌ವೇರ್ ಕೋಡಿಂಗ್ ವೆಬ್‌ಸೈಟ್ ಆ್ಯಪ್|டேட்டா மென்பொருள் கோடிங்|డేటా సాఫ్ట్‌వేర్ కోడింగ్ యాప్|ഡാറ്റ സോഫ്റ്റ്‌വെയർ കോഡിംഗ് ആപ്പ്
 keyboard|1|keyboard type typing shortcut|कीबोर्ड|ಕೀಬೋರ್ಡ್|கீபோர்டு|కీబోర్డ్|കീബോർഡ്
-softbox|3|lighting studio setup|लाइटिंग स्टूडियो|ಲೈಟಿಂಗ್ ಸ್ಟುಡಿಯೋ|லைட்டிங் ஸ்டுடியோ|లైటింగ్ స్టూడియో|ലൈറ്റിംഗ് സ്റ്റുഡിയോ
 stage|3|stage perform performance dance dancing drama theatre|नाच मंच|ನೃತ್ಯ ವೇದಿಕೆ ನಾಟಕ|நடனம் மேடை நாடகம்|నృత్యం వేదిక నాటకం|നൃത്തം വേദി നാടകം
+arrowup|1|growth grow growing increase increased rising profit boost|ग्रोथ बढ़ना बढ़त मुनाफा तरक्की|ಬೆಳವಣಿಗೆ ಹೆಚ್ಚಳ ಲಾಭ|வளர்ச்சி லாபம்|వృద్ధి లాభం|വളർച്ച ലാഭം
+arrowdown|1|loss losses lose losing decrease drop fall falling|नुकसान घाटा गिरावट|ನಷ್ಟ ಇಳಿಕೆ|நஷ்டம் இழப்பு|నష్టం|നഷ്ടം
+play|1|video videos youtube vlog|वीडियो यूट्यूब|ವಿಡಿಯೋ ವೀಡಿಯೊ ಯೂಟ್ಯೂಬ್|வீடியோ யூடியூப்|వీడియో యూట్యూబ్|വീഡിയോ യൂട്യൂബ്
+team|1|team teams group friend friends family together community customer customers|टीम दोस्त परिवार ग्राहक|ತಂಡ ಸ್ನೇಹಿತ ಗೆಳೆಯ ಕುಟುಂಬ ಗ್ರಾಹಕ|குழு நண்பர் குடும்ப வாடிக்கையாளர்|జట్టు స్నేహితుడు కుటుంబం|ടീം സുഹൃത്ത് കുടുംബം
+warning|1|warning danger dangerous careful mistake mistakes error wrong|खतरा सावधान गलती|ಅಪಾಯ ಎಚ್ಚರಿಕೆ ತಪ್ಪು|ஆபத்து எச்சரிக்கை தவறு|ప్రమాదం జాగ్రత్త తప్పు|അപകടം മുന്നറിയിപ്പ് തെറ്റ്
+checklist|1|list checklist plan planning todo task tasks|योजना प्लान सूची|ಯೋಜನೆ ಪ್ಲಾನ್ ಪಟ್ಟಿ|திட்டம் பட்டியல்|ప్రణాళిక ప్లాన్ జాబితా|പദ്ധതി പ്ലാൻ പട്ടിക
+wifi|1|internet wifi network online connection|इंटरनेट ऑनलाइन|ಇಂಟರ್ನೆಟ್ ಆನ್‌ಲೈನ್|இணையம் ஆன்லைன்|ఇంటర్నెట్ ఆన్‌లైన్|ഇന്റർനെറ്റ് ഓൺലൈൻ
+thumbsup|1|like likes liked support great|लाइक|ಲೈಕ್ ಬೆಂಬಲ|லைக் ஆதரவு|లైక్ మద్దతు|ലൈക്ക് പിന്തുണ
 city|2|city bangalore bengaluru mumbai delhi chennai hyderabad town urban|शहर बेंगलुरु मुंबई दिल्ली|ನಗರ ಬೆಂಗಳೂರು ಸಿಟಿ ಮೈಸೂರು|நகரம் சென்னை பெங்களூர்|నగరం హైదరాబాద్ సిటీ|നഗരം കൊച്ചി ബാംഗ്ലൂർ
 traffic|2|traffic jam road street commute|सड़क ट्रैफिक|ರಸ್ತೆ ಟ್ರಾಫಿಕ್|சாலை டிராஃபிக்|రోడ్డు ట్రాఫిక్|റോഡ് ട്രാഫിക്
 village|2|village rural|गांव|ಹಳ್ಳಿ ಊರು|கிராம ஊர்|గ్రామం పల్లె ఊరు|ഗ്രാമം നാട്

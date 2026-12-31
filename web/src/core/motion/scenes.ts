@@ -53,7 +53,7 @@ export const freeSpot = (s: Stage, face: Box | null, w: number, h: number, want:
 
 /** Small steps like paper moved by hand: the thing jumps a little eight times a second instead of gliding. */
 const byHand = (dur: number, base: number, much: number, seed: number): Key[] => Array.from({ length: Math.max(1, Math.floor(dur * 7)) }, (_, i) => { const q = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453; return { t: Math.round((i / 7) * 1000) / 1000, v: Math.round((base + (q - Math.floor(q) - 0.5) * 2 * much) * 100) / 100, e: 'hold' as const }; });
-const push = (dur: number, from: number, to: number): Key[] => [{ t: 0, v: from, e: 'easeOut' }, { t: dur, v: to, e: 'easeOut' }];
+const push = (dur: number, from: number, to: number): Key[] => [{ t: 0, v: from, e: 'out' }, { t: dur, v: to, e: 'out' }];
 const pic = (name: string, a: number, dur: number, o: Partial<Clip> = {}): Clip => newClip('image', { assetId: name, start: a, dur, ...o });
 const words = (t: TextStyle, a: number, dur: number, o: Partial<Clip> = {}): Clip => newClip('text', { text: t, start: a, dur, ...o });
 const mark = (id: string, a: number, dur: number, o: Partial<Clip> = {}): Clip => newClip('sticker', { sticker: id, start: a, dur, ...o });

@@ -11,6 +11,7 @@ import { calm, cover } from './hidden.ts';
 import { CARE, shutter } from './smear.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
+import { headsAt } from './heads.ts';
 import { allFonts, onFonts, loadOwnFont } from './fonts.ts';
 import { wantFont } from './morefonts.ts';
 import { wantFonts } from './standins.ts';
@@ -593,6 +594,8 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   cancel: async (_id, other: number) => { cancels.add(other); return true; },
   demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v }), device.tier === 'low' || (!device.draw && device.tier === 'mid')),
   scan: async (id, aid: string) => { await eng.needCutout(); const cut = eng.comp.cutout; return scanClip(eng.medias.get(aid)!, cut && ((c) => cut.look(c)), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
+  /** Where the speaker's head is at some moments of a file, see heads.ts. Null when people cannot be found on this device. */
+  heads: async (id, aid: string, times: number[]) => { await eng.needCutout(); const cut = eng.comp.cutout, m = eng.medias.get(aid); return cut && m ? headsAt(m, times, (c) => cut.shape(c), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)) : null; },
   /** Source times between two moments of a file where the picture jumps to another shot. */
   cuts: async (id, aid: string, from: number, to: number) => cutsIn(eng.medias.get(aid)!, from, to, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
   study: async (id, aid: string, base: string, lessons?: Lesson[]) => studyVideo(eng.medias.get(aid)!, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id), lessons),

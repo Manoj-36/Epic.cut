@@ -211,6 +211,7 @@ export interface Clip {
   guard?: boolean; // its volume was once put above 200%, from then on loud peaks are held instead of cut off
   even?: { to: number; gain: number }; // brought to this loudness (LUFS) by this gain, before volume and fades
   slowmo?: 'blend' | 'flow'; // where it runs slower than it was filmed: the pictures between two filmed ones laid over each other, or moved on along the way things go
+  made?: 'motion'; // laid by Auto motion graphics, so that all of it can be made again or taken out together
   mainOnly?: boolean; // a layer of an effect, a filter or a correction that changes the main video alone, not what lies over it
   effectWay?: number; // which of its ways (WAYS), the first when missing
 }

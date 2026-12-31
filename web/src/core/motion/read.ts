@@ -32,7 +32,11 @@ const ORDER: string[][] = [
 const COUNT: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const orderOf = (ws: Said[], i: number): number => { const w = bare(ws[i].text), k = ORDER.findIndex((l) => l.includes(w)); if (k >= 0) return k + 1; const p = i > 0 ? bare(ws[i - 1].text) : ''; return /^(step|number|tip|rule|reason|point)$/.test(p) ? COUNT[w] ?? (/^\d$/.test(w) ? +w : 0) : 0; };
 const NUMBER = /^[₹$€£]?\d[\d,]*(\.\d+)?(%|k|m|x|\+)?$/i;
+const SMALL: Record<string, string> = { zero: '0', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', twenty: '20', thirty: '30', fifty: '50' }, NOT_COUNTED = /^(of|or|and|more|times)$/;
 const SCALE = set('lakh lakhs crore crores million billion thousand hundred percent लाख करोड़ हज़ार हजार सौ प्रतिशत ಲಕ್ಷ ಕೋಟಿ ಸಾವಿರ ನೂರು ಪ್ರತಿಶತ லட்சம் கோடி ஆயிரம் நூறு సతాం లక్ష కోటి వేల వంద శాతం ലക്ഷം കോടി ആയിരം നൂറ് ശതമാനം');
+
+/** Words that begin another thought: a title does not run across them. */
+const JOINS = set('and but or so if because when while what who which how why where that then than और लेकिन या कि जो ಮತ್ತು ಆದರೆ ಅಥವಾ ಅಂತ மற்றும் ஆனால் அல்லது என்று మరియు కానీ లేదా అని എന്നാൽ അല്ലെങ്കിൽ എന്ന്');
 
 /** How much each word weighs: rare and long words more than common ones, the topic of the talk (said two to five times) most. */
 export const weights = (ws: Said[]): number[] => {
@@ -42,7 +46,7 @@ export const weights = (ws: Said[]): number[] => {
 /** The stretch of up to `most` words that says most, beginning and ending with a word that matters. Null when nothing does. */
 export const core = (ws: Said[], w: number[], most = 3): { i: number; j: number; v: number } | null => {
   let best: { i: number; j: number; v: number } | null = null;
-  for (let i = 0; i < ws.length; i++) { if (!w[i]) continue; let v = 0, plain = 0; for (let j = i; j < Math.min(ws.length, i + most); j++) { v += w[j]; if (!w[j]) plain++; if (!w[j] || plain > 1) continue; const q = v * (1 - plain * 0.2) * (j - i ? 1 : 0.92); if (!best || q > best.v) best = { i, j, v: q }; } }
+  for (let i = 0; i < ws.length; i++) { if (!w[i]) continue; let v = 0, plain = 0; for (let j = i; j < Math.min(ws.length, i + most); j++) { v += w[j]; if (!w[j]) { plain++; if (JOINS.has(bare(ws[j].text))) break; } if (!w[j] || plain > 1) continue; const q = v * (1 - plain * 0.2) * (j - i ? 1 : 0.92); if (!best || q > best.v) best = { i, j, v: q }; } }
   return best;
 };
 const clean = (s: string) => s.replace(/^[^\p{L}\p{N}\p{M}₹$€£]+|[^\p{L}\p{N}\p{M}%?!+]+$/gu, '');
@@ -60,6 +64,7 @@ export const findsIn = (ws: Said[]): Find[] => {
     b.ws.forEach((x, i) => {
       const t = bare(x.text), nx = b.ws[i + 1], call = CALLS.find(([, r]) => r.test(t));
       if (call && !(call[0] === 'SHARE' && /^(market|price|holder)/.test(nx ? bare(nx.text) : ''))) put({ kind: 'call', at: x.start, words: [], call: call[0], weight: 0.9 });
+      if (SMALL[t] !== undefined && nx && !step && !isPlain(nx.text) && !NOT_COUNTED.test(bare(nx.text))) put({ kind: 'number', at: x.start, num: SMALL[t], words: said([nx]), weight: t === 'zero' ? 0.75 : 0.5 });
       if (NUMBER.test(t) && !(step || /^[01]$/.test(t))) {
         let j = i + 1; const big = nx && SCALE.has(bare(nx.text)); if (big) j++; const of = b.ws.slice(j, j + 2).filter((y, q) => q === 0 || !isPlain(y.text)); while (of.length && isPlain(of[of.length - 1].text)) of.pop();
         put({ kind: 'number', at: x.start, num: clean(x.text), words: [...(big ? [clean(nx.text)] : []), ...said(of)], weight: /[%₹$]/.test(t) || big ? 0.95 : /^\d$/.test(t) ? 0.55 : 0.8 });
