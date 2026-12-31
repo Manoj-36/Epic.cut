@@ -1,0 +1,44 @@
+    ✗ the kept part is shown on the car: [[0.49720339431539695,0.4982066227925551,0.9477083333333333],0.017235040880375682,0.24553857928440462]
+FAIL 29-cutout/object (android-3-cheap-cut49, 138.4s)
+     {"ms to the first suggestion, tool included":10829,"ms to the outline":5308,"ms for a frame as well":380,"ms for 1.2 s of video":50224,"file":{"bytes":21527,"pace":"{\"cut3\":1221.9}"},"red kept, else kept (% of the car)":[[0.03,99,42],[0.1,100,46],[0.18,100,45],[0.3,91,40],[0.5,96,38],[0.75,94,45],[1.1,99,42]]}
+pass 29-cutout/picture (android-3-cheap-cut49, 27.8s)
+     {"kept without a tap: middle and share":["0.63","0.59","0.41"]}
+    the page stands still; what the phone is busy with:
+Tasks: 331 total,   1 running, 330 sleeping,   0 stopped,   0 zombie
+  Mem:  3048044K total,  2356972K used,   691072K free,     9556K buffers
+ Swap:  2286028K total,   386048K used,  1899980K free,  1232340K cached
+400%cpu   8%user   0%nice  12%sys 381%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5924 root         20   0  10G 5.1M 4.1M R  3.8   0.1   0:00.01 top -b -n 1 -m 8
+ 1543 root         20   0  10G 7.5M 3.2M S  3.8   0.2   0:01.39 adbd --root_seclabel=u:r:su:s0
+   15 root         20   0    0    0    0 S  3.8   0.0   0:00.11 [ksoftirqd/0]
+ 3780 root          0 -20    0    0    0 I  0.0   0.0   0:00.07 [kworker/2:2H-kblockd]
+ 3542 u0_a136      20   0  15G 149M 108M S  0.0   4.9   0:00.52 com.google.android.apps.messaging:rcs
+ 3363 u0_a166      20   0  15G  96M  65M S  0.0   3.2   0:00.05 com.google.android.marvin.talkback
+ 3343 u0_a197      20   0  15G  87M  56M S  0.0   2.9   0:00.03 com.google.android.healthconnect.controller
+ 3342 u0_a129      20   0  31G 133M  91M S  0.0   4.4   0:00.50 com.google.android.apps.safetyhub
+
+FAIL 29-cutout/closed (android-3-cheap-cut49, 312.2s) no answer from the phone in 300 s: script
+    ✗ the clip has its outline: []
+FAIL 29-cutout/alone (android-3-cheap-cut49, 15.6s)
+FAIL 29-cutout/troubles (android-3-cheap-cut49, 64.6s) waited too long for word that it failed: [[],null,[],1]
+FAIL 31-cut-points/auto (android-3-cheap-cut49, 38.2s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/alone (android-3-cheap-cut49, 39.9s) waited too long for the cut-out: [[],null]
+pass 31-cut-points/brush (android-3-cheap-cut49, 31.0s)
+    ✗ something is kept without a tap: []
+FAIL 31-cut-points/points (android-3-cheap-cut49, 24.9s) Cannot read properties of undefined (reading 'type')
+TypeError: Cannot read properties of undefined (reading 'type')
+    at <anonymous>:1:74
+    at <anonymous>:1:193
+    at <anonymous>:1:344
+     {"picture, share of the height":"0.62"}
+FAIL 31-cut-points/fingers (android-3-cheap-cut49, 24.0s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+FAIL 31-cut-points/through (android-3-cheap-cut49, 47.3s) Cannot read properties of undefined (reading 'type')
+TypeError: Cannot read properties of undefined (reading 'type')
+    at <anonymous>:1:119
+    at <anonymous>:1:126
+    at <anonymous>:1:277
+FAIL 31-cut-points/reopen (android-3-cheap-cut49, 39.2s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/otherProject (android-3-cheap-cut49, 26.2s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+
+2 passed, 11 failed, 0 skipped on android-3-cheap-cut49
