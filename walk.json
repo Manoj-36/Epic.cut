@@ -1,0 +1,356 @@
+[
+ {
+  "id": "07-projects/everyWay",
+  "device": "android-1-small-low-end-add",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Promise was collected",
+  "console": [],
+  "seconds": 13.712
+ },
+ {
+  "id": "07-projects/editPhoto",
+  "device": "android-1-small-low-end-add",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Promise was collected",
+  "console": [],
+  "seconds": 9.415
+ },
+ {
+  "id": "07-projects/camera",
+  "device": "android-1-small-low-end-add",
+  "checks": [
+   {
+    "name": "asks for the camera, one video",
+    "ok": true,
+    "detail": [
+     [
+      "environment",
+      "video/*",
+      false
+     ]
+    ]
+   },
+   {
+    "name": "both takes start a project",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 11.742
+ },
+ {
+  "id": "24-more/filterRow",
+  "device": "android-1-small-low-end-add",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, as long as the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "",
+      0,
+      3
+     ],
+     [
+      "fx",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "the picture stays the same",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and back on the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "still the same picture",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 26.222
+ },
+ {
+  "id": "24-more/mainOnly",
+  "device": "android-1-small-low-end-add",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, on the main video",
+    "ok": true,
+    "detail": [
+     [
+      "noir",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "the main video changes",
+    "ok": true,
+    "detail": 28.48025641025641
+   },
+   {
+    "name": "the overlay stays as it was",
+    "ok": true,
+    "detail": 0.04700854700854701
+   },
+   {
+    "name": "over everything the overlay changes too",
+    "ok": true,
+    "detail": [
+     [
+      [
+       "noir",
+       false
+      ]
+     ],
+     53.30448717948718
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": 0.04700854700854701
+   },
+   {
+    "name": "every word has its room",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 36.049
+ },
+ {
+  "id": "24-more/writePage",
+  "device": "android-1-small-low-end-add",
+  "checks": [
+   {
+    "name": "opens with the words",
+    "ok": true,
+    "detail": "Hello"
+   },
+   {
+    "name": "the whole screen",
+    "ok": true,
+    "detail": [
+     1,
+     1
+    ]
+   },
+   {
+    "name": "Undo",
+    "ok": true,
+    "detail": "Hello world"
+   },
+   {
+    "name": "Redo",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "the clip has them",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "one caption a line, one after the other",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      2.2,
+      "This is my first caption"
+     ],
+     [
+      2.2,
+      1.8600000000000003,
+      "Every line becomes one"
+     ],
+     [
+      4.0600000000000005,
+      1.8600000000000003,
+      "They follow one another"
+     ]
+    ]
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 14.543
+ },
+ {
+  "id": "24-more/leadButtons",
+  "device": "android-1-small-low-end-add",
+  "checks": [
+   {
+    "name": "left of the first clip",
+    "ok": true,
+    "detail": [
+     80,
+     172,
+     180
+    ]
+   },
+   {
+    "name": "Mute silences the clips",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Unmute",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Cover opens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone once it has moved away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 7.966
+ },
+ {
+  "id": "24-more/cameraTracking",
+  "device": "android-1-small-low-end-add",
+  "checks": [
+   {
+    "name": "asks what stays in the middle",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture moves with it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 22.177
+ },
+ {
+  "id": "98-places/textRow",
+  "device": "android-1-small-low-end-add",
+  "checks": [
+   {
+    "name": "the row",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "3D text"
+    ]
+   },
+   {
+    "name": "Add text puts one on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "All texts, once there is one",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "All texts",
+     "3D text"
+    ]
+   },
+   {
+    "name": "templates open",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 6.474
+ }
+]
