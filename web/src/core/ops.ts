@@ -1,7 +1,7 @@
 // Edits. Each one changes a draft project in place; the store clones before calling.
 import {
   type Asset, type Clip, type Project, type Track, type TrackKind,
-  clamp, clipEnd, cutKeys, findClip, isTimed, KF_PROPS, mainTrack, newClip, newTrack, projectDuration, retime, spanFraction, stretch, uid,
+  clamp, clipEnd, cutKeys, findClip, isTimed, KF_PROPS, mainTrack, newClip, newTrack, projectDuration, retime, spanFraction, stretch, uid, ZERO_ADJUST,
 } from './model.ts';
 import { attached } from './link.ts';
 import { followPicture, settleAt, sliceKeys } from './keys.ts';
@@ -391,6 +391,41 @@ export const stack = (p: Project, id: string, by: string, over: boolean): boolea
   if (past.kind === 'main') { const low = p.tracks.find((t) => flat(t) && t !== f.track); if (!low) return false; beside(p, f.clip, low, false); } else beside(p, f.clip, past, over);
   keepSheet(p, f.clip); return was !== layersWith(p, f.clip).map((l) => l.clip.id).join();
 };
+/** Every layer of the whole timeline, the front one first and the main video last. What shares a row there stands together, the earliest first; a row of captions counts as one. */
+export const layersAll = (p: Project): Layer[] => [...p.tracks].reverse().filter((t) => t.kind !== 'audio').flatMap((track) => (track.kind !== 'main' && track.clips.every((c) => c.caption) ? track.clips.slice(0, 1) : [...track.clips].sort((a, b) => a.start - b.start)).map((clip) => ({ track, clip })));
+const orderOf = (p: Project) => p.tracks.filter((t) => t.kind !== 'audio').map((t) => t.clips.map((c) => c.id).join()).join('|');
+/** Like `stack`, but it counts where a layer stands among all of them, also among those it never meets. */
+export const lay = (p: Project, id: string, by: string, over: boolean): boolean => {
+  const f = findClip(p, id), past = p.tracks.find((t) => t.id === by); if (!f || !flat(f.track) || !past || past.kind === 'audio' || (past === f.track && (past.clips.length < 2 || past.clips.every((c) => c.caption)))) return false;
+  const was = orderOf(p), low = past.kind === 'main' ? p.tracks.find((t) => flat(t) && (t !== f.track || t.clips.length > 1)) : null; if (past.kind === 'main' && !low) return false;
+  beside(p, f.clip, low ?? past, low ? false : over); keepSheet(p, f.clip); return was !== orderOf(p);
+};
+
+export type Laid = 'effect' | 'filter' | 'adjust';
+/** What of a layer over everything a clip can wear by itself. */
+export const takes = (c: Clip): Laid[] => (c.kind === 'video' || c.kind === 'image' ? ['effect', 'filter', 'adjust'] : c.kind === 'text' || c.kind === 'sticker' ? ['effect'] : []);
+const adjusted = (c: Clip) => !!c.grade || Object.values(c.adjust).some(Boolean);
+export const laid = (c: Clip): Laid[] => [...(c.effect ? ['effect' as const] : []), ...(c.filter ? ['filter' as const] : []), ...(c.kind === 'fx' && adjusted(c) ? ['adjust' as const] : [])];
+/** Hands an effect, a filter or a correction with all its settings from one clip to another; keys keep their moments. */
+const hand = (from: Clip, to: Clip, what: Laid) => {
+  const by = from.start - to.start; for (const key of KF_PROPS) if (key === `${what}Amount` || (what === 'adjust' && key.startsWith('adjust.'))) { const ks = from.kf[key]; delete to.kf[key]; delete from.kf[key]; if (ks?.length) to.kf[key] = ks.map((k) => ({ ...k, t: Math.max(0, k.t + by) })); }
+  if (what === 'filter') { to.filter = from.filter; to.filterAmount = from.filterAmount; from.filter = ''; from.filterAmount = 1; }
+  else if (what === 'effect') { to.effect = from.effect; to.effectAmount = from.effectAmount; for (const k of ['effectSpeed', 'effectSize', 'effectWay', 'effectLabel', 'tones'] as const) { delete to[k]; if (from[k] !== undefined) Object.assign(to, { [k]: from[k] }); delete from[k]; } from.effect = ''; }
+  else { to.adjust = { ...from.adjust }; if (from.grade) to.grade = from.grade; else delete to.grade; if (from.adjustAmount !== undefined) to.adjustAmount = from.adjustAmount; else delete to.adjustAmount; from.adjust = { ...ZERO_ADJUST }; delete from.grade; delete from.adjustAmount; }
+};
+/** Puts what a layer does, or what a clip wears (`what`), on one other clip alone. An empty layer goes away. Returns what was handed over. */
+export const wearOn = (p: Project, id: string, on: string, what?: Laid): Laid[] => {
+  const f = findClip(p, id), g = findClip(p, on); if (!f || !g || f.clip === g.clip || (f.clip.kind === 'fx' && f.clip.mask.shape !== 'none')) return [];
+  const can = takes(g.clip), l = laid(f.clip).filter((k) => can.includes(k) && (!what || k === what)), all = g.clip.caption ? g.track.clips : [g.clip];
+  for (const k of l) for (const c of all) hand(c === all[all.length - 1] ? f.clip : structuredClone(f.clip), c, k);
+  if (f.clip.kind === 'fx' && !laid(f.clip).length) f.track.clips.splice(f.track.clips.indexOf(f.clip), 1); return l;
+};
+/** Takes an effect or a filter off a clip and makes it a layer over everything below it, as long as the clip: right over or under the given row. Returns the layer's id. */
+export const takeOff = (p: Project, id: string, what: Laid, by?: string, over = true): string | null => {
+  const f = findClip(p, id); if (!f || !laid(f.clip).includes(what)) return null; const past = p.tracks.find((t) => t.id === by) ?? f.track, c = newClip('fx', { start: f.clip.start, dur: f.clip.dur, span: f.clip.dur }), t = { ...newTrack('fx'), clips: [c] }; hand(f.clip, c, what);
+  const low = past.kind === 'main' ? p.tracks.find(flat) : null, next = low ?? past; if (next.kind !== 'main') t.level = heightOf(next); p.tracks.splice(p.tracks.indexOf(next) + (low || (!over && next.kind !== 'main') ? 0 : 1), 0, t); return c.id;
+};
+
 /** Moves a clip one layer forwards or backwards, or all the way. Returns false when it is already there. */
 export const restack = (p: Project, id: string, to: 'up' | 'down' | 'top' | 'bottom'): boolean => {
   const f = findClip(p, id); if (!f || !flat(f.track)) return false; const up = to === 'up' || to === 'top', all = p.tracks.filter(flat), at = all.indexOf(f.track);

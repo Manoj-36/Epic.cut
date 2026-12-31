@@ -15,7 +15,7 @@ import { type Clip, type Project, clipEnd, newClip, newProject, newTrack } from 
 import * as ops from '../src/core/ops.ts';
 import { pasteLook } from '../src/core/look.ts';
 import { Mixer } from '../src/engine/mixer.ts';
-import { VoiceFile, packVoice, voiceFiles, whole } from '../src/engine/parts.ts';
+import { VoiceFile, apart, packVoice, voiceFiles, whole } from '../src/engine/parts.ts';
 
 const R = 48000; let seed = 5; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x3fffffff - 1; };
 const wave = (s: number, f: (t: number) => number) => Float32Array.from({ length: Math.round(s * R) }, (_, i) => f(i / R));
@@ -57,6 +57,9 @@ describe('in the mix', () => {
   it('where nothing was found out the sound stays as it is, without a click', async () => {
     const y = await play(x, one(parts(0, 0, 'm'))[0], S); expect(near(y, x, 400, 2 * R)).toBeLessThan(-100); expect(near(y, x, 4 * R, S * R - 1500)).toBeLessThan(-100); expect(y.subarray(2.1 * R, 3.9 * R).every((v) => Math.abs(v) < 1e-6)).toBe(true); let jump = 0; for (let i = 1.99 * R; i < 2.03 * R; i++) jump = Math.max(jump, Math.abs(y[i + 1] - y[i]) - Math.abs(x[i + 1] - x[i])); expect(jump).toBeLessThan(0.01);
     expect(near(await play(x, one(parts(1, 0, 'gone'))[0], S), x, 400, S * R - 1500)).toBeLessThan(-100); const f = voiceFiles.get('m')!; expect(f.covers({ in: 2.2, span: 1.5 })).toBe(true); expect(f.covers({ in: 1.5, span: 1 })).toBe(false); await expect(VoiceFile.open(new Blob(['no such thing at all, only words']))).rejects.toThrow();
+  });
+  it('one microphone on both sides is kept once, two are kept as two', () => {
+    const a = whole(voice), say = (g: number) => a.map((v) => Math.max(-32768, Math.min(32767, Math.round(v * g + rnd() * 20)))); expect(apart(a, a)).toBe(false); expect(apart(a, say(1) as typeof a)).toBe(false); expect(apart(a, say(0.9) as typeof a)).toBe(true); expect(apart(a, new Int16Array(a.length))).toBe(true); expect(apart(new Int16Array(a.length), new Int16Array(a.length))).toBe(false);
   });
   it('two clips together sound like one, each can go, and a look does not carry the voice of another recording', async () => {
     const p = newProject(), c = newClip('video', { assetId: 'a', dur: S, span: S, volume: 0.8, ...parts(1, 0) }); p.tracks[0].clips = [c]; const id = ops.splitParts(p, c.id)!; expect(id).toBeTruthy(); const b = p.tracks.flatMap((t) => t.clips).find((k) => k.id === id)!; expect(b.kind).toBe('audio'); expect(b.parts).toEqual({ id: 'v', voice: 0, back: 1 }); expect(clipEnd(b)).toBe(clipEnd(c)); expect(b.from).toBeUndefined();

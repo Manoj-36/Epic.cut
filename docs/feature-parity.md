@@ -48,6 +48,8 @@ Read from CapCut's own help pages and guides, from other guides, and from a scre
 | Grounds behind a person | Hearts, colour, collage | have: Heart tunnel, On plain ground, Paper stars | 2 |
 | Superpowers | Eyes and hands with light, wings, speed trails | have: Superpowers, Lit eyes, Sparks from hands. No powers that start by a gesture | 3 |
 | Masks | Glasses and masks that sit on the face | partly: Pixel shades, Ball mask, Drawn cat; no hats, no animals in 3D | 2 |
+| Things done to a tracked person | Trail, box, follow camera, colour mask, green screen, heat picture, cartoon, reveal, big head, pixels | have: Body effects, Tracking | 3 |
+| Hiding faces, plates and screens | A patch that stays on them | have: Blur Faces finds all faces; Blur Object needs a frame drawn once | 3 |
 | Moods and roles | Small animated signs over the head, costumes | missing | 1 |
 | Body turned to glass, liquid, fire | The person as a material | partly: Made of stars, Smoulder, Dotted person | 2 |
 | Pictures made to move by a model (hug, dance, talk) | A server makes a new video | missing: nothing leaves the device | 2 |

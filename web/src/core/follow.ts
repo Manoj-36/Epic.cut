@@ -242,12 +242,13 @@ export const keepMiddle = (p: Project, c: Clip, path: Path, zoom: number, calm: 
 // ---------- ready-made layers ----------
 
 const layer = (c: Clip, o: Partial<Clip>, soft: number, invert = false): Clip => newClip('fx', { id: uid(), start: c.start, dur: c.dur, ...o, mask: { shape: 'circle', x: 0, y: 0, w: 0.3, h: 0.3, rotation: 0, feather: soft, invert } });
-export type Patch = 'blur' | 'pixel' | 'spot';
+export type Patch = 'blur' | 'pixel' | 'spot' | 'object';
 /** An effect layer that only works on the place that is followed: hides a face, or darkens everything around it. */
 export const patch = (p: Project, c: Clip, path: Path, how: How, kind: Patch): Clip | null => {
-  const fx = kind === 'spot' ? layer(c, { adjust: { ...newClip('fx').adjust, exposure: -0.75, saturation: -0.25 } }, 0.22, true) : layer(c, { effect: kind, effectAmount: kind === 'blur' ? 1 : 0.7 }, 0.05);
+  const fx = kind === 'spot' ? layer(c, { adjust: { ...newClip('fx').adjust, exposure: -0.75, saturation: -0.25 } }, 0.22, true) : layer(c, kind === 'object' ? { effect: 'blurobject', effectAmount: 0.8 } : { effect: kind, effectAmount: kind === 'blur' ? 1 : 0.7 }, 0.05);
+  if (kind === 'object') fx.mask = { ...fx.mask, shape: 'rect', feather: 0.03, round: 0.2 }; // plates and screens have corners
   // A hidden face must stay hidden: when it is not seen for a moment, the patch waits where it was.
-  if (!attachRegion(p, fx, c, path, { ...how, hide: kind === 'spot' && how.hide }, kind === 'spot' ? 1.7 : 1.45)) return null;
+  if (!attachRegion(p, fx, c, path, { ...how, hide: kind === 'spot' && how.hide }, kind === 'spot' ? 1.7 : kind === 'object' ? 1.2 : 1.45)) return null;
   ops.place(p, fx); return fx;
 };
 
