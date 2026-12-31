@@ -6,7 +6,7 @@ import type { Desk, Net } from './net.ts';
 export interface Grid { side: number; ch: number; v: Int8Array }
 export const SIDE = 256, SHARP = 200; // no number of a row of length 1 that matters is cut off
 export const GRIDS: [side: number, ch: number][] = [[32, 256], [64, 128], [128, 64]];
-export interface Spots { see(picture: Float32Array): Grid[]; mark(rows: Float32Array[]): (at: Float32Array[], looks: number, rest: Float32Array, apart: Float32Array) => Float32Array }
+export interface Spots { see(picture: Uint8ClampedArray): Grid[]; mark(rows: Float32Array[]): (at: Float32Array[], looks: number, rest: Float32Array, apart: Float32Array) => Float32Array }
 
 /** The numbers a square of 3 by 3 weights gives each of the 36 sums. */
 const G = [[1 / 4, 0, 0], [-1 / 6, -1 / 6, -1 / 6], [-1 / 6, 1 / 6, -1 / 6], [1 / 24, 1 / 12, 1 / 6], [1 / 24, -1 / 12, 1 / 6], [0, 0, 1]];
@@ -40,7 +40,7 @@ export const spotsOf = (d: Desk, net: Net): Spots => {
   first = x;
   return {
     see(picture) {
-      x = first; const p = d.see(y, picture.length), n = SIDE * SIDE; for (let i = 0, k = 0; i < n; i++) for (let c = 0; c < 3; c++) p[k++] = picture[c * n + i];
+      x = first; const p = d.see(y, picture.length), n = SIDE * SIDE; for (let i = 0, k = 0; i < n; i++) for (let c = 0; c < 3; c++) p[k++] = picture[c * n + i] / 127.5 - 1;
       f.patch(7, 2, 2, SIDE, 3, 64, y, w0, x, few); for (const s of steps) s(0); return keep.map((g) => ({ ...g }));
     },
     mark(rows) {

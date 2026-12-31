@@ -17,7 +17,7 @@ const SPOT: [number, number] = [6, -5], at = (t: number): [number, number] => [c
 describe('a spot looked for again', () => {
   let dots: Dots; beforeAll(async () => { dots = await Dots.create(await unpack(new Uint8Array(fs.readFileSync(FILE)))); });
   it('takes a picture of any shape as a square', () => {
-    const d = new Uint8ClampedArray(400 * 100 * 4); for (let i = 0; i < 40000; i++) d[i * 4] = i % 400 < 200 ? 0 : 255; const p = squeeze({ w: 400, h: 100, d }); expect(p.length).toBe(3 * 65536); expect(p[100 * 256 + 20]).toBeCloseTo(-1); expect(p[100 * 256 + 200]).toBeCloseTo(1); expect(p[65536 + 9]).toBeCloseTo(-1);
+    const d = new Uint8ClampedArray(400 * 100 * 4); for (let i = 0; i < 40000; i++) d[i * 4] = i % 400 < 200 ? 0 : 255; const p = squeeze({ w: 400, h: 100, d }); expect(p.length).toBe(3 * 65536); expect([p[100 * 256 + 20], p[100 * 256 + 200], p[65536 + 9]]).toEqual([0, 255, 0]);
   });
   it('is found again after it was hidden', () => {
     const t = new Trace(dots, new Map([[0, [[at(0)[0] / W, at(0)[1] / H]]]]), 16, 6); for (let i = 0; i < N; i++) { const l = dots.see(scene(i)); if (!i) t.begin(l, 0); t.take(l, i); } t.settle();

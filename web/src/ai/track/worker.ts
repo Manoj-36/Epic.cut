@@ -27,7 +27,7 @@ import { lapsClear, lapsSay } from './laps.ts';
 import { Close, type Stretch, type View, type Walk, Reader, plan } from './reader.ts';
 import { Brush, NO_BRUSH } from './net/brush.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
-import { Dots, Trace } from './dots.ts';
+import { Dots, Trace, squeeze } from './dots.ts';
 import { followThing, frameTaps, shapeOf } from './thing.ts';
 import { type Hand as Grip, type Hold, between, calm, filled, freeEnd, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, onward, pieces, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
 import { type Bar, type Lane, type Look, type Pic, type Strip, lane, strip } from './bar.ts';
@@ -225,11 +225,16 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
       const known = async (from: number, to: number, js: number[]): Promise<Trace | null> => {
         const d = m.effort.looks && !slow ? await dotsOf(m.id) : null; if (!d) return null;
         const pace = dt / m.effort.every, step = m.effort.every * Math.max(1, Math.round(1 / m.effort.looks! / dt)), at = here.filter((q) => (to < from ? q.i === from : q.i >= from) && spots(q).length === n), use = s.use.filter((i) => i >= Math.min(from, to) && i <= Math.max(from, to) && (Math.abs(i - from) % step === 0 || i === to || at.some((q) => q.i === i))); if (use.length < 3 || pace <= 0) return null;
-        const c = new Reader(v, { t: s.t, use }, r.w > r.h ? r.w : r.h), way = new Trace(d, new Map(at.map((q) => [q.i, js.map((j) => [(spots(q)[j][0] * c.k) / c.w, (spots(q)[j][1] * c.k) / c.h])]))); total += use.length * LOOK; let looks = 0, best = Infinity;
-        for await (const p of to >= from ? c.forward(from, to) : c.backward(to, from)) {
-          const was = performance.now(), l = d.see({ w: p.width, h: p.height, d: p.data }); best = Math.min(best, performance.now() - was); if (!looks++) way.begin(l, p.i);
-          if (looks === 3 && best > PATIENCE) { slow = true; total -= (use.length - 2) * LOOK; console.info(`point: a look takes ${Math.round(best)} ms here, without the network`); return null; }
-          way.take(l, p.i); tick(LOOK);
+        const c = new Reader(v, { t: s.t, use }, r.w > r.h ? r.w : r.h), way = new Trace(d, new Map(at.map((q) => [q.i, js.map((j) => [(spots(q)[j][0] * c.k) / c.w, (spots(q)[j][1] * c.k) / c.h])]))); total += use.length * LOOK; let looks = 0, best = Infinity; if (to < from) use.reverse();
+        // A stretch of pictures is read first and looked at then: a video that stays open for long while the processor is busy with other things can break off.
+        for (let k = 0; k < use.length; k += 48) {
+          const part = use.slice(k, k + 48), a = part[0], b = part[part.length - 1], pics: { i: number; x: Uint8ClampedArray }[] = [];
+          for await (const p of c.forward(Math.min(a, b), Math.max(a, b))) pics.push({ i: p.i, x: squeeze({ w: p.width, h: p.height, d: p.data }) }); if (to < from) pics.reverse();
+          for (const { i, x } of pics) {
+            const was = performance.now(), l = d.see(x); best = Math.min(best, performance.now() - was); if (!looks++) way.begin(l, i);
+            if (looks === 3 && best > PATIENCE) { slow = true; total -= (use.length - 2) * LOOK; console.info(`point: a look takes ${Math.round(best)} ms here, without the network`); return null; }
+            way.take(l, i); tick(LOOK); await new Promise((r) => setTimeout(r));
+          }
         }
         way.settle(); return way;
       };

@@ -16,12 +16,12 @@ export type Mark = { v: Float32Array; ch: number }[];
 /** x and y from 0 to 1 of the picture; seen: over a half when it can be seen. */
 export interface Place { x: number; y: number; seen: number }
 
-/** The picture as the network wants it: 256 by 256, whatever its shape, each cell the mean of what lies under it. */
-export const squeeze = (s: Shot, out = new Float32Array(3 * SIDE * SIDE)): Float32Array => {
+/** The picture as the network wants it: 256 by 256, whatever its shape, each cell the mean of what lies under it, one colour after the other. */
+export const squeeze = (s: Shot, out = new Uint8ClampedArray(3 * SIDE * SIDE)): Uint8ClampedArray => {
   const { w, h, d } = s, P = SIDE * SIDE; const parts = (n: number) => Array.from({ length: SIDE }, (_, i) => { const a = (i * n) / SIDE, b = ((i + 1) * n) / SIDE, l: [number, number][] = []; for (let k = Math.floor(a); k < b - 1e-9; k++) l.push([Math.min(n - 1, k), (Math.min(b, k + 1) - Math.max(a, k)) / (b - a)]); return l; }), X = parts(w), row = new Float32Array(w * 3);
   parts(h).forEach((ys, j) => {
     row.fill(0); for (const [y, u] of ys) for (let x = 0, o = y * w * 4, q = 0; x < w; x++, o += 4) { row[q++] += d[o] * u; row[q++] += d[o + 1] * u; row[q++] += d[o + 2] * u; }
-    for (let i = 0; i < SIDE; i++) { let r = 0, g = 0, b = 0; for (const [x, u] of X[i]) { r += row[3 * x] * u; g += row[3 * x + 1] * u; b += row[3 * x + 2] * u; } const o = j * SIDE + i; out[o] = r / 127.5 - 1; out[P + o] = g / 127.5 - 1; out[2 * P + o] = b / 127.5 - 1; }
+    for (let i = 0; i < SIDE; i++) { let r = 0, g = 0, b = 0; for (const [x, u] of X[i]) { r += row[3 * x] * u; g += row[3 * x + 1] * u; b += row[3 * x + 2] * u; } const o = j * SIDE + i; out[o] = r; out[P + o] = g; out[2 * P + o] = b; }
   });
   return out;
 };
@@ -58,7 +58,8 @@ export class Dots {
   private net: Spots;
   private constructor(net: Spots) { this.net = net; }
   static async create(file: Uint8Array, old = false): Promise<Dots> { const net: Net = readNet(file); return new Dots(spotsOf(await Desk.open(program(old)), net)); }
-  see(s: Shot): Look { return this.net.see(squeeze(s)); }
+  /** Looks at a picture, or at one that was pressed small before. */
+  see(s: Shot | Uint8ClampedArray): Look { return this.net.see(s instanceof Uint8ClampedArray ? s : squeeze(s)); }
   /** Where the mark is in every look of a stretch. `fixed`: the look that was marked, and where. */
   settle(looks: Look[], first: State[], m: Mark, fixed?: { i: number; x: number; y: number }): Place[] {
     const T = looks.length, s = first.map((q) => ({ ...q })), apart = apartOf(T), at = GRIDS.map(([, ch]) => new Float32Array(T * 49 * ch)), step = this.net.mark(m.map((q) => q.v)); if (fixed) { s[fixed.i].x = fixed.x * SIDE; s[fixed.i].y = fixed.y * SIDE; }
