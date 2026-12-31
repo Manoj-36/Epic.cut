@@ -1,0 +1,66 @@
+pass 39-layers-all/wholeTimeline (high, 37.0s)
+     device: {"tier":"low","draw":28.3,"decode":183}
+pass 39-layers/repeat (high, 50.6s)
+     {"exported: places changed away from the second text":[0,0,0]}
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 39-layers/order (high, 24.4s)
+     {"export against preview, steps of 255":3.1}
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 39-layers/drag (high, 5.4s)
+     device: {"tier":"low","draw":28.2,"decode":56}
+pass 62-isolate/oneOrTheOther (high, 8.3s)
+     {"seconds for 13 s of sound":3.8,"voice only: talk and noise, dB":[-0.2,-61.4],"background only: talk and noise, dB":[-27.3,0]}
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 62-isolate/ownClipAndFile (high, 8.8s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 62-isolate/stopAndKeep (high, 13.9s)
+     {"said while opening":[""]}
+     device: {"tier":"low","draw":27.7,"decode":0}
+skip 62-isolate/longClip (high, 1.5s) takes many minutes
+pass 63-say/typed (high, 9.3s)
+     {"seconds to the first sound, opening included":4.228}
+     device: {"tier":"low","draw":27.9,"decode":95}
+pass 63-say/fromTexts (high, 9.4s)
+     device: {"tier":"low","draw":28.7,"decode":0}
+pass 95-screen/firstScreen (high, 3.5s)
+     device: {"tier":"low","draw":28.5,"decode":0}
+pass 95-screen/everythingHasAName (high, 2.0s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+skip 95-screen/touchTargets (high, 1.4s) touch screens only
+pass 95-screen/playButton (high, 3.6s)
+     device: {"tier":"low","draw":27.9,"decode":456}
+pass 95-screen/undoRedoButtons (high, 2.4s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 95-screen/splitButton (high, 2.3s)
+     device: {"tier":"low","draw":27.8,"decode":0}
+pass 95-screen/deleteButton (high, 2.3s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 95-screen/tapSelects (high, 3.4s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 95-screen/nothingSelectedTools (high, 2.2s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 95-screen/dragTimelineScrubs (high, 2.8s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+skip 95-screen/pinchZooms (high, 1.5s) touch screens only
+pass 95-screen/dragEdgeTrims (high, 4.2s)
+     device: {"tier":"low","draw":27.8,"decode":84}
+pass 95-screen/holdAndDragReorders (high, 4.8s)
+     device: {"tier":"low","draw":28.4,"decode":123}
+pass 95-screen/panelsOpen (high, 8.3s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 95-screen/addTextByTapping (high, 3.0s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 95-screen/speedSlider (high, 3.2s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 95-screen/exportDialog (high, 2.7s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 95-screen/keyboard (high, 4.2s)
+     device: {"tier":"low","draw":28,"decode":97}
+pass 95-screen/keepsWorkAfterReload (high, 3.6s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+skip 95-screen/sideways (high, 1.5s) phones only
+pass 95-screen/timelineStaysLight (high, 5.9s)
+     {"pageFrames":{"paints":104,"paintMedian":0.6,"paintP95":0.8,"idleP95":17,"median":17,"p95":18,"worst":19,"longTasks":0,"longest":0}}
+     device: {"tier":"low","draw":28,"decode":0}
+
+27 passed, 0 failed, 4 skipped on high
