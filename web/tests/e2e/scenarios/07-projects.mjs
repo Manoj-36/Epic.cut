@@ -13,7 +13,7 @@ const text = (t, q) => t.ev((q) => document.querySelector(q)?.innerText ?? '', q
 const small = (t) => t.ev(() => [...document.querySelectorAll('.home button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 40); }).map((b) => b.getAttribute('aria-label') || b.innerText));
 export default {
   firstStart: Object.assign(async (t) => {
-    t.check('invites to a first video', /No projects yet/.test(await text(t, '.shelf')) && /kept here, on this/.test(await text(t, '.shelf')) && /Try a sample/.test(await text(t, '.shelf')), await text(t, '.shelf'));
+    await until(t, async () => /No projects yet/.test(await text(t, '.shelf')), 5000).catch(() => {}); t.check('invites to a first video', /No projects yet/.test(await text(t, '.shelf')) && /kept here, on this/.test(await text(t, '.shelf')) && /Try a sample/.test(await text(t, '.shelf')), await text(t, '.shelf'));
     t.check('nothing sticks out at the side', await t.ev(() => document.querySelector('.home').scrollWidth <= innerWidth)); if (t.d.touch) t.check('large enough for a finger', !(await small(t)).length, await small(t));
     await choose(t, () => t.ui.press(/^New video$/), ['astro.png']);
     t.check('the clips open in the editor', await until(t, () => t.ev(() => epic.get().view === 'editor' && epic.get().project.tracks[0].clips.length === 1))); t.check('no complaints', !t.errors.length, t.errors);
