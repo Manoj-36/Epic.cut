@@ -106,6 +106,14 @@ const fileOf = async (id: string, was?: { name: string; size: number }): Promise
   whys.set(id, why); if (shut) shy.add(id); noteLost({ name: r?.name ?? was?.name ?? id, why, kept: r?.at }); return null;
 };
 
+/** What went wrong at first, for tests. */
+const tries: string[] = []; Object.assign(window.epic as object, { tries });
+/** Hands a kept file to the player. A phone that has just started may have no decoder free for a moment, and says then that it cannot play the file at all. */
+const back = async (a: Asset, b: Blob, mine: () => boolean): Promise<boolean> => {
+  let why = ''; for (let n = 0; n < 4; n++) { if (n) await nap(700 * n); if (!mine()) return false; try { await player.restore(a, b); return true; } catch (e) { why = String((e as Error)?.message ?? e).slice(0, 120); console.warn('open again', n, why); tries.push(why); } }
+  noteLost({ name: a.name, why: `opening: ${why}` }); return false;
+};
+
 const measure = async () => { try { const e = await navigator.storage.estimate(); put({ usage: e.usage ?? 0, quota: e.quota ?? 0 }); } catch { /* not told */ } };
 
 // ---- saving ----
@@ -257,7 +265,7 @@ export const openProject = async (id: string) => {
     if (!mine()) return;
     const b = await fileOf(a.id, a); if (!mine()) return;
     if (!b) { missing.push(a); continue; }
-    try { await player.restore(a, b); } catch { if (!mine()) return; missing.push(a); player.blobs.delete(a.id); }
+    if (await back(a, b, mine)) continue; if (!mine()) return; missing.push(a); player.blobs.delete(a.id); shy.add(a.id); // it is here, only not to be opened just now
   }
   if (!mine()) return;
   put({ missing, opening: null });
