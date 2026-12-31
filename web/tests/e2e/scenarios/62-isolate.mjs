@@ -5,7 +5,7 @@ import { OUT, exportTo, sleep, soundOf } from '../lib.mjs';
 const mix = (t, at, dur, step = 1) => t.ev(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v + r[i]) / Math.SQRT2).filter((_, i) => i % k === 0), (q) => Math.round(q * 32768)) : T.rms(l); }, at, dur, step);
 const rms = (t, at, dur) => mix(t, at, dur, 0), db = (a, b) => 20 * Math.log10((a + 1e-9) / (b + 1e-9));
 const clips = (t) => t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips.map((c) => ({ ...c, on: k.kind }))));
-const keep = async (t, name) => { if (process.env.EPIC_PC || process.env.SHOTS) await t.page.screenshot({ path: path.join(process.env.SHOTS ?? OUT, `fail-look-${name}.png`) }).catch(() => {}); }; // kept beside the lists of a run
+const keep = async (t, name) => { if (process.env.EPIC_PC || process.env.EPIC_PHONE || process.env.SHOTS) await t.page.screenshot({ path: path.join(process.env.SHOTS ?? OUT, `fail-look-${name}.png`) }).catch(() => {}); }; // kept beside the lists of a run
 const until = async (t, f, s = 120) => { for (let i = 0; i < s * 4; i++) { if (await f()) return true; await sleep(250); } return false; };
 const open = async (t, id) => { await t.ev((x) => epic.set({ sel: [x], sheet: null, inspect: 'audio' }), id); await sleep(300); if (t.d.touch) await tool(t, 'Isolate voice'); await sleep(500); await t.ev(() => document.querySelector('[aria-label="Isolate voice"]')?.scrollIntoView({ block: 'center' })); };
 const scene = async (t) => { const [a] = await imp(t, 'noisy.mp4'); const p = project([a], 720, 1280), v = put(p, a); await load(t, p); await sleep(500); return { p, v, a }; };
