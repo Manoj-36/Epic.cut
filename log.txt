@@ -1,0 +1,11 @@
+pass 62-isolate/oneOrTheOther (voice12-all-h, 27.7s)
+     {"seconds for 13 s of sound":8.9,"voice only: talk and noise, dB":[-0.2,-61.4],"background only: talk and noise, dB":[-27.3,0]}
+pass 62-isolate/ownClipAndFile (voice12-all-h, 24.2s)
+    ✗ opened again, it is there: ["editor",["voice"],"00:13\nThis clip is not kept in Epic Cut "]
+    ✗ and sounds the same: [0.00008076589132421492,0]
+FAIL 62-isolate/stopAndKeep (voice12-all-h, 83.6s)
+     {"said while opening":["[{\"t\":1798698126713,\"name\":\"noisy.mp4\",\"why\":\"never kept\"}]"]}
+pass 63-again/plain (voice12-all-h, 34.4s)
+     {"said":[["fine"],["fine"],["fine"],["fine"],["fine"],["fine"]]}
+
+3 passed, 1 failed, 0 skipped on voice12-all-h
