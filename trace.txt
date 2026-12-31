@@ -1,0 +1,10 @@
+12.7 eval 4028 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+17.3 eval 6955 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+24.8 eval 6694 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+31.5 eval 6557 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+39.5 picture 2231 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-look-isolate-before.png"
+125.1 eval 4 ms FAILED T is not defined
+ReferenceError: T is not defined
+    at <anonymous>:1:53
+    at <anonymous>:1:276
+    at <anonymous>:1:434 "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 

@@ -1,0 +1,240 @@
+[
+ {
+  "id": "62-isolate/oneOrTheOther",
+  "device": "voice2-android-cheap",
+  "checks": [
+   {
+    "name": "it stands among the sound tools",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Volume",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Extract audio",
+     "Isolate voice",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Fade",
+     "Beats",
+     "Mute",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what it does while it works",
+    "ok": true,
+    "detail": "Separating voice and background 0%\n\nMinimize"
+   },
+   {
+    "name": "the talk stays",
+    "ok": true,
+    "detail": [
+     -0.1821479164369003,
+     -61.41944151530214
+    ]
+   },
+   {
+    "name": "the noise goes",
+    "ok": true,
+    "detail": [
+     -0.1821479164369003,
+     -61.41944151530214
+    ]
+   },
+   {
+    "name": "no second wait",
+    "ok": true,
+    "detail": 457
+   },
+   {
+    "name": "the talk goes",
+    "ok": true,
+    "detail": [
+     -27.27407126285548,
+     -0.0013918381776653428
+    ]
+   },
+   {
+    "name": "the noise stays",
+    "ok": true,
+    "detail": [
+     -27.27407126285548,
+     -0.0013918381776653428
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "on again at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds for 13 s of sound": 23.9,
+   "voice only: talk and noise, dB": [
+    -0.2,
+    -61.4
+   ],
+   "background only: talk and noise, dB": [
+    -27.3,
+    0
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 60.193
+ },
+ {
+  "id": "62-isolate/ownClipAndFile",
+  "device": "voice2-android-cheap",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a quarter of the background",
+    "ok": true,
+    "detail": -12.03698913052101
+   },
+   {
+    "name": "two clips",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "main",
+      {
+       "id": "xmyb45gwy3ey28",
+       "voice": 1,
+       "back": 0
+      }
+     ],
+     [
+      "audio",
+      "audio",
+      {
+       "id": "xmyb45gwy3ey28",
+       "voice": 0,
+       "back": 0.25
+      }
+     ]
+    ]
+   },
+   {
+    "name": "they sound as before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the file sounds like the preview",
+    "ok": true,
+    "detail": 0.00003676861524581909
+   },
+   {
+    "name": "the background deleted",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 28.444
+ },
+ {
+  "id": "62-isolate/stopAndKeep",
+  "device": "voice2-android-cheap",
+  "checks": [
+   {
+    "name": "made",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopped",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "made small it goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again, it is there",
+    "ok": true,
+    "detail": [
+     "editor",
+     [
+      "voice"
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "T is not defined\nReferenceError: T is not defined\n    at <anonymous>:1:53\n    at <anonymous>:1:276\n    at <anonymous>:1:434",
+  "console": [],
+  "seconds": 26.871
+ }
+]
