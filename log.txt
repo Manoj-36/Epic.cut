@@ -1,0 +1,20 @@
+skip 00-smoke/starts (high, 25.9s) looking into the engine: not on a virtual phone
+     {"bootMs":3328}
+     device: {"tier":"mid","draw":6,"decode":0}
+pass 61-soundtools/everythingInTheBar (high, 1.2s)
+skip 61-soundtools/tapHearSet (high, 0.9s) the sums run on the build computer
+pass 61-soundtools/noiseOut (high, 46.8s)
+     device: {"tier":"mid","draw":3,"decode":0}
+pass 61-soundtools/loudnessAndVolume (high, 16.1s)
+    ✗ the plus adds it at the playhead
+FAIL 61-soundtools/soundEffects (high, 15.2s)
+pass 61-soundtools/exportIsPreview (high, 19.7s)
+     device: {"tier":"mid","draw":4,"decode":0}
+    ✗ and back
+FAIL 62-isolate/oneOrTheOther (high, 49.4s)
+     {"seconds for 13 s of sound":16,"voice only: talk and noise, dB":[-0.2,-62],"background only: talk and noise, dB":[-27.2,0]}
+     device: {"tier":"mid","draw":5,"decode":0}
+pass 62-isolate/ownClipAndFile (high, 80.6s)
+FAIL 62-isolate/stopAndKeep (high, 171.1s) no answer from the phone in 170 s: script
+
+5 passed, 3 failed, 2 skipped on high
