@@ -1,44 +1,104 @@
 {
  "android": [
   {
-   "name": "android-3-last48",
+   "name": "android-1-small-low-end-cut49",
+   "api": 35,
+   "size": "720x1280",
+   "dpi": 320,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^(29-cutout/|31-cut-points/)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "android-2-tall-low-end-cut49",
+   "api": 35,
+   "size": "720x1600",
+   "dpi": 320,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^(29-cutout/|31-cut-points/)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "android-3-cheap-cut49",
    "api": 35,
    "size": "720x1612",
    "dpi": 300,
    "ram": 3072,
    "cores": 4,
-   "walk": "^(28-follow/point|39-layers/drag|80-export/twiceInARow)$",
+   "walk": "^(29-cutout/|31-cut-points/)",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "android-5-last48",
+   "name": "android-4-normal-cut49",
+   "api": 36,
+   "size": "1080x2400",
+   "dpi": 420,
+   "ram": 4096,
+   "cores": 4,
+   "walk": "^(29-cutout/|31-cut-points/)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "android-5-large-cut49",
    "api": 36,
    "size": "1344x2992",
    "dpi": 480,
    "ram": 6144,
    "cores": 4,
-   "walk": "^(28-follow/point|39-layers/drag|80-export/twiceInARow)$",
+   "walk": "^(29-cutout/|31-cut-points/)",
    "short": "1",
    "limit": "2220"
   }
  ],
  "ios": [
   {
-   "name": "iphone-4-17-kn48",
-   "mac": "macos-26",
-   "phone": "iPhone 17",
-   "ios": 26,
-   "walk": "^(28-follow/point$|39-layers/|45-captions/people_kn$)",
+   "name": "iphone-1-se-cut49",
+   "mac": "macos-15",
+   "phone": "iPhone SE (3rd generation)",
+   "ios": 18,
+   "walk": "^(29-cutout/|31-cut-points/)",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-3-last48",
+   "name": "iphone-2-13-mini-cut49",
+   "mac": "macos-15",
+   "phone": "iPhone 13 mini",
+   "ios": 18,
+   "walk": "^(29-cutout/|31-cut-points/)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "iphone-3-16-cut49",
    "mac": "macos-15",
    "phone": "iPhone 16",
    "ios": 18,
-   "walk": "^(28-follow/point|39-layers/drag|80-export/twiceInARow)$",
+   "walk": "^(29-cutout/|31-cut-points/)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "iphone-4-17-cut49",
+   "mac": "macos-26",
+   "phone": "iPhone 17",
+   "ios": 26,
+   "walk": "^(29-cutout/|31-cut-points/)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "iphone-5-17-pro-max-cut49",
+   "mac": "macos-26",
+   "phone": "iPhone 17 Pro Max",
+   "ios": 26,
+   "walk": "^(29-cutout/|31-cut-points/)",
    "short": "1",
    "limit": "2220"
   }
