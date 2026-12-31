@@ -1,176 +1,99 @@
 {
  "android": [
   {
-   "name": "android-1-small-low-end-lay35",
+   "name": "android-1-small-low-end-lay36",
    "api": 35,
    "size": "720x1280",
    "dpi": 320,
    "ram": 2048,
    "cores": 2,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "android-1-small-low-end-pick35",
+   "name": "android-1-small-low-end-pick36",
    "api": 35,
    "size": "720x1280",
    "dpi": 320,
    "ram": 2048,
    "cores": 2,
-   "walk": "^43-picked/picked[12]$",
+   "walk": "^43-picked/picked[1-4]$",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "android-2-tall-low-end-lay35",
+   "name": "android-2-tall-low-end-lay36",
    "api": 35,
    "size": "720x1600",
    "dpi": 320,
    "ram": 2048,
    "cores": 2,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "android-2-tall-low-end-pick35",
+   "name": "android-2-tall-low-end-pick36",
    "api": 35,
    "size": "720x1600",
    "dpi": 320,
    "ram": 2048,
    "cores": 2,
-   "walk": "^43-picked/picked[12]$",
+   "walk": "^43-picked/picked[1-4]$",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "android-2-tall-low-end-iso35",
-   "api": 35,
-   "size": "720x1600",
-   "dpi": 320,
-   "ram": 2048,
-   "cores": 2,
-   "walk": "^62-isolate/",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "android-3-cheap-lay35",
+   "name": "android-3-cheap-lay36",
    "api": 35,
    "size": "720x1612",
    "dpi": 300,
    "ram": 3072,
    "cores": 4,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "android-3-cheap-pick35",
+   "name": "android-3-cheap-pick36",
    "api": 35,
    "size": "720x1612",
    "dpi": 300,
    "ram": 3072,
    "cores": 4,
-   "walk": "^43-picked/picked[12]$",
+   "walk": "^43-picked/picked[1-4]$",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "android-4-normal-lay35",
+   "name": "android-4-normal-lay36",
    "api": 36,
    "size": "1080x2400",
    "dpi": 420,
    "ram": 4096,
    "cores": 4,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "android-4-normal-pick35",
-   "api": 36,
-   "size": "1080x2400",
-   "dpi": 420,
-   "ram": 4096,
-   "cores": 4,
-   "walk": "^43-picked/picked[12]$",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "android-5-large-lay35",
+   "name": "android-5-large-lay36",
    "api": 36,
    "size": "1344x2992",
    "dpi": 480,
    "ram": 6144,
    "cores": 4,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "android-5-large-pick35",
-   "api": 36,
-   "size": "1344x2992",
-   "dpi": 480,
-   "ram": 6144,
-   "cores": 4,
-   "walk": "^43-picked/picked[12]$",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "android-1-small-low-end-keep35",
-   "api": 35,
-   "size": "720x1280",
-   "dpi": 320,
-   "ram": 2048,
-   "cores": 2,
-   "walk": "^(05-keep/(reload|early|nothingIsSwept|chooseAgain|oneOfTwo|secondCopy|listsComeBack)|99-phone/(closeAndOpen|updated)$)",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "android-2-tall-low-end-keep35",
-   "api": 35,
-   "size": "720x1600",
-   "dpi": 320,
-   "ram": 2048,
-   "cores": 2,
-   "walk": "^(05-keep/(reload|early|nothingIsSwept|chooseAgain|oneOfTwo|secondCopy|listsComeBack)|99-phone/(closeAndOpen|updated)$)",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "android-3-cheap-keep35",
+   "name": "android-3-cheap-keep36",
    "api": 35,
    "size": "720x1612",
    "dpi": 300,
    "ram": 3072,
-   "cores": 4,
-   "walk": "^(05-keep/(reload|early|nothingIsSwept|chooseAgain|oneOfTwo|secondCopy|listsComeBack)|99-phone/(closeAndOpen|updated)$)",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "android-4-normal-keep35",
-   "api": 36,
-   "size": "1080x2400",
-   "dpi": 420,
-   "ram": 4096,
-   "cores": 4,
-   "walk": "^(05-keep/(reload|early|nothingIsSwept|chooseAgain|oneOfTwo|secondCopy|listsComeBack)|99-phone/(closeAndOpen|updated)$)",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "android-5-large-keep35",
-   "api": 36,
-   "size": "1344x2992",
-   "dpi": 480,
-   "ram": 6144,
    "cores": 4,
    "walk": "^(05-keep/(reload|early|nothingIsSwept|chooseAgain|oneOfTwo|secondCopy|listsComeBack)|99-phone/(closeAndOpen|updated)$)",
    "short": "1",
@@ -179,43 +102,43 @@
  ],
  "ios": [
   {
-   "name": "iphone-1-se-lay35",
+   "name": "iphone-1-se-lay36",
    "mac": "macos-15",
    "phone": "iPhone SE (3rd generation)",
    "ios": 18,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-1-se-pick35",
+   "name": "iphone-1-se-pick36",
    "mac": "macos-15",
    "phone": "iPhone SE (3rd generation)",
    "ios": 18,
-   "walk": "^43-picked/picked[12]$",
+   "walk": "^43-picked/picked[1-4]$",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-2-13-mini-lay35",
+   "name": "iphone-2-13-mini-lay36",
    "mac": "macos-15",
    "phone": "iPhone 13 mini",
    "ios": 18,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-2-13-mini-pick35",
+   "name": "iphone-2-13-mini-pick36",
    "mac": "macos-15",
    "phone": "iPhone 13 mini",
    "ios": 18,
-   "walk": "^43-picked/picked[12]$",
+   "walk": "^43-picked/picked[1-4]$",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-2-13-mini-iso35",
+   "name": "iphone-2-13-mini-iso36",
    "mac": "macos-15",
    "phone": "iPhone 13 mini",
    "ios": 18,
@@ -224,25 +147,25 @@
    "limit": "2220"
   },
   {
-   "name": "iphone-3-16-lay35",
+   "name": "iphone-3-16-lay36",
    "mac": "macos-15",
    "phone": "iPhone 16",
    "ios": 18,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-3-16-pick35",
+   "name": "iphone-3-16-pick36",
    "mac": "macos-15",
    "phone": "iPhone 16",
    "ios": 18,
-   "walk": "^43-picked/picked[12]$",
+   "walk": "^43-picked/picked[1-4]$",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-3-16-iso35",
+   "name": "iphone-3-16-iso36",
    "mac": "macos-15",
    "phone": "iPhone 16",
    "ios": 18,
@@ -251,52 +174,43 @@
    "limit": "2220"
   },
   {
-   "name": "iphone-4-17-lay35",
+   "name": "iphone-4-17-lay36",
    "mac": "macos-26",
    "phone": "iPhone 17",
    "ios": 26,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-4-17-pick35",
+   "name": "iphone-4-17-pick36",
    "mac": "macos-26",
    "phone": "iPhone 17",
    "ios": 26,
-   "walk": "^43-picked/picked[12]$",
+   "walk": "^43-picked/picked[1-4]$",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-4-17-iso35",
-   "mac": "macos-26",
-   "phone": "iPhone 17",
-   "ios": 26,
-   "walk": "^62-isolate/",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "iphone-5-17-pro-max-lay35",
+   "name": "iphone-5-17-pro-max-lay36",
    "mac": "macos-26",
    "phone": "iPhone 17 Pro Max",
    "ios": 26,
-   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs)",
+   "walk": "^(39-layers-all/|43-picked/(pickedHead|pickedTrail|pickedByFinger)|39-layers/drag|23-overlays/signs|61-soundtools/soundEffects|95-screen/(panelsOpen|addTextByTapping))",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-5-17-pro-max-pick35",
+   "name": "iphone-5-17-pro-max-pick36",
    "mac": "macos-26",
    "phone": "iPhone 17 Pro Max",
    "ios": 26,
-   "walk": "^43-picked/picked[12]$",
+   "walk": "^43-picked/picked[1-4]$",
    "short": "1",
    "limit": "2220"
   },
   {
-   "name": "iphone-5-17-pro-max-iso35",
+   "name": "iphone-5-17-pro-max-iso36",
    "mac": "macos-26",
    "phone": "iPhone 17 Pro Max",
    "ios": 26,
@@ -305,16 +219,7 @@
    "limit": "2220"
   },
   {
-   "name": "iphone-1-se-keep35",
-   "mac": "macos-15",
-   "phone": "iPhone SE (3rd generation)",
-   "ios": 18,
-   "walk": "^(05-keep/(reload|early|nothingIsSwept|chooseAgain|oneOfTwo|secondCopy|listsComeBack)|99-phone/(closeAndOpen|updated)$)",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "iphone-2-13-mini-keep35",
+   "name": "iphone-2-13-mini-keep36",
    "mac": "macos-15",
    "phone": "iPhone 13 mini",
    "ios": 18,
@@ -323,7 +228,7 @@
    "limit": "2220"
   },
   {
-   "name": "iphone-3-16-keep35",
+   "name": "iphone-3-16-keep36",
    "mac": "macos-15",
    "phone": "iPhone 16",
    "ios": 18,
@@ -332,16 +237,7 @@
    "limit": "2220"
   },
   {
-   "name": "iphone-4-17-keep35",
-   "mac": "macos-26",
-   "phone": "iPhone 17",
-   "ios": 26,
-   "walk": "^(05-keep/(reload|early|nothingIsSwept|chooseAgain|oneOfTwo|secondCopy|listsComeBack)|99-phone/(closeAndOpen|updated)$)",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "iphone-5-17-pro-max-keep35",
+   "name": "iphone-5-17-pro-max-keep36",
    "mac": "macos-26",
    "phone": "iPhone 17 Pro Max",
    "ios": 26,
