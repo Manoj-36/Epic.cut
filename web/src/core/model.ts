@@ -224,7 +224,7 @@ export interface Space { scene: string; shot: number; t: number; at: [number, nu
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
 export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
 
-export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string; soft?: number } // soft: how strong the blur is, 1 to 4, 3 when missing
+export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string; soft?: number; dim?: number } // soft: how strong the blur is, 1 to 4, 3 when missing; dim: how bright it is, 0.72 when missing
 /** What shows around a clip: its own background, or the one of the whole edit. */
 export const backOf = (p: Pick<Project, 'bg'>, c?: Pick<Clip, 'bg'> | null): Background => c?.bg ?? p.bg;
 /** Every picture used as a background. */

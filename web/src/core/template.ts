@@ -25,7 +25,7 @@ export interface StudyShot {
 export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; layer?: number; rot?: number; keys?: { t: number; box: Box }[] }
 export interface Study {
   duration: number; full?: number; width: number; height: number; shots: StudyShot[]; bpm: number; beats: number[];
-  bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string };
+  bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string; dim?: number };
   words?: { start: number; end: number; x: number; y: number; w: number; h: number }[];
   texts?: FoundText[]; // read words; they take the place of `words`
   learned?: string[]; // which of the person's own corrections were used (core/learned.ts)
@@ -35,6 +35,7 @@ export interface Study {
   strokes?: StrokeSlot[]; // lines drawn by hand
   beatLock?: number; // share of the cuts that sit on beats, 0 when there is no beat
   notes?: string[]; // what had no match, in plain words
+  runs?: { start: number; end: number }[]; // stretches that were read as a whole: a zoom through pictures, a row that scrolls, prints in a pile
 }
 
 export interface Slot {
@@ -194,7 +195,7 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
     }));
   let t: Template = {
     v: 1, id, name, ...(s.shots.some((q) => q.read !== undefined) || s.texts?.some((x) => x.read) ? { from: uid('s') } : {}), ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: 0, filterAmount: s.look?.amount ?? 0.85,
-    ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(s.strokes?.length ? { strokes: s.strokes.map((k) => ({ ...k, end: Math.min(duration, k.end) })).filter((k) => k.end > k.start + 0.05) } : {}), ...(fx.length ? { fx } : {}), ...(frame ? { frame, bg: { type: frame.color ? 'color' : 'blur', color: frame.color ?? '#000000', color2: '#30343c' } as Background } : {}),
+    ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(s.strokes?.length ? { strokes: s.strokes.map((k) => ({ ...k, end: Math.min(duration, k.end) })).filter((k) => k.end > k.start + 0.05) } : {}), ...(fx.length ? { fx } : {}), ...(frame ? { frame, bg: { type: frame.color ? 'color' : 'blur', color: frame.color ?? '#000000', color2: '#30343c', ...(frame.color || !bars?.dim || bars.dim === 0.72 ? {} : { dim: bars.dim }) } as Background } : {}),
     ...(locked ? { beats: s.beats.filter((b) => b < duration + 1) } : {}), ...(s.notes?.length ? { notes: s.notes } : {}), made: Date.now(),
   };
   t.clipCount = numberPlaces(t).count;

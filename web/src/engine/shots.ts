@@ -549,7 +549,7 @@ export const motionOf = (all: Feat[], from: number, to: number, asp = 1): Motion
 
 // ---------- bars, words, colour ----------
 
-export interface Bars { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string } // size of the empty edge, as a share of the frame; box: the picture inside it, when the edges are not the same on both sides (engine/surround.ts)
+export interface Bars { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string; dim?: number } // dim: how bright a blurred edge is; size of the empty edge, as a share of the frame; box: the picture inside it, when the edges are not the same on both sides (engine/surround.ts)
 /** Finds black bars or a blurred frame round the real picture, the same in every sample. */
 export const barsOf = (ds: Uint8Array[]): Bars => {
   const none: Bars = { kind: 'none', top: 0, left: 0 };

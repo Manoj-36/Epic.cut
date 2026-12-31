@@ -207,7 +207,7 @@ const framed = (z: Size, bs: Big[]): Rect | null => {
   for (let a = 0; a < vs.length; a++) for (let b = a + 1; b < vs.length; b++) for (let c = 0; c < hs.length; c++) for (let d = c + 1; d < hs.length; d++) {
     const x0 = vs[a].p / V.L, x1 = vs[b].p / V.L, y0 = hs[c].p / H.L, y1 = hs[d].p / H.L, w = x1 - x0, h = y1 - y0; if (w < 0.16 || h < 0.1) continue;
     const mx = w * 0.14, my = h * 0.14, on = [part(V, vs[a].p, y0 + my, y1 - my), part(V, vs[b].p, y0 + my, y1 - my), part(H, hs[c].p, x0 + mx, x1 - mx), part(H, hs[d].p, x0 + mx, x1 - mx)], low = Math.min(...on), mean = on.reduce((p, q) => p + q, 0) / 4;
-    if (low < 0.36 || mean < 0.52) continue;
+    if (low < 0.36 || mean < 0.52 || (w * h < 0.2 && (low < 0.56 || mean < 0.72))) continue; // a small one may as well be a window or a sign in the picture
     // Beyond its corners the lines must end.
     const past = Math.max(part(V, vs[a].p, 0, y0 - 0.02), part(V, vs[b].p, 0, y0 - 0.02), part(H, hs[c].p, 0, x0 - 0.02), part(H, hs[d].p, x1 + 0.02, 1)); if (past > 0.4) continue;
     const v = mean * Math.sqrt(w * h); if (v > top) { top = v; r = { x0: Math.round(x0 * z.w), y0: Math.round(y0 * z.h), x1: Math.round(x1 * z.w), y1: Math.round(y1 * z.h) }; }

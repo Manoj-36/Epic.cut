@@ -169,7 +169,8 @@ export const nestOf = (t: Travel, f: Moment[], big: Big[], z: Size): Nest | null
   const seen = way.map((_, e) => {
     if (e && t.steps[e - 1].s === 1 && t.steps[e - 1].x === 0 && t.steps[e - 1].y === 0) return null;
     const inv = undo(at[e]), l: { b: Big; g: Step }[] = []; for (const { b, i } of looks) { if (out ? i < e : i > e) continue; const g = then(inv, at[i]); if (g.s > 0.93) continue; if (g.s < 0.14) break; l.push({ b, g }); }
-    const o = frameOf(l, h); return { e, w: way[e], c: sure(o), o };
+    // Where exactly it lies is best seen while it is still large: footage may go on moving inside its frame.
+    const o = frameOf(l, h), c = sure(o); if (c > 0.3) { const large = frameOf(l.filter((q) => q.g.s > 0.55), h); if (sure(large) > c * 0.8) o.r = large.r; } return { e, w: way[e], c, o };
   }).filter((q) => q !== null);
   const firm = seen.filter((q) => q.c > 0.42 && seen.every((p) => Math.abs(p.w - q.w) > 0.45 || p.c <= q.c)).filter((q, i, all) => !i || q.w - all[i - 1].w > 0.3);
   if (!firm.length || (firm.length < 2 && firm[0].c < 0.55)) return null;
@@ -203,6 +204,8 @@ export const thinned = (ks: Key[], hair = 0.004): Key[] => {
 export const layersOf = (n: Nest, f: Moment[], z: Size): { start: number; end: number; box: Key['box']; keys: Key[]; layer: number; e: number }[] => {
   const h = z.h / z.w, N = n.at.length, boxes = n.pics.map(({ r, e }) => n.at.map((g) => moved(r, then(undo(n.at[e]), g))));
   const covers = (q: Spot) => q.x - q.w / 2 < -0.497 && q.x + q.w / 2 > 0.497 && q.y - q.h / 2 < -h / 2 + 0.003 && q.y + q.h / 2 > h / 2 - 0.003, gone = (q: Spot) => q.w < 0.012 || Math.abs(q.x) - q.w / 2 > 0.5 || Math.abs(q.y) - q.h / 2 > h / 2;
+  // Until the next picture shows, one picture is all there is and fills the view. Where the measured move says otherwise, that was footage moving by itself.
+  n.pics.forEach((p, k) => { if (n.out ? k < n.pics.length - 1 : k > 0) for (let i = n.out ? 0 : p.e + 1; i < (n.out ? p.e : N); i++) if (!covers(boxes[k][i])) boxes[k][i] = boxes[k][p.e]; });
   return n.pics.flatMap((p, k) => {
     // The smaller one lies on top. While it covers the view, the wider one behind it is not needed.
     const above = boxes[n.out ? k - 1 : k + 1]; let i0 = -1, i1 = -1;
@@ -276,6 +279,8 @@ export const pathOf = (went: Travel[], f: Moment[], z: Size, a: number, b: numbe
   if ((top < 1.055 && far < 0.06) || top > 2.5) return null;
   // An even push or pan has a simpler form already.
   const off = on.reduce((v, q, i) => { const u = i / n, e = (k: 's' | 'x' | 'y') => Math.abs(on[0][k] + (on[n][k] - on[0][k]) * u - q[k]); return Math.max(v, e('s') / 2, e('x'), e('y')); }, 0); if (off < 0.012) return null;
+  // Waves, clouds and people walking pass from one moment to the next. Only when the ends still show the same picture, laid over each other, did the camera do it.
+  const P = planes(f, z), same = (i: number, j: number) => { const q = fits(P(x0 + i)[1], P(x0 + j)[1], then(undo(on[i]), on[j]), 16); return q.good > 0.86 && q.rough < 0.4; }; if (![[0, n >> 1], [n >> 1, n], [0, n]].every(([i, j]) => same(i, j))) return null;
   const more = on.reduce((v, q) => Math.max(v, (1 + 2 * Math.abs(q.x)) / q.s, (1 + (2 * Math.abs(q.y)) / h) / q.s), 1); if (more > 1.35) return null; // the picture has to cover the view all the time
   return thinned(on.map((q, i) => ({ t: f[x0 + i].t - f[a].t, box: { x: 0.5 + q.x, y: 0.5 + q.y / h, w: q.s * more, h: q.s * more } })), 0.006).map((k) => ({ t: k.t, s: k.box.w, x: k.box.x - 0.5, y: k.box.y - 0.5 }));
 };

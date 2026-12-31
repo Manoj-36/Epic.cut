@@ -93,5 +93,14 @@ export const settled = (b: Bars, ds: Fine[]): Bars => {
     }
     return got.length >= ds.length * 0.4 ? median(got) : r[key];
   };
-  const x0 = side('x0'), y0 = side('y0'), x1 = side('x1'), y1 = side('y1'); return made(b.kind, x0, y0, x1, y1, b.color);
+  const x0 = side('x0'), y0 = side('y0'), x1 = side('x1'), y1 = side('y1'); const out = made(b.kind, x0, y0, x1, y1, b.color); return b.kind === 'blur' ? { ...out, dim: dimOf(innerOf(out), ds) } : out;
+};
+/** How bright the blurred copy round the picture is, compared with the same parts of the picture itself: 1, or darkened as our own is. */
+const dimOf = (r: { x0: number; y0: number; x1: number; y1: number }, ds: Fine[]): number => {
+  const got = ds.map(({ d, w, h }) => {
+    const mean = (x0: number, y0: number, x1: number, y1: number) => { let s = 0, n = 0; for (let y = Math.ceil(y0 * h); y < Math.floor(y1 * h); y += 3) for (let x = Math.ceil(x0 * w); x < Math.floor(x1 * w); x += 3) { const i = (y * w + x) * 4; s += d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1; n++; } return n ? s / n : 0; };
+    const kx = r.x1 - r.x0, ky = r.y1 - r.y0, row = r.y0 > 0.02; // the copy fills the screen, so its upper part is the upper part of the picture
+    const out = row ? mean(0, 0.01, 1, r.y0 - 0.01) + mean(0, r.y1 + 0.01, 1, 0.99) : mean(0.01, 0, r.x0 - 0.01, 1) + mean(r.x1 + 0.01, 0, 0.99, 1), inn = row ? mean(0.2, r.y0 + 0.01, 0.8, r.y0 + r.y0 * ky) + mean(0.2, r.y1 - (1 - r.y1) * ky, 0.8, r.y1 - 0.01) : mean(r.x0 + 0.01, 0.2, r.x0 + r.x0 * kx, 0.8) + mean(r.x1 - (1 - r.x1) * kx, 0.2, r.x1 - 0.01, 0.8);
+    return inn > 24 ? out / inn : 0;
+  }).filter((v) => v > 0), v = median(got); return !got.length ? 0.72 : v > 0.87 ? 1 : v > 0.6 ? 0.72 : 0.5;
 };

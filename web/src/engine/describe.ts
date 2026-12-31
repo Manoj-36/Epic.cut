@@ -151,7 +151,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     const on = st.layers.filter((l) => l.a < b && l.b > a), hidden = on.reduce((v, l) => Math.max(v, areaOf(l.r)), 0) / (z.w * z.h);
     if (hidden < 0.3 && tb - ta > 0.25) {
       const last = out && b > out.a ? f[out.a].t : tb - 0.02, m = motionOf(f, ta + (pre && /flash|leak|flare/.test(pre.id) ? pre.dur / 2 : 0), last, asp), stop = freezeOf(f, a, b);
-      Object.assign(o, { zoom: m.zoom, dx: m.dx, dy: m.dy, shaky: m.shaky, still: m.still, flashes: m.flashes.length, flashAt: m.flashes.map((t) => t + ta - start), ramp: stop ? '' : m.ramp });
+      Object.assign(o, { zoom: Math.exp(Math.log(m.zoom) * (m.ramp ? 1 : clamp((end - start) / Math.max(0.1, last - ta), 1, 1.6))), dx: m.dx, dy: m.dy, shaky: m.shaky, still: m.still, flashes: m.flashes.length, flashAt: m.flashes.map((t) => t + ta - start), ramp: stop ? '' : m.ramp });
       if (stop) o.freeze = Math.max(0.1, end - f[stop].t);
       const path = o.shaky || stop ? null : pathOf(went, f, z, a, b); trace?.('path', start, m.ramp, m.zoom, path); if (path) Object.assign(o, { path: path.map((k) => ({ ...k, t: k.t + ta - start })), ramp: '' });
     }
@@ -196,7 +196,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   if (light) notes.push(`${light === 1 ? 'Light over a cut has' : `Light over ${light} cuts has`} a color and shape of its own. Our own light is used instead.`);
   // Boxes were measured inside the bars; put them back into the whole picture.
   if (bars.kind !== 'none') { const r = innerOf(bars), kx = r.x1 - r.x0, ky = r.y1 - r.y0; for (const l of layers) for (const b of [l.box, ...(l.keys ?? []).map((k) => k.box)]) { b.x = r.x0 + b.x * kx; b.w *= kx; b.y = r.y0 + b.y * ky; b.h *= ky; } }
-  return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes };
+  return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes, ...(nests.length ? { runs: nests.map((q) => ({ start: tAt(q.a), end: q.b >= n - 2 ? s.duration : tAt(q.b) })) } : {}) };
 };
 
 /** Share of the cells that differ, leaving out those that are black in both. */
