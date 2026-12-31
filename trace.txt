@@ -1,0 +1,8 @@
+13.7 eval 2529 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+16.5 eval 1602 ms slow "(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/man
+18.1 eval 5489 ms slow "((x) => T.imp(...x))(...[[\"talk.mp4\"]])"
+31.6 eval 2807 ms slow "(() => T.flush())(...[])"
+47.4 eval 1636 ms slow "(() => Promise.race([new Promise((ok) => setTimeout(ok, 15000)), (async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['ep
+51.0 eval 3275 ms slow "((x) => T.imp(...x))(...[[\"talk.mp4\"]])"
+75.9 eval 1616 ms slow "({r:document.readyState,u:location.href})"
+80.9 fingers 2354 ms slow [{"pts":[[180,514]],"wait":50},{}]
