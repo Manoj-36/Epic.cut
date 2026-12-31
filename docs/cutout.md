@@ -99,43 +99,7 @@ Where there are three cores or more, a second worker (`net/half.worker.ts`) take
 
 **Sixty pictures a second.** Only every second picture had an outline of its own, and the mean of two neighbours is wrong in a jump or when the camera shakes. Now the others get one too, from their two neighbours, where these are less than 90% alike; elsewhere they are left out of the file (`Cutter.left`), and after a calm look they are not even kept.
 
-**Only where the person can be (Dec 31).** The shape of a person is known before the look at a picture begins, so most of the background is left out:
-
-- **The look** (`Part` in `net.ts`, `part` in `cut.ts`) goes only through the part of the picture around the person, in steps of 32 pixels; the maps around it are those of plain grey. On the 10 second clip that part is about half. Where the outline reaches the rim of the part the whole picture is looked at once more (`cutOff`).
-- **Remembering and learning** (`net/few.ts`) work out every place within two cells of the shape, and one in nine of the others; the eight around it change as that one did, and in what others take from it, it counts for all nine. What an earlier picture says about windows where the person was not is left out of memory. An outline found outside of there is worked out once more in full (`astray`).
-- **Learning** is done by the second worker while the first goes on. In a calm stretch the next look does not wait for it.
-- The first five looks always come close together, so that the speed of the moment does not change which pictures are looked at.
-
-| 10 s clip, 31 checked moments, build computer, processor only, iPhone profile | Seconds | Score |
-|---|---|---|
-| Before | 63.6, 63.8 | 93.6, 94.6 |
-| Now | 50.3, 54.0, 55.1 | 93.8, 94.2, 94.5 |
-
-With the same looks and one worker (no luck in it) the score went from 92.7 to 93.0.
-
-How often it looks: about 4 times a second at a person who moves calmly, up to 12 times a second where two looks differ a lot (`torn`).
-
-| Build computer, processor only, iPhone profile | On the page before | Now |
-|---|---|---|
-| 5 quick seconds of a clip with 60 pictures a second, in turns | 78.9, 81.7 s | 71.2, 65.4 s |
-| The same clip, 10 s, 31 checked moments | 93.7 | 94.0 |
-| The jump in it, worst moment | 82.9 | 87.2 |
-| Hiking clip, first and second 8 s, overlap | 96.8, 91.8 | 95.7, 93.3 |
-| Exact outlines of every picture (three clips of a public test set, measuring only): somebody jumping, dancing, breakdancing; overlap / edge | 93.1/91.9, 84.4/73.9, 86.6/77.4 | 93.5/92.6, 86.7/77.1, 87.2/77.7 |
-
-Single runs differ by up to 1 point, because how far a look is ahead depends on the computer's speed at that moment.
-
-A note (`epic.cut.two`) keeps a phone from starting a second worker again after its browser closed the page in the middle.
-
-Somebody who leaves the picture and comes back is found a few pictures late; `Cutter.returns` then goes back from there to the first picture that shows them. Empty pictures are not kept in mind any more.
-
-| Same 3.2 s of the hiking clip, iPhone profile, build computer, processor only | Seconds | Milliseconds a look |
-|---|---|---|
-| Before (768) | 177 | 5700 |
-| 512 | 73 | 2420 |
-| 512, program of its own, two workers | 42 (38 to 45 in turns with the row above, which then took 65 to 67) | 1100 |
-
-Quality on the whole hiking clip (32 s) against 11 outlines checked by hand, overlap and share of the edge within 3 pixels: 768 before 96.7 and 93.7; 512 with one worker 95.9 and 92.1; 512 with two workers 95.4 and 90.6. Against the outline of the 768 run in 315 pictures all 512 ways are alike: 94.1 to 94.4.
+**Tried and taken out: looking only where the person can be (Dec 31).** Leaving out the background away from a person's shape took a 10 s clip from 64 to 53 s, and the overlap score stayed the same. But what a person holds is thin and far from the body: on a walking clip with a point on the person and one on a stick, the stick was there in 1 of 15 pictures instead of 7. So it was taken out again. A change to Cut out now has to keep three more measures, which the overlap doesn't see: how often a held thing is there, how soft the edge is, and ground left between the legs.
 
 ## Models
 Which models cut a person or thing out of a clip, how they were chosen, and how to change them. Files: `/mnt/project-files/epic-cut-models/cutout/v2`, packed in `v3` (README and checksums there; models are not in the repo).

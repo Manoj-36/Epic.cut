@@ -100,7 +100,7 @@ EX(rough) void rough(int S, const float *x, const float *w, float *y) {
 EX(mean) void mean(int n, int C, const float *x, float *y) { for (int c = 0; c < C; c++) y[c] = 0; for (int i = 0; i < n; i++, x += C) for (int c = 0; c < C; c += 4) ST(y + c, A(L(y + c), L(x + c))); for (int c = 0; c < C; c++) y[c] /= n; }
 EX(scale) void scale(int n, int C, float *x, const float *s) { for (int i = 0; i < n; i++, x += C) for (int c = 0; c < C; c += 4) ST(x + c, M(L(x + c), L(s + c))); }
 // x (W by W) += y (half as wide), each of its pixels four times.
-EX(twice) void twice(int W, int H, int C, float *x, const float *y) { for (int j = 0; j < H; j++) for (int i = 0; i < W; i++, x += C) { const float *p = y + ((j >> 1) * (W >> 1) + (i >> 1)) * C; for (int c = 0; c < C; c += 4) ST(x + c, A(L(x + c), L(p + c))); } }
+EX(twice) void twice(int W, int C, float *x, const float *y) { for (int j = 0; j < W; j++) for (int i = 0; i < W; i++, x += C) { const float *p = y + ((j >> 1) * (W >> 1) + (i >> 1)) * C; for (int c = 0; c < C; c += 4) ST(x + c, A(L(x + c), L(p + c))); } }
 // From pixel by pixel to channel by channel, or back with n and C the other way round.
 EX(turn) void turn(int n, int C, const float *x, float *y) { for (int c = 0; c < C; c += 8) for (int i = 0; i < n; i++) for (int d = c; d < c + 8 && d < C; d++) y[d * n + i] = x[i * C + d]; }
 
