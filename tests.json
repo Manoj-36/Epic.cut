@@ -1,0 +1,327 @@
+[
+ {
+  "id": "39-layers-all/wholeTimeline",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing chosen: every layer is there, the main video last",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": "Hello 0:00.5 to 0:02.5·Text",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": "Bye 0:05.5 to 0:07.5·Text",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": "Glow 0:04.5 to 0:06.5·On everything below",
+      "grip": true
+     },
+     {
+      "k": "mono",
+      "text": "Mono 0:00 to 0:08·On everything below",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": "B_coffee 0:00.4 to 0:03.4·Overlay",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": "B_coffee 0:00.2 to 0:03.2·Overlay",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": "B_coffee 0:05 to 0:07·Overlay",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": "B_coffee 0:00 to 0:04·Main video",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": "B_coffee 0:04 to 0:08·Main video",
+      "grip": false
+     }
+    ]
+   },
+   {
+    "name": "each says when it plays",
+    "ok": true,
+    "detail": [
+     "Hello 0:00.5 to 0:02.5·Text",
+     "Bye 0:05.5 to 0:07.5·Text",
+     "Glow 0:04.5 to 0:06.5·On everything below",
+     "Mono 0:00 to 0:08·On everything below",
+     "B_coffee 0:00.4 to 0:03.4·Overlay",
+     "B_coffee 0:00.2 to 0:03.2·Overlay",
+     "B_coffee 0:05 to 0:07·Overlay",
+     "B_coffee 0:00 to 0:04·Main video",
+     "B_coffee 0:04 to 0:08·Main video"
+    ]
+   },
+   {
+    "name": "at first all is black and white",
+    "ok": true,
+    "detail": {
+     "main": 0,
+     "one": 0,
+     "two": 0
+    }
+   },
+   {
+    "name": "dropped on an overlay the filter is on it alone",
+    "ok": true,
+    "detail": [
+     [
+      "m1",
+      ""
+     ],
+     [
+      "m2",
+      ""
+     ],
+     [
+      "one",
+      "mono"
+     ],
+     [
+      "later",
+      ""
+     ],
+     [
+      "two",
+      ""
+     ],
+     [
+      "glow",
+      ""
+     ],
+     [
+      "hello",
+      ""
+     ],
+     [
+      "bye",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "and so in the picture",
+    "ok": true,
+    "detail": {
+     "main": 75,
+     "one": 0,
+     "two": 108
+    }
+   },
+   {
+    "name": "it stands under its clip in the list",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": "Hello 0:00.5 to 0:02.5·Text",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": "Bye 0:05.5 to 0:07.5·Text",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": "Glow 0:04.5 to 0:06.5·On everything below",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": "B_coffee 0:00.4 to 0:03.4·Overlay",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": "B_coffee 0:00.2 to 0:03.2·Overlay",
+      "grip": true
+     },
+     {
+      "k": "one:filter",
+      "text": "Mono Only on this clip",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": "B_coffee 0:05 to 0:07·Overlay",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": "B_coffee 0:00 to 0:04·Main video",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": "B_coffee 0:04 to 0:08·Main video",
+      "grip": false
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "tier": {
+   "tier": "low",
+   "draw": 3,
+   "decode": 9
+  },
+  "console": [],
+  "seconds": 246.36
+ },
+ {
+  "id": "63-say/typed",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one can listen to it first",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and nothing is on the timeline yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it comes to the timeline",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "at the playhead, as long as such a sentence takes",
+    "ok": true,
+    "detail": [
+     1,
+     4.71
+    ]
+   },
+   {
+    "name": "its words are the captions, as they were typed",
+    "ok": true,
+    "detail": [
+     "ನಮಸ್ಕಾರ!",
+     "ನಾನು ಇಂದು ಮೈಸೂರಿನಲ್ಲಿ 25 ಹೊಸ video ಮಾಡಿದೆ."
+    ]
+   },
+   {
+    "name": "each at its own time, one after the other",
+    "ok": true,
+    "detail": [
+     1.05,
+     2.035,
+     2.435,
+     2.785,
+     3.7350000000000003,
+     4.585,
+     4.96,
+     5.285
+    ]
+   },
+   {
+    "name": "one hears it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one step back takes it off",
+    "ok": true,
+    "detail": [
+     "main"
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds to the first sound, opening included": 4.89
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 11.56
+ },
+ {
+  "id": "63-say/fromTexts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a text is read",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "where it stands",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "all captions are read",
+    "ok": true,
+    "detail": [
+     "2 captions are read aloud now."
+    ]
+   },
+   {
+    "name": "each in its place, none into the next",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      0.8
+     ],
+     [
+      3,
+      2.15
+     ],
+     [
+      5,
+      0.975
+     ]
+    ]
+   },
+   {
+    "name": "one step back takes both off",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 32.455
+ }
+]
