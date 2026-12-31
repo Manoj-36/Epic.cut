@@ -1,0 +1,503 @@
+[
+ {
+  "id": "39-layers-all/wholeTimeline",
+  "device": "iphone-1-se-lay42",
+  "checks": [
+   {
+    "name": "nothing chosen: every layer is there, the main video last",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": " Hello 0:00.5 to 0:02.5·Text ",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": " Bye 0:05.5 to 0:07.5·Text ",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": " Glow 0:04.5 to 0:06.5·On everything below ",
+      "grip": true
+     },
+     {
+      "k": "mono",
+      "text": " Mono 0:00 to 0:08·On everything below ",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": " B_coffee 0:00.4 to 0:03.4·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": " B_coffee 0:00.2 to 0:03.2·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": " B_coffee 0:05 to 0:07·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": " B_coffee 0:00 to 0:04·Main video ",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": " B_coffee 0:04 to 0:08·Main video ",
+      "grip": false
+     }
+    ]
+   },
+   {
+    "name": "each says when it plays",
+    "ok": true,
+    "detail": [
+     " Hello 0:00.5 to 0:02.5·Text ",
+     " Bye 0:05.5 to 0:07.5·Text ",
+     " Glow 0:04.5 to 0:06.5·On everything below ",
+     " Mono 0:00 to 0:08·On everything below ",
+     " B_coffee 0:00.4 to 0:03.4·Overlay ",
+     " B_coffee 0:00.2 to 0:03.2·Overlay ",
+     " B_coffee 0:05 to 0:07·Overlay ",
+     " B_coffee 0:00 to 0:04·Main video ",
+     " B_coffee 0:04 to 0:08·Main video "
+    ]
+   },
+   {
+    "name": "at first all is black and white",
+    "ok": true,
+    "detail": {
+     "main": 0,
+     "one": 0,
+     "two": 0
+    }
+   },
+   {
+    "name": "dropped on an overlay the filter is on it alone",
+    "ok": true,
+    "detail": [
+     [
+      "m1",
+      ""
+     ],
+     [
+      "m2",
+      ""
+     ],
+     [
+      "one",
+      "mono"
+     ],
+     [
+      "later",
+      ""
+     ],
+     [
+      "two",
+      ""
+     ],
+     [
+      "glow",
+      ""
+     ],
+     [
+      "hello",
+      ""
+     ],
+     [
+      "bye",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "and so in the picture",
+    "ok": true,
+    "detail": {
+     "main": 75,
+     "one": 0,
+     "two": 107
+    }
+   },
+   {
+    "name": "it stands under its clip in the list",
+    "ok": true,
+    "detail": [
+     {
+      "k": "hello",
+      "text": " Hello 0:00.5 to 0:02.5·Text ",
+      "grip": true
+     },
+     {
+      "k": "bye",
+      "text": " Bye 0:05.5 to 0:07.5·Text ",
+      "grip": true
+     },
+     {
+      "k": "glow",
+      "text": " Glow 0:04.5 to 0:06.5·On everything below ",
+      "grip": true
+     },
+     {
+      "k": "two",
+      "text": " B_coffee 0:00.4 to 0:03.4·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "one",
+      "text": " B_coffee 0:00.2 to 0:03.2·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "one:filter",
+      "text": " Mono Only on this clip ",
+      "grip": true
+     },
+     {
+      "k": "later",
+      "text": " B_coffee 0:05 to 0:07·Overlay ",
+      "grip": true
+     },
+     {
+      "k": "m1",
+      "text": " B_coffee 0:00 to 0:04·Main video ",
+      "grip": false
+     },
+     {
+      "k": "m2",
+      "text": " B_coffee 0:04 to 0:08·Main video ",
+      "grip": false
+     }
+    ]
+   },
+   {
+    "name": "from there on another overlay",
+    "ok": true,
+    "detail": {
+     "main": 75,
+     "one": 107,
+     "two": 0
+    }
+   },
+   {
+    "name": "between the rows it is a layer again, right over the main video",
+    "ok": true,
+    "detail": [
+     [
+      "hello",
+      "bye",
+      "glow",
+      "two",
+      "one",
+      "later",
+      "new",
+      "m1",
+      "m2"
+     ],
+     {
+      "main": 0,
+      "one": 107,
+      "two": 107
+     }
+    ]
+   },
+   {
+    "name": "a text goes under an overlay it never meets, and stays",
+    "ok": true,
+    "detail": [
+     [
+      "bye",
+      "glow",
+      "two",
+      "one",
+      "later",
+      "hello",
+      "new",
+      "m1",
+      "m2"
+     ],
+     [
+      "hello later under 1 315-547,335,405,431,52,true,true bye,glow,hello,two,one,later,new,m1,m2",
+      "hello later under 2 315-547,335,405,431,52,true,true bye,glow,two,hello,one,later,new,m1,m2",
+      "hello later under 3 315-547,335,405,431,52,true,true bye,glow,two,one,later,hello,new,m1,m2",
+      "hello later under 4 315-547,335,457,379,52,false,false bye,glow,two,one,later,hello,new,m1,m2"
+     ]
+    ]
+   },
+   {
+    "name": "an effect goes on a text",
+    "ok": true,
+    "detail": [
+     "hello later under 4 315-547,335,457,379,52,false,false bye,glow,two,one,later,hello,new,m1,m2",
+     "glow hello on 0 315-547,335,405,431,52,true,true bye,two,glow,one,later,hello,new,m1,m2",
+     "glow hello on 1 315-547,335,405,431,52,true,true bye,two,one,later,glow,hello,new,m1,m2",
+     "glow hello on 2 315-547,335,405,431,52,false,true bye,two,one,later,hello,new,m1,m2"
+    ]
+   },
+   {
+    "name": "a tap chooses it and goes to its time",
+    "ok": true,
+    "detail": [
+     [
+      "later"
+     ],
+     5.001
+    ]
+   },
+   {
+    "name": "To front counts all of them",
+    "ok": true,
+    "detail": [
+     "later",
+     "bye",
+     "two",
+     "one",
+     "hello",
+     "new",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "name": "Down is one row",
+    "ok": true,
+    "detail": [
+     "bye",
+     "later",
+     "two",
+     "one",
+     "hello",
+     "new",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "name": "undo brings all of it back",
+    "ok": true,
+    "detail": [
+     "hello",
+     "bye",
+     "glow",
+     "mono",
+     "two",
+     "one",
+     "later",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "name": "large enough for a finger, nothing past the edge",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 70.048
+ },
+ {
+  "id": "39-layers/repeat",
+  "device": "iphone-1-se-lay42",
+  "checks": [
+   {
+    "name": "a further text brings nothing but itself: 24 ways",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and it is seen",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the person stays in front of the text",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 39.664
+ },
+ {
+  "id": "39-layers/order",
+  "device": "iphone-1-se-lay42",
+  "checks": [
+   {
+    "name": "the text is in front at first",
+    "ok": true,
+    "detail": [
+     379,
+     "heart text person video"
+    ]
+   },
+   {
+    "name": "Layer shows without scrolling",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "four rows, the video last",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Down puts it behind the person",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "the person covers it in the picture",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "to the front of all",
+    "ok": true,
+    "detail": "text heart person video"
+   },
+   {
+    "name": "to the back, over the video",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "its grip drags it one up",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "undo brings the order back",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "large enough for a finger, nothing past the edge",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 14.769
+ },
+ {
+  "id": "39-layers/drag",
+  "device": "iphone-1-se-lay42",
+  "checks": [
+   {
+    "name": "at first the text is over the person",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "dragged above the text it stays there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back below it",
+    "ok": true,
+    "detail": {
+     "from": {
+      "x": 223.5,
+      "y": 347,
+      "h": 36
+     },
+     "text": {
+      "x": 223.5,
+      "y": 389,
+      "h": 36
+     },
+     "aim": 400.52,
+     "way": [
+      23,
+      [
+       "down",
+       224,
+       347,
+       7232
+      ],
+      [
+       "move",
+       224,
+       348,
+       8645
+      ],
+      [
+       "move",
+       224,
+       350,
+       8655
+      ],
+      [
+       "move",
+       224,
+       398,
+       9637
+      ],
+      [
+       "move",
+       224,
+       401,
+       9655
+      ],
+      [
+       "up",
+       0,
+       0,
+       9722
+      ]
+     ],
+     "now": [
+      {
+       "x": 223.5,
+       "y": 389,
+       "h": 36
+      },
+      {
+       "x": 223.5,
+       "y": 347,
+       "h": 36
+      }
+     ]
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 11.459
+ }
+]
