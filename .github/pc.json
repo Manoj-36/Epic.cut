@@ -1,23 +1,35 @@
 {
- "round": 106,
+ "round": 107,
  "parts": [
   {
-   "name": "models-chrome",
-   "browser": "chrome",
+   "name": "models-again-1",
+   "browser": "safari",
    "serve": "dev",
-   "filter": "^28-follow|^30-looks/cutout|^32-cutline/people|^00-smoke",
+   "filter": "^28-follow/point",
    "angle": "",
    "args": "",
-   "tier": "high"
+   "tier": "high",
+   "on": "macos-15"
   },
   {
-   "name": "models-edge",
-   "browser": "edge",
+   "name": "models-again-2",
+   "browser": "safari",
    "serve": "dev",
-   "filter": "^28-follow|^30-looks/cutout|^32-cutline/people|^00-smoke",
-   "angle": "d3d11-warp",
+   "filter": "^28-follow/point",
+   "angle": "",
    "args": "",
-   "tier": "high"
+   "tier": "high",
+   "on": "macos-15"
+  },
+  {
+   "name": "models-again-3",
+   "browser": "safari",
+   "serve": "dev",
+   "filter": "^28-follow/point",
+   "angle": "",
+   "args": "",
+   "tier": "high",
+   "on": "macos-15"
   }
  ]
 }
