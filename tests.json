@@ -1,0 +1,226 @@
+[
+ {
+  "id": "28-follow/point",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stays on the spot",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 2.1,
+     "on": [
+      269,
+      267
+     ]
+    }
+   },
+   {
+    "name": "one point sets place only",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "opacity"
+    ]
+   },
+   {
+    "name": "both targets show",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two points stay on as well",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 1.2,
+     "on": [
+      255,
+      264
+     ]
+    }
+   },
+   {
+    "name": "and tell the size",
+    "ok": true,
+    "detail": [
+     0.7028535940463623,
+     0.6968989507254745
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the clip": 46501,
+   "star on the point": {
+    "typical": 0.7,
+    "worst": 2.1,
+    "on": [
+     269,
+     267
+    ],
+    "keys": 26
+   },
+   "two points": {
+    "typical": 0.6,
+    "worst": 1.2,
+    "on": [
+     255,
+     264
+    ],
+    "grows": 0.703,
+    "want": 0.697
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 4,
+   "decode": 18
+  },
+  "console": [],
+  "seconds": 94.973
+ },
+ {
+  "id": "30-looks/cutout",
+  "device": "high",
+  "checks": [
+   {
+    "name": "part of the picture became background",
+    "ok": false,
+    "detail": {
+     "px": 0,
+     "toasts": [
+      "This device cannot remove backgrounds this way. Choose with points under Remove BG instead."
+     ]
+    }
+   },
+   {
+    "name": "the person is still there",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  ],
+  "measures": {
+   "backgroundShare": 0,
+   "firstMs": 316
+  },
+  "state": "FAIL",
+  "why": "looking into the engine: not on a virtual phone",
+  "tier": null,
+  "console": [
+   "page: TypeError: null is not an object (evaluating 'old.img.close') @http://127.0.0.1:5290/src/ui/timeline/thumbs.ts:26:12\n@http://127.0.0.1:5290/src/ui/player.ts:245:18\n@http://127.0.0.1:5290/src/ui/player.ts:30:18"
+  ],
+  "seconds": 28.572
+ },
+ {
+  "id": "32-cutline/people",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the same answer as the original",
+    "ok": true,
+    "detail": {
+     "opened": 181,
+     "first": 761,
+     "off": 0.1909722222222222,
+     "far": 0,
+     "shapes": [
+      {
+       "W": 320,
+       "H": 192,
+       "ms": 57,
+       "body": 1
+      },
+      {
+       "W": 192,
+       "H": 320,
+       "ms": 40,
+       "body": 1
+      },
+      {
+       "W": 256,
+       "H": 256,
+       "ms": 45,
+       "body": 1
+      }
+     ],
+     "error": 0
+    }
+   },
+   {
+    "name": "no error",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "open, first look, ms a look, how far from the original": {
+    "opened": 181,
+    "first": 761,
+    "off": 0.1909722222222222,
+    "far": 0,
+    "shapes": [
+     {
+      "W": 320,
+      "H": 192,
+      "ms": 57,
+      "body": 1
+     },
+     {
+      "W": 192,
+      "H": 320,
+      "ms": 40,
+      "body": 1
+     },
+     {
+      "W": 256,
+      "H": 256,
+      "ms": 45,
+      "body": 1
+     }
+    ],
+    "error": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "mid",
+   "draw": 2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.747
+ }
+]

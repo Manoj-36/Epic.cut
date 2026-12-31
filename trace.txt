@@ -1,0 +1,6 @@
+9.9 go 2422 ms slow "http://127.0.0.1:5290/"
+16.5 eval 133859 ms slow "(() => T.look(1))(...[])"
+3.0 go 2631 ms slow "http://127.0.0.1:5290/"
+100.5 eval 5385 ms slow "(() => T.look(1, 180, 180))(...[])"
+106.3 eval 18784 ms slow "(async () => { const d = await T.pixels(1, 512, 512); let g = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 40 && d[i + 1] > 215 && d[i + 2] < 
+128.6 eval 2094 ms slow "(async (known) => {\n      const { Cutout, viewFor } = await import('/src/engine/cutout.ts'), gl = new OffscreenCanvas(8, 8).getContext('webgl2'), S 
