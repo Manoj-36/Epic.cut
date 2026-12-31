@@ -1,0 +1,17 @@
+15.8 go 5962 ms slow "http://127.0.0.1:5290/__blank"
+25.7 eval 2333 ms slow "(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/man
+28.1 eval 1647 ms slow "((x) => T.imp(...x))(...[[\"talk.mp4\"]])"
+32.3 eval 5014 ms slow "(() => !document.querySelector('.px-live'))(...[])"
+45.3 eval 2883 ms slow "(() => T.flush())(...[])"
+48.5 go 1783 ms slow "http://127.0.0.1:5290/__blank"
+54.8 eval 2265 ms slow "(() => T.flush())(...[])"
+58.2 eval 4255 ms slow "(async () => { epic.set({ view: 'editor' }); const [a] = await epic.importFiles([new File([await (await fetch('/__media/talk.mp4')).blob()], 'talk.mp
+63.6 eval 3536 ms slow "(() => T.flush())(...[])"
+67.8 go 2140 ms slow "http://127.0.0.1:5290/__blank"
+74.4 eval 169949 ms slow "(() => T.flush())(...[])"
+249.7 eval 125655 ms slow "(() => globalThis.__bar.end)(...[])"
+375.4 picture 21834 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/fail-45-captions-oneBar.png"
+407.3 eval 2351 ms slow "(() => ({ live: !!document.querySelector('.px-live'), hears: /Writing/.test(document.querySelector('.px-from')?.textContent ?? ''), toasts: epic.get(
+415.8 eval 1942 ms slow "(() => ({ live: !!document.querySelector('.px-live'), hears: /Writing/.test(document.querySelector('.px-from')?.textContent ?? ''), toasts: epic.get(
+432.7 eval 319332 ms FAILED fetch failed "(() => ({ live: !!document.querySelector('.px-live'), hears: /Writing/.test(document.querySelector('.px-from')?.textContent ?? ''), toasts: epic.get(
+752.1 picture 774714 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/fail-45-captions-realPeople.png"
