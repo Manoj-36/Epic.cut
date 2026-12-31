@@ -1,0 +1,12 @@
+    ✗ closed 0 ms after Add: project and clip are there: {"view":"editor","assets":2,"clips":2,"here":false,"says":""}
+FAIL 06-stays/closedAtOnce (android-2-tall-low-end-im, 50.0s) "New video" is switched off
+pass 06-stays/boxToPicture (android-2-tall-low-end-im, 14.4s)
+     {"ms to the box, to the picture":[1600,4007]}
+pass 46-importing/slowPhone (android-2-tall-low-end-im, 12.1s)
+     {"ms until something shows once it closed":342,"ms from the answer to the timeline":589}
+skip 46-importing/silentPhone (android-2-tall-low-end-im, 2.2s) iPhones only
+pass 46-importing/noStrayCard (android-2-tall-low-end-im, 8.6s)
+FAIL 46-importing/fromDisk (android-2-tall-low-end-im, 3.0s) t.page.$ is not a function
+FAIL 85-template/fill (android-2-tall-low-end-im, 176.8s) waited 170 s for () => document.querySelector('.fx-found, .fx-stopped')
+
+3 passed, 3 failed, 1 skipped on android-2-tall-low-end-im
