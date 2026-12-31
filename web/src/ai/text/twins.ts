@@ -10,6 +10,9 @@ const partOf = (a: string[], b: string[]) => a.length > 0 && b.some((_, i) => a.
 const worn = (a: string, b: string) => { const p = [...a.replace(/\s/g, '')], q = [...b]; if (p.length < 3 || p.length >= q.length || q.length - p.length > 1 + Number(q.length > 6)) return false; let i = 0; for (const c of q) if (c === p[i]) i++; return i === p.length; };
 const latin = (s: string) => !/[^\u0000-\u024f\u2000-\u20bf]/.test(s);
 
+/** Set the same way: nothing says that the letters changed. */
+export const alike = (a: FoundText, b: FoundText) => Math.abs(a.w - b.w) < 0.03 * b.w && (a.style?.font ?? '') === (b.style?.font ?? '') && !!a.style?.italic === !!b.style?.italic && Math.abs((a.style?.weight ?? 400) - (b.style?.weight ?? 400)) < 250;
+
 /** Does it go more than half its own width away from its place? */
 const roams = (f: FoundText) => !!f.path?.some((p) => Math.abs(p.x - f.x) > f.w / 2 || Math.abs(p.y - f.y) > f.h);
 
@@ -25,7 +28,8 @@ export const twins = (texts: FoundText[], early = false): FoundText[] => {
     const inside = (w * h) / (a.w * a.h), both = Math.min(a.end, b.end) - Math.max(a.start, b.start), share = both / Math.max(0.01, a.end - a.start), p = wordsIn(a.text), q = wordsIn(b.text); if (inside < 0.7 || !p.length || !q.length) continue;
     const drop = () => { off.add(a); changed = true; }, same = p.join(' ') === q.join(' ');
     // One word whose place was seen twice, one time after the other or both at once.
-    if (same && inside > 0.85 && a.w * a.h > b.w * b.h * 0.6 && both > -0.05) { if (both > 0.05) { b.start = Math.min(a.start, b.start); b.end = Math.max(a.end, b.end); } drop(); continue; }
+    // Right after each other in another font it is a word that changes its letters: both stay.
+    if (same && inside > 0.85 && a.w * a.h > b.w * b.h * 0.6 && (both > 0.05 || (both > -0.05 && alike(a, b)))) { b.start = Math.min(a.start, b.start); b.end = Math.max(a.end, b.end); drop(); continue; }
     // A piece of a line that is there in full.
     if (!early && share > 0.7 && (partOf(p, q) || (p.length < 3 && q.some((u) => worn(p.join(''), u))))) { drop(); continue; }
     // The end of a line that was lost: some of its words were still seen in its place.
