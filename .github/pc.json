@@ -1,29 +1,23 @@
 {
- "round": 101,
+ "round": 102,
  "parts": [
   {
    "name": "models-chrome",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^32-cutline/people|^30-looks/cutout|^00-smoke",
+   "filter": "^28-follow/point|^32-cutline/people|^30-looks/cutout",
    "angle": "",
-   "args": ""
-  },
-  {
-   "name": "models-edge",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^32-cutline/people|^30-looks/cutout|^00-smoke",
-   "angle": "d3d11-warp",
-   "args": ""
+   "args": "",
+   "tier": "high"
   },
   {
    "name": "models-safari",
    "browser": "safari",
    "serve": "dev",
-   "filter": "^32-cutline/people|^30-looks/cutout|^00-smoke",
+   "filter": "^28-follow/point|^32-cutline/people|^30-looks/cutout",
    "angle": "",
    "args": "",
+   "tier": "high",
    "on": "macos-15"
   }
  ]
