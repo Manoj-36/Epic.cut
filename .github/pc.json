@@ -1,5 +1,5 @@
 {
- "round": 102,
+ "round": 103,
  "parts": [
   {
    "name": "models-chrome",
@@ -11,6 +11,15 @@
    "tier": "high"
   },
   {
+   "name": "models-low",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^28-follow/point|^32-cutline/people|^30-looks/cutout",
+   "angle": "",
+   "args": "",
+   "tier": "low"
+  },
+  {
    "name": "models-safari",
    "browser": "safari",
    "serve": "dev",
@@ -19,6 +28,16 @@
    "args": "",
    "tier": "high",
    "on": "macos-15"
+  },
+  {
+   "name": "models-safari-b",
+   "browser": "safari",
+   "serve": "dev",
+   "filter": "^28-follow/point|^32-cutline/people|^30-looks/cutout",
+   "angle": "",
+   "args": "",
+   "tier": "low",
+   "on": "macos-14"
   }
  ]
 }
