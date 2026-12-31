@@ -13,7 +13,11 @@ export const STAGE_FX = L('plainground measured closeupbox whitefigure halfworld
 export const DRAWN_CUT = L('crayonline dotline stickeredge pulselines runlight heartback spraywall doodles scribbled negaworld paperstars lightwings dashtrail'), DRAWN_FACE = L('stormeyes pixelshades partymask catdoodle'), DRAWN_HAND = L('handorbs');
 /** What happens only behind somebody, engine/shaders.known.ts. */
 export const BEHIND_FX = L('bodyblur bodydream bodycomic bodyglitch bodytrippy bodyspot');
-const NEED = new Map<string, Need>([...[...FACE_FX, ...DRAWN_FACE].map((x) => [x, 'face'] as const), ...[...HAND_FX, ...DRAWN_HAND].map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX, ...DRAWN_CUT, ...BEHIND_FX].map((x) => [x, 'cut'] as const)]);
+/** What is done with somebody, or with whatever was cut out, once it is picked: engine/shaders.picked.ts. */
+export const PICKED_CUT = L('motiontail bodybox autozoom keepcentre colormask greenback greenbody heatbody toonbody highlight censor'), PICKED_FACE = L('bobblehead faceblur');
+/** Seconds between two of the 16 points of a motion trail. */
+export const PICKED_TRAIL = 0.05;
+const NEED = new Map<string, Need>([...[...FACE_FX, ...DRAWN_FACE, ...PICKED_FACE].map((x) => [x, 'face'] as const), ...[...HAND_FX, ...DRAWN_HAND].map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX, ...DRAWN_CUT, ...BEHIND_FX, ...PICKED_CUT].map((x) => [x, 'cut'] as const)]);
 /** What an effect has to know, or nothing for all the others. */
 export const needOf = (id: string): Need | undefined => NEED.get(id);
 /** Copies of earlier pictures: seconds between two of them. The four last ones are kept. */
@@ -28,7 +32,7 @@ export const TRAIL: Record<string, { dt: number; grid?: boolean }> = { eyetrails
 /** Stretches in which a thing was seen, each a flat list of seven numbers a moment: time, middle, width, height, turn, and how much it shows (it fades at the edges of a gap). */
 export type Stretch = number[];
 /** `from` and `to`: the part of the file that was looked at. */
-export interface Worn { from: number; to: number; body?: number[] /* people as a whole, five numbers a look: time, middle, foot, width, height, all in shares of the picture */; eyes?: Stretch[]; face?: Stretch[]; left?: Stretch[]; right?: Stretch[] }
+export interface Worn { from: number; to: number; faces?: Stretch[] /* everybody's, for what hides them */; body?: number[] /* people as a whole, five numbers a look: time, middle, foot, width, height, all in shares of the picture */; eyes?: Stretch[]; face?: Stretch[]; left?: Stretch[]; right?: Stretch[] }
 export const ROW = 7;
 const FADE = 0.12, round = (v: number) => Math.round(v * 1e4) / 1e4;
 
@@ -51,11 +55,16 @@ export const stretches = (path: Path, W: number, H: number): Stretch[] => {
   }
   return out;
 };
+/** A face that turns away for up to a second and a half goes on to where it is seen next, so that it is never bare in between. */
+const closed = (p: Path): Path => {
+  const s = [...p.s]; let a = -1; for (let i = 0; i < s.length; i++) { if (p.shots.includes(i)) a = -1; const q = p.s[i]; if (!q) continue; if (a >= 0 && i - a > 1 && p.t[i] - p.t[a] < 1.5) for (let j = a + 1; j < i; j++) { const u = (p.t[j] - p.t[a]) / (p.t[i] - p.t[a]); s[j] = q.map((v, k) => p.s[a]![k] + (v - p.s[a]![k]) * u) as Spot; } a = i; }
+  return { ...p, s };
+};
 /** The places found by a run, as the clip keeps them. Both hands are followed at once. */
 export const wornFrom = (f: Found, r: { picks: Chosen[] }, W: number, H: number): Worn => {
   const w: Worn = { from: f.t[0] ?? 0, to: f.t.at(-1) ?? 0 }, line = (picks: Chosen[], part: string) => { const l = stretches(pathOf(f, picks, part), W, H); return l.length ? l : undefined; };
   if (f.what === 'hands') { const l = line(pickSide(f, 'left'), 'hand'), q = line(pickSide(f, 'right'), 'hand'), any = l || q ? undefined : line(r.picks, 'hand'); if (l || any) w.left = l ?? any; if (q) w.right = q; }
-  else { w.eyes = line(r.picks, 'eyes'); w.face = line(r.picks, 'face'); if (!w.eyes || !w.face) { delete w.eyes; delete w.face; } }
+  else { const l = f.people.flatMap((_, n) => stretches(closed(pathOf(f, [{ n, from: 0 }], 'face')), W, H)); if (l.length) w.faces = l; w.eyes = line(r.picks, 'eyes'); w.face = line(r.picks, 'face'); if (!w.eyes || !w.face) { delete w.eyes; delete w.face; } }
   return w;
 };
 export interface At { x: number; y: number; w: number; h: number; r: number; on: number } // x and y in shares of width and height, w and h both in shares of the width
@@ -67,6 +76,14 @@ export const wornAt = (l: Stretch[] | undefined, t: number): At | null => {
   const n = best.length / ROW; let i = 0, hi = n - 1; while (i < hi) { const m = (i + hi + 1) >> 1; if (best[m * ROW] <= t) i = m; else hi = m - 1; }
   const j = Math.min(i + 1, n - 1), a = i * ROW, b = j * ROW, u = i === j ? 0 : clamp((t - best[a]) / (best[b] - best[a] || 1), 0, 1), v = (k: number) => best[a + k] + (best[b + k] - best[a + k]) * u;
   return { x: v(1), y: v(2), w: v(3), h: v(4), r: v(5), on: v(6) };
+};
+
+/** All faces at a moment, the largest first. */
+export const facesAt = (l: Stretch[] | undefined, t: number): At[] => (l ?? []).map((s) => wornAt([s], t)).filter((a): a is At => !!a).sort((a, b) => b.w - a.w).slice(0, 8);
+/** How far the outline reaches in a look, in cells: left, top, right, bottom. Null when nobody is in it. */
+export const reachOf = (m: Uint8Array, w: number, h: number): [number, number, number, number] | null => {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0, o = y * w; x < w; x++) if (m[o + x] > 127) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  return x1 < 0 ? null : [x0, y0, x1 + 1, y1 + 1];
 };
 
 /** Where the people are at a moment, from single looks at the clip: evened out over about a second, so that nothing set beside them trembles. */
@@ -99,7 +116,7 @@ export const lacks = (c: Clip, id = c.effect): Need | null => {
   const n = needOf(id); if (!n || (c.kind !== 'video' && c.kind !== 'image')) return null;
   if (n === 'cut') return c.matte || c.cutout || c.quickCut ? null : n;
   const w = c.worn, whole = !!w && c.in > w.from - 0.3 && c.in + (c.still ? 0 : c.span) < w.to + 0.3;
-  return whole && (n === 'face' ? !!w.eyes : !!(w.left || w.right)) ? null : n;
+  return whole && (id === 'faceblur' ? !!w.faces : n === 'face' ? !!w.eyes : !!(w.left || w.right)) ? null : n;
 };
 /** Whether the outline of a clip is only worked out for its effect or its cut-out by the quick people finder, picture by picture. */
 export const livecut = (c: Clip) => !c.matte && (c.cutout || (!!c.quickCut && (needOf(c.effect) === 'cut' || LIKES_CUT.has(c.effect))));

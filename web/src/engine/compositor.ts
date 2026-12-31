@@ -1,7 +1,7 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
 import { FEW } from './shaders.roto.ts';
 import { detailsOf, pairsOf, withWide } from './details.ts';
-import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, bodyAt, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
+import { KEEPS, LIKES_CUT, PASTS, PICKED_TRAIL, STAGE_FX, TRAIL, type Worn, bodyAt, facesAt, fileAt, lies, needOf, reachOf, sparks, wornAt } from '../core/wear.ts';
 import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, inOrder, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { bendOf, calmAt } from '../core/steady.ts';
@@ -34,7 +34,7 @@ interface Cut { t: WebGLTexture; box: [number, number, number, number] } // box:
 /** Where a clip lies on the canvas: the matrix, and left, top, width and height in points. */
 interface Onto2 { m: Float32Array; at: number[] }
 const STAGED = new Set(STAGE_FX), NOTES = new Set(['detailboxes', 'detailloops']), ease = (v: number) => { const x = clamp(v, 0, 1); return x * x * (3 - 2 * x); };
-interface Rider { man?: Tex; fig?: number; was?: Tex; wc?: number[]; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; bb?: Box; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks> }
+interface Rider { man?: Tex; fig?: number; was?: Tex; wc?: number[]; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; bb?: Box; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks>; reach?: number[]; faces?: Float32Array; turns?: Float32Array }
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
 interface Coming { p: WebGLProgram; parts: WebGLShader[] }
 
@@ -425,7 +425,7 @@ export class Compositor {
   private effect(id: string, amount: number, src: Tex, time: number, tag: string, c?: Clip, on?: Rider | null, onto?: Onto2 | null): Tex | null {
     const e = EFFECTS.find((x) => x.id === id);
     if (!e || amount <= 0 || (!on && needOf(id))) return src; // nobody to sit on: the picture stays as it is
-    const gl = this.gl, tones = c?.tones ?? OWN_TONES[id], size = c?.effectSize ?? 1, t = time * (c?.effectSpeed ?? 1), asp = src.w / src.h, word = STAGED.has(id) && OWN_LABELS[id] ? this.label(c?.effectLabel ?? OWN_LABELS[id], id) : null;
+    const gl = this.gl, tones = c?.tones ?? OWN_TONES[id], size = c?.effectSize ?? 1, t = time * (c?.effectSpeed ?? 1), asp = src.w / src.h, word = OWN_LABELS[id] ? this.label(c?.effectLabel ?? OWN_LABELS[id], id) : null;
     const b = e.blur ? this.blur(on?.man?.t ?? src.t, src.w, src.h, e.blur === true ? amount : effectSets(id).size === 'Width' ? clamp(e.blur * size, 0, 1) : e.blur, tag + 'b', id === 'dragshutter' && this.drags(amount, t)) : null;
     const dress = (p: Prog) => {
       gl.useProgram(p.p); this.bind(0, src.t); this.bind(1, b?.t ?? src.t);
@@ -499,7 +499,7 @@ export class Compositor {
   private ride(p: Prog, o: Rider, tones?: [string, string]) {
     const gl = this.gl, u = p.u, four = (n: string, v?: number[]) => { if (u[n] && v) gl.uniform4f(u[n], v[0], v[1], v[2], v[3]); }, one = (n: string, v = 0) => { if (u[n]) gl.uniform1f(u[n], v); };
     [[o.man, 'u_man', 3], [o.past, 'u_past', 5], [o.ring, 'u_ring', 6], [o.was, 'u_was', 7]].forEach((x) => { const [t, n, i] = x as [Tex | undefined, string, number]; if (t && u[n]) { this.bind(i, t.t); gl.uniform1i(u[n], i); } });
-    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1); one('u_fig', o.fig); one('u_wk', o.wc ? 1 : 0); if (u['u_wc[0]'] && o.wc) gl.uniform3fv(u['u_wc[0]'], o.wc);
+    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); four('u_box', o.reach ?? [2, 2, 2, 2]); if (u['u_fs[0]'] && o.faces) { gl.uniform4fv(u['u_fs[0]'], o.faces); gl.uniform1fv(u['u_ft[0]'], o.turns!); } one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1); one('u_fig', o.fig); one('u_wk', o.wc ? 1 : 0); if (u['u_wc[0]'] && o.wc) gl.uniform3fv(u['u_wc[0]'], o.wc);
     if (u['u_sp[0]'] && o.sparks) { gl.uniform4fv(u['u_sp[0]'], o.sparks.at); gl.uniform1fv(u['u_sl[0]'], o.sparks.light); } if (u['u_tr[0]'] && o.trail) gl.uniform3fv(u['u_tr[0]'], o.trail); if (u['u_bb[0]'] && o.box) gl.uniform4fv(u['u_bb[0]'], o.box); if (u['u_cell[0]'] && o.cells) gl.uniform3fv(u['u_cell[0]'], o.cells);
     if (tones && u.u_c1) gl.uniform3fv(u.u_c1, hex(tones[0])); if (tones && u.u_c2) gl.uniform3fv(u.u_c2, hex(tones[1]));
   }
@@ -507,6 +507,7 @@ export class Compositor {
   /** Places of the eyes, the face or the hands in the picture an effect works on, `w` by `h`. Null when nothing is seen at this moment. */
   private spots(c: Clip, k: Worn, id: string, t: number, at: number, w: number, h: number): Rider | null {
     const [ox, oy, sx, sy] = lies(c), asp = w / h, fx = Math.sign(sx), fy = Math.sign(sy), len = asp / Math.abs(sx), here = (q: NonNullable<ReturnType<typeof wornAt>>) => ({ x: (q.x - ox) / sx, y: (q.y - oy) / sy, w: q.w * len, h: q.h * len, r: q.r * fx * fy, on: q.on });
+    if (id === 'faceblur') { const l = facesAt(k.faces ?? k.face, at).map(here); if (!l.length) return null; const faces = new Float32Array(32), turns = new Float32Array(8); l.forEach((q, i) => { faces.set([q.x, q.y, q.w, q.h], i * 4); turns[i] = q.r; }); return { faces, turns }; }
     const eyes = (s: number) => { const q = wornAt(k.eyes, s); if (!q) return null; const e = here(q), d = (e.w / 1.35) * 0.34, dx = (Math.cos(e.r) * d) / asp, dy = Math.sin(e.r) * d, out = [e.x - dx, e.y - dy, e.x + dx, e.y + dy]; return { q: e, out }; };
     const T = TRAIL[id], hands = needOf(id) === 'hands', now = eyes(at), f = wornAt(k.face, at), out: Rider = {}; if (!hands && (!now || !f)) return null;
     if (now && f) { const g = here(f); Object.assign(out, { eye: now.out, er: (now.q.w / 1.35) * 0.15, face: [g.x, g.y, g.w, g.h], turn: now.q.r, on: Math.min(now.q.on, g.on), side: ((k.face![0][1] - ox) / sx) < 0.5 ? 1 : -1 }); }
@@ -529,6 +530,21 @@ export class Compositor {
     const [ox, oy, sx, sy] = lies(c), n = m.t.length, sum = [0, 0, 0, 0]; let w = 0, i = matteAt(m, at).i; while (i > 0 && m.t[i - 1] > at - 1) i--;
     for (; i < n && m.t[i] < at + 1; i++) { const r = m.rect.subarray(4 * i, 4 * i + 4), g = Math.exp(-3 * (m.t[i] - at) ** 2) * (r[2] * r[3] > 1e-4 ? 1 : 0), x0 = clamp(r[0], 0, 1), x1 = clamp(r[0] + r[2], 0, 1), y0 = clamp(r[1], 0, 1), y1 = clamp(r[1] + r[3], 0, 1), a = (x0 - ox) / sx, b = (x1 - ox) / sx, d = (y0 - oy) / sy, e = (y1 - oy) / sy; w += g; [(a + b) / 2, Math.max(d, e), Math.abs(b - a), Math.abs(e - d)].forEach((v, k) => { sum[k] += v * g; }); }
     return w ? sum.map((v) => v / w) : [0.5, 0.98, 0.42, 0.8];
+  }
+  private reaches = new WeakMap<Matte, Map<number, number[] | null>>();
+  /** How far the outline reaches at a moment of the file (left, top, right, bottom of the picture an effect works on), or null when nobody is there. With the quick finder it is the box around the people, evened out a little. */
+  private reach(c: Clip, m: Matte | undefined, at: number): number[] | null {
+    const [ox, oy, sx, sy] = lies(c), turn = (q: number[]) => { const x = [(q[0] - ox) / sx, (q[2] - ox) / sx], y = [(q[1] - oy) / sy, (q[3] - oy) / sy]; return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
+    if (!m?.t.length) { const q = bodyAt(c.worn?.body, at, 0.3); return q && turn([q[0] - q[2] / 2, q[1] - q[3], q[0] + q[2] / 2, q[1]]); }
+    let kept = this.reaches.get(m); if (!kept) this.reaches.set(m, (kept = new Map())); const of = (i: number) => { let q = kept.get(i); if (q === undefined) { const r = m.rect.subarray(4 * i, 4 * i + 4), w = m.size[2 * i], h = m.size[2 * i + 1], b = r[2] * r[3] > 1e-6 ? reachOf(m.get(i), w, h) : null; q = b && [r[0] + (b[0] / w) * r[2], r[1] + (b[1] / h) * r[3], r[0] + (b[2] / w) * r[2], r[1] + (b[3] / h) * r[3]]; kept.set(i, q); } return q; };
+    // The looks next to it even out the last trembling of the edge.
+    const p = matteAt(m, at), i = p.i, sum = [0, 0, 0, 0]; if (!of(i)) return null; let w = 0; for (let j = Math.max(0, i - 2); j <= Math.min(m.t.length - 1, i + 2); j++) { const q = of(j), g = Math.exp(-900 * (m.t[j] - at) ** 2) + (j === i ? 1 - p.u : 0) + (j === p.j ? p.u : 0) + 1e-6; if (q) { q.forEach((v, k) => { sum[k] += v * g; }); w += g; } } return turn(sum.map((v) => v / w));
+  }
+  /** The way the middle of somebody took over the last moments, 16 points, the newest first. */
+  private wake(c: Clip, m: Matte | undefined, t: number): Rider {
+    const dt = PICKED_TRAIL * (c.effectSize ?? 1), l = t - c.start, tr = new Float32Array(96), b = [2, 2, -1, -1]; let last: number[] | null = null;
+    for (let j = 0; j < 16; j++) { const z = l - j * dt, q = z < -1e-6 ? null : this.reach(c, m, fileAt(c, c.start + z)); if (q) { last = [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; b[0] = Math.min(b[0], last[0]); b[1] = Math.min(b[1], last[1]); b[2] = Math.max(b[2], last[0]); b[3] = Math.max(b[3], last[1]); } if (last) tr.set([last[0], last[1], q ? 1 : 0], j * 3); }
+    return { trail: tr, box: [...b, 2, 2, -1, -1] };
   }
   /** The outline at four earlier moments, small, one in each channel. Straight from the outline file, so any moment looks the same however one got there. */
   private before(c: Clip, m: Matte | undefined, man: Tex, t: number, w: number, h: number): Tex {
@@ -980,6 +996,8 @@ export class Compositor {
           if (this.part(man, { m: FULL, at: [0, 0, man.w, man.h] }, bb)) this.layer(raw, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, man.w, man.h, man.w, man.h, time, { rotation: pic.rotation, cut: line });
           this.gl.disable(this.gl.SCISSOR_TEST); on = { man, who, bb, side: first[0] < 0.5 ? 1 : -1, fig: 1 };
           if (c.effect === 'colourechoes') on.past = this.before(c, mine, man, t, f.w, f.h);
+          if (c.effect === 'motiontail') Object.assign(on, this.wake(c, mine, t));
+          if (c.effect === 'bodybox') on.reach = this.reach(c, mine, c.kind === 'image' ? 0 : at) ?? undefined;
           if (KEEPS[c.effect]) { Object.assign(on, this.ring(c, man, t)); if (only) return; }
         } else if (PASTS[c.effect] && c.kind === 'video' && !c.still) on = this.lately(c, tex, t);
         else if (need && c.worn) on = this.spots(c, c.worn, c.effect, t, at, f.w, f.h);

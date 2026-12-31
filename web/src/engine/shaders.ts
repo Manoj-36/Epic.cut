@@ -6,6 +6,7 @@ import { DRAG, LENS, LENS_HEAD } from './shaders.lens.ts';
 import { LIGHT_FX, LIGHT_HEAD } from './shaders.light.ts';
 import { BEHIND, KNOWN, KNOWN_HEAD, SAY_HEAD, SEVEN_HEAD } from './shaders.known.ts';
 import { LAYOUTS, LAYOUT_LIB } from './shaders.fxtext.ts';
+import { PICKED, PICKED_HEAD } from './shaders.picked.ts';
 import { WORN, WORN_HEAD } from './shaders.worn.ts';
 import { CUTS } from './shaders.cuts.ts';
 import { FRAME_FX, FRAME_LIB, FRAME_TRANS } from './shaders.fxframe.ts';
@@ -371,6 +372,7 @@ export const FX: Record<string, string> = {
   ...LAYOUTS,
   ...KNOWN,
   ...BEHIND,
+  ...PICKED,
 };
 
 const helpers = (id: string, body: string) => (DRAWN[id] ? '' : OVER) + (/\b(seg|star5|hart|doodle)\(/.test(body) ? DRAWN_HEAD : '') + (body.includes('eyes(') ? EYE_HEAD : '') + (body.includes('doodle(') ? DOODLE_HEAD : '');
@@ -378,7 +380,7 @@ const fxHead = (id: string, body: string) => `uniform sampler2D u_tex,u_blur; un
 vec4 T(vec2 p){ return texture(u_tex,p); }
 vec4 B(vec2 p){ return texture(u_blur,p); }
 ${DITHER}
-${KNOWN[id] ? KNOWN_HEAD + (body.includes('say(') ? SAY_HEAD : '') + (body.includes('seven(') ? SEVEN_HEAD : '') : ''}${WORN[id] || DRAWN[id] || ROTO[id] || BEHIND[id] ? WORN_HEAD : LENS_HEAD[id] ?? LIGHT_HEAD[id] ?? ''}${DRAWN[id] || PARTY[id] ? helpers(id, body) : ''}${libFor(body + (ROTO[id] ? ROTO_HEAD : ''))}${body.includes('hand(') ? SPRAY_HEAD : ''}${ROTO[id] ? ROTO_HEAD : ''}`;
+${KNOWN[id] ? KNOWN_HEAD + (body.includes('say(') ? SAY_HEAD : '') + (body.includes('seven(') ? SEVEN_HEAD : '') : ''}${WORN[id] || DRAWN[id] || ROTO[id] || BEHIND[id] ? WORN_HEAD : PICKED[id] ? WORN_HEAD + PICKED_HEAD : LENS_HEAD[id] ?? LIGHT_HEAD[id] ?? ''}${DRAWN[id] || PARTY[id] ? helpers(id, body) : ''}${libFor(body + (ROTO[id] ? ROTO_HEAD : ''))}${body.includes('hand(') ? SPRAY_HEAD : ''}${ROTO[id] ? ROTO_HEAD : ''}`;
 /** `way`, for the staged ones (stage.ts): 'far' where nobody can be, 'near' where somebody may be, both without reading a picture that will be covered. */
 export const fxSource = (id: string, way: '' | 'far' | 'near' = '') => {
   const body = FX[id];

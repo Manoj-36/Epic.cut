@@ -8,7 +8,7 @@ export interface Shelf { name: string; ids: string[] }
 interface Item { id: string; group: string }
 type Row = [name: string, ids: string, groups?: string[]];
 
-const PEOPLE = new Set(['Eyes and face', 'Body', 'Clones', 'Staged']), LOOSE = new Set(['detailboxes', 'detailloops']);
+const PEOPLE = new Set(['Tracking', 'Eyes and face', 'Body', 'Clones', 'Staged']), LOOSE = new Set(['detailboxes', 'detailloops']);
 /** Effects that sit on a person. They have a picker of their own. */
 export const forBody = (e: Item) => !!needOf(e.id) || (PEOPLE.has(e.group) && !LOOSE.has(e.id));
 
@@ -60,17 +60,18 @@ const ROWS: Record<ShelfSet, Row[]> = {
     ['Design', 'detailboxes detailloops detailrow detailcurve squaresign colourband colourground'],
   ],
   body: [
-    ['Trending', 'aura bodyblur greyworld lightwings pulselines bodytrippy stickeredge copyfan livewire eyeglow bodyglitch paperstars colourechoes nightfigure bodyspot mirrortwin'],
-    ['Background', 'bodyblur greyworld bodydream bodyspot bodycomic bodytrippy bodyglitch heartback spraywall scribbled negaworld halfworld plainground backlit', ['Behind']],
+    ['Trending', 'bobblehead motiontail aura bodyblur greyworld lightwings pulselines bodytrippy stickeredge copyfan livewire eyeglow bodyglitch paperstars colourechoes mirrortwin'],
+    ['Background', 'greenback bodyblur greyworld bodydream bodyspot bodycomic bodytrippy bodyglitch heartback spraywall scribbled negaworld halfworld plainground backlit', ['Behind']],
     ['Outline', 'stickeredge chalkline livewire crayonline dotline paperfigure whitefigure', ['Outlines']],
+    ['Tracking', 'motiontail bodybox autozoom keepcentre colormask faceblur censor', ['Tracking']],
     ['Glow', 'aura livewire pulselines runlight eyeglow lightwings handlight handorbs handsparks eyetrails bodyscan lightdisc'],
     ['Clone', 'mirrortwin copyfan crowd copyring sidebyside strobecopies colourechoes oneafterother quickposes', ['Clones']],
     ['Eyes', 'eyeglow eyefire eyestars eyetrails stormeyes bigeyes eyedive eyeband'],
-    ['Face', 'pixelshades catdoodle partymask facelight facefocus facelock', ['Eyes and face']],
+    ['Face', 'bobblehead faceblur pixelshades catdoodle partymask facelight facefocus facelock', ['Eyes and face']],
     ['Graffiti', '', ['Graffiti']],
     ['Power', 'handorbs stormeyes dashtrail lightwings eyefire handsparks smoulder', ['Superpowers']],
-    ['Body', 'nightfigure dotbody bodyscan smoulder paperfigure', ['Body']],
-    ['Cutout', 'plainground whitefigure measured closeupbox', ['Staged']],
+    ['Body', 'heatbody toonbody colormask nightfigure dotbody bodyscan smoulder paperfigure', ['Body']],
+    ['Cutout', 'greenback greenbody plainground whitefigure measured closeupbox', ['Staged']],
   ],
   transition: [
     ['Trending', 'mix black flashzoom whipL zoomin glitch rgbsplit leak pullin shakecut swirl filmburn blinkeye wavewarp spin cube snapshot rollzoom photowall eyezoom sparkledust liquid tapeglitch impactframes curl jolt squeezein slash petals fire'],
