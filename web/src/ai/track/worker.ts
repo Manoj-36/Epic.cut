@@ -27,6 +27,7 @@ import { lapsClear, lapsSay } from './laps.ts';
 import { Close, type Stretch, type View, type Walk, Reader, plan } from './reader.ts';
 import { Brush, NO_BRUSH } from './net/brush.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
+import { Dots, Trace, squeeze } from './dots.ts';
 import { followThing, frameTaps, shapeOf } from './thing.ts';
 import { type Hand as Grip, type Hold, between, calm, filled, freeEnd, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, onward, pieces, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
 import { type Bar, type Lane, type Look, type Pic, type Strip, lane, strip } from './bar.ts';
@@ -35,7 +36,7 @@ import { HANDS, Ride, boneAt, boneOf, skin } from './ride.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 const post = (m: FromTrack) => self.postMessage(m);
-const SIZE: Record<string, number> = { 'face-finder.onnx': 131289, 'face-points.onnx': 2551406, 'body-finder.onnx': 3224386, 'body-points.onnx': 2830304, 'object-box.onnx': 227041, 'hand-finder.onnx': 2333141, 'hand-points.onnx': 5478604, 'body-points-full.bin': 4697518 };
+const SIZE: Record<string, number> = { 'face-finder.onnx': 131289, 'face-points.onnx': 2551406, 'body-finder.onnx': 3224386, 'body-points.onnx': 2830304, 'object-box.onnx': 227041, 'hand-finder.onnx': 2333141, 'hand-points.onnx': 5478604, 'body-points-full.bin': 4697518, 'dots.bin': 7191916 };
 const NEEDS = { face: ['face-finder.onnx', 'face-points.onnx'], body: ['body-finder.onnx', 'body-points.onnx'], hands: ['hand-finder.onnx', 'hand-points.onnx'], object: ['object-box.onnx'] } as const;
 let base = '';
 
@@ -66,6 +67,10 @@ const tool = <K extends keyof Tools>(k: K, id: number): Promise<Tools[K]> => {
   }
   return t;
 };
+
+/** The network that knows a marked spot again. Without it, the follower does the work alone. */
+let dots: Promise<Dots> | null = null;
+const dotsOf = async (id: number): Promise<Dots | null> => { if (!dots) { post({ type: 'stage', id, stage: 'fetch', done: 0, total: SIZE['dots.bin'] }); dots = load('dots.bin').then((b) => Dots.create(b)); } try { return await dots; } catch (e) { dots = null; console.info('point: without the network:', String(e).slice(0, 200)); return null; } };
 
 /** Closes a tool, so that its room in the engine's memory, which never shrinks, serves the next one. */
 const letGo = async (k: keyof Tools) => { const t = open[k]; delete open[k]; try { const x = (await t) as unknown as Record<string, { release?: () => Promise<void> }>; for (const s of Object.values(x)) await s?.release?.(); } catch { /* it never opened */ } };
@@ -107,6 +112,10 @@ const shotsOf = (t: number[], cuts: number[]) => { const half = t.length > 1 ? (
 
 /** The longer side of the copy that points are followed in: `short` is wanted for the shorter one. */
 const sideFor = (w: number, h: number, short: number) => Math.round((short * Math.max(w, h)) / Math.min(w, h));
+/** How many pictures of the follower one look of the network takes as long as. */
+const LOOK = 20;
+/** A device that needs longer than this many ms for a look follows without the network: ten seconds of video would take a minute. */
+const PATIENCE = 700; let slow = false;
 /** How good a spot is, and where a better one is close by. */
 const spotAt = async (m: Extract<ToTrack, { type: 'spot' }>): Promise<{ grip: number; better: [number, number] | null }> => {
   const v = await media(m.from), s = await plan(v, m.t, m.t + 0.05, 1), r = new Reader(v, { t: s.t.slice(0, 1), use: [0] }, sideFor(m.from.info.width, m.from.info.height, 480));
@@ -118,7 +127,7 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
   if (!s.t.length) throw new Error('There is nothing to follow in this clip.');
   const people: Person[] = [], crowds: number[] = [], weak: number[] = [], marks = m.marks.map((q) => { let i = 0; for (const u of s.use) if (Math.abs(s.t[u] - q.t) < Math.abs(s.t[i] - q.t)) i = u; return { i, box: q.box, two: q.two }; }).sort((a, b) => a.i - b.i);
   let total = s.use.length, done = 0, t0 = 0, n0 = 0, told = 0;
-  const tick = () => { const now = performance.now(); done++; if (done === 4) { t0 = now; n0 = done; } if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done, total, ms: done > n0 + 3 && t0 ? (now - t0) / (done - n0) : undefined }); } };
+  const tick = (n = 1) => { const now = performance.now(); done += n; if (!t0 && done >= 4) { t0 = now; n0 = done; } if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done, total, ms: done > n0 + 3 && t0 ? (now - t0) / (done - n0) : undefined }); } };
   const last = (k: number) => (shots[k + 1] ?? s.t.length) - 1, inShot = (k: number) => marks.filter((q) => q.i >= shots[k] && q.i <= last(k));
   const add = (shot: number, from: number, parts: Record<string, (Spot | null)[]>) => { for (const k in parts) parts[k] = edges(steady(parts[k])); people.push({ shot, from, parts }); };
   const scaled = (q: Spot, k: number): Spot => [q[0] / k, q[1] / k, q[2] / k, q[3] / k, q[4]];
@@ -211,11 +220,36 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     total = shots.reduce((n, a, k) => n + (inShot(k).length ? s.use.filter((i) => i >= a && i <= last(k)).length : 0), 0);
     for (let k = 0; k < shots.length; k++) {
       const here = inShot(k), a = shots[k], e = last(k); if (!here.length) continue; const n = Math.max(...here.map((q) => spots(q).length)), l: ({ x: number; y: number; k: number; turn: number } | null)[][] = Array.from({ length: n }, () => new Array(e - a + 1).fill(null)); if (n > 1) pair = true;
+      const free = (held: boolean[]) => Array.from({ length: n }, (_, j) => j).filter((j) => !held[j]);
+      // First a few looks a second that are compared with the mark itself: they say where the spot is even after it was hidden, blurred or turned.
+      const known = async (from: number, to: number, js: number[]): Promise<Trace | null> => {
+        const d = m.effort.looks && !slow ? await dotsOf(m.id) : null; if (!d) return null;
+        const pace = dt / m.effort.every, step = m.effort.every * Math.max(1, Math.round(1 / m.effort.looks! / dt)), at = here.filter((q) => (to < from ? q.i === from : q.i >= from) && spots(q).length === n), use = s.use.filter((i) => i >= Math.min(from, to) && i <= Math.max(from, to) && (Math.abs(i - from) % step === 0 || i === to || at.some((q) => q.i === i))); if (use.length < 3 || pace <= 0) return null;
+        const c = new Reader(v, { t: s.t, use }, r.w > r.h ? r.w : r.h), way = new Trace(d, new Map(at.map((q) => [q.i, js.map((j) => [(spots(q)[j][0] * c.k) / c.w, (spots(q)[j][1] * c.k) / c.h])]))); total += use.length * LOOK; let looks = 0, best = Infinity; if (to < from) use.reverse();
+        // A stretch of pictures is read first and looked at then: a video that stays open for long while the processor is busy with other things can break off.
+        for (let k = 0; k < use.length; k += 48) {
+          const part = use.slice(k, k + 48), a = part[0], b = part[part.length - 1], pics: { i: number; x: Uint8ClampedArray }[] = [];
+          for await (const p of c.forward(Math.min(a, b), Math.max(a, b))) pics.push({ i: p.i, x: squeeze({ w: p.width, h: p.height, d: p.data }) }); if (to < from) pics.reverse();
+          for (const { i, x } of pics) {
+            const was = performance.now(), l = d.see(x); best = Math.min(best, performance.now() - was); if (!looks++) way.begin(l, i);
+            if (looks === 3 && best > PATIENCE) { slow = true; total -= (use.length - 2) * LOOK; console.info(`point: a look takes ${Math.round(best)} ms here, without the network`); return null; }
+            way.take(l, i); tick(LOOK); await new Promise((r) => setTimeout(r));
+          }
+        }
+        way.settle(); return way;
+      };
       const go = async (from: number, to: number, held: boolean[] = []) => {
-        const all: PointTracker[] = [];
+        const all: PointTracker[] = [], js = free(held), way = await known(from, to, js).catch((e) => { console.info('point: without the network:', String(e).slice(0, 200)); return null; });
         for await (const p of to >= from ? r.forward(from, to) : r.backward(to, from)) {
           const pic = { w: p.width, h: p.height, d: p.data }, fix = here.find((q) => q.i === p.i);
-          for (let j = 0; j < n; j++) { if (held[j]) continue; const at = fix && spots(fix)[j]; if (at) { const x = at[0] * r.k, y = at[1] * r.k; if (all[j]) all[j].again(pic, x, y); else (all[j] = new PointTracker()).start(pic, x, y); l[j][p.i - a] = { x: at[0], y: at[1], k: 1, turn: 0 }; } else if (all[j]) { const q = all[j].next(pic); l[j][p.i - a] = q.sure ? { x: q.x / r.k, y: q.y / r.k, k: q.k, turn: q.turn } : null; } }
+          for (let j = 0; j < n; j++) { if (held[j]) continue; const at = fix && spots(fix)[j]; if (at) { const x = at[0] * r.k, y = at[1] * r.k; if (all[j]) all[j].again(pic, x, y); else (all[j] = new PointTracker()).start(pic, x, y); l[j][p.i - a] = { x: at[0], y: at[1], k: 1, turn: 0 }; } else if (all[j]) { 
+            const q = all[j].next(pic), g = way?.where(p.i, js.indexOf(j)); if (!g) { l[j][p.i - a] = q.sure ? { x: q.x / r.k, y: q.y / r.k, k: q.k, turn: q.turn } : null; continue; }
+            // Where both agree, the follower is the finer one. Where they do not, it was led away, and starts again from the look. The network
+            // calls a spot hidden too soon, when it only turned or became small: a follower that sees it at about the same place is right then.
+            const x = g.x * r.w, y = g.y * r.h, off = q.sure ? Math.hypot(q.x / r.w - g.x, q.y / r.h - g.y) : 1, there = g.seen > 0.5, near = off < (there ? 0.025 : 0.06); if (!there && !near) { l[j][p.i - a] = null; continue; }
+            if (!near && way!.found.has(p.i)) all[j].again(pic, Math.max(2, Math.min(r.w - 3, x)), Math.max(2, Math.min(r.h - 3, y)));
+            l[j][p.i - a] = { x: (near ? q.x : x) / r.k, y: (near ? q.y : y) / r.k, k: q.k, turn: q.turn };
+          } }
           if (p.i !== from || to >= from) tick();
         }
       };
@@ -454,7 +488,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   // A processor looks equally often however quick it happens to be: on the 10 second clip more looks (6 to 10 a second) were no better, only slower.
   // Whoever took a foot away does not want it back: with such a point the shape of a person says nothing.
   c.left.clear(); body?.close(); body = m.marks.some((q) => q.taps.some((x) => !x[2])) ? null : await load('body-points-full.bin').then((f) => figures(f, two ? (careful ? 1 : 2) : 0)).catch(() => null); c.figure = body && body.see; c.known = (person) => { if (person) body?.more((to, port) => brush?.link(to, port)); else { body?.close(); body = null; } };
-  let begun = 0, done = 0, told = 0; c.looks = c.spent = c.hits = 0; lapsClear(); const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : n.chip === 'wasm' ? SLOW / (c.person && !c.lost ? 1.15 : 1) : Math.max(SLOW, Math.min(careful ? 15 : 60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
+  let begun = 0, done = 0, told = 0; c.looks = c.spent = c.hits = c.walked = 0; lapsClear(); const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms || (c.walked && c.walked < 6 && n.chip === 'wasm') ? 10 /* the first ones come close together, always equally many: a quicker or slower moment of the phone must not change what is looked at */ : n.chip === 'wasm' ? SLOW / (c.person && !c.lost ? 1.15 : 1) : Math.max(SLOW, Math.min(careful ? 15 : 60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
   const tick = () => { const now = performance.now(); if (!begun) begun = now; done++; if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done: Math.min(done, total), total, ms: done > 8 ? (now - begun) / (done - 1) : undefined }); } };

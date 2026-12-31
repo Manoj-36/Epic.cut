@@ -33,7 +33,7 @@ const pick = async (t, name) => {
 const make = async (t, wait = 40000) => { if (!await t.ui.box(/generate/i)) throw new Error(`no Generate button: ${await t.ev(() => document.querySelector('.px')?.textContent.slice(0, 260))}`); await t.ui.press(/generate/i); await t.page.waitForFunction(() => !document.querySelector('.px-live'), { timeout: wait, polling: 100 }); await sleep(200); };
 const SAID = 'ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು ಕನ್ನಡ', AT = [0.5, 1.5, 2.5, 4.2];
 
-export default {
+const all = {
   async withoutModel(t) {
     t.front.fake = { [`${HOME}manifest.json`]: Buffer.from('{"v":1,"models":[]}') }; await list(t);
     const [a] = await imp(t, 'talk.mp4'); await t.ev((x) => epic.addAssets([x]), a);
@@ -126,18 +126,18 @@ export default {
     if (!kn) t.check('writes the sentence', /visit the palace in the middle of the city/i.test(c.map((x) => x.text).join(' ')));
   },
   /** Real people, three sentences a language (FLEURS, CC BY 4.0; tests/media/speak-*.mp4 and speak.json), through the models that come with the app. EPIC_SPEAK=kn,ta picks some. */
-  async realPeople(t) {
+  async realPeople(t, only) {
     const site = await t.ev(async () => { const m = await (await fetch(new URL('models/speech/manifest.json', document.baseURI))).json(); return m.models.filter((x) => x.type === 'tinyasr').flatMap((x) => x.languages); });
     const f = path.join(web, 'tests/media/speak.json'); if (!fs.existsSync(f) || !site.length) skip('needs the speech files and tests/media/speak.json');
-    const all = JSON.parse(fs.readFileSync(f, 'utf8')), NAME = { kn: 'ಕನ್ನಡ', ta: 'தமிழ்', te: 'తెలుగు', ml: 'മലയാളം', hi: 'हिन्दी', en: 'English' }, few = process.env.EPIC_SPEAK?.split(','), scores = {};
+    const said = JSON.parse(fs.readFileSync(f, 'utf8')), NAME = { kn: 'ಕನ್ನಡ', ta: 'தமிழ்', te: 'తెలుగు', ml: 'മലയാളം', hi: 'हिन्दी', en: 'English' }, few = only ?? process.env.EPIC_SPEAK?.split(','), scores = {};
     const words = (s) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}' ]/gu, ' ').split(/\s+/).filter(Boolean);
     const right = (want, got) => { let row = got.map((_, j) => j + 1); row.unshift(0); for (const [i, w] of want.entries()) { const next = [i + 1]; for (const [j, g] of got.entries()) next.push(Math.min(row[j] + (w === g ? 0 : 1), row[j + 1] + 1, next[j] + 1)); row = next; } return Math.round((1 - row.at(-1) / want.length) * 1000) / 10; };
-    for (const l of few ?? Object.keys(all)) {
+    for (const l of few ?? Object.keys(said)) {
       await t.ev(() => { const p = epic.get().project; if (p.tracks.some((x) => x.clips.length)) epic.edit((q) => epic.ops.remove(q, q.tracks.flatMap((x) => x.clips.map((c) => c.id)))); });
       await ready(t, `speak-${l}.mp4`); await sleep(900); await pick(t, NAME[l]); const t0 = Date.now(); await t.ui.press(/generate/i); let hear = 0;
       for (;;) { const s = await t.ev(() => ({ live: !!document.querySelector('.px-live'), hears: /Writing/.test(document.querySelector('.px-from')?.textContent ?? ''), toasts: epic.get().toasts.map((x) => x.text), note: document.querySelector('.px-note[role=alert]')?.textContent })); if (s.hears && !hear) hear = Date.now(); if (!s.live) { if (s.note) t.check(`${l}: no trouble`, false, s); break; } if (Date.now() - t0 > 400000) { t.check(`${l}: comes to an end`, false, s); break; } await sleep(250); }
       const c = await caps(t), got = words(c.map((x) => x.text).join(' ')), len = await t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).find((x) => !x.caption)?.dur ?? 0), ws = c.flatMap((x) => x.words);
-      scores[l] = right(all[l].flatMap(words), got); t.measure(`${l} words right`, scores[l]); t.measure(`${l} ready, listening, s`, [((hear || Date.now()) - t0) / 1000, hear ? (Date.now() - hear) / 1000 : 0]); t.measure(`${l} text`, c.map((x) => x.text).join(' | '));
+      scores[l] = right(said[l].flatMap(words), got); t.measure(`${l} words right`, scores[l]); t.measure(`${l} ready, listening, s`, [((hear || Date.now()) - t0) / 1000, hear ? (Date.now() - hear) / 1000 : 0]); t.measure(`${l} text`, c.map((x) => x.text).join(' | '));
       t.check(`${l}: most words are right`, scores[l] > 50, got.join(' ')); t.check(`${l}: in order and inside the video`, ws.length > 5 && ws.every((w, i) => w.at >= 0 && w.at < len && (!i || w.at >= ws[i - 1].at - 0.05)), ws.slice(0, 4));
     }
     t.check('asks no other site', !t.outside?.length, t.outside);
@@ -147,3 +147,6 @@ export default {
     await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await f('make'); await make(t); await t.page.waitForSelector('.px-word'); await t.ui.press(/^ಮೈಸೂರು/); await sleep(2500); await f('lines');
   },
 };
+// On a phone each language by itself: a virtual phone that stalls once then loses one, not six.
+for (const l of ['kn', 'ta', 'te', 'ml', 'hi', 'en']) all[`people_${l}`] = async (t) => { if (!t.phone) skip('together in realPeople'); await all.realPeople(t, [l]); };
+export default all;
