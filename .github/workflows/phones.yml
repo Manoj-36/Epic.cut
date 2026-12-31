@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.android) }}" } }
-    env: { EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
+    env: { EPIC_LONG: "${{ matrix.p.long }}", EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
       - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift # room for the phone on the borrowed computer
       - uses: actions/checkout@v4
@@ -29,14 +29,14 @@ jobs:
         with: { ref: phones-site, path: site }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: mkdir -p out && mv site/media web/tests/media && (for i in 1 2 3; do sudo timeout 90 apt-get update -qq; sudo timeout 120 apt-get install -y -qq ffmpeg && break; done) > /dev/null && cd web && npm ci --silent && cp -r ../site/site/models/. public/models/ && npx vite build | tail -2 && rm -rf ../site/site && mv dist ../site/site
+      - run: mkdir -p out && mv site/media web/tests/media && (for i in 1 2 3; do sudo timeout 90 apt-get update -qq; sudo timeout 120 apt-get install -y -qq ffmpeg && break; done) > /dev/null && ([ -z "${{ matrix.p.long }}" ] || (cd web/tests/media && ffmpeg -v error -y -stream_loop -1 -i say.mp4 -f lavfi -i "anoisesrc=c=pink:a=0.12:r=48000" -filter_complex "[0:a]aresample=48000,aformat=channel_layouts=mono[a];[a][1:a]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo[o]" -map 0:v -map "[o]" -t 300 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 60 -c:a aac street-long.mp4)) && cd web && npm ci --silent && cp -r ../site/site/models/. public/models/ && npx vite build | tail -2 && rm -rf ../site/site && mv dist ../site/site
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: web/tests/phones/android.sh ${{ matrix.p.api }} ${{ matrix.p.size }} ${{ matrix.p.dpi }} ${{ matrix.p.ram }} ${{ matrix.p.cores }}
       - run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          web/tests/phones/run.sh "${{ matrix.p.name }}"; (sudo dmesg | grep -iE "out of memory|oom|killed process|segfault" | tail; free -m) > out/host.txt; timeout 60 adb logcat -d | grep -iE "ActivityManager: (Killing|Force)|depends on|PackageManager|PackageInstaller|chromium|FATAL|lowmemorykiller|am_kill|has died|mediacodec|c2.goldfish|reclaim|codec2" | grep -v 'GL ERROR\|SharedImage\|CCodec\|Codec2' | tail -2500 > out/logcat.txt || true
+          bash .github/sample.sh & web/tests/phones/run.sh "${{ matrix.p.name }}"; python3 .github/around.py "$RUNNER_TEMP/full.txt" > out/around.txt; (sudo dmesg | grep -iE "out of memory|oom|killed process|segfault" | tail; free -m) > out/host.txt; timeout 60 adb logcat -d | grep -iE "ActivityManager: (Killing|Force)|depends on|PackageManager|PackageInstaller|chromium|FATAL|lowmemorykiller|am_kill|has died|mediacodec|c2.goldfish|reclaim|codec2" | grep -v 'GL ERROR\|SharedImage\|CCodec\|Codec2' | tail -2500 > out/logcat.txt || true
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: web/tests/phones/keep.sh "${{ matrix.p.name }}"
