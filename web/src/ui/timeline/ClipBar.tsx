@@ -45,7 +45,7 @@ const quick = (c: Clip | null, looks: number, sel: string[]): One[] => {
 };
 /** The tools with settings of their own. */
 const tools = (c: Clip | null, open: string): One[] => tabsFor(c ?? 'video').filter((t) => !FX.has(t.id) || (c?.kind === 'fx' && !!c[t.id as 'effect' | 'filter'])).sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id))
-  .map((t) => ({ id: t.id, icon: t.icon, name: t.name, on: !!c && open === t.id, run: on(() => { const q = primary()!; if (q.kind !== 'audio' && t.id !== 'audio') seekInto(q); set({ inspect: t.id, mode: 'none' }); }) }));
+  .map((t) => ({ id: t.id, icon: t.icon, name: t.name, on: c ? open === t.id : t.id === 'layer' && get().inspect === 'layer', run: t.id === 'layer' ? () => set({ inspect: 'layer', mode: 'none' }) : on(() => { const q = primary()!; if (q.kind !== 'audio' && t.id !== 'audio') seekInto(q); set({ inspect: t.id, mode: 'none' }); }) }));
 
 /** `names`: each tool has its name under its sign. What finds no room is reached by scrolling sideways, with an arrow at that end. */
 export const ClipBar = ({ names }: { names: boolean }) => {

@@ -1,38 +1,92 @@
-// What lies in front of what: the layers seen together with the chosen one, the front one on top, and four ways to move it.
-// A row can be dragged by its grip as well. The main video lies under everything.
-import { useState } from 'react';
-import { type Clip, assetOf, findClip } from '../../../core/model.ts';
-import { type Layer, layersWith, stack } from '../../../core/ops.ts';
+// What lies in front of what: every layer of the whole timeline, the front one on top, the main video at the back. Any row but those of the main
+// video is dragged up or down. An effect, a filter or a correction can also be dropped on the row of a clip: then only that clip wears it, and
+// stands with it as a row of its own, from where it can be dragged to another clip or back between the rows.
+import { type PointerEvent as Press, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type Clip, type Project, assetOf, clipEnd, findClip } from '../../../core/model.ts';
+import { type Laid, type Layer, laid, lay, layersAll, takeOff, takes, wearOn } from '../../../core/ops.ts';
+import { EFFECTS, FILTERS } from '../../../core/catalog.ts';
 import { isSurface } from '../../../core/surface.ts';
+import { lacks, needOf } from '../../../core/wear.ts';
 import { Icon } from '../../icons.tsx';
 import { tick } from '../../phone.ts';
-import { act, edit, get, select, settle, useStore } from '../../store.ts';
+import { asOne, edit, get, player, select, set, settle, toast, undo, useStore } from '../../store.ts';
 import { clipName } from '../../timeline/paint.ts';
+import { putOn } from '../../track/wear.ts';
 import { AssetPic } from './AssetPic.tsx';
 import './layer.css';
 
-const ROW = 52;
-const what = ({ track, clip: c }: Layer): [string, string] => (track.kind === 'main' ? ['media', 'Main video, always at the back'] : isSurface(c) ? ['surface', 'Surface'] : c.caption ? ['captions', 'Captions'] : c.kind === 'text' ? ['text', c.space ? '3D text' : 'Text'] : c.kind === 'sticker' ? ['stickers', 'Sticker'] : c.kind === 'fx' ? ['effects', 'Over everything below it'] : ['overlay', c.cutout ? 'Overlay, cut out' : 'Overlay']);
-export const LayerTab = ({ c }: { c: Clip }) => {
-  const p = useStore((s) => s.project), f = findClip(p, c.id), all = f ? layersWith(p, f.clip) : [], at = all.findIndex((l) => l.clip.id === c.id), last = all.filter((l) => l.track.kind !== 'main').length - 1;
-  const [drag, setDrag] = useState<{ from: number; y0: number; dy: number } | null>(null);
-  if (!f || f.track.kind === 'audio') return null;
-  if (last < 0 || (last === 0 && at === 0)) return <p className="px-hint">{at === 0 && last === 0 ? 'Nothing else lies over the video at this moment. Add a text or an overlay, then say here which one is in front.' : 'Texts, stickers and overlays that lie over this clip show here, so you can say which one is in front.'}</p>;
-  const to = drag ? Math.max(0, Math.min(last, drag.from + Math.round(drag.dy / ROW))) : 0;
-  const drop = () => {
-    const d = drag; setDrag(null); if (!d || to === d.from) return; const rest = all.filter((_, i) => i !== d.from), id = all[d.from].clip.id, by = to === 0 ? rest[0].track.id : rest[to - 1].track.id;
-    settle(); edit((q) => (stack(q, id, by, to === 0) ? undefined : false)); settle(); if (id !== get().sel.at(-1)) select(id);
+const clock = (t: number) => { const s = Math.round(t * 10) / 10; return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}${s % 1 ? `.${Math.round((s % 1) * 10)}` : ''}`; };
+const what = ({ track, clip: c }: Layer): [string, string] => (track.kind === 'main' ? ['media', 'Main video'] : isSurface(c) ? ['surface', 'Surface'] : c.caption ? ['captions', 'Captions'] : c.kind === 'text' ? ['text', c.space ? '3D text' : 'Text'] : c.kind === 'sticker' ? ['stickers', 'Sticker'] : c.kind === 'fx' ? [c.effect ? 'effects' : c.filter ? 'filters' : 'adjust', c.mainOnly ? 'On the main video' : 'On everything below'] : ['overlay', c.cutout ? 'Overlay, cut out' : 'Overlay']);
+const SIGN: Record<Laid, string> = { effect: 'effects', filter: 'filters', adjust: 'adjust' };
+const nameOf = (c: Clip, k: Laid) => (k === 'effect' ? EFFECTS.find((e) => e.id === c.effect)?.name : k === 'filter' ? FILTERS.find((e) => e.id === c.filter)?.name : null) ?? { effect: 'Effect', filter: 'Filter', adjust: 'Adjust' }[k];
+interface Row { key: string; l: Layer; worn?: Laid }
+const rowsOf = (p: Project): Row[] => layersAll(p).flatMap((l) => [{ key: l.clip.id, l }, ...(l.clip.kind === 'fx' ? [] : laid(l.clip).map((worn) => ({ key: `${l.clip.id}:${worn}`, l, worn })))]);
+
+/** Puts a row between the others: above row `at` of those that are layers themselves, or behind them all. Returns false when it stands there already. */
+const between = (p: Project, r: Row, at: number): boolean => {
+  const all = layersAll(p), i = all.findIndex((l) => l.clip.id === r.l.clip.id), rest = r.worn ? all : all.filter((_, k) => k !== i), n = !r.worn && at > i ? at - 1 : at, under = rest[n], main = !under || under.track.kind === 'main';
+  // Clips that share a row on the timeline have one height: whoever is let go among them stands over or under all of them, whichever is nearer.
+  let by = main ? p.tracks.find((t) => t.kind === 'main')!.id : under.track.id, over = true;
+  if (!main) { const own = rest.filter((l) => l.track === under.track).length, first = rest.findIndex((l) => l.track === under.track); if (n - first > own / 2) over = false; }
+  if (r.worn) return !!takeOff(p, r.l.clip.id, r.worn, by, over); if (main && !p.tracks.some((t) => t.kind !== 'main' && t.kind !== 'audio' && !t.clips.some((c) => c.id === r.l.clip.id))) return false; return lay(p, r.l.clip.id, by, over);
+};
+
+type To = { on: string } | { at: number };
+interface Drag { r: Row; y0: number; s0: number; dy: number; to: To | null }
+
+export const LayerTab = ({ c }: { c: Clip | null }) => {
+  const p = useStore((s) => s.project), list = useRef<HTMLDivElement>(null), rows = rowsOf(p), solid = rows.filter((r) => !r.worn), tops = solid.filter((r) => r.l.track.kind !== 'main'), at = c ? solid.findIndex((r) => r.l.clip.id === c.id || (!!c.caption && r.l.track.clips.includes(c))) : -1;
+  const [drag, setDrag] = useState<Drag | null>(null), now = useRef<Drag | null>(null), y = useRef(0), moved = useRef(false);
+  const box = () => list.current?.closest<HTMLElement>('.insp, .sheet-body, .sw-panel, .sheet') ?? null, hold = (d: Drag | null) => { now.current = d; setDrag(d); };
+  /** What a row would do if it were let go here: go on the clip in whose middle it is, or between two rows. */
+  const aim = (d: Drag): To | null => {
+    const els = [...list.current!.querySelectorAll<HTMLElement>('[data-row]')].map((e) => ({ k: e.dataset.row!, b: e.getBoundingClientRect() })), own = (k: string) => k === d.r.key || k.startsWith(`${d.r.key}:`), gives = d.r.worn ? [d.r.worn] : d.r.l.clip.kind === 'fx' ? laid(d.r.l.clip) : [];
+    if (gives.length) for (const { k, b } of els) { const r = solid.find((q) => q.key === k); if (!r || own(k) || r.l.clip.kind === 'fx' || y.current < b.top + b.height * 0.22 || y.current > b.bottom - b.height * 0.22) continue; return { on: k }; }
+    let n = 0; for (const [i, r] of solid.entries()) { const e = els.find((q) => q.k === r.key)!, last = els.filter((q) => q.k === r.key || q.k.startsWith(`${r.key}:`)).at(-1)!; if (y.current > (e.b.top + last.b.bottom) / 2) n = i + 1; }
+    return { at: Math.min(n, tops.length) };
   };
-  const row = (l: Layer, i: number) => {
-    const [icon, kind] = what(l), a = assetOf(p, l.clip), main = l.track.kind === 'main', mine = i === at, moved = drag?.from === i, by = !drag || main ? 0 : moved ? Math.max(-drag.from * ROW, Math.min((last - drag.from) * ROW, drag.dy)) : i > drag.from && i <= to ? -ROW : i < drag.from && i >= to ? ROW : 0;
-    return <div key={l.track.id} className={`ly-row${mine ? ' on' : ''}${moved ? ' held' : ''}${main ? ' base' : ''}`} style={{ transform: by ? `translateY(${by}px)` : undefined }}>
-      <button type="button" className="ly-name" aria-pressed={mine} onClick={() => select(l.clip.id)}><span className="ly-pic">{a && l.clip.kind !== 'text' ? <AssetPic a={a} /> : <Icon n={icon} s={20} />}</span><span><b>{l.clip.caption ? 'Captions' : clipName(p, l.clip)}</b><small>{kind}{l.clip.off || l.track.hidden ? ', hidden' : ''}</small></span></button>
-      {!main && <span className="ly-grip" role="presentation" onPointerDown={(e) => { if (e.button) return; e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); tick(); setDrag({ from: i, y0: e.clientY, dy: 0 }); }} onPointerMove={(e) => { if (drag) setDrag({ ...drag, dy: e.clientY - drag.y0 }); }} onPointerUp={drop} onPointerCancel={() => setDrag(null)}><Icon n="grip" s={20} /></span>}
+  const drop = (d: Drag) => {
+    if (!d.to) return; const id = d.r.l.clip.id, k = d.r.worn; settle();
+    if ('at' in d.to) {
+      if (k === 'effect' && needOf(d.r.l.clip.effect)) { toast('This effect sits on a person, so it stays on a clip. Drop it on another clip instead.'); return; }
+      const n = d.to.at; edit((q) => (between(q, rowsOf(q).find((r) => r.key === d.r.key)!, n) ? undefined : false)); settle(); if (!k) select(id); return;
+    }
+    const on = d.to.on, g = findClip(p, on)?.clip; if (!g || on === id) return; const gives = (k ? [k] : laid(d.r.l.clip)).filter((x) => takes(g).includes(x)), name = clipName(p, g);
+    if (!gives.length) { toast(g.kind === 'text' || g.kind === 'sticker' ? 'Filters and Adjust go on videos and photos.' : 'This cannot go on that clip.'); return; }
+    if (d.r.l.clip.kind === 'fx' && d.r.l.clip.mask.shape !== 'none') { toast('This one follows a part of the picture, so it stays a layer.'); return; }
+    const put = () => { edit((q) => (wearOn(q, id, on, k).length ? undefined : false)); settle(); set({ sel: [on] }); toast(`${nameOf(d.r.l.clip, gives[0])} is now only on ${name}.`, { action: { label: 'Undo', run: undo } }); };
+    const fx = d.r.l.clip.effect; if (gives.includes('effect') && needOf(fx) && lacks(g, fx)) { void asOne(async () => { if (await putOn(g, fx, d.r.l.clip.effectAmount)) put(); }); return; } put();
+  };
+  const down = (r: Row, e: Press<HTMLElement>, grip: boolean) => {
+    if (e.button || (r.l.track.kind === 'main' && !r.worn) || (!grip && e.pointerType !== 'mouse')) return; if (grip) e.preventDefault();
+    const el = e.currentTarget, id = e.pointerId, d: Drag = { r, y0: e.clientY, s0: box()?.scrollTop ?? 0, dy: 0, to: null }; y.current = e.clientY; moved.current = false; if (grip) { el.setPointerCapture(id); tick(); hold(d); }
+    const step = () => { const q = now.current; if (!q) return; const b = box(), n = { ...q, dy: y.current - q.y0 + (b?.scrollTop ?? 0) - q.s0 }; n.to = Math.abs(n.dy) < 6 ? null : aim(n); hold(n); };
+    const move = (f: PointerEvent) => { if (f.pointerId !== id) return; y.current = f.clientY; if (!now.current && Math.abs(f.clientY - d.y0) > 5) { el.setPointerCapture(id); hold(d); } if (now.current) { moved.current ||= Math.abs(f.clientY - d.y0) > 5; step(); } };
+    // Near the end of a long list it moves on by itself.
+    const glide = setInterval(() => { const b = box(); if (!now.current || !b || !moved.current) return; const q = b.getBoundingClientRect(), v = y.current < q.top + 56 ? -9 : y.current > q.bottom - 40 ? 9 : 0; if (v) { b.scrollTop += v; step(); } }, 16);
+    const end = (f: PointerEvent) => { if (f.pointerId !== id) return; el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); clearInterval(glide); stop.current = null; const q = now.current; hold(null); setTimeout(() => { moved.current = false; }, 60); /* the click that ends a drag chooses nothing */ if (q && f.type === 'pointerup') drop(q); };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); stop.current = () => { clearInterval(glide); now.current = null; };
+  };
+  const stop = useRef<(() => void) | null>(null); useEffect(() => () => stop.current?.(), []);
+  if (c && findClip(p, c.id)?.track.kind === 'audio') return null;
+  if (!rows.length) return <p className="px-hint">Nothing is on the timeline yet.</p>;
+  const go = (n: number) => { settle(); const r = solid[at]; edit((q) => (between(q, rowsOf(q).find((x) => x.key === r.key)!, n) ? undefined : false)); settle(); };
+  // One step means past the next row on the timeline, not past one of several clips that share it.
+  const mine = solid[at], up = mine ? tops.findLastIndex((r, i) => i < at && r.l.track !== mine.l.track) : -1, dn = mine ? tops.findIndex((r, i) => i > at && r.l.track !== mine.l.track) : -1, first = (i: number) => tops.findIndex((r) => r.l.track === tops[i].l.track), end = (i: number) => tops.findLastIndex((r) => r.l.track === tops[i].l.track) + 1;
+  const button = (name: string, icon: string, off: boolean, run: () => void) => <button type="button" disabled={off} onClick={run}><Icon n={icon} s={21} /><span>{name}</span></button>;
+  const row = (r: Row): ReactNode => {
+    const { l, worn } = r, [icon, kind] = what(l), a = assetOf(p, l.clip), main = l.track.kind === 'main', on = !worn && r === mine, held = drag && (drag.r.key === r.key || (!drag.r.worn && r.key.startsWith(`${drag.r.key}:`))), goal = !!drag?.to && 'on' in drag.to && drag.to.on === r.key, i = solid.indexOf(r), line = !!drag?.to && 'at' in drag.to && !worn && drag.to.at === i;
+    const pic = worn ? <Icon n={SIGN[worn]} s={18} /> : a && l.clip.kind !== 'text' ? <AssetPic a={a} /> : <Icon n={icon} s={20} />, title = worn ? nameOf(l.clip, worn) : l.clip.caption ? 'Captions' : clipName(p, l.clip);
+    const till = l.clip.caption ? Math.max(...l.track.clips.map(clipEnd)) : clipEnd(l.clip);
+    return <div key={r.key} data-row={r.key} className={`ly-row${on ? ' on' : ''}${held ? ' held' : ''}${main ? ' base' : ''}${worn ? ' worn' : ''}${goal ? (takes(l.clip).some((k) => (drag.r.worn ? [drag.r.worn] : laid(drag.r.l.clip)).includes(k)) ? ' goal' : ' no') : ''}${line ? ' line' : ''}`} style={held ? { transform: `translateY(${drag.dy}px)` } : undefined} onPointerDown={(e) => { if (!(e.target as Element).closest('.ly-grip')) down(r, e, false); }}>
+      <button type="button" className="ly-name" aria-pressed={on} onClick={() => { if (moved.current) return; const t = player.now(); if (t < l.clip.start || t >= till) player.seek(l.clip.start + 0.001); set({ sel: [l.clip.id], ...(worn ? { inspect: worn, ...(get().sheet ? { sheet: `i:${worn}` } : {}) } : {}) }); }}><span className="ly-pic">{pic}</span><span><b>{title}</b><small>{worn ? 'Only on this clip' : <>{clock(l.clip.start)} to {clock(till)}<i>·</i>{kind}{l.clip.off || l.track.hidden ? ', hidden' : ''}</>}</small></span></button>
+      {(!main || worn) && <span className="ly-grip" role="presentation" onPointerDown={(e) => down(r, e, true)}><Icon n="grip" s={20} /></span>}
     </div>;
   };
-  const go = (way: 'up' | 'down' | 'top' | 'bottom', name: string, icon: string, off: boolean) => <button type="button" disabled={off} onClick={() => act.restack(way)}><Icon n={icon} s={21} /><span>{name}</span></button>;
+  const past = !!drag?.to && 'at' in drag.to && drag.to.at >= solid.length;
   return <div className="ly">
-    {f.track.kind !== 'main' && <div className="ly-go" role="group" aria-label="Move this layer">{go('up', 'Up', 'arrowUp', at <= 0)}{go('down', 'Down', 'arrowDown', at >= last)}{go('top', 'To front', 'toTop', at <= 0)}{go('bottom', 'To back', 'toBottom', at >= last)}</div>}
-    <div className="ly-list" role="group" aria-label="Layers, the front one first">{all.map(row)}</div>
+    {mine && mine.l.track.kind !== 'main' && <div className="ly-go" role="group" aria-label="Move this layer">{button('Up', 'arrowUp', up < 0, () => go(first(up)))}{button('Down', 'arrowDown', dn < 0, () => go(end(dn)))}{button('To front', 'toTop', up < 0, () => go(0))}{button('To back', 'toBottom', dn < 0, () => go(tops.length))}</div>}
+    <div className={`ly-list${drag ? ' busy' : ''}${past ? ' past' : ''}`} ref={list} role="group" aria-label="Layers, the front one first">{rows.map(row)}</div>
+    {rows.some((r) => r.worn || r.l.clip.kind === 'fx') && <p className="px-hint">Drop an effect or a filter on a clip to use it only there. Between two rows it changes everything below it.</p>}
   </div>;
 };

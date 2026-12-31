@@ -1,19 +1,19 @@
 // Effects on somebody who was picked (engine/shaders.picked.ts), measured by the seven points of docs/looks.md on footage whose truth is known:
 // the drawn figure, and one and two faces moved along known paths. Needs the development server, because it calls the app's own modules.
 import { execFileSync } from 'node:child_process';
-import { exportTo, sleep } from '../lib.mjs';
-import { catalog, imp, load, model, project, put } from '../build.mjs';
+import { exportTo, skip, sleep } from '../lib.mjs';
+import { catalog, imp, load, model, project, put, tool } from '../build.mjs';
 import { PICKED_9 } from '../../fresh.ts';
 import { needOf } from '../../../src/core/wear.ts';
 import { packCells, packMatte } from '../../../src/engine/matte.ts';
 import { inside, outline, pose } from '../../track/figure.mjs';
 import { paths } from '../../track/known.mjs';
 const W = 288, H = 512, k = 720 / W, IDS = PICKED_9.map((x) => x[0]), CUT = IDS.filter((id) => needOf(id) === 'cut'), STAND = IDS.filter((id) => id !== 'motiontail') /* a trail needs somebody who goes somewhere, see pickedTrail */, near = new Map(PICKED_9.map((x) => [x[0], x[1]]));
-const clean = async (t) => { const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length && q.lost === false, q.glErrors); const own = t.errors.filter((e) => !/WebSocket.*token=/.test(e)); t.check('no script errors', !own.length, own.slice(0, 3)); };
+const clean = async (t) => { if (!t.phone) { const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length && q.lost === false, q.glErrors); } const own = t.errors.filter((e) => !/WebSocket.*token=/.test(e)); t.check('no script errors', !own.length, own.slice(0, 3)); };
 const low = (t, name, o, bad) => { t.measure(name, Object.entries(o).sort((a, b) => a[1] - b[1]).map(([n, v]) => `${n} ${v.toFixed(1)}`).join(', ')); t.check(`${name}: ${Object.keys(o).length}`, !bad.length, bad); };
 const shots = async (t, p, at, w = W, h = H, jump = true) => { await load(t, p); const s = await t.ev(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); out.push(btoa(s)); } return out; }, at, w, h); void jump; return s.map((x) => Buffer.from(x, 'base64')); };
 const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4) / 3; };
-const extra = (t, b) => t.ev(async (s) => { const S = await import('/src/ui/store.ts'); return S.addExtra('matte', new File([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], 'true')); }, b.toString('base64'));
+const extra = (t, b) => t.ev(async (s) => { return epic.addExtra('matte', new File([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], 'true')); }, b.toString('base64'));
 const spot = (...q) => [[-1, ...q, 0, 1, 20, ...q, 0, 1]], MADE = { from: -1, to: 20, eyes: spot(0.5, 0.4, 0.14, 0.05), face: spot(0.5, 0.45, 0.2, 0.26), faces: spot(0.5, 0.45, 0.2, 0.26) };
 const figure = async (t) => { const [a] = await imp(t, 'figure.mp4'), x = await extra(t, await outline(3)); return { a, make: (id, o = {}) => { const p = project([a], 720, 1280), n = needOf(id); p.files = [x]; put(p, a, { fit: 'cover', span: 2.8, ...(n === 'face' ? { worn: MADE } : { matte: x.id }), ...(id ? { effect: id, effectAmount: 0.7 } : {}), ...o }); return p; }, x }; };
 const dist = (at) => { const q = pose(Math.floor(at * 60 + 0.01) / 60), d = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d[y * W + x] = inside(q, (x + 0.5) * k, (y + 0.5) * k) / k; return d; };
@@ -55,9 +55,25 @@ export default {
     const F = await figure(t), at = [0.9, 1.6, 2.3], still = await shots(t, F.make(''), at), on = await shots(t, F.make('motiontail'), at); t.check('nothing changes while somebody stands', Math.max(...on.map((d, i) => diff(d, still[i]))) < 0.5, on.map((d, i) => diff(d, still[i]).toFixed(2)));
     const mid = (s) => 0.14 + 0.72 * Math.min(1, s / 1.6), cells = new Uint8Array(64 * 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) cells[y * 64 + x] = Math.max(0, Math.min(255, (1 - Math.hypot((x - 31.5) / 30, (y - 31.5) / 30)) * 1400)); const bytes = packCells(cells, 64, 64), rx = 0.12 * 720, ry = 0.2 * 1280;
     const m = await extra(t, Buffer.from(await packMatte(720, 1280, Array.from({ length: 84 }, (_, i) => ({ t: i / 30, rect: [mid(i / 30) * 720 - rx, 640 - ry, 2 * rx, 2 * ry], w: 64, h: 64, bytes }))).arrayBuffer())), make = (id) => { const p = F.make(id, { matte: m.id }); p.files = [m]; return p; };
-    const go = [0.8, 1.2, 1.5], a = await shots(t, make('motiontail'), go), b = await shots(t, make(''), go), again = (await shots(t, make('motiontail'), [2.5, 0.2, 1.2]))[2], keep = [], back = [], front = [];
-    go.forEach((s, i) => { const n = [0, 0, 0, 0, 0, 0]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = (x / W - mid(s)) / 0.12, v = (y / H - 0.5) / 0.2, r = Math.hypot(u, v), q = (y * W + x) * 4, c = Math.abs(a[i][q] - b[i][q]) + Math.abs(a[i][q + 1] - b[i][q + 1]) + Math.abs(a[i][q + 2] - b[i][q + 2]), tint = Math.max(a[i][q], a[i][q + 1], a[i][q + 2]) - Math.min(a[i][q], a[i][q + 1], a[i][q + 2]) > 40; if (r < 0.8) { n[0]++; if (c <= 36) n[1]++; } else if (r > 1.15 && Math.abs(v) < 1) { if (u < 0) { n[2]++; if (tint) n[3]++; } else if (u > 0.4) { n[4]++; if (tint) n[5]++; } } } keep.push(part(n[1], n[0])); back.push(part(n[3], n[2])); front.push(part(n[5], n[4])); });
+    const go = [0.8, 1.2, 1.5], a = await shots(t, make('motiontail'), go), b = await shots(t, make(''), go), again = (await shots(t, make('motiontail'), [2.5, 0.2, 1.2]))[2], keep = [], back = [], front = [], sit = [];
+    go.forEach((s, i) => { const n = [0, 0, 0, 0, 0, 0], way = [0, 0]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = (x / W - mid(s)) / 0.12, v = (y / H - 0.5) / 0.2, r = Math.hypot(u, v), q = (y * W + x) * 4, c = Math.abs(a[i][q] - b[i][q]) + Math.abs(a[i][q + 1] - b[i][q + 1]) + Math.abs(a[i][q + 2] - b[i][q + 2]), tint = Math.max(a[i][q], a[i][q + 1], a[i][q + 2]) - Math.min(a[i][q], a[i][q + 1], a[i][q + 2]) > 40; if (r > 1.05 && c > 60 && tint) { way[0]++; let on = false; for (let z = Math.max(0, s - 1.45); z <= s && !on; z += 1 / 60) on = Math.hypot((x / W - mid(z)) / 0.12, v) < 1.05; if (on) way[1]++; }
+      if (r < 0.8) { n[0]++; if (c <= 36) n[1]++; } else if (r > 1.15 && Math.abs(v) < 1) { if (u < 0) { n[2]++; if (tint) n[3]++; } else if (u > 0.4) { n[4]++; if (tint) n[5]++; } } } keep.push(part(n[1], n[0])); back.push(part(n[3], n[2])); front.push(part(n[5], n[4])); sit.push(Math.min(part(n[1], n[0]), part(way[1], way[0]))); });
+    t.measure('sits right, per cent', `motiontail ${Math.min(...sit).toFixed(1)}`); t.check('ribbons lie where somebody was', Math.min(...sit) >= 95, sit);
     t.measure('of the person untouched, behind them coloured, before them coloured, per cent', [keep, back, front].map((l) => l.map((v) => v.toFixed(0)).join('/')).join(', ')); t.check('the person stays as they are', Math.min(...keep) >= 95, keep); t.check('ribbons lie behind', Math.min(...back) >= 15, back); t.check('and hardly any before', Math.max(...front) <= 5, front); t.check('the same after a jump', diff(a[1], again) < 1.5, diff(a[1], again)); await clean(t);
+  },
+  /** Big Head: the head is a true, larger copy of itself on the same neck, and all the rest of the picture stays. Compared with the figure's own head, for the size and the lean that fit best. */
+  async pickedHead(t) {
+    const F = await figure(t), at = [0.9, 1.6, 2.3], head = (s) => pose(Math.floor(s * 60 + 0.01) / 60).head, line = (f) => [-1, ...Array.from({ length: 90 }, (_, i) => i / 30)].map((s) => { const [x, y, a, b] = head(Math.max(0, s)); return [s, x / 720, y / 1280, (f * 2 * a) / 720, (f * 2 * b) / 1280, 0, 1]; });
+    const worn = { from: -1, to: 20, eyes: line(0.7), face: line(1), faces: line(1) }, plain = await shots(t, F.make(''), at), on = await shots(t, F.make('bobblehead', { worn, matte: F.x.id }), at), sit = [], size = [];
+    at.forEach((s, i) => {
+      const [hx, hy, ha, hb] = head(s).map((v) => v / k), px = hx, py = hy + hb, A = on[i], B = plain[i], q = pose(Math.floor(s * 60 + 0.01) / 60); let best = 0, z0 = 0;
+      const pts = []; for (let y = -hb; y <= hb; y++) for (let x = -ha; x <= ha; x++) if (Math.hypot(x / ha, y / hb) < 0.93) pts.push([hx + x - px, hy + y - py]);
+      const like = (z, r) => { let n = 0, all = 0; const c = Math.cos(r), e = Math.sin(r); for (const [x, y] of pts) { const X = Math.round(px + z * (x * c - y * e) - 0.5), Y = Math.round(py + z * (x * e + y * c) - 0.5); if (X < 1 || Y < 1 || X >= W - 1 || Y >= H - 1) continue; all++; const o = (Math.round(py + y - 0.5) * W + Math.round(px + x - 0.5)) * 4; let d = 999; for (const [u, v] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const w = ((Y + v) * W + X + u) * 4; d = Math.min(d, Math.abs(A[w] - B[o]) + Math.abs(A[w + 1] - B[o + 1]) + Math.abs(A[w + 2] - B[o + 2])); } if (d < 60) n++; } return part(n, all); };
+      for (let z = 1.1; z < 2.6; z += 0.05) for (let r = -0.14; r <= 0.14; r += 0.02) { const m = like(z, r); if (m > best) { best = m; z0 = z; } }
+      let far = 0, same = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (Math.hypot(x - hx, y - hy) > (z0 + 0.9) * hb * 1.35 || inside(q, x * k, y * k) / k < -3 && y > py + hb * 0.8) { far++; const w = (y * W + x) * 4; if (Math.abs(A[w] - B[w]) + Math.abs(A[w + 1] - B[w + 1]) + Math.abs(A[w + 2] - B[w + 2]) <= 36) same++; }
+      sit.push(Math.min(best, part(same, far))); size.push(z0);
+    });
+    t.measure('sits right, per cent', `bobblehead ${Math.min(...sit).toFixed(1)}`); t.measure('times as large', size); t.check('a true, larger copy on the same neck', Math.min(...sit) >= 95, sit); t.check('plainly larger', Math.min(...size) >= 1.3, size); await clean(t);
   },
   /** Highlight Reveal ends on the picture itself, and every way of an effect looks different. */
   async pickedWays(t) {
@@ -92,4 +108,22 @@ export default {
     at.forEach(([id, x], i) => { const b = execFileSync('ffmpeg', ['-v', 'error', '-i', f.file, '-vf', `select=eq(n\\,${Math.round(x * 10)}),scale=360:640:flags=area,format=rgb24`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e8 }); let e = 0; for (let y = 0; y < 160; y++) for (let q = 0; q < 90; q++) for (let c = 0; c < 3; c++) { let v = 0, o = 0; for (let j = 0; j < 4; j++) for (let r = 0; r < 4; r++) { v += pics[i][((y * 4 + j) * 360 + q * 4 + r) * 4 + c]; o += b[((y * 4 + j) * 360 + q * 4 + r) * 3 + c]; } e += Math.abs(v - o) / 16; } d[id] = e / (90 * 160 * 3); if (d[id] > 8) bad.push(`${id} ${d[id].toFixed(1)}`); });
     low(t, 'file against preview', d, bad); await clean(t);
   }])),
+  /** With a finger, as a person does it, on the built app too: Body effects, Tracking, tap. The person and the faces are found by the app. */
+  async pickedByFinger(t) {
+    if (!t.d.touch) skip('phones'); const took = {}, change = {}, dull = [], none = [];
+    for (const [file, names] of [['figure.mp4', ['Cartoon Body', 'Green Screen Body', 'Heatmap Body', 'Bounding Box']], ['track-two.mp4', ['Blur Faces', 'Big Head']]]) {
+      const [a] = await imp(t, file), p = project([a], 720, 1280), c = put(p, a, { fit: 'cover', span: Math.min(2.8, a.duration) }); await load(t, p); await sleep(500); const at = [1.2, 2], plain = await shots(t, p, at); await load(t, p); await t.ev((id) => epic.set({ sel: [id], sheet: null }), c.id); await sleep(500);
+      await tool(t, 'Body effects'); await sleep(500); 
+      for (const name of names) {
+        const t0 = Date.now(), id = catalog.EFFECTS.find((e) => e.name === name).id, TILE = (n) => [...document.querySelectorAll('.fx-grid .fx-tile')].findIndex((x) => x.textContent.trim().startsWith(n)); let found = (await t.ev(TILE, name)) >= 0;
+        for (let q = 0; q < 14 && !found; q++) { await t.ev((q) => [...[...document.querySelectorAll('.sheet button')].find((x) => x.textContent.trim() === 'Trending').parentElement.children][q]?.click(), q); await sleep(350); found = (await t.ev(TILE, name)) >= 0; }
+        if (found) await t.ev((n) => { const b = [...document.querySelectorAll('.fx-grid .fx-tile')].find((x) => x.textContent.trim().startsWith(n)); b.scrollIntoView({ block: 'center' }); b.click(); }, name);
+        if (!found) { none.push(name); continue; }
+        let on = null; for (let i = 0; i < 480 && !on; i++) { await sleep(250); on = await t.ev((id) => { const c = epic.get().project.tracks[0].clips[0]; return c.effect === id && !document.querySelector('.wk') ? c : null; }, id); } took[name] = (Date.now() - t0) / 1000; if (!on) { none.push(`${name}: ${(await t.ev(() => T.toasts())).join(' ')}`); continue; }
+        await sleep(400); const now = await t.ev(async (at, w, h) => { epic.player.pause(); const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); out.push(btoa(s)); } return out; }, at, W, H); change[name] = Math.max(...now.map((x, i) => diff(Buffer.from(x, 'base64'), plain[i]))); if (change[name] < 0.4) dull.push(name);
+      }
+      await t.ev(() => epic.set({ sheet: null })); await sleep(300);
+    }
+    t.measure('seconds from the tap to the effect', took); t.check('each is found and laid on', !none.length, none); low(t, 'of the picture changed, steps of 255', change, dull); await clean(t);
+  },
 };

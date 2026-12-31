@@ -73,6 +73,7 @@ const Worn = ({ c }: { c: Clip }) => {
 
 export const Inspector = ({ only }: { only?: string }) => {
   const c = useClip(), want = useStore((s) => s.inspect), many = useStore((s) => s.sel.length);
+  if (!c && (only ?? want) === 'layer') return <div className="px">{!only && <h2 className="px-head"><Icon n="raise" s={18} />Layers<span className="grow" /><Btn icon="close" title="Close the layers" onClick={() => set({ inspect: 'basic' })} /></h2>}<LayerTab c={null} /></div>;
   if (!c) return only ? null : <div className="px"><h2>Project</h2><ProjectTab /></div>;
   const id = only ?? showing(c, want), T = TABS[id] ?? OWN[id], V = T?.view;
   return (

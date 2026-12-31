@@ -138,7 +138,7 @@ const Phone = () => {
   const tall = useStore((s) => s.project.width < s.project.height * 0.9) && !land;
   // Some ids name both a library and an inspector tab ("text", "audio", "adjust"); "i:text" always means the inspector.
   const own = sheet?.startsWith('i:'), id = own ? sheet!.slice(2) : sheet;
-  const lib = !own && LIBRARY.find((t) => t.id === id), tab = clip && sheetFor(clip, id ?? null);
+  const lib = !own && LIBRARY.find((t) => t.id === id), tab = clip ? sheetFor(clip, id ?? null) : own && id === 'layer' ? { id, name: 'Layers' } : null;
   const open = lib || tab;
   const roomy = layers && !open; // a panel needs the picture large more than the rows
   useGlide(box, `${roomy}${tall}${!!open}`);
