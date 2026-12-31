@@ -1,0 +1,43 @@
+FAIL 05-keep/reload (high, 55.2s) waited 30 s for () => window.epic
+     device: {"tier":"mid","draw":2,"decode":0}
+    ✗ the first was still being read: [{"early":false,"right":true,"gone":"","have":[true]},{"early":false,"right":true,"gone":"","have":[true]},{"early":false,"right":true,"gone":"","have":[true]}]
+FAIL 05-keep/quickChange (high, 63.1s)
+pass 05-keep/nothingIsSwept (high, 10.9s)
+     device: {"tier":"mid","draw":1,"decode":0}
+FAIL 05-keep/chooseAgain (high, 36.2s) waited 30 s for () => window.epic
+FAIL 05-keep/oneOfTwo (high, 49.5s) waited 30 s for () => window.epic
+     device: {"tier":"mid","draw":2,"decode":0}
+skip 05-keep/secondCopy (high, 1.2s) phones by Apple only
+FAIL 05-keep/listsComeBack (high, 50.5s) waited 30 s for () => window.epic?.openProject
+     device: {"tier":"mid","draw":2,"decode":0}
+FAIL 05-keep/pictures (high, 79.3s) waited too long for the pictures
+FAIL 05-keep/fromBefore (high, 20.4s) t.page.url is not a function
+pass 05-keep/early (high, 12.4s)
+    ✗ and after jumps in a row: [225,0,0]
+FAIL 06-phones/jump (high, 130.3s) looking into the engine: not on a virtual phone
+     {"ms":48536}
+     device: {"tier":"low","draw":3,"decode":4}
+    ✗ three files, kept as numbers in pieces: {"files":[["amyb6zz0h4dlyy","opfs"],["amyb6zz5d514bh","opfs"],["amyb70a7m6108l","opfs"]],"blobs":[]}
+    ✗ the cover is kept too: [["pmyb6zyzh21elq",null]]
+    ✗ Home shows the project and its cover
+FAIL 06-phones/blobsRefused (high, 211.6s) no answer from the phone in 170 s: script
+     device: {"tier":"mid","draw":2,"decode":0}
+    ✗ Home says so before any work, and what to do
+    ✗ the sign is honest: Saved on this device
+FAIL 06-phones/nothingKept (high, 24.1s)
+     device: {"tier":"mid","draw":3,"decode":0}
+    ✗ said once, in plain words: []
+    ✗ the sign says it: Saved on this device
+FAIL 06-phones/stopsKeeping (high, 8.8s)
+    ✗ an older project opens with its file: 0
+FAIL 06-phones/oldKeeping (high, 7.7s)
+     device: {"tier":"mid","draw":0,"decode":81}
+FAIL 06-phones/leftWhileOpening (high, 48.5s) waited 30 s for () => window.epic
+pass 62-isolate/oneOrTheOther (high, 49.6s)
+     {"seconds for 13 s of sound":15.1,"voice only: talk and noise, dB":[-0.2,-62],"background only: talk and noise, dB":[-27.2,0]}
+pass 62-isolate/ownClipAndFile (high, 65.8s)
+pass 62-isolate/stopAndKeep (high, 50.0s)
+     {"said while opening":[""]}
+skip 62-isolate/longClip (high, 1.3s) takes many minutes
+
+5 passed, 13 failed, 2 skipped on high

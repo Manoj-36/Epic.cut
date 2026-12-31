@@ -1,0 +1,630 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 30 s for () => window.epic",
+  "tier": {
+   "tier": "mid",
+   "draw": 2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 55.222
+ },
+ {
+  "id": "05-keep/quickChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the first was still being read",
+    "ok": false,
+    "detail": [
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   },
+   {
+    "name": "no clip is called missing",
+    "ok": true,
+    "detail": [
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "tier": null,
+  "console": [],
+  "seconds": 63.094
+ },
+ {
+  "id": "05-keep/nothingIsSwept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video is still kept",
+    "ok": true,
+    "detail": {
+     "listed": 1,
+     "stored": 1
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "mid",
+   "draw": 1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.889
+ },
+ {
+  "id": "05-keep/chooseAgain",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 30 s for () => window.epic",
+  "tier": null,
+  "console": [],
+  "seconds": 36.164
+ },
+ {
+  "id": "05-keep/oneOfTwo",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 30 s for () => window.epic",
+  "tier": {
+   "tier": "mid",
+   "draw": 2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 49.53
+ },
+ {
+  "id": "05-keep/secondCopy",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones by Apple only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.227
+ },
+ {
+  "id": "05-keep/listsComeBack",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 30 s for () => window.epic?.openProject",
+  "tier": {
+   "tier": "mid",
+   "draw": 2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 50.502
+ },
+ {
+  "id": "05-keep/pictures",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the pictures",
+  "tier": null,
+  "console": [],
+  "seconds": 79.26
+ },
+ {
+  "id": "05-keep/fromBefore",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "t.page.url is not a function",
+  "tier": null,
+  "console": [],
+  "seconds": 20.389
+ },
+ {
+  "id": "05-keep/early",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video was kept",
+    "ok": true,
+    "detail": [
+     "hd.mp4",
+     "hd.mp4"
+    ]
+   },
+   {
+    "name": "and is there after a reload",
+    "ok": true,
+    "detail": [
+     "Picked early",
+     1,
+     ""
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 12.424
+ },
+ {
+  "id": "06-phones/jump",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the picture is there without Play",
+    "ok": true,
+    "detail": {
+     "n": 150,
+     "ms": 48536
+    }
+   },
+   {
+    "name": "and after jumps in a row",
+    "ok": false,
+    "detail": [
+     225,
+     0,
+     0
+    ]
+   }
+  ],
+  "measures": {
+   "ms": 48536
+  },
+  "state": "FAIL",
+  "why": "looking into the engine: not on a virtual phone",
+  "tier": {
+   "tier": "low",
+   "draw": 3,
+   "decode": 4
+  },
+  "console": [],
+  "seconds": 130.324
+ },
+ {
+  "id": "06-phones/blobsRefused",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing is said, because all is kept",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "three files, kept as numbers in pieces",
+    "ok": false,
+    "detail": {
+     "files": [
+      [
+       "amyb6zz0h4dlyy",
+       "opfs"
+      ],
+      [
+       "amyb6zz5d514bh",
+       "opfs"
+      ],
+      [
+       "amyb70a7m6108l",
+       "opfs"
+      ]
+     ],
+     "blobs": []
+    }
+   },
+   {
+    "name": "the cover is kept too",
+    "ok": false,
+    "detail": [
+     [
+      "pmyb6zyzh21elq",
+      null
+     ]
+    ]
+   },
+   {
+    "name": "Home shows the project and its cover",
+    "ok": false,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "tier": {
+   "tier": "mid",
+   "draw": 2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 211.553
+ },
+ {
+  "id": "06-phones/nothingKept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Home says so before any work, and what to do",
+    "ok": false,
+    "detail": ""
+   },
+   {
+    "name": "no message on top of it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the sign is honest",
+    "ok": false,
+    "detail": "Saved on this device"
+   },
+   {
+    "name": "and people can carry on",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "the project opens again in this tab",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "tier": {
+   "tier": "mid",
+   "draw": 3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 24.088
+ },
+ {
+  "id": "06-phones/stopsKeeping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "said once, in plain words",
+    "ok": false,
+    "detail": []
+   },
+   {
+    "name": "the sign says it",
+    "ok": false,
+    "detail": "Saved on this device"
+   },
+   {
+    "name": "saved as soon as it is possible",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "tier": null,
+  "console": [],
+  "seconds": 8.769
+ },
+ {
+  "id": "06-phones/oldKeeping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "an older project opens with its file",
+    "ok": false,
+    "detail": 0
+   },
+   {
+    "name": "its cover is kept the new way from then on",
+    "ok": true,
+    "detail": [
+     [
+      "pmyb7575h26wag",
+      900
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "tier": {
+   "tier": "mid",
+   "draw": 0,
+   "decode": 81
+  },
+  "console": [],
+  "seconds": 7.651
+ },
+ {
+  "id": "06-phones/leftWhileOpening",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 30 s for () => window.epic",
+  "tier": null,
+  "console": [],
+  "seconds": 48.453
+ },
+ {
+  "id": "62-isolate/oneOrTheOther",
+  "device": "high",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what it does while it works",
+    "ok": true,
+    "detail": "Separating voice and background 0%\n\nMinimize"
+   },
+   {
+    "name": "the talk stays",
+    "ok": true,
+    "detail": [
+     -0.18052406118549308,
+     -62.00903053596267
+    ]
+   },
+   {
+    "name": "the noise goes",
+    "ok": true,
+    "detail": [
+     -0.18052406118549308,
+     -62.00903053596267
+    ]
+   },
+   {
+    "name": "no second wait",
+    "ok": true,
+    "detail": 534
+   },
+   {
+    "name": "the talk goes",
+    "ok": true,
+    "detail": [
+     -27.235669665406576,
+     -0.0014900992466398975
+    ]
+   },
+   {
+    "name": "the noise stays",
+    "ok": true,
+    "detail": [
+     -27.235669665406576,
+     -0.0014900992466398975
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "on again at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds for 13 s of sound": 15.1,
+   "voice only: talk and noise, dB": [
+    -0.2,
+    -62
+   ],
+   "background only: talk and noise, dB": [
+    -27.2,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 49.6
+ },
+ {
+  "id": "62-isolate/ownClipAndFile",
+  "device": "high",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a quarter of the background",
+    "ok": true,
+    "detail": -12.036699501421435
+   },
+   {
+    "name": "two clips",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "main",
+      {
+       "id": "xmyb77vxn3rom1",
+       "voice": 1,
+       "back": 0
+      }
+     ],
+     [
+      "audio",
+      "audio",
+      {
+       "id": "xmyb77vxn3rom1",
+       "voice": 0,
+       "back": 0.25
+      }
+     ]
+    ]
+   },
+   {
+    "name": "they sound as before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the file sounds like the preview",
+    "ok": true,
+    "detail": 0.00003674253821372986
+   },
+   {
+    "name": "the background deleted",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 65.836
+ },
+ {
+  "id": "62-isolate/stopAndKeep",
+  "device": "high",
+  "checks": [
+   {
+    "name": "made",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopped",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "made small it goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again, it is there",
+    "ok": true,
+    "detail": [
+     "editor",
+     [
+      "voice"
+     ],
+     null
+    ]
+   },
+   {
+    "name": "and sounds the same",
+    "ok": true,
+    "detail": [
+     0.00007544900397521103,
+     0.00007544900397521103
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "said while opening": [
+    ""
+   ]
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 50.041
+ },
+ {
+  "id": "62-isolate/longClip",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "takes many minutes",
+  "tier": null,
+  "console": [],
+  "seconds": 1.305
+ }
+]
