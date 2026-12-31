@@ -5,6 +5,7 @@ import type { Big, Moment, Size } from './frames.ts';
 import { type Layer, type Rect, areaOf, boxOf, findLayers, overlap } from './layers.ts';
 import { type Tone, crispOf, dotsIn, fadeOf, sameShapes, toneOf } from './looks.ts';
 import { innerOf } from './surround.ts';
+import { layersOf, nestOf, rowLayers, stripOf, travels } from './travel.ts';
 import { type Bars, type Cut, type Move, align, dist, findShots, gradeOf, motionOf, nearestLook } from './shots.ts';
 
 export interface Seen { f: Moment[]; big: Big[]; z: Size; width: number; height: number; duration: number; bars: Bars; soft?: number } // soft: below this a picture counts as blurred, worked out here
@@ -101,6 +102,10 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   }
   if (out) { st.layers = st.layers.filter((l) => l.a < out.b - 1); for (const l of st.layers) if (l.b > out.a) l.b = Math.max(l.b, n); }
 
+  // One view that travels over pictures: nothing is cut there, so whatever looked like a cut or a panel was the travel.
+  const nests = travels(f, z).map((t) => { const q = nestOf(t, f, s.big, z); if (q) return { a: q.a, b: q.b, ground: '#000000', on: layersOf(q, f, z) }; const r = stripOf(t, f, s.big, z); return r ? { a: r.a, b: r.b, ground: (bars.kind === 'color' && bars.color) || (r.ground ?? '#000000'), on: rowLayers(r, f, z) } : null; }).filter((q) => q !== null), inside = (i: number) => nests.some((q) => i > q.a && i < q.b);
+  if (nests.length) { cuts = cuts.filter((c) => !inside(c.a) && !inside(c.b)); st.layers = st.layers.filter((l) => !inside((l.a + l.b) >> 1)); st.cuts = st.cuts.filter((c) => !inside(c.i)); st.solid = st.solid.filter((q) => !inside((q.a + q.b) >> 1)); for (let i = looks.length; i--;) if (inside(looks[i])) looks.splice(i, 1); }
+
   // The track behind the layers.
   let base: Base[] = [{ a: 0, b: n, at: 0, cut: null }];
   const split = (i: number, at: number, cut: Cut | null, more: Partial<Base> = {}) => { const k = base.findIndex((q) => i > q.a && i < q.b); if (k < 0) return; const q = base[k]; base.splice(k, 1, { ...q, b: i }, { ...q, a: i, at, cut, lead: undefined, anim: undefined, ...more }); };
@@ -118,6 +123,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     if (q.b < n - 1 && !near(q.b)) split(q.b, f[q.b].t, null);
     for (const b of base) { const mid = (b.a + b.b) >> 1; if (mid >= q.a && mid < q.b && Math.min(b.b, q.b) - Math.max(b.a, q.a) > (b.b - b.a) * 0.7) b.solid = plainColour(s, b.a, b.b, st.layers); }
   }
+  for (const q of nests) { for (const i of [q.a, q.b]) if (i > 1 && i < n - 2 && !base.some((b) => Math.abs(b.a - i) <= 2)) split(i, f[i].t, null); for (const b of base) if (inside((b.a + b.b) >> 1)) b.solid = q.ground; }
   base = base.filter((q) => q.b > q.a);
   // Two stretches of the same colour are one, unless something happens between them.
   for (let i = base.length - 1; i > 0; i--) if (base[i].solid && base[i].solid === base[i - 1].solid && !base[i].cut?.id) { base[i - 1].b = base[i].b; base.splice(i, 1); }
@@ -166,8 +172,13 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     const k = Math.min(n - 1, Math.max(l.settled, l.b - 2)), twin = ids.find((q) => q.a <= l.b + 2 && q.b >= l.b - 1 && q.a >= l.a && samePicture(s, k, l.r, Math.min(n - 1, Math.max(q.a, l.b)), q.r)); if (twin) o.same = twin.id;
     return o;
   });
+  const panels = layers.length;
+  for (const q of nests) for (const l of q.on) {
+    const skin = skinOf(s, l.e, l.e + 1, whole, [], false);
+    layers.push({ start: l.start, dur: Math.min(s.duration, l.end) - l.start, box: l.box, keys: l.keys, layer: l.layer, round: 0, trans: '', transDur: 0, zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: 0, luma: 0, contrast: 0, sat: 0, warm: 0, tint: 0, id: id++, ...(skin.name && skin.effect !== 'blur' ? { effect: skin.effect, effectAmount: skin.effectAmount, tones: skin.tones, look: skin.look } : {}) });
+  }
   // Corners of one frame that keeps changing its picture are measured each time; the middle value is the best guess.
-  for (const l of layers) { const mates = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.box.y - l.box.y) < 0.04 && Math.abs(q.start - l.start) < 2.5 && q.round > 0); const v = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.start - l.start) < 2.5); l.round = mates.length > v.length / 2 ? median(mates.map((q) => q.round)) : 0; }
+  for (const l of layers.slice(0, panels)) { const mates = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.box.y - l.box.y) < 0.04 && Math.abs(q.start - l.start) < 2.5 && q.round > 0); const v = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.start - l.start) < 2.5); l.round = mates.length > v.length / 2 ? median(mates.map((q) => q.round)) : 0; }
 
   if (inn) spans.push({ start: 0, dur: f[inn.b].t, effect: 'blackout', amount: 1, keys: [{ t: 0, v: 1 }, ...(inn.a > 1 ? [{ t: f[inn.a].t, v: 1 }] : []), { t: f[inn.b].t, v: 0 }] });
   if (out) { const a = f[out.a].t, b = f[out.b].t; spans.push({ start: a, dur: s.duration - a, effect: 'blackout', amount: 1, keys: [{ t: 0, v: 0 }, { t: b - a, v: 1 }, ...(s.duration - b > 0.05 ? [{ t: s.duration - a, v: 1 }] : [])] }); }

@@ -21,7 +21,7 @@ export interface StudyShot {
   read?: string; // the transition as it was seen, before any lesson was used
 }
 /** A picture on top of the main one: a panel of a split screen, or a picture in the picture. Keys count from its start. */
-export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; keys?: { t: number; box: Box }[] }
+export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; layer?: number; keys?: { t: number; box: Box }[] }
 export interface Study {
   duration: number; full?: number; width: number; height: number; shots: StudyShot[]; bpm: number; beats: number[];
   bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string };
@@ -167,7 +167,7 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
     return slotFrom(q, dur, true);
   });
   const layers = (s.layers ?? []).map((l): LayerSlot => {
-    const dur = Math.max(0.05, l.dur), o: LayerSlot = { ...slotFrom({ ...l, trans: '' }, dur, false), start: l.start, box: l.box, ...(l.round > 0.02 ? { round: l.round } : {}) };
+    const dur = Math.max(0.05, l.dur), o: LayerSlot = { ...slotFrom({ ...l, trans: '' }, dur, false), start: l.start, box: l.box, ...(l.layer ? { layer: l.layer } : {}), ...(l.round > 0.02 ? { round: l.round } : {}) };
     if (l.keys && l.keys.length > 1) {
       const key = (f: (b: Box) => number) => l.keys!.map((k) => ({ t: k.t, v: f(k.box), e: 'linear' as const })), moved = (ks: { v: number }[], d: number) => Math.max(...ks.map((k) => k.v)) - Math.min(...ks.map((k) => k.v)) > d;
       const x = key((b) => b.x - l.box.x), y = key((b) => b.y - l.box.y), z = key((b) => Math.sqrt((b.w * b.h) / (l.box.w * l.box.h)));
@@ -339,8 +339,10 @@ export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { m
     if (l.mask) c.mask = { ...l.mask }; else if (l.round) c.mask = { ...c.mask, shape: 'rect', x: 0, y: 0, w: 1, h: 1, feather: 0, round: l.round };
     put(c, l.layer);
   }
+  // A plain colour is a square as wide as the longer side of the screen, and the hole is measured on that square.
+  const side = Math.max(W, H);
   // What moves in the window may reach past it. A plain cover with a hole of the window's size lies over everything but the words.
-  if (F?.color && spills(t, F.box)) put(newClip('image', { solid: F.color, start: 0, dur: end, mask: { shape: 'rect', x: F.box.x - 0.5, y: F.box.y - 0.5, w: F.box.w, h: F.box.h, rotation: 0, feather: 0, invert: true } }));
+  if (F?.color && spills(t, F.box)) put(newClip('image', { solid: F.color, start: 0, dur: end, fit: 'cover', mask: { shape: 'rect', x: ((F.box.x - 0.5) * W) / side, y: ((F.box.y - 0.5) * H) / side, w: (F.box.w * W) / side, h: (F.box.h * H) / side, rotation: 0, feather: 0, invert: true } }));
   const old = main.clips.filter((_, i) => t.slots[i]?.flash).map((c): FxSlot => ({ start: c.start, dur: Math.min(0.42, c.dur), effect: 'beatflash', amount: 0.7 })); // templates saved by the first version
   for (const f of [...(t.fx ?? []), ...old]) if (f.start < end - 0.05) put(newClip('fx', { start: f.start, dur: Math.max(1 / 30, Math.min(f.dur, end - f.start)), effect: f.effect, effectAmount: f.amount, kf: { ...structuredClone(f.kf ?? {}), ...(f.keys?.length ? { opacity: f.keys.map((k) => ({ t: k.t, v: k.v, e: 'linear' as const })) } : {}) }, ...(f.tones ? { tones: f.tones } : {}), ...structuredClone(f.more ?? {}) }), f.layer);
   for (const w of t.texts ?? []) if (w.start < end - 0.05) { const c = newClip('text', { start: w.start, dur: Math.max(1 / 15, Math.min(w.end, end) - w.start), x: w.x - 0.5, y: w.y - 0.5, rotation: w.rot ?? 0, text: { ...DEFAULT_TEXT, keep: w.text, ...w.style, text: w.text }, animIn: w.animIn ?? '', animInDur: w.animInDur || 0.5, animOut: w.animOut ?? '', animOutDur: w.animOutDur || 0.5, animLoop: w.animLoop ?? '', kf: structuredClone(w.kf ?? {}), ...structuredClone(w.more ?? {}) }); if (t.from && w.read) c.read = { of: t.from, id: c.id, ...w.read }; put(c, w.layer); }

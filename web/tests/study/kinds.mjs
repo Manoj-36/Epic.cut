@@ -30,10 +30,11 @@ try {
       const at = c.start + (c.dur * (i + 0.5)) / 9, b = boxAt(c, at), a = c.place.aspect ?? aspect, side = { w: Math.max(1, a / aspect), h: Math.max(1, aspect / a) } /* as `cover` lays it out */, m = cut({ x: b.x, y: b.y, w: side.w * b.s, h: side.h * b.s }), v = votes.get(c.place.n) ?? votes.set(c.place.n, new Map()).get(c.place.n);
       if (!sure) continue;
       let top = 0.2, f = ''; truth.pics.forEach((q) => { const k = q.path.find((r) => Math.abs(r[0] / truth.fps - at) < 0.6 / truth.fps); if (!k || k[6] < 0.3) return; let e = cut({ x: k[1], y: k[2], w: k[3], h: k[4] }); if (q.clip) { const y0 = Math.max(e.y - e.h / 2, q.clip[1] / truth.h), y1 = Math.min(e.y + e.h / 2, q.clip[3] / truth.h); e = { ...e, y: (y0 + y1) / 2, h: Math.max(0, y1 - y0) }; } if (e.w * e.h < 0.002) return; const w = iou(m, e) + (top && iou(m, e) >= top - 0.02 ? 0.02 : 0); if (w >= top) { top = w; f = q.file; } });
-      v.set(f, (v.get(f) ?? 0) + top * c.dur);
+      v.set(f, (v.get(f) ?? 0) + top * c.dur * m.w * m.h); // a sliver in a corner says less than a full screen
     }
     const places = template.placesOf(p), pick = new Map(), clean = new Map();
     for (const r of places) { const v = [...(votes.get(r.n) ?? [])].filter(([f]) => f).sort((a, b) => b[1] - a[1]); const f = sure ? v[0]?.[0] : files[r.n - 1]; if (f) { pick.set(r.n, f); clean.set(r.n, !sure || v[0][1] > 0.8 * v.reduce((q, x) => q + x[1], 0)); } }
+    if (process.env.EPIC_VOTES) for (const [k, v] of votes) console.log(k, [...v].map(([f, x]) => f.slice(0, 14) + " " + x.toFixed(2)).join(", "));
     const good = files.filter((f) => [...pick].filter(([k, g]) => g === f && clean.get(k)).length >= 1).length, photos = (200 * good) / (files.length + places.length);
     const idx = (f) => truth.pics.findLastIndex((q) => q.file === f), as = await t.ev((x) => T.imp(...x), files.map((f) => truth.pics[idx(f)].photo ?? `${n}-p${idx(f)}.jpg`));
     for (const a of as) if (!p.assets.some((x) => x.id === a.id)) p.assets.push(a);
