@@ -51,7 +51,8 @@ export default {
     let c = await caps(t); const ws = c.flatMap((x) => x.words);
     t.check('writes what was said', c.map((x) => x.text).join(' ') === SAID, c); t.check('each word at its moment', ws.length === 4 && ws.every((w, i) => Math.abs(w.at - AT[i]) < 0.08), ws);
     t.check('asks no other site', !t.outside.length, t.outside); await t.page.waitForSelector('.px-word');
-    await t.ui.press(/^ಮೈಸೂರು/); await t.page.keyboard.type('ಬೆಂಗಳೂರು'); await t.page.keyboard.press('Enter'); await sleep(400);
+    await t.ui.press(/^ಮೈಸೂರು/); if (t.phone && !/Android/.test(t.d.ua)) { await sleep(500); await t.ev(() => { const e = document.activeElement; if (!e?.matches('input.px-word')) throw new Error('the word does not open'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'ಬೆಂಗಳೂರು'); e.dispatchEvent(new Event('input', { bubbles: true })); }); } // Apple's driver types no Kannada
+    else await t.page.keyboard.type('ಬೆಂಗಳೂರು'); await t.page.keyboard.press('Enter'); await sleep(400);
     c = await caps(t); const w = c.flatMap((x) => x.words); t.check('a tapped word is corrected and keeps its time', w[1]?.text === 'ಬೆಂಗಳೂರು' && w[1].at === ws[1].at && w[1].p === undefined && c.map((x) => x.text).join(' ').includes('ಬೆಂಗಳೂರು'), w);
     t.check('and the next word is open', await t.ev(() => document.activeElement?.getAttribute('aria-label')?.includes('ನೀರು')), await t.ev(() => document.activeElement?.outerHTML.slice(0, 200))); await t.page.keyboard.press('Escape'); if (t.phone) await sleep(1500); // its keyboard goes down and everything moves
     await t.ui.press(/^undo/i); await sleep(t.phone ? 600 : 100); t.check('undo brings the word back', (await caps(t)).map((x) => x.text).join(' ') === SAID); await t.ui.press(/^undo/i); await sleep(t.phone ? 600 : 100); t.check('undo once more takes all captions away', !(await caps(t)).length);

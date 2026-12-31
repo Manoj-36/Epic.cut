@@ -15,7 +15,7 @@ Not covered: the filters, effects and transitions themselves. CapCraft has about
 
 ## Counts
 
-On 30 December: 268 have, 2 badly placed, 20 missing (8 of these are Draw, which waits; 6 need a voice or a picture model). Rows marked "have (30 Dec)" were built or moved that day; the note beside them says what was missing before. The table below is the state of 28 December.
+On 31 December: 269 have, 2 badly placed, 19 missing (8 of these are Draw, which waits; 6 need a voice or a picture model). Rows marked "have (30 Dec)" were built or moved that day; the note beside them says what was missing before. The table below is the state of 28 December.
 
 | Table | Rows | Have | Badly placed | Missing |
 |---|---|---|---|---|
@@ -145,7 +145,7 @@ Have 16, badly placed 5, missing 15.
 | Audio > Record | Enhance voice (off) | Cleaner voice on the take | have | Toggle Reduce background noise (on) |
 | Audio > Record | Voice changer (None) | A voice effect on the take | have (30 Dec) | Afterwards in Volume > Voice |
 | Audio > Text to audio | Words up to 600 letters, voice model, voice, Generate | Spoken clip at the playhead | missing | Build with a small free voice model (check Kannada first) |
-| Root | 3 Text (group) | Add text, Auto Captions, Stickers, Draw, line, Text template, Text to audio, Auto lyrics | missing | Ours opens one page. Build the short row, then the text sheet |
+| Root | 3 Text (group) | Add text, Auto Captions, Stickers, Draw, line, Text template, Text to audio, Auto lyrics | have (31 Dec) | A short row: Add text, Captions, Stickers, Text templates, All texts, 3D text. Draw waits; text to audio and auto lyrics need a voice model |
 | Text > Draw | See Shape and drawing | Freehand lines | missing | See there |
 | Text > Auto lyrics | Same sheet as captions | Parts the voice from the music first, then writes it down | missing | Captions already hear songs partly; voice parting is missing |
 | Root > 4 Effects (group) | Video effects, Body effects | Both go on a row of their own | have | Same two names |

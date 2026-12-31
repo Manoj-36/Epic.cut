@@ -32,7 +32,7 @@ node tools/speech-pack.mjs tools/speech/tinyasr-hindi.json   --from=/path/to/epi
 node tools/speech-pack.mjs tools/speech/tinyasr-english.json --from=/path/to/epic-cut-models/captions/tinyasr
 ```
 
-Each brings its own WebAssembly engine (0.9 MB; `engine` with relaxed SIMD, `engine.simd` for browsers without it, Safari among them; both write the same words), so the ONNX runtime is not downloaded for captions. `first: true` makes the app take them before the measured models; take it out of a recipe to go back to the older model for those languages. The older recipes and files stay until the owner has seen the scores. `src/ai/speech/tinyasr.ts` hands the engine pieces of at most 20 s from `listen.ts`: its own long-file pass skipped 41 s in the middle of a 57 s video, short pieces never did. Beam 1 (greedy), as on TinyASR's own page: beam 4 was 2 points better on FLEURS and lost words in everyday talk.
+Each brings its own WebAssembly engine (0.9 MB; `engine` with relaxed SIMD, `engine.simd` for browsers without it, Safari among them; both write the same words), so the ONNX runtime is not downloaded for captions. `first: true` makes the app take them before the measured models; take it out of a recipe to go back to the older model for those languages. On 31 December the owner chose it for all six languages: the app's list now names these three alone, and a device lets go of the older files by itself. The older recipes stay in `tools/speech` and their files in `epic-cut-models/captions`, so packing them again brings them back. `src/ai/speech/tinyasr.ts` hands the engine pieces of at most 20 s from `listen.ts`: its own long-file pass skipped 41 s in the middle of a 57 s video, short pieces never did. Beam 1 (greedy), as on TinyASR's own page: beam 4 was 2 points better on FLEURS and lost words in everyday talk.
 
 | Download | Languages | Memory of the engine | Speed, one thread, cloud computer |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ TinyASR writes most English words inside Kannada in Kannada letters. The English
 | Before (Omnilingual 300M; Whisper base.en) | 53.2 | 73.6 | 70.3 | 73.5 | 89.8 |
 | TinyASR | 67.8 | 78.9 | 81.8 | 88.4 | 88.5 |
 
-Not done here: Chrome and Safari themselves, because this computer has no browser. The engine ran in Node (V8, Chrome's engine), both builds, with the same words; the browser test belongs with the phone runs.
+**In browsers** (31 December, `45-captions/realPeople`: two or three sentences a language from FLEURS under a test picture, 20 to 38 s, made in the app itself). Words right were the same in Chrome here, on five virtual Androids (Android 15 and 16, 2 to 6 GB, Chrome 124 and 133) and in Safari on virtual iPhones: Kannada 93.8, Tamil 83.3, Telugu 83.0, Malayalam 81.3, Hindi 93.9 to 96.3, English 92.7 to 95.1. Few sentences, so this shows that every browser writes what the engine writes, not how good it is; the table above does that. The slowest phone, 2 cores and 2 GB in software, listened to 28 s of Kannada in 27 s, the others in 11 to 19 s.
 
 ## What people see
 
