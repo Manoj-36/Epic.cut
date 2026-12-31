@@ -126,8 +126,8 @@ void main(){
 export const TWEEN = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform sampler2D A,B; uniform float k,u_on;
 ${FLOW_READ}
-/** Reads between points without softening, from nine places. */
-vec4 sharp(sampler2D s,vec2 q){ vec2 n=vec2(textureSize(s,0)),p=q*n,c=floor(p-.5)+.5,f=p-c; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)/n,l=(c-1.)/n,h=(c+2.)/n;
+/** Reads between points without softening, from nine places. Both pictures are of one size; it is asked of A by name, because Chrome 124 on Android 15 answers wrong for a sampler that was handed to a function. */
+vec4 sharp(sampler2D s,vec2 q){ vec2 n=vec2(textureSize(A,0)),p=q*n,c=floor(p-.5)+.5,f=p-c; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)/n,l=(c-1.)/n,h=(c+2.)/n;
  vec4 r=(texture(s,vec2(l.x,l.y))*w0.x+texture(s,vec2(m.x,l.y))*w.x+texture(s,vec2(h.x,l.y))*w3.x)*w0.y+(texture(s,vec2(l.x,m.y))*w0.x+texture(s,m)*w.x+texture(s,vec2(h.x,m.y))*w3.x)*w.y+(texture(s,vec2(l.x,h.y))*w0.x+texture(s,vec2(m.x,h.y))*w.x+texture(s,h)*w3.x)*w3.y; return clamp(r,0.,1.); }
 float miss(vec2 p,vec2 f){ vec3 d=abs(texture(A,clamp(p-f*k,0.,1.)).rgb-texture(B,clamp(p+f*(1.-k),0.,1.)).rgb); return max(d.r,max(d.g,d.b)); }
 void main(){

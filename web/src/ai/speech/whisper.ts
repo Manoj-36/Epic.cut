@@ -9,7 +9,7 @@ import type { WhisperModel } from './manifest.ts';
 import { type ByteText, estimate, loops, snap, stuck } from './text.ts';
 
 export interface Heard { words: Word[]; cut?: boolean } // `cut`: ran out of room before the end of the piece
-export interface Hearing { batch: number; hear(ps: Piece[], lang: string, o: { careful?: boolean; stop?: () => boolean }): Promise<Heard[]> }
+export interface Hearing { batch: number; hear(ps: Piece[], lang: string, o: { careful?: boolean; stop?: () => boolean }): Promise<Heard[]>; close?(): void }
 
 const FULL = 30 * RATE, ROOM = 448, FRAME = 0.02; // the decoder has 448 places; one encoder step is 20 ms
 type Past = Map<string, Tensor>;
