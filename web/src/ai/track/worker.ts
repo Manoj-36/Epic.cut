@@ -233,8 +233,10 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
           const pic = { w: p.width, h: p.height, d: p.data }, fix = here.find((q) => q.i === p.i);
           for (let j = 0; j < n; j++) { if (held[j]) continue; const at = fix && spots(fix)[j]; if (at) { const x = at[0] * r.k, y = at[1] * r.k; if (all[j]) all[j].again(pic, x, y); else (all[j] = new PointTracker()).start(pic, x, y); l[j][p.i - a] = { x: at[0], y: at[1], k: 1, turn: 0 }; } else if (all[j]) { 
             const q = all[j].next(pic), g = way?.where(p.i, js.indexOf(j)); if (!g) { l[j][p.i - a] = q.sure ? { x: q.x / r.k, y: q.y / r.k, k: q.k, turn: q.turn } : null; continue; }
-            // Where both agree, the follower is the finer one. Where they do not, it was led away, and starts again from the look.
-            if (g.seen <= 0.5) { l[j][p.i - a] = null; continue; } const x = g.x * r.w, y = g.y * r.h, near = q.sure && Math.hypot(q.x / r.w - g.x, q.y / r.h - g.y) < 0.025; if (!near && way!.found.has(p.i)) all[j].again(pic, Math.max(2, Math.min(r.w - 3, x)), Math.max(2, Math.min(r.h - 3, y)));
+            // Where both agree, the follower is the finer one. Where they do not, it was led away, and starts again from the look. The network
+            // calls a spot hidden too soon, when it only turned or became small: a follower that sees it at about the same place is right then.
+            const x = g.x * r.w, y = g.y * r.h, off = q.sure ? Math.hypot(q.x / r.w - g.x, q.y / r.h - g.y) : 1, there = g.seen > 0.5, near = off < (there ? 0.025 : 0.06); if (!there && !near) { l[j][p.i - a] = null; continue; }
+            if (!near && way!.found.has(p.i)) all[j].again(pic, Math.max(2, Math.min(r.w - 3, x)), Math.max(2, Math.min(r.h - 3, y)));
             l[j][p.i - a] = { x: (near ? q.x : x) / r.k, y: (near ? q.y : y) / r.k, k: q.k, turn: q.turn };
           } }
           if (p.i !== from || to >= from) tick();
