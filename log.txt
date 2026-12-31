@@ -1,0 +1,10 @@
+pass 06-stays/closedAtOnce (android-1-small-low-end-im, 72.8s)
+FAIL 06-stays/boxToPicture (android-1-small-low-end-im, 39.2s) waited too long for the picture without the box
+pass 46-importing/slowPhone (android-1-small-low-end-im, 10.5s)
+     {"ms until something shows once it closed":319,"ms from the answer to the timeline":132}
+skip 46-importing/silentPhone (android-1-small-low-end-im, 2.8s) iPhones only
+pass 46-importing/noStrayCard (android-1-small-low-end-im, 10.0s)
+FAIL 46-importing/fromDisk (android-1-small-low-end-im, 3.2s) t.page.$ is not a function
+FAIL 85-template/fill (android-1-small-low-end-im, 179.2s) waited 170 s for () => document.querySelector('.fx-found, .fx-stopped')
+
+3 passed, 3 failed, 1 skipped on android-1-small-low-end-im
