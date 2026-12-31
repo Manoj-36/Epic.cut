@@ -1,0 +1,6 @@
+11.6 go 1507 ms slow "http://127.0.0.1:5290/__blank"
+13.5 go 5165 ms slow "http://127.0.0.1:5290/"
+19.1 eval 8 ms FAILED Epic Cut could not start. Close this page and open it again.
+@http://127.0.0.1:5290/src/ui/player.ts:299:16 "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+3.3 go 4615 ms slow "http://127.0.0.1:5290/"
+66.1 eval 15124 ms slow "(async () => { const t0 = performance.now(); const s = await T.look(1, 180, 180); const first = performance.now() - t0; return { s, first, toasts: T.

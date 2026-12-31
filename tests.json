@@ -1,0 +1,73 @@
+[
+ {
+  "id": "28-follow/point",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "ms for the clip": 47556
+  },
+  "state": "FAIL",
+  "why": "no button named /^a star/i on this screen yet",
+  "tier": {
+   "tier": "mid",
+   "draw": 5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 59.138
+ },
+ {
+  "id": "30-looks/cutout",
+  "device": "high",
+  "checks": [
+   {
+    "name": "part of the picture became background",
+    "ok": false,
+    "detail": {
+     "px": 0,
+     "toasts": [
+      "This device cannot remove backgrounds this way. Choose with points under Remove BG instead."
+     ]
+    }
+   },
+   {
+    "name": "the person is still there",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  ],
+  "measures": {
+   "backgroundShare": 0,
+   "firstMs": 15011
+  },
+  "state": "FAIL",
+  "why": "looking into the engine: not on a virtual phone",
+  "tier": null,
+  "console": [
+   "page: TypeError: null is not an object (evaluating 'old.img.close') @http://127.0.0.1:5290/src/ui/timeline/thumbs.ts:26:12\n@http://127.0.0.1:5290/src/ui/player.ts:245:18\n@http://127.0.0.1:5290/src/ui/player.ts:30:18"
+  ],
+  "seconds": 20.111
+ }
+]
