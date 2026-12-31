@@ -57,8 +57,14 @@ export class Reader {
     if (turned) x.drawImage(img, -h / 2, -w / 2, h, w); else x.drawImage(img, -w / 2, -h / 2, w, h);
     return { data: x.getImageData(0, 0, w, h).data, width: w, height: h };
   }
-  /** Pictures number a to b (both counted), of those that are looked at. */
+  /** Pictures number a to b (both counted), of those that are looked at. A decoder that broke off, as happens in Safari when its graphics
+   *  part starts anew, is opened again where it stopped. */
   async *forward(a: number, b: number): AsyncGenerator<Pic> {
+    for (let from = a, tries = 0; ;) {
+      try { for await (const p of this.once(from, b)) { from = p.i + 1; tries = 0; yield p; } return; } catch (e) { if (++tries > 3) throw e; await new Promise((r) => setTimeout(r, 500 * tries)); }
+    }
+  }
+  async *once(a: number, b: number): AsyncGenerator<Pic> {
     const { m, s: { t, use } } = this, want = use.filter((i) => i >= a && i <= b); if (!want.length) return;
     let bad: Error | null = null, wake: (() => void) | null = null;
     const half = t.length > 1 ? ((t[t.length - 1] - t[0]) / (t.length - 1)) * 0.5 : 0.003; // one picture alone: exactly that one, not the first that can be read
@@ -67,7 +73,7 @@ export class Reader {
       output: (f) => {
         try { const k = line.find(f.timestamp / 1e6 - m.base); if (k >= 0) { f = still(f, true); line.put(k, { ...this.copy(f), i: want[k] }); } } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); }
       },
-      error: (e) => { bad = e; wake?.(); },
+      error: (e) => { bad = e; console.info('reader:', String(e)); wake?.(); },
     });
     dec.ondequeue = () => wake?.();
     try {
