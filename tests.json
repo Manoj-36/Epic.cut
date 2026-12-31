@@ -1,0 +1,3210 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": true,
+    "detail": {
+     "have": [
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "files after, ms": [
+    1,
+    []
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.45
+ },
+ {
+  "id": "05-keep/quickChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the first was still being read",
+    "ok": true,
+    "detail": [
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   },
+   {
+    "name": "no clip is called missing",
+    "ok": true,
+    "detail": [
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.4,
+   "decode": 0
+  },
+  "console": [
+   "open again 0 refused just now"
+  ],
+  "seconds": 8.587
+ },
+ {
+  "id": "05-keep/nothingIsSwept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video is still kept",
+    "ok": true,
+    "detail": {
+     "listed": 1,
+     "stored": 1
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.213
+ },
+ {
+  "id": "05-keep/chooseAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that only the copy is gone, and shows which clip it was",
+    "ok": true,
+    "detail": [
+     "00:06\nThis clip is not kept in Epic Cut any more\n\nLook where you took it from and choose it again. Your edits are all here.\n\nChoose again",
+     true
+    ]
+   },
+   {
+    "name": "another video is refused, and it says what is needed",
+    "ok": true,
+    "detail": [
+     "You chose a video of 0:10. Still missing: a video of 0:06."
+    ]
+   },
+   {
+    "name": "the picked video is in place with all edits",
+    "ok": true,
+    "detail": {
+     "span": 1,
+     "exposure": 0.3,
+     "have": true,
+     "assets": 1
+    }
+   },
+   {
+    "name": "and it stays",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.514
+ },
+ {
+  "id": "05-keep/oneOfTwo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both are missing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the chosen one is back, and only that one",
+    "ok": true,
+    "detail": [
+     [
+      "hd.mp4",
+      false
+     ],
+     [
+      "code.mp4",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "it says what is still missing",
+    "ok": true,
+    "detail": "One clip is back. Still missing: a video of 0:06."
+   },
+   {
+    "name": "it stays over a restart",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.78
+ },
+ {
+  "id": "05-keep/secondCopy",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones by Apple only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.114
+ },
+ {
+  "id": "05-keep/listsComeBack",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the project is in the list again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with its files",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.331
+ },
+ {
+  "id": "05-keep/pictures",
+  "device": "high",
+  "checks": [
+   {
+    "name": "two clips, each with its picture",
+    "ok": true,
+    "detail": [
+     [
+      "big",
+      true
+     ],
+     [
+      "hd, 0:06",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "the lost one is told, not offered",
+    "ok": true,
+    "detail": "One clip of an earlier video is not kept here any more. The originals should still be where you took them from: open the video and choose them again."
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.632
+ },
+ {
+  "id": "05-keep/fromBefore",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all clips are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and still kept after the clean-up",
+    "ok": true,
+    "detail": [
+     [
+      {
+       "id": "amyb89mi94bhzp",
+       "name": "hd.mp4",
+       "type": "video/mp4",
+       "size": 4716601,
+       "where": "opfs"
+      },
+      {
+       "id": "amyb89mit59f79",
+       "name": "big.jpg",
+       "type": "image/jpeg",
+       "size": 564405,
+       "where": "opfs"
+      }
+     ],
+     [
+      [
+       "amyb89mit59f79",
+       564405
+      ],
+      [
+       "amyb89mi94bhzp",
+       4716601
+      ]
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.8,
+   "decode": 0
+  },
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 15.7
+ },
+ {
+  "id": "05-keep/early",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video was kept",
+    "ok": true,
+    "detail": [
+     "hd.mp4"
+    ]
+   },
+   {
+    "name": "and is there after a reload",
+    "ok": true,
+    "detail": [
+     "Picked early",
+     1,
+     ""
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.263
+ },
+ {
+  "id": "06-phones/jump",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the picture is there without Play",
+    "ok": true,
+    "detail": {
+     "n": 150,
+     "ms": 363
+    }
+   },
+   {
+    "name": "and after jumps in a row",
+    "ok": true,
+    "detail": [
+     225,
+     156,
+     204
+    ]
+   },
+   {
+    "name": "no decoders pile up",
+    "ok": true,
+    "detail": {
+     "most": 2,
+     "errors": 0
+    }
+   }
+  ],
+  "measures": {
+   "ms": 363
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 0,
+   "decode": 7
+  },
+  "console": [],
+  "seconds": 2.732
+ },
+ {
+  "id": "06-phones/blobsRefused",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing is said, because all is kept",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "three files, kept as numbers in pieces",
+    "ok": true,
+    "detail": {
+     "files": [
+      [
+       "amyb8ae1u43rj3",
+       "db"
+      ],
+      [
+       "amyb8ae2f5b5hu",
+       "db"
+      ],
+      [
+       "amyb8ae7o622s3",
+       "db"
+      ]
+     ],
+     "blobs": [
+      [
+       "amyb8ae1u43rj3/0",
+       4194304
+      ],
+      [
+       "amyb8ae1u43rj3/1",
+       522297
+      ],
+      [
+       "amyb8ae2f5b5hu/0",
+       564405
+      ],
+      [
+       "amyb8ae7o622s3/0",
+       193141
+      ],
+      [
+       "pic-amyb8ae1u43rj3",
+       8878
+      ],
+      [
+       "pic-amyb8ae2f5b5hu",
+       6625
+      ]
+     ]
+    }
+   },
+   {
+    "name": "the cover is kept too",
+    "ok": true,
+    "detail": [
+     [
+      "pmyb8ae162fqnv",
+      24494
+     ]
+    ]
+   },
+   {
+    "name": "Home shows the project and its cover",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again with its pictures",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "every byte is the same",
+    "ok": true,
+    "detail": [
+     true,
+     true,
+     true
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.178
+ },
+ {
+  "id": "06-phones/nothingKept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Home says so before any work, and what to do",
+    "ok": true,
+    "detail": "This tab cannot keep your projects. It may be a private tab: open Epic Cut in an ordinary tab, or save a backup before you close this one."
+   },
+   {
+    "name": "no message on top of it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the sign is honest",
+    "ok": true,
+    "detail": "Kept only until you close this page"
+   },
+   {
+    "name": "and people can carry on",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "the project opens again in this tab",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.249
+ },
+ {
+  "id": "06-phones/stopsKeeping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "said once, in plain words",
+    "ok": true,
+    "detail": [
+     "The last changes could not be saved. This may be a private tab. To keep your work, open Epic Cut in an ordinary tab, or save a backup before you close this one."
+    ]
+   },
+   {
+    "name": "the sign says it",
+    "ok": true,
+    "detail": "Not saved"
+   },
+   {
+    "name": "saved as soon as it is possible",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.048
+ },
+ {
+  "id": "06-phones/oldKeeping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "an older project opens with its file",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "its cover is kept the new way from then on",
+    "ok": true,
+    "detail": [
+     [
+      "pmyb8axsp21xss",
+      900
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.1,
+   "decode": 106
+  },
+  "console": [],
+  "seconds": 4.534
+ },
+ {
+  "id": "06-phones/leftWhileOpening",
+  "device": "high",
+  "checks": [
+   {
+    "name": "left while opening: the project opens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "after a crash: Home, with the project in the list",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 6.864
+ },
+ {
+  "id": "07-projects/firstStart",
+  "device": "high",
+  "checks": [
+   {
+    "name": "invites to a first video",
+    "ok": true,
+    "detail": "Projects\nNo projects yet\n\nWhat you make is kept here, on this computer.\n\nTry a sample"
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the clips open in the editor",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.952
+ },
+ {
+  "id": "07-projects/openAndOrder",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the last project first",
+    "ok": true,
+    "detail": [
+     "Gamma",
+     "Beta",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "each with its picture",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "says how long and when",
+    "ok": true,
+    "detail": "0:03 · Today, 7:14 AM"
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "ordered by name",
+    "ok": true,
+    "detail": [
+     "Alpha",
+     "Beta",
+     "Gamma"
+    ]
+   },
+   {
+    "name": "a tap opens it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.459
+ },
+ {
+  "id": "07-projects/lostClips",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both rows say it",
+    "ok": true,
+    "detail": "Beta\n0:03 · 1 clip missing\nAlpha\n0:10 · 1 clip missing"
+   },
+   {
+    "name": "and still have their pictures",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 6.279
+ },
+ {
+  "id": "07-projects/everyWay",
+  "device": "high",
+  "checks": [
+   {
+    "name": "New video",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Match edit",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Podcast",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Templates",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Captions",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "captions",
+     "inspect": "basic"
+    }
+   },
+   {
+    "name": "Remove BG",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "i:cutout",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Effects",
+    "ok": true,
+    "detail": {
+     "panel": "effects",
+     "sheet": "effects",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Filters",
+    "ok": true,
+    "detail": {
+     "panel": "filters",
+     "sheet": "filters",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Text",
+    "ok": true,
+    "detail": {
+     "panel": "text",
+     "sheet": "text",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Match edit, under All tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Podcast, under All tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Templates, under All tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Captions, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "captions",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Remove BG, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "i:cutout",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Effects, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "effects",
+     "sheet": "effects",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Filters, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "filters",
+     "sheet": "filters",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Text, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "text",
+     "sheet": "text",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Adjust colors, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "adjust",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Speed, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:speed",
+     "inspect": "speed"
+    }
+   },
+   {
+    "name": "Tracking, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:track",
+     "inspect": "track"
+    }
+   },
+   {
+    "name": "Retouch, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:retouch",
+     "inspect": "retouch"
+    }
+   },
+   {
+    "name": "Stabilize, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:steady",
+     "inspect": "steady"
+    }
+   },
+   {
+    "name": "Relight, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:relight",
+     "inspect": "relight"
+    }
+   },
+   {
+    "name": "Voiceover, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "audio",
+     "sheet": "audio",
+     "inspect": "relight"
+    }
+   },
+   {
+    "name": "3D text, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "audio",
+     "sheet": null,
+     "inspect": "relight"
+    }
+   },
+   {
+    "name": "Extract audio lays the sound under the video",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      true
+     ],
+     [
+      "audio",
+      false
+     ]
+    ]
+   },
+   {
+    "name": "AutoCut opens Make a reel with the clips chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Frame capture opens the export",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 65.552
+ },
+ {
+  "id": "07-projects/editPhoto",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no choice of kinds with videos alone",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the frame has the shape of the photo",
+    "ok": true,
+    "detail": {
+     "w": 1600,
+     "h": 1200,
+     "a": [
+      1600,
+      1200
+     ],
+     "sel": 1
+    }
+   },
+   {
+    "name": "Export says Photo",
+    "ok": true,
+    "detail": "Export\nResolution\nSharper on big screens\n480P\n720P\n1080P\n2K\n4K\n\nA picture of 1920 by 1440\n\nMore settings\nSave as\nVideo\nSound only\nPhoto\nGIF\n\nA PNG picture, with everything you put on it.\n\nMake the picture"
+   },
+   {
+    "name": "a picture in its own shape and at least its own size",
+    "ok": true,
+    "detail": {
+     "out": {
+      "w": 1920,
+      "h": 1440,
+      "name": "Project 2.png"
+     },
+     "p": {
+      "w": 1600,
+      "h": 1200,
+      "a": [
+       1600,
+       1200
+      ],
+      "sel": 1
+     }
+    }
+   },
+   {
+    "name": "All, Videos and Photos",
+    "ok": true,
+    "detail": {
+     "all": 2,
+     "ph": 1,
+     "vi": 1,
+     "says": "Project 2\nPhoto · Today, 7:16 AM"
+    }
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.879
+ },
+ {
+  "id": "07-projects/camera",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "a computer has no camera button",
+  "tier": null,
+  "console": [],
+  "seconds": 1.116
+ },
+ {
+  "id": "07-projects/deleteAndUndo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the last edited first",
+    "ok": true,
+    "detail": [
+     "Gamma",
+     "Beta",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "counts what is chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone from the list",
+    "ok": true,
+    "detail": [
+     "Gamma"
+    ]
+   },
+   {
+    "name": "and it says so",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Undo brings them back",
+    "ok": true,
+    "detail": [
+     "Gamma",
+     "Beta",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "its files stay for 30 days",
+    "ok": true,
+    "detail": {
+     "before": {
+      "projects": 3,
+      "cards": 3,
+      "files": 3
+     },
+     "after": {
+      "projects": 3,
+      "cards": 3,
+      "files": 3
+     }
+    }
+   },
+   {
+    "name": "stands under Recently deleted",
+    "ok": true,
+    "detail": "Recently deleted\n1\n\nKept for 30 days. They take 425 KB.\n\nAlpha\n30 days left"
+   },
+   {
+    "name": "comes back",
+    "ok": true,
+    "detail": [
+     "Gamma",
+     "Beta",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "asks before what cannot be taken back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "then its place is free",
+    "ok": true,
+    "detail": {
+     "before": {
+      "projects": 3,
+      "cards": 3,
+      "files": 3
+     },
+     "after": {
+      "projects": 2,
+      "cards": 2,
+      "files": 2
+     }
+    }
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 18.171
+ },
+ {
+  "id": "07-projects/holdAndRename",
+  "device": "high",
+  "checks": [
+   {
+    "name": "holding a project chooses it",
+    "ok": true,
+    "detail": "Cancel\n1 selected\nAll"
+   },
+   {
+    "name": "has its new name",
+    "ok": true,
+    "detail": [
+     "Holiday",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "search finds by name",
+    "ok": true,
+    "detail": [
+     "Alpha"
+    ]
+   },
+   {
+    "name": "Escape closes the search",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.041
+ },
+ {
+  "id": "07-projects/after30Days",
+  "device": "high",
+  "checks": [
+   {
+    "name": "goes after 30 days",
+    "ok": true,
+    "detail": {
+     "projects": 2,
+     "cards": 2,
+     "files": 2
+    }
+   },
+   {
+    "name": "the other one is there",
+    "ok": true,
+    "detail": [
+     "Stays"
+    ]
+   },
+   {
+    "name": "the late one can still be brought back",
+    "ok": true,
+    "detail": "Recently deleted 1, 79 KB"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.289
+ },
+ {
+  "id": "07-projects/notMissing",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a new project opens although the files are refused",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "refused for a moment is not called missing",
+    "ok": true,
+    "detail": "Untitled0:06 · Today, 7:16 AM"
+   },
+   {
+    "name": "no two projects get the same name",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.298
+ },
+ {
+  "id": "24-more/cover",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the slider sets the moment",
+    "ok": true,
+    "detail": {
+     "t": 2
+    }
+   },
+   {
+    "name": "the panel shows that moment",
+    "ok": true,
+    "detail": {
+     "near": 5.088287037037037,
+     "far": 46.09134259259259
+    }
+   },
+   {
+    "name": "it is the first picture of the file",
+    "ok": true,
+    "detail": {
+     "first": 4.870648148148148,
+     "start": 45.773657407407406,
+     "later": 4.713449074074074
+    }
+   },
+   {
+    "name": "and the video goes on as it was",
+    "ok": true,
+    "detail": {
+     "first": 4.870648148148148,
+     "start": 45.773657407407406,
+     "later": 4.713449074074074
+    }
+   },
+   {
+    "name": "no picture more, none less",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 640,
+     "height": 1138,
+     "avg_frame_rate": "30/1",
+     "start_time": "0.000000",
+     "duration": "3.000000",
+     "nb_read_frames": "90"
+    }
+   },
+   {
+    "name": "Reset takes it away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "cover in the file": {
+    "first": 4.870648148148148,
+    "start": 45.773657407407406,
+    "later": 4.713449074074074
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.8,
+   "decode": 124
+  },
+  "console": [],
+  "seconds": 22.627
+ },
+ {
+  "id": "24-more/find",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all are found and open their place",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says so when nothing matches",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 18.429
+ },
+ {
+  "id": "24-more/gif",
+  "device": "high",
+  "checks": [
+   {
+    "name": "320 wide, 20 pictures, two seconds",
+    "ok": true,
+    "detail": [
+     {
+      "codec_name": "gif",
+      "codec_type": "video",
+      "width": 320,
+      "height": 568,
+      "avg_frame_rate": "10/1",
+      "start_time": "0.000000",
+      "duration": "2.000000",
+      "nb_read_frames": "20"
+     },
+     "2.000000"
+    ]
+   },
+   {
+    "name": "each picture is the video at that moment",
+    "ok": true,
+    "detail": [
+     1.9281018518518518,
+     1.9562962962962962,
+     1.955138888888889,
+     1.916412037037037
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "gif": {
+    "mb": 2.87,
+    "secs": 1.541,
+    "off": [
+     1.93,
+     1.96,
+     1.96,
+     1.92
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.783
+ },
+ {
+  "id": "24-more/stickers",
+  "device": "high",
+  "checks": [
+   {
+    "name": "twenty words",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "each has its badge and its word",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "a tap puts it on the video",
+    "ok": true,
+    "detail": {
+     "id": "cmyb8f64t3nzr2",
+     "kind": "sticker",
+     "sticker": "label:tag:#ff2d6f:SALE"
+    }
+   },
+   {
+    "name": "diamond is there",
+    "ok": true,
+    "detail": [
+     "stickers",
+     "Add Curved arrow,Add Arrow,Add Line,Add Scribble,Add Circle,Add Hand ring,Add Square,Add Frame,Add Corners,Add Bar,Add Diamond,Add Triangle,Add Hexagon,Add Heart,Add Star,Add Burst,Add Spark,Add Speech,Add Tick,Add Cross,Add Plus,Add Rays,Add Bolt,Add Drop,Add Kolam,Add Ring, drawn,Add Rings, drawn,Add Underline, drawn,Add Line, drawn,Add Wave, drawn,Add Curve, drawn,Add Arrow, drawn"
+    ]
+   },
+   {
+    "name": "a diamond",
+    "ok": true,
+    "detail": {
+     "id": "cmyb8f7sg51yvl",
+     "kind": "sticker",
+     "sticker": "shape:diamond:#ffffff"
+    }
+   },
+   {
+    "name": "as an outline only its edge is left",
+    "ok": true,
+    "detail": {
+     "has": true,
+     "full": 928,
+     "line": 144
+    }
+   },
+   {
+    "name": "your own photo lies over the video",
+    "ok": true,
+    "detail": {
+     "id": "cmyb8f9uj8wp59",
+     "kind": "image"
+    }
+   },
+   {
+    "name": "held, it is kept and not added",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "and lies under Favorites",
+    "ok": true,
+    "detail": [
+     "Add #ffffff"
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 16.747
+ },
+ {
+  "id": "24-more/transcript",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every word is there",
+    "ok": true,
+    "detail": "Hello um all of you This one goes And this stays"
+   },
+   {
+    "name": "three words go with their second of video",
+    "ok": true,
+    "detail": [
+     "Hello um This one goes And this stays",
+     1.200000000000001
+    ]
+   },
+   {
+    "name": "the others keep their moments",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "um goes",
+    "ok": true,
+    "detail": [
+     "Hello This one goes And this stays",
+     0.5
+    ]
+   },
+   {
+    "name": "a whole line goes",
+    "ok": true,
+    "detail": [
+     "Hello And this stays",
+     1.4000000000000004
+    ]
+   },
+   {
+    "name": "the pauses go",
+    "ok": true,
+    "detail": [
+     "Remove one pause, 2.0 s",
+     8.899999999999999,
+     6.919999999999998
+    ]
+   },
+   {
+    "name": "still each word at its moment",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "main clips lie end to end",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.566
+ },
+ {
+  "id": "24-more/collage",
+  "device": "high",
+  "checks": [
+   {
+    "name": "three pictures at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "every layout fills its cells and nothing else",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "Swap places",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one more finds its cell",
+    "ok": true,
+    "detail": {
+     "ids": [
+      "cmyb8fivworhqu",
+      "cmyb8fivwp7ssa",
+      "cmyb8fivwnvacx",
+      "cmyb8fnp09723d"
+     ],
+     "layout": "r:2,2",
+     "gap": 0.25,
+     "round": 0
+    }
+   },
+   {
+    "name": "all four are in place",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.635
+ },
+ {
+  "id": "24-more/recoverAndLook",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the sound is a clip of its own",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyb8fpfkuxyqt",
+      "kind": "video",
+      "muted": true,
+      "start": 0
+     },
+     {
+      "id": "cmyb8fpfkv18ri",
+      "kind": "video",
+      "muted": false,
+      "start": 3
+     },
+     {
+      "id": "cmyb8fpflwh7pm",
+      "kind": "text",
+      "muted": false,
+      "start": 3.5
+     },
+     {
+      "id": "cmyb8fq5z3advx",
+      "kind": "audio",
+      "muted": false,
+      "start": 0
+     }
+    ]
+   },
+   {
+    "name": "and back it goes",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyb8fpfkuxyqt",
+      "kind": "video",
+      "muted": false,
+      "start": 0
+     },
+     {
+      "id": "cmyb8fpfkv18ri",
+      "kind": "video",
+      "muted": false,
+      "start": 3
+     },
+     {
+      "id": "cmyb8fpflwh7pm",
+      "kind": "text",
+      "muted": false,
+      "start": 3.5
+     }
+    ]
+   },
+   {
+    "name": "unlinked, the text stays where it was",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyb8fpfkv18ri",
+      "kind": "video",
+      "muted": false,
+      "start": 0
+     },
+     {
+      "id": "cmyb8fpflwh7pm",
+      "kind": "text",
+      "muted": false,
+      "start": 3.5
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.117
+ },
+ {
+  "id": "24-more/beatAndLook",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a beat is marked where the line stands",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and taken away again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the first caption has the chosen look",
+    "ok": true,
+    "detail": [
+     "#ffe14d"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.7
+ },
+ {
+  "id": "24-more/teleprompter",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the words roll upwards",
+    "ok": true,
+    "detail": [
+     -49.9244,
+     -83.5637
+    ]
+   },
+   {
+    "name": "the take speaks with the picked voice",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the words are gone afterwards",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.818
+ },
+ {
+  "id": "24-more/filterRow",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, as long as the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "",
+      0,
+      3
+     ],
+     [
+      "fx",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "the picture stays the same",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and back on the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "still the same picture",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.315
+ },
+ {
+  "id": "24-more/mainOnly",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, on the main video",
+    "ok": true,
+    "detail": [
+     [
+      "noir",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "the main video changes",
+    "ok": true,
+    "detail": 28.015641025641024
+   },
+   {
+    "name": "the overlay stays as it was",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "over everything the overlay changes too",
+    "ok": true,
+    "detail": [
+     [
+      [
+       "noir",
+       false
+      ]
+     ],
+     52.7809829059829
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "every word has its room",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.131
+ },
+ {
+  "id": "24-more/writePage",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens with the words",
+    "ok": true,
+    "detail": "Hello"
+   },
+   {
+    "name": "Undo",
+    "ok": true,
+    "detail": "Hello world"
+   },
+   {
+    "name": "Redo",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "the clip has them",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "one caption a line, one after the other",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      2.2,
+      "This is my first caption"
+     ],
+     [
+      2.2,
+      1.8600000000000003,
+      "Every line becomes one"
+     ],
+     [
+      4.0600000000000005,
+      1.8600000000000003,
+      "They follow one another"
+     ]
+    ]
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.269
+ },
+ {
+  "id": "24-more/leadButtons",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "a computer has them in its rows",
+  "tier": null,
+  "console": [],
+  "seconds": 1.114
+ },
+ {
+  "id": "24-more/cameraTracking",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "on a computer it is part of Tracking",
+  "tier": {
+   "tier": "low",
+   "draw": 24.5,
+   "decode": 29
+  },
+  "console": [],
+  "seconds": 1.719
+ },
+ {
+  "id": "45-captions/withoutModel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing for captions is loaded before they are opened",
+    "ok": true,
+    "detail": [
+     "/node_modules/.epic/ort-wasm-simd-threaded.bin",
+     "/node_modules/.epic/ort-wasm-simd-threaded.bin",
+     "/node_modules/.epic/ort-wasm-simd-threaded.bin",
+     "/node_modules/.epic/ort-wasm-simd-threaded.bin",
+     "/node_modules/.epic/ort-wasm-simd-threaded.bin"
+    ]
+   },
+   {
+    "name": "Kannada comes first, then its neighbours, Hindi and English",
+    "ok": true,
+    "detail": [
+     "kn",
+     "ta",
+     "te",
+     "ml",
+     "hi",
+     "en"
+    ]
+   },
+   {
+    "name": "says plainly that it cannot and offers no button",
+    "ok": true,
+    "detail": {
+     "langs": [
+      "kn",
+      "ta",
+      "te",
+      "ml",
+      "hi",
+      "en"
+     ],
+     "note": "Epic Cut cannot write Kannada captions by itself yet. You can type along below, or open a subtitle file.",
+     "go": false
+    }
+   },
+   {
+    "name": "the runtime stays away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.962
+ },
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "high",
+  "checks": [
+   {
+    "name": "writes what was said",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyb8go4m9kax1",
+      "start": 0.51,
+      "dur": 2.84,
+      "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+      "words": [
+       {
+        "text": "ನಮಸ್ಕಾರ",
+        "at": 0.51,
+        "p": 0.999999999328697
+       },
+       {
+        "text": "ಮೈಸೂರು",
+        "at": 1.51,
+        "p": 0.9999999991092304
+       },
+       {
+        "text": "ನೀರು",
+        "at": 2.51,
+        "p": 0.9999999991174988
+       }
+      ]
+     },
+     {
+      "id": "cmyb8go4mbx5sx",
+      "start": 4.21,
+      "dur": 1.1400000000000006,
+      "text": "ಕನ್ನಡ",
+      "words": [
+       {
+        "text": "ಕನ್ನಡ",
+        "at": 4.21,
+        "p": 0.9999999991139686
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "each word at its moment",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಮೈಸೂರು",
+      "at": 1.51,
+      "p": 0.9999999991092304
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991174988
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a tapped word is corrected and keeps its time",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಬೆಂಗಳೂರು",
+      "at": 1.51
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991174988
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "and the next word is open",
+    "ok": true,
+    "detail": "<input class=\"px-word\" dir=\"auto\" size=\"5\" aria-label=\"Correct the word ನೀರು\" enterkeyhint=\"next\" autocapitalize=\"off\" value=\"ನೀರು\">"
+   },
+   {
+    "name": "undo brings the word back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo once more takes all captions away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "works again without downloading anything",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds": 0.628
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.9,
+   "decode": 50
+  },
+  "console": [],
+  "seconds": 5.842
+ },
+ {
+  "id": "45-captions/offlineBuilt",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "only in the built app (vite preview)",
+  "tier": {
+   "tier": "low",
+   "draw": 26,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.12
+ },
+ {
+  "id": "45-captions/speedAndCuts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "only what is left of the video is written, where it plays now",
+    "ok": true,
+    "detail": {
+     "c": [
+      {
+       "id": "cmyb8gyemau816",
+       "start": 0.81,
+       "dur": 1.14,
+       "text": "ಕನ್ನಡ",
+       "words": [
+        {
+         "text": "ಕನ್ನಡ",
+         "at": 0.81,
+         "p": 0.9999999991139686
+        }
+       ]
+      }
+     ],
+     "start": 3.4
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.5,
+   "decode": 63
+  },
+  "console": [],
+  "seconds": 4.528
+ },
+ {
+  "id": "45-captions/oneBar",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing about files before",
+    "ok": true,
+    "detail": "Captions from speechಕನ್ನಡKannadaதமிழ்Tamil · Not yetతెలుగుTelugu · Not yetമലയാളംMalayalam · Not yetहिन्दीHindi · Not yetEnglishNot yetFew wordsTwo linesLong linesGenerate captionsRead every line before you export."
+   },
+   {
+    "name": "starts at the left end",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "never goes back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "keeps moving",
+    "ok": true,
+    "detail": 50.5
+   },
+   {
+    "name": "it says that it prepares, and moves meanwhile",
+    "ok": true,
+    "detail": 319
+   },
+   {
+    "name": "nothing about files on the way",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and the captions are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second time brings nothing in",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the captions come in the end",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "steps": 333,
+   "longest without moving, ms": 51,
+   "where": {
+    "from": 0,
+    "to": 0,
+    "after": 0,
+    "says": "Captions in KannadaCancelPreparing Kannada captions0%You can"
+   },
+   "where the first part ends": 1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.138
+ },
+ {
+  "id": "45-captions/longAndStop",
+  "device": "high",
+  "checks": [
+   {
+    "name": "lines arrive while it listens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what was heard before Stop is kept",
+    "ok": true,
+    "detail": {
+     "n": 6,
+     "at": "Writing Kannada captions23%"
+    }
+   },
+   {
+    "name": "nothing is lost or doubled in two and a half minutes",
+    "ok": true,
+    "detail": {
+     "n": 96,
+     "off": -1
+    }
+   }
+  ],
+  "measures": {
+   "secondsFor144": 1.634,
+   "longestTaskMs": 0
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.502
+ },
+ {
+  "id": "45-captions/whisperKind",
+  "device": "high",
+  "checks": [
+   {
+    "name": "words with times from where it listened",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 0.48,
+      "p": 0.9999999790593063
+     },
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 1.33,
+      "p": 0.9999998765816264
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.09,
+      "p": 0.9999998750738335
+     },
+     {
+      "text": "ran",
+      "at": 2.33,
+      "p": 0.9999987229614559
+     },
+     {
+      "text": "the",
+      "at": 4.180000000000001,
+      "p": 0.999999960991233
+     },
+     {
+      "text": "big",
+      "at": 4.430000000000001,
+      "p": 0.9999999184082531
+     },
+     {
+      "text": "house",
+      "at": 4.790000000000001,
+      "p": 0.999999795657835
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.205
+ },
+ {
+  "id": "45-captions/oneLineAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the line is heard anew and stays where it was",
+    "ok": true,
+    "detail": {
+     "id": "cmyb8hjfj9sfxo",
+     "start": 0.51,
+     "dur": 2.84,
+     "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+     "words": [
+      {
+       "text": "ನಮಸ್ಕಾರ",
+       "at": 0.51,
+       "p": 0.999999999328697
+      },
+      {
+       "text": "ಮೈಸೂರು",
+       "at": 1.5099999999999998,
+       "p": 0.9999999991092304
+      },
+      {
+       "text": "ನೀರು",
+       "at": 2.51,
+       "p": 0.9999999991174988
+      }
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.76
+ },
+ {
+  "id": "45-captions/badDownloads",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a damaged part is refused",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a cut connection is said plainly",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the next try works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27,
+   "decode": 0
+  },
+  "console": [
+   "speech Error: Some files arrived damaged. Try again.\n    at Shelf.fetch (http://127.0.0.1:57253/src/ai/speech/shelf.ts:114:123)\n    at async start (http://127.0.0.1:57253/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:158:2)\n    at async begin (http://127.0.0.1:57253/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:248:3)\n    at async self.onmessage (http://127.0.0.1:57253/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:289:5)",
+   "Failed to load resource: net::ERR_EMPTY_RESPONSE",
+   "speech NoNetwork\n    at Shelf.bring (http://127.0.0.1:57253/src/ai/speech/shelf.ts:80:10)\n    at async Shelf.load (http://127.0.0.1:57253/src/ai/speech/shelf.ts:64:12)\n    at async Shelf.fetch (http://127.0.0.1:57253/src/ai/speech/shelf.ts:106:12)\n    at async start (http://127.0.0.1:57253/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:158:2)\n    at async begin (http://127.0.0.1:57253/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:248:3)\n    at async self.onmessage (http://12"
+  ],
+  "seconds": 15.629
+ },
+ {
+  "id": "45-captions/realModel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "writes the sentence",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "downloadAndOpen": 0.733,
+   "hear": 0.424,
+   "longestTaskMs": 0,
+   "text": "Today we are going to visit the | palace in the middle of the city, | after lunch, we will walk to the market...",
+   "toasts": []
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.128
+ },
+ {
+  "id": "45-captions/realPeople",
+  "device": "high",
+  "checks": [
+   {
+    "name": "en: most words are right",
+    "ok": true,
+    "detail": "all nouns alongside the world safe for you always begin with a capital letter even in the middle of a sentence the hospital has followed protocol for infection control including separating the patient from others to prevent possible infection of others"
+   },
+   {
+    "name": "en: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "All",
+      "at": 0.48,
+      "p": 1
+     },
+     {
+      "text": "nouns",
+      "at": 0.8,
+      "p": 1
+     },
+     {
+      "text": "alongside",
+      "at": 1.3199999999999998,
+      "p": 1
+     },
+     {
+      "text": "the",
+      "at": 1.92,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "en words right": 95.1,
+   "en ready, listening, s": [
+    0.927,
+    1.025
+   ],
+   "en text": "All nouns alongside the world safe for you | always begin with a capital letter | even in the middle of a sentence. | The hospital has followed protocol for | infection control, | including separating the patient from | others to prevent possible infection | of others."
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.351
+ },
+ {
+  "id": "45-captions/pictures",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.58
+ },
+ {
+  "id": "62-isolate/oneOrTheOther",
+  "device": "high",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what it does while it works",
+    "ok": true,
+    "detail": "Separating voice and background 0%\n\nMinimize"
+   },
+   {
+    "name": "the talk stays",
+    "ok": true,
+    "detail": [
+     -0.18216604346193208,
+     -61.44268283055692
+    ]
+   },
+   {
+    "name": "the noise goes",
+    "ok": true,
+    "detail": [
+     -0.18216604346193208,
+     -61.44268283055692
+    ]
+   },
+   {
+    "name": "no second wait",
+    "ok": true,
+    "detail": 143
+   },
+   {
+    "name": "the talk goes",
+    "ok": true,
+    "detail": [
+     -27.270635341340153,
+     -0.0013946618736041384
+    ]
+   },
+   {
+    "name": "the noise stays",
+    "ok": true,
+    "detail": [
+     -27.270635341340153,
+     -0.0013946618736041384
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "on again at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds for 13 s of sound": 3,
+   "voice only: talk and noise, dB": [
+    -0.2,
+    -61.4
+   ],
+   "background only: talk and noise, dB": [
+    -27.3,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.63
+ },
+ {
+  "id": "62-isolate/ownClipAndFile",
+  "device": "high",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a quarter of the background",
+    "ok": true,
+    "detail": -12.036980870953183
+   },
+   {
+    "name": "two clips",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "main",
+      {
+       "id": "xmyb8ifjf3s1kh",
+       "voice": 1,
+       "back": 0
+      }
+     ],
+     [
+      "audio",
+      "audio",
+      {
+       "id": "xmyb8ifjf3s1kh",
+       "voice": 0,
+       "back": 0.25
+      }
+     ]
+    ]
+   },
+   {
+    "name": "they sound as before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the file sounds like the preview",
+    "ok": true,
+    "detail": 0.00003676861524581909
+   },
+   {
+    "name": "the background deleted",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.507
+ },
+ {
+  "id": "62-isolate/stopAndKeep",
+  "device": "high",
+  "checks": [
+   {
+    "name": "made",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopped",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "made small it goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again, it is there",
+    "ok": true,
+    "detail": [
+     "editor",
+     [
+      "voice"
+     ],
+     null
+    ]
+   },
+   {
+    "name": "and sounds the same",
+    "ok": true,
+    "detail": [
+     0.00008053251486127172,
+     0.00008053251486127172
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "said while opening": [
+    ""
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.01
+ },
+ {
+  "id": "62-isolate/longClip",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "takes many minutes",
+  "tier": null,
+  "console": [],
+  "seconds": 1.122
+ },
+ {
+  "id": "94-panels/onceOnly",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both sides were there to compare",
+    "ok": true,
+    "detail": 33
+   },
+   {
+    "name": "nothing is offered on both sides",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "some": []
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.2,
+   "decode": 73
+  },
+  "console": [],
+  "seconds": 30.698
+ },
+ {
+  "id": "94-panels/chooseAndChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the library is on the left, with two whole rows in sight",
+    "ok": true,
+    "detail": {
+     "tiles": 14,
+     "shown": 2
+    }
+   },
+   {
+    "name": "and not on the right",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on the left changes the layer, its settings are on the right",
+    "ok": true,
+    "detail": {
+     "name": "Tilt Shift",
+     "id": "tiltshift",
+     "strength": true
+    }
+   },
+   {
+    "name": "asked for on a clip, it goes onto that clip",
+    "ok": true,
+    "detail": {
+     "on": true,
+     "layers": 1,
+     "sel": [
+      "cmyb8jfy4261q2q"
+     ]
+    }
+   },
+   {
+    "name": "and off again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a ready style goes onto the chosen text, words kept, nothing added",
+    "ok": true,
+    "detail": {
+     "n": 7,
+     "m": 7
+    }
+   },
+   {
+    "name": "one step back undoes it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.615
+ },
+ {
+  "id": "94-panels/trackHeads",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every track has its signs in one line inside its row",
+    "ok": true,
+    "detail": [
+     {
+      "row": "tl-headrow row-text",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-fx",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-text",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-main",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-audio",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     }
+    ]
+   },
+   {
+    "name": "and the locks stand below each other",
+    "ok": true,
+    "detail": [
+     156,
+     156,
+     156,
+     156,
+     156
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.915
+ },
+ {
+  "id": "98-desk/toolsInARow",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Speed, Tracking and Remove BG stand over the timeline with the rest",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Delete left of the playhead",
+     "Delete right of the playhead",
+     "Delete",
+     "Duplicate",
+     "Copy",
+     "Freeze this frame",
+     "Reverse",
+     "Split at scene changes",
+     "Move to an overlay",
+     "Copy look",
+     "Switch off",
+     "Basic",
+     "Speed",
+     "Tracking",
+     "Remove BG",
+     "Animations",
+     "Sound",
+     "Adjust",
+     "Mask",
+     "Chroma key",
+     "Retouch",
+     "Video quality",
+     "Relight",
+     "Keyframes",
+     "Layers"
+    ]
+   },
+   {
+    "name": "no three dots and no second row of signs on the right",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "effects and filters only on the left",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the menu of a right click has nothing the row lacks",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "Speed opens on the right",
+    "ok": true,
+    "detail": "Speed"
+   },
+   {
+    "name": "Tracking opens on the right",
+    "ok": true,
+    "detail": "Tracking"
+   },
+   {
+    "name": "Remove BG opens on the right",
+    "ok": true,
+    "detail": "Remove BG"
+   },
+   {
+    "name": "Keyframes opens on the right",
+    "ok": true,
+    "detail": "Keyframes"
+   },
+   {
+    "name": "Basic opens on the right",
+    "ok": true,
+    "detail": "Basic"
+   },
+   {
+    "name": "and none for videos",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Delete left of the playhead",
+     "Delete right of the playhead",
+     "Delete",
+     "Duplicate",
+     "Copy",
+     "Layer up",
+     "Layer down",
+     "Copy look",
+     "Switch off",
+     "Text",
+     "Basic",
+     "Tracking",
+     "Animations",
+     "Keyframes",
+     "Layers"
+    ]
+   },
+   {
+    "name": "a sound too",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Delete left of the playhead",
+     "Delete right of the playhead",
+     "Delete",
+     "Duplicate",
+     "Copy",
+     "Copy look",
+     "Switch off",
+     "Speed",
+     "Sound",
+     "Keyframes"
+    ]
+   },
+   {
+    "name": "an effect on the timeline opens on its settings",
+    "ok": true,
+    "detail": [
+     "Effect",
+     [
+      "Split",
+      "Delete left of the playhead",
+      "Delete right of the playhead",
+      "Delete",
+      "Duplicate",
+      "Copy",
+      "Layer up",
+      "Layer down",
+      "Copy look",
+      "Switch off",
+      "Effect",
+      "Tracking",
+      "Adjust",
+      "Mask",
+      "Keyframes",
+      "Layers"
+     ]
+    ]
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.827
+ },
+ {
+  "id": "98-desk/roomForAll",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "a window of a real computer keeps its size",
+  "tier": {
+   "tier": "low",
+   "draw": 25,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.732
+ },
+ {
+  "id": "98-desk/underTheLine",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the clip under the playhead is chosen and Speed opens",
+    "ok": true,
+    "detail": "Speed"
+   },
+   {
+    "name": "what it wears stands on top",
+    "ok": true,
+    "detail": [
+     "EffectGlow",
+     "FilterMono"
+    ]
+   },
+   {
+    "name": "one press from its strength",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Filters on the left opens the strength of the one it wears",
+    "ok": true,
+    "detail": "Filter"
+   },
+   {
+    "name": "taken off: back to the first settings",
+    "ok": true,
+    "detail": "Basic"
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.395
+ }
+]
