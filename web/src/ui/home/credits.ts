@@ -5,7 +5,7 @@ const APACHE = 'Apache 2.0', OFL = 'SIL Open Font License 1.1';
 export const CREDITS: { title: string; items: Credit[] }[] = [
   { title: 'Models', items: [
     { name: 'EdgeTAM', by: 'Meta', use: 'Remove BG', licence: APACHE },
-    { name: 'Selfie segmenter', by: 'Google MediaPipe', use: 'Remove background, quick', licence: APACHE },
+    { name: 'PP-HumanSeg', by: 'PaddlePaddle', use: 'Remove background, quick', licence: APACHE },
     { name: 'Face, body and hand landmarks', by: 'Google MediaPipe', use: 'Tracking', licence: APACHE },
     { name: 'YuNet', by: 'Shiqi Yu', use: 'Follow, faces', licence: 'MIT' },
     { name: 'VitTrack', by: 'OpenCV', use: 'Follow, objects', licence: APACHE },
