@@ -43,7 +43,10 @@ export const LayerTab = ({ c }: { c: Clip | null }) => {
     const els = [...list.current!.querySelectorAll<HTMLElement>('[data-row]')].map((e) => ({ k: e.dataset.row!, b: e.getBoundingClientRect() })), own = (k: string) => k === d.r.key || k.startsWith(`${d.r.key}:`), gives = d.r.worn ? [d.r.worn] : d.r.l.clip.kind === 'fx' ? laid(d.r.l.clip) : [];
     if (gives.length) for (const { k, b } of els) { const r = solid.find((q) => q.key === k); if (!r || own(k) || r.l.clip.kind === 'fx' || y.current < b.top + b.height * 0.22 || y.current > b.bottom - b.height * 0.22) continue; return { on: k }; }
     let n = 0; for (const [i, r] of solid.entries()) { const e = els.find((q) => q.k === r.key)!, last = els.filter((q) => q.k === r.key || q.k.startsWith(`${r.key}:`)).at(-1)!; if (y.current > (e.b.top + last.b.bottom) / 2) n = i + 1; }
-    return { at: Math.min(n, tops.length) };
+    // Clips that share a row on the timeline have one height, so there is no place between them: coming from above the row goes under all of them, from below over all of them, and the line says so.
+    n = Math.min(n, tops.length); const rest = tops.filter((r) => r.key !== d.r.key), from = solid.findIndex((r) => r.l.clip.id === d.r.l.clip.id), k = n - (!d.r.worn && from < n ? 1 : 0), t = rest[k]?.l.track;
+    if (t && rest[k - 1]?.l.track === t) { const last = rest.findLastIndex((r) => r.l.track === t), first = rest.findIndex((r) => r.l.track === t), down = from < solid.indexOf(rest[first]), up = from > solid.indexOf(rest[last]); if (down) n = solid.indexOf(rest[last]) + 1; else if (up) n = solid.indexOf(rest[first]); }
+    return { at: n };
   };
   const drop = (d: Drag) => {
     if (!d.to) return; const id = d.r.l.clip.id, k = d.r.worn; settle();
@@ -62,8 +65,8 @@ export const LayerTab = ({ c }: { c: Clip | null }) => {
     const el = e.currentTarget, id = e.pointerId, d: Drag = { r, y0: e.clientY, s0: box()?.scrollTop ?? 0, dy: 0, to: null }; y.current = e.clientY; moved.current = false; if (grip) { el.setPointerCapture(id); tick(); hold(d); }
     const step = () => { const q = now.current; if (!q) return; const b = box(), n = { ...q, dy: y.current - q.y0 + (b?.scrollTop ?? 0) - q.s0 }; n.to = Math.abs(n.dy) < 6 ? null : aim(n); hold(n); };
     const move = (f: PointerEvent) => { if (f.pointerId !== id) return; y.current = f.clientY; if (!now.current && Math.abs(f.clientY - d.y0) > 5) { el.setPointerCapture(id); hold(d); } if (now.current) { moved.current ||= Math.abs(f.clientY - d.y0) > 5; step(); } };
-    // Held near the end of a long list, the list moves on, faster the nearer the edge. Only passing there does not move it, so a row lands where it was aimed.
-    let since = 0; const glide = setInterval(() => { const b = box(); if (!now.current || !b || !moved.current) return; const q = b.getBoundingClientRect(), up = q.top + 44 - y.current, low = y.current - q.bottom + 36, v = up > 0 ? -Math.min(9, 1 + up / 4) : low > 0 ? Math.min(9, 1 + low / 4) : 0; if (!v) { since = 0; return; } since ||= performance.now(); if (performance.now() - since > 350) { b.scrollTop += v; step(); } }, 16);
+    // Held still near the end of a long list, or past it, the list moves on, faster the nearer the edge. Only passing there does not move it, so a row lands where it was aimed, also on a slow phone.
+    let from = 0, rest = 0; const glide = setInterval(() => { const b = box(); if (!now.current || !b || !moved.current) return; const q = b.getBoundingClientRect(), up = q.top + 44 - y.current, low = y.current - q.bottom + 36, v = up > 0 ? -Math.min(9, 1 + up / 4) : low > 0 ? Math.min(9, 1 + low / 4) : 0, t = performance.now(); if (!v || Math.abs(y.current - from) > 8) { from = y.current; rest = t; return; } if (t - rest > (up > 44 || low > 36 ? 60 : 350)) { b.scrollTop += v; step(); } }, 16);
     const end = (f: PointerEvent) => { if (f.pointerId !== id) return; el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); clearInterval(glide); stop.current = null; const q = now.current; hold(null); setTimeout(() => { moved.current = false; }, 60); /* the click that ends a drag chooses nothing */ if (q && f.type === 'pointerup') drop(q); };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); stop.current = () => { clearInterval(glide); now.current = null; };
   };

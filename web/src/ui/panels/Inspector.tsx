@@ -13,6 +13,7 @@ import { Animate } from './inspect/Anim.tsx';
 import { AdjustTab, ChromaTab, CutoutTab, MaskTab } from './inspect/Look.tsx';
 import { BeatsTab, CleanTab, IsolateTab, EnhanceTab, FadeTab, LoudTab, Sound, VoiceTab } from './inspect/Sound.tsx';
 import { Words } from './inspect/Words.tsx';
+import { AloudTab } from './inspect/Aloud.tsx';
 import { ProjectTab } from './inspect/ProjectTab.tsx';
 import { EffectPicker, FilterPicker } from './inspect/pickers.tsx';
 import { TrackTab } from '../track/TrackTab.tsx';
@@ -39,12 +40,12 @@ const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) 
   text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, layer: { name: 'Layers', icon: 'raise', view: LayerTab }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animations', icon: 'anim', view: Animate },
   audio: { name: 'Sound', icon: 'volume', view: Sound }, adjust: { name: 'Adjust', icon: 'adjust', view: AdjustSide }, filter: { name: 'Filter', icon: 'filters', view: FilterTab }, effect: { name: 'Effect', icon: 'effects', view: EffectTab },
   kf: { name: 'Keyframes', icon: 'key', view: Keys }, track: { name: 'Tracking', icon: 'follow', view: TrackTab }, cutout: { name: 'Remove BG', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Chroma key', icon: 'chroma', view: ChromaTab },
-  retouch: { name: 'Retouch', icon: 'retouch', view: RetouchTab }, quality: { name: 'Video quality', icon: 'quality', view: QualityTab }, relight: { name: 'Relight', icon: 'relight', view: RelightTab },
+  say: { name: 'Text to speech', icon: 'say', view: AloudTab }, retouch: { name: 'Retouch', icon: 'retouch', view: RetouchTab }, quality: { name: 'Video quality', icon: 'quality', view: QualityTab }, relight: { name: 'Relight', icon: 'relight', view: RelightTab },
 };
 const FOR: Record<Clip['kind'], string[]> = {
   video: ['basic', 'layer', 'kf', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'retouch', 'quality', 'relight', 'track', 'cutout', 'mask', 'chroma'],
   image: ['basic', 'layer', 'kf', 'anim', 'adjust', 'filter', 'effect', 'quality', 'relight', 'track', 'cutout', 'mask', 'chroma'],
-  audio: ['audio', 'kf', 'speed'], text: ['text', 'basic', 'layer', 'kf', 'anim', 'effect', 'track'], sticker: ['basic', 'layer', 'kf', 'anim', 'effect', 'track'], fx: ['effect', 'filter', 'adjust', 'layer', 'kf', 'mask', 'track'],
+  audio: ['audio', 'kf', 'speed'], text: ['text', 'basic', 'layer', 'kf', 'anim', 'say', 'effect', 'track'], sticker: ['basic', 'layer', 'kf', 'anim', 'effect', 'track'], fx: ['effect', 'filter', 'adjust', 'layer', 'kf', 'mask', 'track'],
 };
 /** On a phone these have a sheet of their own; on a computer they stand together under Sound. */
 const OWN: typeof TABS = {
