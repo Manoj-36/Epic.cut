@@ -1,0 +1,197 @@
+[
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "android-3-cheap-cap2",
+  "checks": [
+   {
+    "name": "writes what was said",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyb3u30ras4kl",
+      "start": 0.51,
+      "dur": 2.84,
+      "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+      "words": [
+       {
+        "text": "ನಮಸ್ಕಾರ",
+        "at": 0.51,
+        "p": 0.999999999328697
+       },
+       {
+        "text": "ಮೈಸೂರು",
+        "at": 1.51,
+        "p": 0.9999999991092317
+       },
+       {
+        "text": "ನೀರು",
+        "at": 2.51,
+        "p": 0.9999999991175024
+       }
+      ]
+     },
+     {
+      "id": "cmyb3u30rc3kav",
+      "start": 4.21,
+      "dur": 1.1400000000000006,
+      "text": "ಕನ್ನಡ",
+      "words": [
+       {
+        "text": "ಕನ್ನಡ",
+        "at": 4.21,
+        "p": 0.9999999991139674
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "each word at its moment",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಮೈಸೂರು",
+      "at": 1.51,
+      "p": 0.9999999991092317
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175024
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139674
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a tapped word is corrected and keeps its time",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಬೆಂಗಳೂರು",
+      "at": 1.51
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175024
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139674
+     }
+    ]
+   },
+   {
+    "name": "and the next word is open",
+    "ok": true,
+    "detail": "<input class=\"px-word\" dir=\"auto\" size=\"5\" aria-label=\"Correct the word ನೀರು\" enterkeyhint=\"next\" autocapitalize=\"off\" value=\"ನೀರು\">"
+   },
+   {
+    "name": "undo brings the word back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo once more takes all captions away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "works again without downloading anything",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds": 4.541
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 28.962
+ },
+ {
+  "id": "45-captions/oneBar",
+  "device": "android-3-cheap-cap2",
+  "checks": [
+   {
+    "name": "nothing about files before",
+    "ok": true,
+    "detail": "Captions from speechಕನ್ನಡKannadaதமிழ்Tamil · Not yetతెలుగుTelugu · Not yetമലയാളംMalayalam · Not yetहिन्दीHindi · Not yetEnglishNot yetFew wordsTwo linesLong linesGenerate captionsRead every line before you export."
+   },
+   {
+    "name": "starts at the left end",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "never goes back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "keeps moving",
+    "ok": false,
+    "detail": 1823.800000000003
+   },
+   {
+    "name": "it says that it prepares, and moves meanwhile",
+    "ok": true,
+    "detail": 65
+   },
+   {
+    "name": "nothing about files on the way",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and the captions are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second time brings nothing in",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the captions come in the end",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "steps": 94,
+   "longest without moving, ms": 1824,
+   "where": {
+    "from": 0,
+    "to": 0,
+    "after": 2428,
+    "says": "Captions in KannadaCancelPreparing Kannada captions0%You can"
+   },
+   "where the first part ends": 12
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 21.182
+ }
+]
