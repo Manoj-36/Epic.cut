@@ -1,0 +1,57 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": true,
+    "detail": {
+     "have": [
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 29.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.845
+ },
+ {
+  "id": "05-keep/early",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video was kept",
+    "ok": false,
+    "detail": []
+   },
+   {
+    "name": "and is there after a reload",
+    "ok": false,
+    "detail": [
+     "Picked early",
+     1,
+     "00:06\nThis clip is not kept in Epic Cut any more\n\n"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 28.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 14.898
+ }
+]
