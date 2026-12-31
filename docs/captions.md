@@ -37,7 +37,7 @@ Each brings its own WebAssembly engine (0.9 MB; `engine` with relaxed SIMD, `eng
 | Download | Languages | Memory of the engine | Speed, one thread, cloud computer |
 | --- | --- | --- | --- |
 | 43.0 MB | Kannada, Tamil, Telugu, Malayalam | 146 MB | 5 to 6 times as fast as the sound |
-| 35.5 MB | Hindi (also Marathi, Urdu) | | 8 times |
+| 35.5 MB | Hindi (the file also holds Marathi and Urdu, not measured, so not offered) | | 8 times |
 | 37.1 MB | English | | 13 times |
 
 Before: Kannada 262 MB of model plus 15 MB of runtime, 0.7 to 1 times as fast as the sound; Tamil, Telugu, Malayalam, Hindi 270 MB, 0.3 to 0.7 times; English 79 MB, 3 times.
