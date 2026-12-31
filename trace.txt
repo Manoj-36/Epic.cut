@@ -1,0 +1,3 @@
+14.3 eval 3372 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+18.3 eval 4848 ms slow "(() => { globalThis.T = tools(); function tools() {\n    const E = window.epic, P = E.player;\n    const file = async (n) => { const r = await fetch(
+24.4 eval 2569 ms slow "(async () => { await epic.createProject('9:16', [await T.file('noisy.mp4')]); })(...[])"
