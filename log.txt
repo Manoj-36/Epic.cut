@@ -1,0 +1,12 @@
+pass 06-stays/closedAtOnce (android-4-normal-im, 69.1s)
+    ✗ says what and how far: Importing your clips 0% You can go on editing meanwhile. Minimize
+FAIL 06-stays/boxToPicture (android-4-normal-im, 19.2s)
+     {"ms to the box, to the picture":[215,1712]}
+pass 46-importing/slowPhone (android-4-normal-im, 18.1s)
+     {"ms until something shows once it closed":336,"ms from the answer to the timeline":467}
+skip 46-importing/silentPhone (android-4-normal-im, 9.7s) iPhones only
+pass 46-importing/noStrayCard (android-4-normal-im, 14.5s)
+FAIL 46-importing/fromDisk (android-4-normal-im, 11.9s) t.page.$ is not a function
+FAIL 85-template/fill (android-4-normal-im, 182.0s) waited 170 s for () => document.querySelector('.fx-found, .fx-stopped')
+
+3 passed, 3 failed, 1 skipped on android-4-normal-im
