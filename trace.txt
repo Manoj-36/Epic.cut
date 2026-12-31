@@ -1,0 +1,5 @@
+19.7 eval 2022 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+165.2 eval 3539 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+176.2 eval 1718 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\",\"b_moto.mp4\"]])"
+178.9 eval 4419 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+203.3 eval 2375 ms slow "(() => Promise.race([new Promise((ok) => setTimeout(ok, 15000)), (async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['ep
