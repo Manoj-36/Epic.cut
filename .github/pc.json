@@ -1,22 +1,30 @@
 {
- "round": 36,
+ "round": 37,
  "parts": [
-  {
-   "browser": "safari",
-   "serve": "built",
-   "angle": "",
-   "args": "",
-   "name": "safari-lay",
-   "filter": "^39-layers-all/",
-   "on": "macos-15"
-  },
   {
    "browser": "chrome",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "chrome-find",
-   "filter": "^(24-more|34-pickers|07-projects|85-template)"
+   "name": "chrome-cut",
+   "filter": "^(29-cutout|31-cut-points|32-cutline)/"
+  },
+  {
+   "browser": "edge",
+   "serve": "dev",
+   "angle": "",
+   "args": "",
+   "name": "edge-cut",
+   "filter": "^(29-cutout|31-cut-points|32-cutline)/"
+  },
+  {
+   "browser": "safari",
+   "serve": "built",
+   "angle": "",
+   "args": "",
+   "name": "safari-cut",
+   "filter": "^(29-cutout|31-cut-points)/",
+   "on": "macos-15"
   }
  ]
 }
