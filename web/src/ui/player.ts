@@ -4,6 +4,7 @@ import { loadOwnFont } from '../engine/fonts.ts';
 import type { ExportOptions, FromWorker, Stats, ToWorker } from '../engine/protocol.ts';
 import type { ExportResult } from '../engine/export.ts';
 import type { Device } from '../engine/device.ts';
+import { VoiceFile, voiceFiles } from '../engine/parts.ts';
 import { stereo } from '../engine/sound.ts';
 
 const RATE = 48000;
@@ -289,10 +290,12 @@ export class Player {
   /** Lets go of a file that no project uses any more. */
   forget(id: string) { this.blobs.delete(id); this.light.delete(id); void this.sound.call('forget', [id]); return this.remote.call('forget', [id]); }
   /** Empties the engine before another project is opened. */
-  clear() { this.pause(); this.duration = 0; this.came(); this.blobs.clear(); this.light.clear(); void this.sound.call('clear'); return this.remote.call('clear'); }
+  clear() { this.pause(); this.duration = 0; this.came(); this.blobs.clear(); this.light.clear(); voiceFiles.clear(); void this.sound.call('clear'); return this.remote.call('clear'); }
   /** Hands a colour table or font to the engine; fonts are needed on the page too, to measure text. */
-  async giveExtra(x: Extra, blob: Blob) { if (x.kind === 'font') await loadOwnFont(x.id, blob); await this.remote.call('extra', [x, blob]); this.blobs.set(x.id, blob); }
+  async giveExtra(x: Extra, blob: Blob) { if (x.kind === 'font') await loadOwnFont(x.id, blob); await this.remote.call('extra', [x, blob]); if (x.kind === 'voice') { await this.sound.call('voice', [x.id, blob]); voiceFiles.set(x.id, await VoiceFile.open(blob)); } this.blobs.set(x.id, blob); }
   restore(a: Asset, blob: Blob) { this.blobs.set(a.id, blob); if (a.hasAudio) void this.sound.call('add', [a.id, blob]); return this.remote.call('restore', [a.id, blob, a.name, a]); }
+  /** A stretch of a file's sound at 48 kHz, both sides. */
+  sides(id: string, from: number, n: number) { return this.sound.call<{ l: Float32Array; r: Float32Array } | null>('sides', [id, from, n]); }
   /** A stretch of a file's sound for the speech worker. */
   piece(id: string, from: number, to: number) { return this.sound.call<{ x: Float32Array; rate: number; skip: number } | null>('piece', [id, from, to]); }
   /** Waveform, tempo and beats of a file. `progress` gets the waveform as far as it is known. */
