@@ -16,6 +16,7 @@ import { Words } from './inspect/Words.tsx';
 import { ProjectTab } from './inspect/ProjectTab.tsx';
 import { EffectPicker, FilterPicker } from './inspect/pickers.tsx';
 import { TrackTab } from '../track/TrackTab.tsx';
+import { HIDER, hideThing } from '../track/hide.ts';
 import { forgetWish, putOn, wantsClip, wearer } from '../track/wear.ts';
 import { KeySlider, change, once } from './inspect/shared.tsx';
 import { Compare } from './fx/Compare.tsx';
@@ -32,7 +33,7 @@ const seen = (c: Clip) => c.kind !== 'audio';
 /** Phone: the other side of the filter sheet, with the way to a layer that covers several clips. */
 const AdjustSide = ({ c }: { c: Clip }) => (usePhone() ? <><LookTop at="adjust" /><AdjustTab c={c} />{c.kind === 'fx' && !c.effect && !c.filter && <OnMain c={c} />}{c.kind !== 'fx' && <Btn icon="adjust" onClick={() => set({ sel: [], sheet: 'adjust' })}>Adjust everything under a layer</Btn>}</> : <AdjustTab c={c} />);
 const FilterTab = ({ c }: { c: Clip }) => (usePhone() ? <FilterPicker strength={<KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} />} more={<><Compare id={c.id} part="filter" />{c.kind !== 'fx' && <AllClips c={c} />}<FilterWhere c={c} /></>} value={c.filter} amount={c.filterAmount} onChange={(id, k) => { const f = (q: Clip) => { q.filter = id; q.filterAmount = k; }; if (id === c.filter) change(f, 'filter', seen); else once(f, seen); }} /> : <Chosen kind="filter" c={c}><KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} /></Chosen>);
-const EffectTab = ({ c }: { c: Clip }) => (usePhone() ? <EffectPicker strength={<KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} />} more={<EffectMore c={c} />} value={c.effect} amount={c.effectAmount} onChange={(id, k) => { if (needOf(id) && id !== c.effect) { if (wearer(id, c)?.id === c.id) void putOn(c, id, k); else toast(wantsClip(id)); return; } forgetWish(); const f = (q: Clip) => setEffect(q, id, k); if (id === c.effect) change(f, 'effect', seen); else once(f, seen); }} /> : <Chosen kind="effect" c={c}><KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} /><EffectMore c={c} all /></Chosen>);
+const EffectTab = ({ c }: { c: Clip }) => (usePhone() ? <EffectPicker strength={<KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} />} more={<EffectMore c={c} />} value={c.effect} amount={c.effectAmount} onChange={(id, k) => { if (needOf(id) && id !== c.effect) { if (wearer(id, c)?.id === c.id) void putOn(c, id, k); else toast(wantsClip(id)); return; } if (id === HIDER && c.kind !== 'fx') { hideThing(c); return; } forgetWish(); const f = (q: Clip) => setEffect(q, id, k); if (id === c.effect) change(f, 'effect', seen); else once(f, seen); }} /> : <Chosen kind="effect" c={c}><KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} /><EffectMore c={c} all /></Chosen>);
 
 const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) => React.JSX.Element | null }> = {
   text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, layer: { name: 'Layers', icon: 'raise', view: LayerTab }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animations', icon: 'anim', view: Animate },

@@ -112,6 +112,12 @@ export const LIGHT_6 = [
   ['lightburst', 'rays', 'beams thrown by what is bright, from a point near the top'], ['mirrorball', 'disco', 'slow spots of light over a dark room'], ['neonscan', 'neon', 'a line of light sweeps and leaves the shapes glowing behind it'],
   ['foilsweep', 'rainbow', 'colours of a foil that follow light and dark, with a bright sweep'], ['prismsplit', 'ribbed', 'slanted panes that each show the picture from beside itself'], ['burnthrough', 'filmburn', 'a hole with a glowing rim opens in the picture'], ['inkframes', 'comic', 'two inks on paper that change with every panel, and lines rushing in'],
 ];
+/** Done with somebody once they are picked (31 December): engine/shaders.picked.ts. */
+export const PICKED_9 = [
+  ['motiontail', 'dashtrail', 'ribbons of light lie along the way the person took'], ['bodybox', 'detailboxes', 'one box round the whole person, close at every moment, with a word on it'], ['autozoom', 'slowzoom', 'the camera goes to the person and stays with them'], ['keepcentre', 'facelock', 'the person stays in the middle, upright and at their size'],
+  ['colormask', 'nightfigure', 'a clear colour over the person with a thin pale outline'], ['heatbody', 'thermal', 'only the person in the colours of a heat picture, the place dark and blue'], ['toonbody', 'comic', 'the person in flat colours with ink lines, the place as it was'], ['highlight', 'greyworld', 'the world is dark, then its colours open from the person outwards'],
+  ['greenback', 'plainground', 'the person stays where and as large as they are'], ['greenbody', 'whitefigure', 'the person is one flat green, the place as it was'], ['bobblehead', 'bigeyes', 'the whole head is larger and nods'], ['faceblur', 'facefocus', 'every face is hidden, the rest stays sharp'], ['censor', 'pixel', 'only the person or the thing cut out is hidden'],
+];
 /** Drawn again on the same day, with the ids they always had. */
 export const LIGHT_AGAIN = 'glints halation echo dream rainbow flare leak neon tape lights'.split(' ');
 /** Transitions people know by name from other editors, ours (engine/shaders.cuts.ts) and chosen ones of gl-transitions (engine/shaders.glt.ts), each with the closest one there was. */

@@ -22,6 +22,7 @@ import { autoBeat, autoColour, autoReel, autoReframe } from '../panels/fx/auto.t
 import { type Result, canFollow, follow, trackState } from '../track/track.ts';
 import { cutByItself } from '../track/cutting.ts';
 import { FINDING, putOn, wantsClip, wearer } from '../track/wear.ts';
+import { HIDER, hideThing } from '../track/hide.ts';
 import { EFFECTS } from '../../core/catalog.ts';
 import { lacks, needOf } from '../../core/wear.ts';
 import { keepExport, nextExport } from '../home/ExportDialog.tsx';
@@ -200,7 +201,7 @@ const step = async (x: Step): Promise<Done> => {
     case 'split': if (o.scenes) { const c = primary() ?? mainTrack(p).clips.find((q) => player.now() >= q.start && player.now() < clipEnd(q)); if (!c) throw new No('Add a video first.', ['open media']); set({ sel: [c.id] }); const n = mainTrack(p).clips.length; busy('Looking for scene changes'); halt = () => get().work?.stop(); await splitScenes(); going(); const m = mainTrack(get().project).clips.length - n; if (m < 1) throw new No('No scene change was found in this clip.', ['split into 3 equal parts']); return { say: `Split at ${count(m, 'scene change')}` }; } break;
     case 'beatCut': { const m = ofKind(p, 'music'); if (!m.length) throw new No('Add a song first, then the cuts can follow it.', ['add energetic music and cut to the beat']); await ears(m, true); const r = autoBeat(o.every ?? 2); if (typeof r === 'string') throw new No(r, ['split every 2 seconds', 'add energetic music']); return { say: `${count(r, 'cut')} now on the beat` }; }
     case 'cutout': return takeOut(o, x.part);
-    case 'effect': if (needOf(o.id)) return dress(o); break;
+    case 'effect': if (needOf(o.id)) return dress(o); if (o.id === HIDER) { if (!hideThing(primary())) throw new No('“Blur Object” needs a video. Put the playhead on one.', ['open media']); return { say: 'Draw a frame around what should be hidden, then press Follow through the clip' }; } break;
     case 'markBeats': await ears(ofKind(p, 'music'), true); break;
     case 'duck': case 'reduceNoise': await ears(p.tracks.flatMap((t) => t.clips).filter((c) => audible(p, c) && !isMusic(p, c))); break;
     case 'fixColour': { const cs = pick(p, o.on, env(), 'all', (c) => c.kind === 'video' || c.kind === 'image'); busy('Looking at the colors'); const n = await autoColour(cs.map((c) => c.id)); if (!n) throw new No('Add a video first.', ['open media']); return { say: `Balanced light and color${where(get().project, cs.map((c) => live(get().project, c.id)))}` }; }
