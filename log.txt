@@ -1,0 +1,11 @@
+pass 28-follow/point (high, 87.5s)
+     {"ms for the clip":37918,"star on the point":{"typical":0.5,"worst":1.5,"on":[269,267],"keys":25},"two points":{"typical":0.6,"worst":1.2,"on":[255,264],"grows":0.703,"want":0.697}}
+     device: {"tier":"low","draw":26,"decode":0}
+    ✗ part of the picture became background: {"px":0,"toasts":["This device cannot remove backgrounds this way. Choose with points under Remove BG instead."]}
+FAIL 30-looks/cutout (high, 8.0s) looking into the engine: not on a virtual phone
+     {"backgroundShare":0,"firstMs":303}
+     console: page: TypeError: null is not an object (evaluating 'old.img.close') @http://127.0.0.1:5290/src/ui/timeline/thumbs.ts:26:12
+@http://127.0.0.1:5290/src/ui/player.ts:245:18
+@http://127.0.0.1:5290/src/ui/player.ts:30:18
+
+1 passed, 1 failed, 0 skipped on high
