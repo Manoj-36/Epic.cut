@@ -10,7 +10,7 @@ import { gunzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { begin, sessionOf } from '../src/ai/voice/net.ts';
 import { type Net, Parter } from '../src/ai/voice/part.ts';
-import { type Finder, type Sides, findVoice, stretches } from '../src/ai/voice/run.ts';
+import { type Finder, SMALL, type Sides, findVoice, stretches } from '../src/ai/voice/run.ts';
 import { type Clip, type Project, clipEnd, newClip, newProject, newTrack } from '../src/core/model.ts';
 import * as ops from '../src/core/ops.ts';
 import { pasteLook } from '../src/core/look.ts';
@@ -34,7 +34,7 @@ describe('around the network', () => {
   it('several stretches at once give the same as one', async () => {
     const n = Math.round(21.37 * R), x = wave(21.37, (t) => 0.4 * Math.sin(1900 * t) * Math.sin(3 * t) + 0.05 * rnd()), read = async (at: number, m: number) => ({ l: x.slice(at, at + m), r: x.slice(at, at + m) });
     expect(stretches(5 * R, 3)).toHaveLength(1); expect(stretches(n, 3)).toHaveLength(3);
-    for (const k of [1, 2, 3]) { const got: number[][] = Array.from({ length: k }, () => []); let last = 0; const joins = await findVoice(n, Array.from({ length: k }, () => finder(open)), read, (i, s) => { for (const v of s.l) got[i].push(v / 32767); }, (p) => { expect(p).toBeGreaterThan(last); last = p; }); joins.forEach((j, i) => { if (j) got[i].unshift(...[...j.l].map((v) => v / 32767)); }); const all = got.flat(); expect(all).toHaveLength(n); expect(last).toBeCloseTo(1, 6); expect(near(all, x)).toBeLessThan(-75); }
+    for (const k of [1, 2, 3]) { const got: number[][] = Array.from({ length: k }, () => []); let last = 0; const joins = await findVoice(n, Array.from({ length: k }, () => finder(open)), read, (i, s) => { for (const v of s.l) got[i].push(v / 32767); }, (p) => { expect(p).toBeGreaterThan(last); last = p; }, k === 2 ? SMALL : undefined); joins.forEach((j, i) => { if (j) got[i].unshift(...[...j.l].map((v) => v / 32767)); }); const all = got.flat(); expect(all).toHaveLength(n); expect(last).toBeCloseTo(1, 6); expect(near(all, x)).toBeLessThan(-75); }
   });
 });
 

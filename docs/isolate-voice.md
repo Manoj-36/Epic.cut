@@ -10,7 +10,7 @@ Sets the voice of a clip apart from everything behind it. **Isolate voice** stan
 
 `Clip.parts` holds the file and how loud voice and background are. Another cut of the same footage, or the same clip switched off and on, uses what was found already. A clip made longer than what was listened to plays its new part as it was filmed, and the panel offers to do the rest. Reduce noise and Isolate voice are not on at the same time.
 
-Long clips are done in two or three stretches at once, each by a worker that first listens to three seconds before its place (`run.ts`). A weak device does one after the other. One worker needs about 85 MB.
+Long clips are done in two or three stretches at once, each by a worker that first listens to three seconds before its place (`run.ts`). A weak device does one after the other. One worker needs about 85 MB, on a weak device 58.
 
 ## The network
 
