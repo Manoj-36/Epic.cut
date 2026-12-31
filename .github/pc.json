@@ -1,14 +1,21 @@
 {
- "round": 38,
+ "round": 39,
  "parts": [
   {
-   "browser": "safari",
-   "serve": "built",
+   "browser": "chrome",
+   "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "safari-cut2",
-   "filter": "^29-cutout/(object|picture|alone)",
-   "on": "macos-15"
+   "name": "chrome-imp",
+   "filter": "^(05-keep|06-stays|07-projects|46-importing|85-template)/"
+  },
+  {
+   "browser": "edge",
+   "serve": "dev",
+   "angle": "",
+   "args": "",
+   "name": "edge-imp",
+   "filter": "^(05-keep|06-stays|07-projects|46-importing|85-template)/"
   }
  ]
 }
