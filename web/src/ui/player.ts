@@ -16,7 +16,8 @@ const spawnSound = () => new Worker(new URL('../engine/sound.worker.ts', import.
 export class Remote {
   private n = 1;
   private open = new Map<number, { ok: (v: never) => void; no: (e: Error) => void; progress?: (v: never) => void }>();
-  constructor(public w: Worker, private on?: (m: FromWorker) => void) {
+  constructor(public w: Worker, private on?: (m: FromWorker) => void) { this.hear(w); }
+  protected hear(w: Worker) {
     w.addEventListener('message', (e: MessageEvent<FromWorker>) => {
       const m = e.data;
       if (m.type === 'reply') { const p = this.open.get(m.id); this.open.delete(m.id); if (m.ok) p?.ok(m.value as never); else p?.no(new Error(String(m.value))); } else if (m.type === 'progress') this.open.get(m.id)?.progress?.(m.value as never);
@@ -31,6 +32,32 @@ export class Remote {
     this.send({ type: 'rpc', id, call, args });
     return p;
   }
+}
+
+/**
+ * A worker that surely starts. Safari never runs one that is made while the page loads from its kept copy without a network: no error, no
+ * answer, though the next one made from the same file works. So whoever has not said that it is ready gets company, the first to answer
+ * stays, and everything said until then waits for it.
+ */
+export class Sure extends Remote {
+  private line: [ToWorker, Transferable[]][] | null = [];
+  constructor(make: () => Worker, hello: () => ToWorker, on: (m: FromWorker) => void, waits = [2500, 6000, 12000]) {
+    super(make(), on);
+    const all: Worker[] = [], greet = (w: Worker) => {
+      all.push(w);
+      w.addEventListener('message', (e: MessageEvent<FromWorker>) => {
+        if (e.data.type !== 'ready' || !this.line) return;
+        clearTimeout(h); for (const x of all) if (x !== w) x.terminate();
+        if (w !== this.w) { this.w = w; this.hear(w); }
+        const l = this.line; this.line = null; for (const [m, tr] of l) w.postMessage(m, tr);
+      });
+      w.addEventListener('error', (e) => console.error('sound', e.message));
+      w.postMessage(hello());
+    }, again = () => { h = setTimeout(() => { greet(make()); again(); }, waits[all.length - 1]); if (all.length > waits.length) clearTimeout(h); };
+    let h: ReturnType<typeof setTimeout> | undefined;
+    greet(this.w); again();
+  }
+  override send(m: ToWorker, tr: Transferable[] = []) { if (this.line) this.line.push([m, tr]); else super.send(m, tr); }
 }
 
 /** Decodes a short piece of sound on the page, for browsers whose workers cannot (Safari before 26). */
@@ -117,12 +144,10 @@ export class Player {
         case 'stats': this.stats = m.stats; break;
       }
     });
-    this.sound = new Remote(spawnSound(), (m) => {
+    this.sound = new Sure(spawnSound, () => ({ type: 'init', base: appBase(), device: this.device, without: without() }), (m) => {
       if (m.type === 'needPcm') void decodePiece(this.sound, m);
       else if (m.type === 'primed') { if (m.id === this.playId) { this.primed.sound = true; this.maybe(); } } else if (m.type === 'audio' && m.id === this.playId) { if (this.live) this.schedule(m.frame, m.l, m.r); else this.queue.push(m); }
     });
-    this.sound.w.addEventListener('error', (e) => console.error('sound', e.message));
-    this.sound.send({ type: 'init', base: appBase(), device: this.device, without: without() });
     let up = false; this.ready.then(() => { up = true; }, () => {});
     // Before it has started this means it never will. Later on it is one failed step, and the engine carries on.
     this.remote.w.addEventListener('error', (e) => { if (up) { console.error('engine', e.message); return; } console.error('engine', e.message); this.fatal ||= 'Epic Cut could not start. Close this page and open it again.'; no(new Error(this.fatal)); this.emit(); });
