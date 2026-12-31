@@ -1,29 +1,30 @@
 {
- "round": 12,
+ "round": 1,
  "parts": [
   {
-   "name": "edge-hands-warp",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^28|^36-worn/(hands|face|body)",
-   "angle": "d3d11-warp",
-   "args": ""
-  },
-  {
-   "name": "chrome-hands-warp",
+   "name": "voice-chrome",
    "browser": "chrome",
-   "serve": "dev",
-   "filter": "^28|^36-worn/(hands|face|body)",
-   "angle": "d3d11-warp",
-   "args": ""
-  },
-  {
-   "name": "chrome-hands-own",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^28|^36-worn/(hands|face|body)",
+   "serve": "built",
+   "filter": "^62-isolate|^61-soundtools|^00-smoke",
    "angle": "",
    "args": ""
+  },
+  {
+   "name": "voice-edge",
+   "browser": "edge",
+   "serve": "built",
+   "filter": "^62-isolate|^61-soundtools|^00-smoke",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "voice-safari",
+   "browser": "safari",
+   "serve": "built",
+   "filter": "^62-isolate|^61-soundtools|^00-smoke",
+   "angle": "",
+   "args": "",
+   "on": "macos-15"
   }
  ]
 }
