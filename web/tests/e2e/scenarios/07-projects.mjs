@@ -45,6 +45,7 @@ export default {
       for (const [name, want] of list) { await open(); await pick(() => tap(name, inAll), 'code.mp4'); const s = await now(); t.check(`${name}${inAll ? ', under All tools' : ''}`, want === 'space' ? await t.ev(() => /3D text/.test(document.body.innerText)) : s.panel === want || s.inspect === want, s); await home(); }
     }
     await t.ui.press(/^All tools$/); await sleep(300); await pick(() => tap('Extract audio', true), 'talk.mp4'); const own = await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).map((c) => [c.kind, !!c.muted])); t.check('Extract audio lays the sound under the video', own.some(([k]) => k === 'audio') && own.some(([k, m]) => k === 'video' && m), own); await home();
+    await t.ui.press(/^All tools$/); await sleep(300); await pick(() => tap('AutoCut', true), 'code.mp4'); t.check('AutoCut opens Make a reel with the clips chosen', await t.ev(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Make the reel$/.test(x.textContent.trim())); return !!b && !b.disabled; })); await home();
     await t.ui.press(/^All tools$/); await sleep(300); await pick(() => tap('Frame capture', true), 'code.mp4'); t.check('Frame capture opens the export', await t.ev(() => epic.get().exportOpen)); await t.ev(() => epic.set({ exportOpen: false }));
     t.check('no complaints', !t.errors.length, t.errors);
   },

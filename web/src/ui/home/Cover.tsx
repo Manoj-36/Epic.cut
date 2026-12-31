@@ -1,4 +1,5 @@
 // The small square picture of a project.
+import { giveBack } from '../giveback.ts';
 import { type CSSProperties, useEffect, useState } from 'react';
 import { Icon } from '../icons.tsx';
 import type { Card } from './storage.ts';
@@ -18,6 +19,6 @@ const cut = (i: HTMLImageElement): CSSProperties | undefined => {
 /** `kept`: a picture of one of its clips, for a project whose own picture was lost or was taken without its clips. With neither, a plain sign for "video". */
 export const Cover = ({ c, kept }: { c: Card; kept?: string | null }) => {
   const [url, setUrl] = useState(''), [style, setStyle] = useState<CSSProperties | undefined>();
-  useEffect(() => { if (!c.cover) return; const u = URL.createObjectURL(c.cover); setUrl(u); return () => { URL.revokeObjectURL(u); setUrl(''); }; }, [c.cover]);
+  useEffect(() => { if (!c.cover) return; const u = URL.createObjectURL(c.cover); setUrl(u); return () => { giveBack(u); setUrl(''); }; }, [c.cover]);
   const src = kept || url; return <span className="cover">{src ? <img src={src} alt="" style={style} draggable={false} decoding="async" onLoad={(e) => { try { setStyle(cut(e.currentTarget)); } catch { /* shown whole */ } }} /> : <Icon n="media" s={22} />}</span>;
 };

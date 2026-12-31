@@ -109,14 +109,14 @@ precision highp float; in vec2 uv; out vec4 o; uniform sampler2D u_see,u_flow; u
 ${PACK}
 vec2 F(vec2 q){ ivec2 n=textureSize(u_flow,0); vec2 p=q*vec2(n)-.5,f=fract(p); ivec2 i=ivec2(floor(p)),m=n-1,z=ivec2(0);
  return mix(mix(open(texelFetch(u_flow,clamp(i,z,m),0)),open(texelFetch(u_flow,clamp(i+ivec2(1,0),z,m),0)),f.x),mix(open(texelFetch(u_flow,clamp(i+ivec2(0,1),z,m),0)),open(texelFetch(u_flow,clamp(i+ivec2(1,1),z,m),0)),f.x),f.y); }
+vec2 p,q; vec2 S(int x,int y){ vec2 g=vec2(x,y)*u_px; return vec2(texture(u_see,p+g).r,texture(u_see,q+g).g); }
 void main(){
-  vec2 f=u_first>.5?vec2(0):F(uv),p=uv-f*.5,q=uv+f*.5; float P[49],Q[49];
-  for(int y=0;y<7;y++)for(int x=0;x<7;x++){ vec2 g=vec2(x-3,y-3)*u_px; P[y*7+x]=texture(u_see,p+g).r; Q[y*7+x]=texture(u_see,q+g).g; }
-  float xx=0.,xy=0.,yy=0.,xt=0.,yt=0.,n=0.;
-  for(int y=1;y<6;y++)for(int x=1;x<6;x++){
-    int i=y*7+x; float a=float(x-3),b=float(y-3),w=exp(-(a*a+b*b)/4.5),gx=(P[i+1]-P[i-1]+Q[i+1]-Q[i-1])*.25,gy=(P[i+7]-P[i-7]+Q[i+7]-Q[i-7])*.25,d=Q[i]-P[i];
-    xx+=w*gx*gx; xy+=w*gx*gy; yy+=w*gy*gy; xt+=w*gx*d; yt+=w*gy*d; n+=w;
-  }
+  vec2 f=u_first>.5?vec2(0):F(uv); p=uv-f*.5; q=uv+f*.5; float xx=0.,xy=0.,yy=0.,xt=0.,yt=0.,n=0.;
+  for(int y=-2;y<=2;y++){ vec2 l=S(-3,y),c=S(-2,y);
+    for(int x=-2;x<=2;x++){
+      vec2 r=S(x+1,y),v=(S(x,y+1)-S(x,y-1))*.25,h=(r-l)*.25; float w=exp(-float(x*x+y*y)/4.5),gx=h.x+h.y,gy=v.x+v.y,d=c.y-c.x;
+      xx+=w*gx*gx; xy+=w*gx*gy; yy+=w*gy*gy; xt+=w*gx*d; yt+=w*gy*d; n+=w; l=c; c=r;
+    } }
   xx=xx/n+1e-3; yy=yy/n+1e-3; xy/=n; xt/=n; yt/=n; float det=xx*yy-xy*xy;
   vec2 s=-vec2(yy*xt-xy*yt,xx*yt-xy*xt)/det; s*=min(1.,1.5/max(length(s),1e-5));
   o=pack(clamp(f+s*u_px,-.32,.32));
@@ -126,8 +126,8 @@ void main(){
 export const TWEEN = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform sampler2D A,B; uniform float k,u_on;
 ${FLOW_READ}
-/** Reads between points without softening, from nine places. */
-vec4 sharp(sampler2D s,vec2 q){ vec2 n=vec2(textureSize(s,0)),p=q*n,c=floor(p-.5)+.5,f=p-c; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)/n,l=(c-1.)/n,h=(c+2.)/n;
+/** Reads between points without softening, from nine places. Both pictures are of one size; it is asked of A by name, because Chrome 124 on Android 15 answers wrong for a sampler that was handed to a function. */
+vec4 sharp(sampler2D s,vec2 q){ vec2 n=vec2(textureSize(A,0)),p=q*n,c=floor(p-.5)+.5,f=p-c; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)/n,l=(c-1.)/n,h=(c+2.)/n;
  vec4 r=(texture(s,vec2(l.x,l.y))*w0.x+texture(s,vec2(m.x,l.y))*w.x+texture(s,vec2(h.x,l.y))*w3.x)*w0.y+(texture(s,vec2(l.x,m.y))*w0.x+texture(s,m)*w.x+texture(s,vec2(h.x,m.y))*w3.x)*w.y+(texture(s,vec2(l.x,h.y))*w0.x+texture(s,vec2(m.x,h.y))*w.x+texture(s,h)*w3.x)*w3.y; return clamp(r,0.,1.); }
 float miss(vec2 p,vec2 f){ vec3 d=abs(texture(A,clamp(p-f*k,0.,1.)).rgb-texture(B,clamp(p+f*(1.-k),0.,1.)).rgb); return max(d.r,max(d.g,d.b)); }
 void main(){

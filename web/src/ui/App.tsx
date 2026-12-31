@@ -22,6 +22,7 @@ import { closeSpace } from './space/space.ts';
 import { CopyEdit } from './copy/CopyEdit.tsx';
 import { Works } from './work.tsx';
 import { PickPage } from './media/PickPage.tsx';
+import { WritePage } from './type/WritePage.tsx';
 import { ImportCard, watchPicking } from './importing.tsx';
 import { Home } from './home/Home.tsx';
 import { Podcast } from './podcast/Podcast.tsx';
@@ -157,5 +158,5 @@ export const App = () => {
   useEffect(() => { player.away(view === 'home'); }, [view]);
   useEffect(() => { if (view === 'home' && exp) set({ exportOpen: false }); }, [view, exp]); // left with the settings open
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
-  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Intro /><Live /><PickPage /><ImportCard /><Works /><Toasts /></>;
+  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Intro /><Live /><PickPage /><WritePage /><ImportCard /><Works /><Toasts /></>;
 };

@@ -1,0 +1,34 @@
+{
+ "id": "tinyasr-hindi",
+ "name": "Speech heard by TinyASR by Telegram (Apache 2.0), trained mainly on YODAS v3 (ESPnet, CC BY 3.0), speech found by Silero VAD (MIT)",
+ "type": "tinyasr",
+ "licence": "Apache 2.0",
+ "source": "github.com/dkaraush/tinyasr (commit c2e03f2), huggingface.co/TelegramMessenger/TinyASR",
+ "precision": "4 bit",
+ "webgpu": "no",
+ "memoryMB": 300,
+ "maxSeconds": 20,
+ "languages": [
+  "hi",
+  "mr",
+  "ur"
+ ],
+ "scores": {
+  "hi": {
+   "wer": 0.116,
+   "cer": 0.068,
+   "clips": 30,
+   "set": "FLEURS, read aloud"
+  }
+ },
+ "first": true,
+ "tiny": {
+  "beam": 1
+ },
+ "files": {
+  "engine": "engine.wasm",
+  "engine.simd": "engine.simd.wasm",
+  "model": "hi-mr-ur.tzf.gz",
+  "vad": "silero_vad.onnx.gz"
+ }
+}

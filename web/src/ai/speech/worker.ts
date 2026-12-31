@@ -28,7 +28,7 @@ const useGpu = (m: SpeechModel) => reach.webgpu && m.webgpu !== 'no';
 const state = async (lang: string): Promise<LangState> => {
   const c = best(lang);
   if (!c.model) return { lang, why: c.why };
-  const m = c.model, rt = useGpu(m) ? 'gpu' : 'cpu', left = (await shelf.missing(partsOf(m, lang))).reduce((n, p) => n + p.size, 0) + ((await shelf.has(FILES[rt].split('/').pop()!)) ? 0 : RUNTIME[rt]);
+  const m = c.model, rt = useGpu(m) ? 'gpu' : 'cpu', left = (await shelf.missing(partsOf(m, lang))).reduce((n, p) => n + p.size, 0) + (m.type === 'tinyasr' || (await shelf.has(FILES[rt].split('/').pop()!)) ? 0 : RUNTIME[rt]);
   return { lang, model: { id: m.id, name: m.name, licence: m.licence, precision: m.precision, size: sizeOf(m, lang), left, score: m.scores?.[lang] } };
 };
 const tell = async () => post({ type: 'seen', gpu: reach.webgpu, langs: await Promise.all([...new Set([...LANGS.map((l) => l.id), ...list.models.flatMap((m) => m.languages)])].map(state)) });
@@ -86,14 +86,15 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
   short = all * 1.1; const room = await navigator.storage?.estimate?.().catch(() => null); if (all && room?.quota && room.quota - (room.usage ?? 0) < all) throw new NoRoom();
   await shelf.fetch(partsOf(model, m.lang), step); await outgrown(model, m.lang);
   const before = got; let rt = 0;
-  const ort = await load(gpu, (n) => { rt += n; step(before + rt); });
+  // TinyASR brings its own engine with its files.
+  const ort = model.type === 'tinyasr' ? null : await load(gpu, (n) => { rt += n; step(before + rt); });
   post({ type: 'stage', id: m.id, stage: 'open', done: 0, total: 1 });
   const read = (f: string) => shelf.read(model.files[f]), total = m.stretches.reduce((n, s) => n + s.to - s.from, 0);
   let written = false;
   const hear = async (chip: boolean) => {
     const key = `${model.id}|${chip}`;
-    if (kept?.key !== key) { await kept?.graphs.close(); kept = { key, graphs: new Graphs(ort, model, read, chip, tight) }; }
-    const h = await hearing(model, kept.graphs, read, m.lang);
+    if (ort && kept?.key !== key) { await kept?.graphs.close(); kept = { key, graphs: new Graphs(ort, model, read, chip, tight) }; }
+    const h = await hearing(model, ort ? kept!.graphs : null, read, m.lang);
     let done = 0;
     post({ type: 'stage', id: m.id, stage: 'hear', done, total });
     for (const [i, s] of m.stretches.entries()) {
@@ -106,7 +107,7 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
   };
   try { await hear(gpu && !noChip.has(model.id)); } catch (e) {
     // Some graphics chips open a model and then fail in the middle of it. The processor is slower and always works.
-    if (!kept?.graphs.gpu || written || model.webgpu === 'needed') throw e;
+    if (!ort || !kept?.graphs.gpu || written || model.webgpu === 'needed') throw e;
     console.warn('speech: the graphics chip failed, using the processor', e); noChip.add(model.id); await hear(false);
   }
 };

@@ -140,4 +140,28 @@ export default {
     await press('Main video'); n = await at(); t.check('and back', off(n[1], was[1]) < 1.5, off(n[1], was[1]));
     const wide = await t.ev(() => [...document.querySelectorAll('.fx-seg button')].filter((b) => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent)); t.check('every word has its room', !wide.length, wide);
   },
+  /** Long words on a page of their own: undo, redo, done; and all captions at once, one to a line. */
+  async writePage(t) {
+    const [a] = await imp(t, 'code.mp4'), p = project([a], 360, 640), c = (put(p, a, { fit: 'cover' }), text(p, 'Hello', { start: 0, dur: 3 })); await load(t, p); const phone = t.d.w < 700;
+    await t.ev((i, phone) => epic.set({ sel: [i], sheet: phone ? 'i:text' : null, inspect: 'text' }), c.id, phone); await sleep(600); await t.ui.press(/^Write on a full page$/); await sleep(400); await keep(t, 'write0');
+    const v = () => t.ev(() => document.querySelector('.wr textarea').value), type = async (s) => { await t.ev((s) => { const e = document.querySelector('.wr textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(e, s); e.dispatchEvent(new Event('input', { bubbles: true })); }, s); await sleep(800); };
+    t.check('opens with the words', (await v()) === 'Hello', await v()); const big = await t.ev(() => { const r = document.querySelector('.wr').getBoundingClientRect(); return [r.width / innerWidth, r.height / innerHeight]; }); if (phone) t.check('the whole screen', big[0] > 0.99 && big[1] > 0.99, big);
+    await type('Hello world'); await type('Hello world\nsecond line'); const tap = async (n) => { for (let i = 0; !await t.ev((n) => { const b = [...document.querySelectorAll('.wr button')].find((b) => (b.getAttribute('aria-label') ?? b.title ?? b.textContent).trim() === n || b.textContent.trim() === n); b?.click(); return !!b; }, n); i++) { if (i > 40) throw new Error(`no button ${n} on the writing page`); await sleep(150); } await sleep(250); }; await tap('Undo'); t.check('Undo', (await v()) === 'Hello world', await v()); await tap('Redo'); t.check('Redo', (await v()).endsWith('second line'), await v()); await keep(t, 'write');
+    await tap('Done'); const words = () => t.ev((i) => epic.get().project.tracks.flatMap((k) => k.clips).find((q) => q.id === i).text.text, c.id); t.check('the clip has them', (await words()) === 'Hello world\nsecond line', await words());
+    await t.ev((phone) => { epic.player.seek(0); epic.set({ sel: [], sheet: phone ? 'captions' : null, panel: 'captions' }); }, phone); await sleep(500); await t.ui.press(/^Enter captions$/); await sleep(300); await tap('Try an example'); const n = (await v()).split('\n').length; await tap('Add');
+    const caps = await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((q) => q.caption).map((q) => [q.start, q.dur, q.text.text])); t.check('one caption a line, one after the other', caps.length === n && caps.every((q, i) => !i || Math.abs(q[0] - caps[i - 1][0] - caps[i - 1][1]) < 0.02), caps); t.check('no complaints', !t.errors.length, t.errors);
+  },
+  /** Mute and Cover before the first clip, on a phone. */
+  async leadButtons(t) {
+    if (!t.d.touch) return skip('a computer has them in its rows'); const [a] = await imp(t, 'code.mp4'), p = project([a], 360, 640); put(p, a, { fit: 'cover' }); await load(t, p); await t.ev(() => { epic.player.seek(0); epic.set({ sel: [], sheet: null }); }); await sleep(500); await keep(t, 'lead');
+    const box = await t.ev(() => { const e = document.querySelector('.tl-lead'), r = e.getBoundingClientRect(); return e.hidden ? null : [r.left, r.right, innerWidth / 2]; }); t.check('left of the first clip', box && box[0] >= 40 && box[1] <= box[2] - 4, box);
+    const muted = () => t.ev(() => !!epic.get().project.tracks.find((k) => k.kind === 'main').muted); await t.ui.press(/^Mute$/); await sleep(300); t.check('Mute silences the clips', await muted()); await t.ui.press(/^Unmute$/); await sleep(300); t.check('Unmute', !(await muted())); await t.ui.press(/^Cover$/); await sleep(400); t.check('Cover opens', (await t.ev(() => epic.get().sheet)) === 'cover');
+    await t.ev(() => { epic.set({ sheet: null }); epic.player.seek(2); }); await sleep(400); t.check('gone once it has moved away', await t.ev(() => document.querySelector('.tl-lead').hidden));
+  },
+  /** Camera tracking: what is followed stays in the middle. */
+  async cameraTracking(t) {
+    const [a] = await imp(t, 'track-face.mp4'), p = project([a], 360, 640), c = put(p, a, { fit: 'cover', dur: 2, span: 2 }); await load(t, p); await t.ev((i) => { epic.player.seek(0.5); epic.set({ sel: [i], sheet: null }); }, c.id); await sleep(500);
+    if (!t.d.touch) return skip('on a computer it is part of Tracking'); await tool(t, 'Camera tracking'); await sleep(700); t.check('asks what stays in the middle', await t.ev(() => /stay in the middle/.test(document.querySelector('.sheet')?.textContent ?? ''))); await t.ui.press(/^Face$/); await sleep(1500); await t.page.waitForFunction(() => { const b = [...document.querySelectorAll('.tk-row button')].find((x) => /Follow through/.test(x.textContent)); return !!b && !b.disabled; }, { timeout: 60000 }); await t.ui.press(/^Follow through the clip$/);
+    await t.page.waitForFunction((i) => { const q = epic.get().project.tracks.flatMap((k) => k.clips).find((x) => x.id === i); return (q.kf.x?.length ?? 0) > 1 || (q.kf.scale?.length ?? 0) > 1 || q.scale > 1.05; }, { timeout: 90000 }, c.id); t.check('the picture moves with it', true); await keep(t, 'camera-track'); t.check('no complaints', !t.errors.length, t.errors);
+  },
 };

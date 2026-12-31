@@ -18,7 +18,7 @@ const serve = async (t, ...recipes) => {
   await list(t);
 };
 /** In the built app the service worker already keeps the app's own, empty list. */
-const list = (t) => t.ev(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/manifest.json', document.baseURI).href; for (const k of await caches.keys()) { const c = await caches.open(k); if (await c.match(u)) await c.put(u, new Response(m)); } }, t.front.fake[`${HOME}manifest.json`].toString());
+const list = (t) => t.ev(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/manifest.json', document.baseURI).href; for (const k of await caches.keys()) { const c = await caches.open(k); if (k.startsWith('epic-cut-') || await c.match(u)) await c.put(u, new Response(m)); } }, t.front.fake[`${HOME}manifest.json`].toString());
 const show = async (t) => { await t.ev(() => epic.set({ sel: [], panel: 'captions', sheet: 'captions' })); await sleep(300); };
 const ready = async (t, file, ...recipes) => { if (recipes.length) await serve(t, ...recipes); t.front.offline = false; const [a] = await imp(t, file); await t.ev((x) => epic.addAssets([x]), a); await show(t); await t.page.waitForFunction(() => document.querySelector('.px-langs')?.dataset.known === 'true', { timeout: 15000 }); };
 const caps = (t) => t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).sort((a, b) => a.start - b.start).map((c) => ({ id: c.id, start: c.start, dur: c.dur, text: c.text.text, words: (c.words ?? []).map((w) => ({ text: w.text, at: c.start + w.start, p: w.p })) })));
@@ -35,7 +35,7 @@ const SAID = 'ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು ಕನ್ನ
 
 export default {
   async withoutModel(t) {
-    t.front.fake = { [`${HOME}manifest.json`]: Buffer.from('{"v":1,"models":[]}') };
+    t.front.fake = { [`${HOME}manifest.json`]: Buffer.from('{"v":1,"models":[]}') }; await list(t);
     const [a] = await imp(t, 'talk.mp4'); await t.ev((x) => epic.addAssets([x]), a);
     // The runtime alone may be there already: Remove BG brings its tool by itself while a project is open.
     const cut = t.front.log.some((u) => /models\/cutout/.test(u));
@@ -51,10 +51,11 @@ export default {
     let c = await caps(t); const ws = c.flatMap((x) => x.words);
     t.check('writes what was said', c.map((x) => x.text).join(' ') === SAID, c); t.check('each word at its moment', ws.length === 4 && ws.every((w, i) => Math.abs(w.at - AT[i]) < 0.08), ws);
     t.check('asks no other site', !t.outside.length, t.outside); await t.page.waitForSelector('.px-word');
-    await t.ui.press(/^ಮೈಸೂರು/); await t.page.keyboard.type('ಬೆಂಗಳೂರು'); await t.page.keyboard.press('Enter'); await sleep(400);
+    await t.ui.press(/^ಮೈಸೂರು/); if (t.phone && !/Android/.test(t.d.ua)) { await sleep(500); await t.ev(() => { const e = document.activeElement; if (!e?.matches('input.px-word')) throw new Error('the word does not open'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'ಬೆಂಗಳೂರು'); e.dispatchEvent(new Event('input', { bubbles: true })); }); } // Apple's driver types no Kannada
+    else await t.page.keyboard.type('ಬೆಂಗಳೂರು'); await t.page.keyboard.press('Enter'); await sleep(400);
     c = await caps(t); const w = c.flatMap((x) => x.words); t.check('a tapped word is corrected and keeps its time', w[1]?.text === 'ಬೆಂಗಳೂರು' && w[1].at === ws[1].at && w[1].p === undefined && c.map((x) => x.text).join(' ').includes('ಬೆಂಗಳೂರು'), w);
-    t.check('and the next word is open', await t.ev(() => document.activeElement?.getAttribute('aria-label')?.includes('ನೀರು')), await t.ev(() => document.activeElement?.outerHTML.slice(0, 200))); await t.page.keyboard.press('Escape');
-    await t.ui.press(/^undo/i); await sleep(100); t.check('undo brings the word back', (await caps(t)).map((x) => x.text).join(' ') === SAID); await t.ui.press(/^undo/i); await sleep(100); t.check('undo once more takes all captions away', !(await caps(t)).length);
+    t.check('and the next word is open', await t.ev(() => document.activeElement?.getAttribute('aria-label')?.includes('ನೀರು')), await t.ev(() => document.activeElement?.outerHTML.slice(0, 200))); await t.page.keyboard.press('Escape'); if (t.phone) await sleep(1500); // its keyboard goes down and everything moves
+    await t.ui.press(/^undo/i); await sleep(t.phone ? 600 : 100); t.check('undo brings the word back', (await caps(t)).map((x) => x.text).join(' ') === SAID); await t.ui.press(/^undo/i); await sleep(t.phone ? 600 : 100); t.check('undo once more takes all captions away', !(await caps(t)).length);
     // The model is on the device now.
     t.front.log.length = 0; await show(t); await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 15000 }); await make(t);
     t.check('works again without downloading anything', (await caps(t)).map((x) => x.text).join(' ') === SAID && !t.front.log.some((u) => /\.(bin|wasm)(?!.*url)/.test(u)), t.front.log.slice(0, 5));
@@ -123,6 +124,23 @@ export default {
     while (await t.ev(() => !!document.querySelector('.px-live'))) { if (!hear && await t.ev(() => /Writing/.test(document.body.textContent))) hear = Date.now(); await sleep(200); }
     const c = await caps(t); t.measure('downloadAndOpen', (hear - t0) / 1000); t.measure('hear', (Date.now() - hear) / 1000); t.measure('longestTaskMs', Math.max(0, ...(await t.long()).map((l) => l.ms))); t.measure('text', c.map((x) => x.text).join(' | ')); t.measure('toasts', await t.ev(() => epic.get().toasts.map((x) => x.text)));
     if (!kn) t.check('writes the sentence', /visit the palace in the middle of the city/i.test(c.map((x) => x.text).join(' ')));
+  },
+  /** Real people, three sentences a language (FLEURS, CC BY 4.0; tests/media/speak-*.mp4 and speak.json), through the models that come with the app. EPIC_SPEAK=kn,ta picks some. */
+  async realPeople(t) {
+    const site = await t.ev(async () => { const m = await (await fetch(new URL('models/speech/manifest.json', document.baseURI))).json(); return m.models.filter((x) => x.type === 'tinyasr').flatMap((x) => x.languages); });
+    const f = path.join(web, 'tests/media/speak.json'); if (!fs.existsSync(f) || !site.length) skip('needs the speech files and tests/media/speak.json');
+    const all = JSON.parse(fs.readFileSync(f, 'utf8')), NAME = { kn: 'ಕನ್ನಡ', ta: 'தமிழ்', te: 'తెలుగు', ml: 'മലയാളം', hi: 'हिन्दी', en: 'English' }, few = process.env.EPIC_SPEAK?.split(','), scores = {};
+    const words = (s) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}' ]/gu, ' ').split(/\s+/).filter(Boolean);
+    const right = (want, got) => { let row = got.map((_, j) => j + 1); row.unshift(0); for (const [i, w] of want.entries()) { const next = [i + 1]; for (const [j, g] of got.entries()) next.push(Math.min(row[j] + (w === g ? 0 : 1), row[j + 1] + 1, next[j] + 1)); row = next; } return Math.round((1 - row.at(-1) / want.length) * 1000) / 10; };
+    for (const l of few ?? Object.keys(all)) {
+      await t.ev(() => { const p = epic.get().project; if (p.tracks.some((x) => x.clips.length)) epic.edit((q) => epic.ops.remove(q, q.tracks.flatMap((x) => x.clips.map((c) => c.id)))); });
+      await ready(t, `speak-${l}.mp4`); await sleep(900); await pick(t, NAME[l]); const t0 = Date.now(); await t.ui.press(/generate/i); let hear = 0;
+      for (;;) { const s = await t.ev(() => ({ live: !!document.querySelector('.px-live'), hears: /Writing/.test(document.querySelector('.px-from')?.textContent ?? ''), toasts: epic.get().toasts.map((x) => x.text), note: document.querySelector('.px-note[role=alert]')?.textContent })); if (s.hears && !hear) hear = Date.now(); if (!s.live) { if (s.note) t.check(`${l}: no trouble`, false, s); break; } if (Date.now() - t0 > 400000) { t.check(`${l}: comes to an end`, false, s); break; } await sleep(250); }
+      const c = await caps(t), got = words(c.map((x) => x.text).join(' ')), len = await t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).find((x) => !x.caption)?.dur ?? 0), ws = c.flatMap((x) => x.words);
+      scores[l] = right(all[l].flatMap(words), got); t.measure(`${l} words right`, scores[l]); t.measure(`${l} ready, listening, s`, [((hear || Date.now()) - t0) / 1000, hear ? (Date.now() - hear) / 1000 : 0]); t.measure(`${l} text`, c.map((x) => x.text).join(' | '));
+      t.check(`${l}: most words are right`, scores[l] > 50, got.join(' ')); t.check(`${l}: in order and inside the video`, ws.length > 5 && ws.every((w, i) => w.at >= 0 && w.at < len && (!i || w.at >= ws[i - 1].at - 0.05)), ws.slice(0, 4));
+    }
+    t.check('asks no other site', !t.outside?.length, t.outside);
   },
   async pictures(t) {
     if (!process.env.SHOTS) return; const f = (n) => t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-${n}.png` });

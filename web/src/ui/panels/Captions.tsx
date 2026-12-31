@@ -5,6 +5,7 @@ import { parseSrt, remove } from '../../core/ops.ts';
 import { Btn, Chips, Empty, Section, Slider } from '../kit.tsx';
 import { edit, editClip, get, listen, player, select, set, settle, toast, usePlaying, useStore, useTime } from '../store.ts';
 import { FilePick } from './inspect/FilePick.tsx';
+import { openWrite } from '../type/WritePage.tsx';
 import { GBtn, Hint } from './inspect/shared.tsx';
 import { CapLooks } from './inspect/CapLooks.tsx';
 import { type Line, addCaps, capsOf, mergeCap, setEdge, splitCap, srtOf, styleCaps, txtOf, vttOf } from './inspect/captions.ts';
@@ -114,6 +115,7 @@ const TypeAlong = () => {
   );
 };
 
+const EXAMPLE = 'This is my first caption\nEvery line becomes one\nThey follow one another';
 const Auto = ({ made }: { made: () => void }) => {
   const n = useStore((s) => spoken(s.project).length), [busy, setBusy] = useState(false);
   const slots = async () => {
@@ -167,6 +169,8 @@ export const Captions = () => {
     let n = 0; edit((q) => { n = addCaps(q, lines).length; }); settle(); setView('lines');
     toast(n === lines.length ? `Added ${n} captions` : `Added ${n} of ${lines.length} captions. The rest overlap ones already here.`);
   };
+  /** Every line stands as long as it takes to say it. */
+  const write = (v: string) => { let t = player.now(); const l: Line[] = v.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).map((text) => { const d = Math.min(7, Math.max(1.1, 0.5 + text.split(/\s+/).length * 0.34)), start = t; t += d; return { start, end: t, text }; }); let n = 0; edit((q) => { n = addCaps(q, l).length; }); settle(); setView('lines'); toast(n === l.length ? `Added ${n} ${n === 1 ? 'caption' : 'captions'}` : `Added ${n} of ${l.length} captions. The rest overlap ones already here.`); };
   const save = (kind: 'srt' | 'vtt' | 'txt') => { const [make, type] = { srt: [srtOf, 'application/x-subrip'], vtt: [vttOf, 'text/vtt'], txt: [txtOf, 'text/plain'] }[kind] as [(p: Project) => string, string]; saveSmall(new Blob([make(get().project)], { type }), `${p.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'captions'}.${kind}`); };
   const add = () => { const t = player.now(); let id: string | undefined; edit((q) => { [id] = addCaps(q, [{ start: t, end: t + 2, text: '' }]); }); settle(); if (id) { select(id); setView('lines'); focusLine(id); } else toast('There is already a caption here.'); };
   return (
@@ -174,6 +178,7 @@ export const Captions = () => {
       <div className="px-top px-line">{caps.length ? <><Chips items={[{ id: 'make', name: 'Make' }, { id: 'lines', name: `Lines ${caps.length}` }, { id: 'style', name: 'Style' }]} value={view} onChange={(v) => setView(v as 'lines')} /><span className="grow" /><Btn small icon="plus" title="New caption at the playhead" onClick={add} /></> : <Btn icon="plus" onClick={add}>New caption here</Btn>}</div>
       {view === 'make' && <>
         <SpeechMaker made={() => setView('lines')} />
+        <Section title="Your own words"><div className="row"><Btn icon="edit" onClick={() => openWrite({ title: 'Enter captions', text: '', go: 'Add', most: 4000, hint: 'One caption a line, from the playhead on', example: EXAMPLE, done: write })}>Enter captions</Btn></div></Section>
         <TypeAlong />
         <Auto made={() => setView('lines')} />
         <Section title="Subtitle file"><div className="row"><FilePick icon="upload" accept=".srt,.vtt,text/vtt,application/x-subrip,text/plain" onFiles={(f) => void load(f)}>Open a file</FilePick></div></Section>

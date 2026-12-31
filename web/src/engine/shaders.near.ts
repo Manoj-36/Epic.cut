@@ -10,12 +10,13 @@ export const nearness = (grown: number) => { const x = Math.min(1, Math.max(0, (
  *  from the real picture with more, and what is fainter than the noise of a camera is left. Measured on real clips (docs/effects-from-videos.md). */
 const STEEP = '(.32+1.5*exp(-g/.118)*(1.-exp(-g*g*1810.)))';
 
+// The size is asked of u_tex by name: Chrome 124 on Android 15 answers wrong for a sampler that was handed to a function.
 const near = `uniform float u_near;
 vec4 nearRead(sampler2D t,ivec2 p,ivec2 m){ return texelFetch(t,clamp(p,ivec2(0),m),0); }
 float nearL(vec4 c){ return dot(c.rgb,vec3(.299,.587,.114)); }
 vec2 nearQ(float a,float b,float c){ float g=c-a,m=max(max(abs(c-b),abs(b-a)),.004); g=min(abs(g)/m,1.); return vec2(c-a,g*g); }
 vec4 near(sampler2D t,vec2 q){
-  ivec2 m=textureSize(t,0)-1; vec2 at=q*vec2(m+1)-.5, f=fract(at); ivec2 p=ivec2(floor(at));
+  ivec2 m=textureSize(u_tex,0)-1; vec2 at=q*vec2(m+1)-.5, f=fract(at); ivec2 p=ivec2(floor(at));
   vec4 c[12]; ivec2 k[12]=ivec2[12](ivec2(0,-1),ivec2(1,-1),ivec2(-1,0),ivec2(0,0),ivec2(1,0),ivec2(2,0),ivec2(-1,1),ivec2(0,1),ivec2(1,1),ivec2(2,1),ivec2(0,2),ivec2(1,2));
   float l[12]; for(int i=0;i<12;i++){ c[i]=nearRead(t,p+k[i],m); l[i]=nearL(c[i]); }
   // The slope of the light and how much of an edge it is, from the four points round the place.

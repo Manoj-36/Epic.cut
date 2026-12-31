@@ -1,5 +1,6 @@
 // The page for choosing clips, the same for a new video and for adding to one: pictures of everything at hand, a tick on
 // each, what is chosen in a strip below, and one button that takes it.
+import { giveBack } from '../giveback.ts';
 import { useEffect, useRef, useState } from 'react';
 import { long } from '../home/rows.ts';
 import { Btn } from '../kit.tsx';
@@ -28,7 +29,7 @@ const Tile = ({ x, n, one, used, look }: { x: Item; n: number; one: boolean; use
 
 /** One clip as large as the page, playing, before it is chosen. */
 const Look = ({ x, on, shut }: { x: Item; on: boolean; shut: () => void }) => {
-  const [url, setUrl] = useState(''); useEffect(() => { let off = false, u = ''; void Promise.resolve(x.blob ?? fileFor(x.a)).then((b) => { if (off || !b) return; u = URL.createObjectURL(b); setUrl(u); }); return () => { off = true; if (u) URL.revokeObjectURL(u); }; }, [x]);
+  const [url, setUrl] = useState(''); useEffect(() => { let off = false, u = ''; void Promise.resolve(x.blob ?? fileFor(x.a)).then((b) => { if (off || !b) return; u = URL.createObjectURL(b); setUrl(u); }); return () => { off = true; giveBack(u); }; }, [x]);
   return <div className="pk-big" role="dialog" aria-modal="true" aria-label={plain(x.a.name)}><header><Btn icon="back" title="Back" onClick={shut} /><span>{plain(x.a.name)}</span><i /></header><div onClick={shut}>{!url ? <Turning at={0} s={44} /> : x.a.kind === 'image' ? <img src={url} alt="" /> : x.a.kind === 'video' ? <video src={url} autoPlay loop playsInline controls onClick={(e) => e.stopPropagation()} /> : <audio src={url} autoPlay controls onClick={(e) => e.stopPropagation()} />}</div><footer><button type="button" className="pk-add" onClick={() => { toggle(x.a.id); shut(); }}>{on ? 'Take out' : 'Choose'}</button></footer></div>;
 };
 
