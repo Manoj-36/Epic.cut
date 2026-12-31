@@ -1,0 +1,2281 @@
+[
+ {
+  "id": "23-overlays/signs",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "each sign does its work",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "dragged, it makes the layer larger",
+    "ok": true,
+    "detail": [
+     0.5,
+     0.84231,
+     [
+      155.89999389648438,
+      95.69999694824219
+     ],
+     [
+      [
+       "cmyaxzq7k3u1qs"
+      ],
+      null,
+      "none",
+      "<div class=\"st-layer\"><div class=\"st-box show\" style=\"width: 107.4px; height: 19",
+      {
+       "x": 114.10000610351562,
+       "y": 36.900001525878906,
+       "width": 40,
+       "height": 40,
+       "top": 36.900001525878906,
+       "right": 154.10000610351562,
+       "bottom": 76.9000015258789,
+       "left": 114.10000610351562
+      }
+     ]
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 52.761
+ },
+ {
+  "id": "23-overlays/blends",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "fourteen ways",
+    "ok": true,
+    "detail": [
+     [
+      "Normal",
+      "Multiply",
+      "Screen",
+      "Overlay",
+      "Darken",
+      "Lighten",
+      "Color dodge",
+      "Color burn",
+      "Linear burn",
+      "Add",
+      "Hard light",
+      "Soft light",
+      "Difference",
+      "Exclusion"
+     ],
+     [
+      [
+       "main",
+       0
+      ],
+      [
+       "overlay",
+       1
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "each is what its name says",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 9.288
+ },
+ {
+  "id": "23-overlays/edges",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "a frame, then rounder, then a circle",
+    "ok": true,
+    "detail": [
+     1,
+     0.9467178649237464,
+     0.7855446623093675
+    ]
+   },
+   {
+    "name": "a feathered edge is wider",
+    "ok": true,
+    "detail": [
+     15,
+     859
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 5.986
+ },
+ {
+  "id": "23-overlays/blurSides",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "ahead and behind",
+    "ok": true,
+    "detail": [
+     [
+      319.4881808983079,
+      49
+     ],
+     [
+      338.6862905040504,
+      48
+     ],
+     [
+      300.2927601046325,
+      48
+     ]
+    ]
+   },
+   {
+    "name": "twice is longer",
+    "ok": true,
+    "detail": [
+     [
+      319.4881808983079,
+      49
+     ],
+     [
+      319.6540454697426,
+      77
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 4.775
+ },
+ {
+  "id": "24-more/gif",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "a GIF 320 wide",
+    "ok": true,
+    "detail": [
+     320,
+     "Ready\n\n\nTest.gif\n3 MB\n\nSave to Photos or share\n\nSave to Files\n\nExport again\n"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 24.28
+ },
+ {
+  "id": "24-more/transcript",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "every word is there",
+    "ok": true,
+    "detail": "Hello um all of you This one goes And this stays"
+   },
+   {
+    "name": "three words go with their second of video",
+    "ok": true,
+    "detail": [
+     "Hello um This one goes And this stays",
+     1.200000000000001
+    ]
+   },
+   {
+    "name": "the others keep their moments",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "um goes",
+    "ok": true,
+    "detail": [
+     "Hello This one goes And this stays",
+     0.5
+    ]
+   },
+   {
+    "name": "a whole line goes",
+    "ok": true,
+    "detail": [
+     "Hello And this stays",
+     1.4000000000000004
+    ]
+   },
+   {
+    "name": "the pauses go",
+    "ok": true,
+    "detail": [
+     "Remove one pause, 2.0 s",
+     8.899999999999999,
+     6.919999999999998
+    ]
+   },
+   {
+    "name": "still each word at its moment",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "main clips lie end to end",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 10.416
+ },
+ {
+  "id": "24-more/collage",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "three pictures at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "every layout fills its cells and nothing else",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "Swap places",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 21.604
+ },
+ {
+  "id": "24-more/beatAndLook",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "a beat is marked where the line stands",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and taken away again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the first caption has the chosen look",
+    "ok": true,
+    "detail": [
+     "#ffe14d"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 9.033
+ },
+ {
+  "id": "44-text-looks/use",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "six tabs in their order",
+    "ok": true,
+    "detail": [
+     "Templates",
+     "Fonts",
+     "Styles",
+     "Effects",
+     "Animations",
+     "Bubbles"
+    ]
+   },
+   {
+    "name": "a template keeps the words that were typed",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#fbf3e2",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0,
+     "bg": "#000000",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.6,
+      "blur": 0.25,
+      "far": 0.14,
+      "angle": 60
+     }
+    }
+   },
+   {
+    "name": "an effect keeps the font",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffffff",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#4e2a05",
+     "stroke": 0.045,
+     "bg": "#000000",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.55,
+      "blur": 0.16,
+      "far": 0.22,
+      "angle": 62
+     },
+     "fill": [
+      [
+       0,
+       "#fff8d2"
+      ],
+      [
+       0.3,
+       "#f8d25f"
+      ],
+      [
+       0.5,
+       "#c58317"
+      ],
+      [
+       0.53,
+       "#ffeaa0"
+      ],
+      [
+       0.78,
+       "#e2a62d"
+      ],
+      [
+       1,
+       "#8b5310"
+      ]
+     ],
+     "bevel": [
+      "#fffbe6",
+      "#7a4508"
+     ]
+    }
+   },
+   {
+    "name": "a bubble",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#111111",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#4e2a05",
+     "stroke": 0.045,
+     "bg": "#ffffff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.55,
+      "blur": 0.16,
+      "far": 0.22,
+      "angle": 62
+     },
+     "plate": {
+      "id": "speech",
+      "line": "#111111",
+      "wide": 0.045
+     }
+    }
+   },
+   {
+    "name": "None takes the bubble off",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#111111",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#4e2a05",
+     "stroke": 0.045,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.55,
+      "blur": 0.16,
+      "far": 0.22,
+      "angle": 62
+     }
+    }
+   },
+   {
+    "name": "a ready style takes the effect off",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     }
+    }
+   },
+   {
+    "name": "Glow",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     }
+    }
+   },
+   {
+    "name": "Stroke",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     }
+    }
+   },
+   {
+    "name": "Background",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     }
+    }
+   },
+   {
+    "name": "Shadow",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     }
+    }
+   },
+   {
+    "name": "Bold italic",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true
+    }
+   },
+   {
+    "name": "Case",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": true,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true
+    }
+   },
+   {
+    "name": "Text",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ff3b30",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": true,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true
+    }
+   },
+   {
+    "name": "the curve",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ff3b30",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": true,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true,
+     "bend": 0.5
+    }
+   },
+   {
+    "name": "sliders have their diamonds for keys",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a font by its name",
+    "ok": true,
+    "detail": "Lobster"
+   },
+   {
+    "name": "an animation",
+    "ok": true,
+    "detail": "type"
+   },
+   {
+    "name": "a loop and its speed",
+    "ok": true,
+    "detail": [
+     "wave",
+     2
+    ]
+   },
+   {
+    "name": "the words are still the same",
+    "ok": true,
+    "detail": "My own words"
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 41.511
+ },
+ {
+  "id": "44-text-looks/bar",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "the row of a text",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "one text for each line, sharing the time",
+    "ok": true,
+    "detail": [
+     [
+      "First line",
+      0.5,
+      0.97
+     ],
+     [
+      "Second line",
+      1.47,
+      1.03
+     ]
+    ]
+   },
+   {
+    "name": "it lasts the whole video",
+    "ok": true,
+    "detail": [
+     0,
+     2.5,
+     2
+    ]
+   },
+   {
+    "name": "a new text opens its sheet on the templates",
+    "ok": true,
+    "detail": {
+     "sheet": "i:text",
+     "tab": "Templates",
+     "n": 3
+    }
+   },
+   {
+    "name": "an untouched text gets the sample words",
+    "ok": true,
+    "detail": "50% OFF\nTHIS WEEKEND ONLY"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 9.027
+ },
+ {
+  "id": "44-text-looks/widths",
+  "device": "iphone-1-se-c",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the width of a phone does not change",
+  "console": [],
+  "seconds": 3.569
+ },
+ {
+  "id": "61-soundtools/everythingInTheBar",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "a sound: all there and in order",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "a video has them for its own sound",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Volume",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Extract audio",
+     "Unlink",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Fade",
+     "Beats",
+     "Mute",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 4.264
+ },
+ {
+  "id": "98-places/tools",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "the most used first while nothing is chosen",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   },
+   {
+    "name": "the next sign is half in sight, so the row shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Split",
+      "Captions",
+      "Filters",
+      "Adjust",
+      "Aspect ratio",
+      "Effects",
+      "Text",
+      "Audio",
+      "Transitions",
+      "Stickers",
+      "Overlay",
+      "Transcript",
+      "Background",
+      "Type to edit",
+      "3D text",
+      "Templates",
+      "Mute clips",
+      "Marker",
+      "Hide, lock",
+      "Edit",
+      "Cover",
+      "Search",
+      "Project"
+     ],
+     "row": [
+      "Split",
+      "Captions",
+      "Filters",
+      "Adjust",
+      "Aspect ratio",
+      "Effects"
+     ],
+     "half": [
+      "Text"
+     ]
+    }
+   },
+   {
+    "name": "every tool is there once",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   },
+   {
+    "name": "the row follows a clip without sound",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Unlink",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a clip without sound shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Split",
+      "Speed",
+      "Delete",
+      "Filters",
+      "Animations",
+      "Effects",
+      "Body effects",
+      "Adjust",
+      "Retouch",
+      "Video quality",
+      "Remove BG",
+      "Relight",
+      "Stabilize",
+      "Duplicate",
+      "Tracking",
+      "Camera tracking",
+      "Crop",
+      "Close-up",
+      "Mask",
+      "Chroma key",
+      "Opacity",
+      "Transform",
+      "Auto reframe",
+      "Motion blur",
+      "Replace",
+      "Reverse",
+      "Freeze",
+      "Split scenes",
+      "Unlink",
+      "Overlay",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Split",
+      "Speed",
+      "Delete",
+      "Filters",
+      "Animations"
+     ],
+     "half": [
+      "Effects"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a clip without sound is whole",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations"
+    ]
+   },
+   {
+    "name": "every tool of a clip without sound is there once",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Unlink",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     365.25,
+     375
+    ]
+   },
+   {
+    "name": "the row follows a text",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a text shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Add text",
+      "Style",
+      "Animations",
+      "Delete",
+      "Split",
+      "Duplicate",
+      "Lasting text",
+      "Effects",
+      "Fonts",
+      "Bubbles",
+      "Tracking",
+      "Auto split",
+      "Layers",
+      "Basic",
+      "Select",
+      "All texts",
+      "Keyframe",
+      "Keyframes",
+      "Motion blur",
+      "Unlink",
+      "Copy look",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Add text",
+      "Style",
+      "Animations",
+      "Delete",
+      "Split"
+     ],
+     "half": [
+      "Duplicate"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a text is whole",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split"
+    ]
+   },
+   {
+    "name": "every tool of a text is there once",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     364.828125,
+     375
+    ]
+   },
+   {
+    "name": "the row follows a sound",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a sound shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Volume",
+      "Fade",
+      "Delete",
+      "Split",
+      "Speed",
+      "Audio effects",
+      "Reduce noise",
+      "Enhance voice",
+      "Loudness",
+      "Beats",
+      "Replace",
+      "Duplicate",
+      "Unlink",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Volume",
+      "Fade",
+      "Delete",
+      "Split",
+      "Speed"
+     ],
+     "half": [
+      "Audio effects"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a sound is whole",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed"
+    ]
+   },
+   {
+    "name": "every tool of a sound is there once",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     364.828125,
+     375
+    ]
+   },
+   {
+    "name": "the row follows a effect",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust",
+     "Split",
+     "Mask",
+     "Duplicate",
+     "Tracking",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a effect shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Effect",
+      "Layers",
+      "Delete",
+      "Filter",
+      "Adjust",
+      "Split",
+      "Mask",
+      "Duplicate",
+      "Tracking",
+      "Unlink",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Effect",
+      "Layers",
+      "Delete",
+      "Filter",
+      "Adjust"
+     ],
+     "half": [
+      "Split"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a effect is whole",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust"
+    ]
+   },
+   {
+    "name": "every tool of a effect is there once",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust",
+     "Split",
+     "Mask",
+     "Duplicate",
+     "Tracking",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     365.046875,
+     375
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 7.468
+ },
+ {
+  "id": "98-places/cornersAreFree",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "at 1.05 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       92.0999984741211,
+       -13,
+       132.10000610351562,
+       27
+      ],
+      [
+       243.39999389648438,
+       -13,
+       283.3999938964844,
+       27
+      ],
+      [
+       243.39999389648438,
+       256,
+       283.3999938964844,
+       296
+      ],
+      [
+       92.0999984741211,
+       256,
+       132.10000610351562,
+       296
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       315.75,
+       7,
+       369.75,
+       45
+      ]
+     ]
+    }
+   },
+   {
+    "name": "at 1.25 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       92.0999984741211,
+       -13,
+       132.10000610351562,
+       27
+      ],
+      [
+       243.39999389648438,
+       -13,
+       283.3999938964844,
+       27
+      ],
+      [
+       243.39999389648438,
+       256,
+       283.3999938964844,
+       296
+      ],
+      [
+       92.0999984741211,
+       256,
+       132.10000610351562,
+       296
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       315.75,
+       7,
+       369.75,
+       45
+      ]
+     ]
+    }
+   },
+   {
+    "name": "at 2 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       92.0999984741211,
+       -13,
+       132.10000610351562,
+       27
+      ],
+      [
+       243.39999389648438,
+       -13,
+       283.3999938964844,
+       27
+      ],
+      [
+       243.39999389648438,
+       256,
+       283.3999938964844,
+       296
+      ],
+      [
+       92.0999984741211,
+       256,
+       132.10000610351562,
+       296
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       315.75,
+       7,
+       369.75,
+       45
+      ]
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 5.961
+ },
+ {
+  "id": "98-places/handlesJoin",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "no gap between the handles and the clip",
+    "ok": true,
+    "detail": [
+     {
+      "n": 0,
+      "some": []
+     },
+     {
+      "x": 127.5,
+      "y": 401,
+      "w": 160,
+      "h": 48
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 6.804
+ },
+ {
+  "id": "98-places/layers",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "starts folded",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a text is a thin line",
+    "ok": true,
+    "detail": {
+     "x": 127.5,
+     "y": 374,
+     "w": 120,
+     "h": 6
+    }
+   },
+   {
+    "name": "Layers opens the rows",
+    "ok": true,
+    "detail": {
+     "x": 127.5,
+     "y": 315,
+     "w": 120,
+     "h": 36
+    }
+   },
+   {
+    "name": "the picture makes room",
+    "ok": true,
+    "detail": [
+     273,
+     227
+    ]
+   },
+   {
+    "name": "and folds them again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on the line opens it and chooses the text",
+    "ok": true,
+    "detail": [
+     "cmyay44xd2gou3f"
+    ]
+   },
+   {
+    "name": "its edge trims it there",
+    "ok": true,
+    "detail": 1.3333333333333335
+   },
+   {
+    "name": "one undo brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap beside the clips chooses nothing",
+    "ok": true,
+    "detail": [
+     [],
+     112.5,
+     477,
+     "tl"
+    ]
+   },
+   {
+    "name": "the project remembers its open layers",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "choosing a text opens the rows",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and they fold when it is left",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 13.269
+ },
+ {
+  "id": "98-places/split",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "no row and no scissors between the timeline and the tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Split is there with nothing chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with nothing chosen the clip is cut",
+    "ok": true,
+    "detail": [
+     1.5,
+     2.5
+    ]
+   },
+   {
+    "name": "and nothing is chosen after it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": [
+     4
+    ]
+   },
+   {
+    "name": "a chosen text is cut, the clip is not",
+    "ok": true,
+    "detail": [
+     [
+      "main",
+      [
+       4
+      ]
+     ],
+     [
+      "fx",
+      [
+       2
+      ]
+     ],
+     [
+      "text",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "audio",
+      [
+       4
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the arrow beside the tools leaves the clip",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 17.068
+ },
+ {
+  "id": "98-places/restAndAdd",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "Mute clips takes the sound off the main clips",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo gives it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a track can be locked",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what is chosen stands in the strip and is numbered",
+    "ok": true,
+    "detail": {
+     "strip": 2,
+     "ticks": "1,2",
+     "all": 5,
+     "fits": true
+    }
+   },
+   {
+    "name": "Videos shows no photos",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap in the strip takes one out",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Add puts it on the timeline",
+    "ok": true,
+    "detail": [
+     10,
+     4
+    ]
+   },
+   {
+    "name": "and the page is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 18.595
+ },
+ {
+  "id": "98-places/quietAdds",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "both are there",
+    "ok": true,
+    "detail": [
+     237.4765625,
+     462
+    ]
+   },
+   {
+    "name": "a drag there moves the time",
+    "ok": true,
+    "detail": [
+     null,
+     1
+    ]
+   },
+   {
+    "name": "Add audio opens the sounds",
+    "ok": true,
+    "detail": [
+     "audio",
+     1
+    ]
+   },
+   {
+    "name": "Add text opens the texts, and nothing more",
+    "ok": true,
+    "detail": [
+     "text",
+     1
+    ]
+   },
+   {
+    "name": "with a sound that one is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 9.174
+ },
+ {
+  "id": "98-places/textRow",
+  "device": "iphone-1-se-c",
+  "checks": [
+   {
+    "name": "the row",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "3D text"
+    ]
+   },
+   {
+    "name": "Add text puts one on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "All texts, once there is one",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "All texts",
+     "3D text"
+    ]
+   },
+   {
+    "name": "templates open",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 7.997
+ }
+]
