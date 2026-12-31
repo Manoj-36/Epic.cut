@@ -1,0 +1,15 @@
+pass 05-keep/reload (android-3-cheap-keep35, 24.4s)
+     {"files after, ms":[8,[]]}
+pass 05-keep/nothingIsSwept (android-3-cheap-keep35, 13.7s)
+pass 05-keep/chooseAgain (android-3-cheap-keep35, 21.1s)
+pass 05-keep/oneOfTwo (android-3-cheap-keep35, 18.0s)
+skip 05-keep/secondCopy (android-3-cheap-keep35, 2.4s) phones by Apple only
+pass 05-keep/listsComeBack (android-3-cheap-keep35, 12.0s)
+pass 05-keep/early (android-3-cheap-keep35, 15.7s)
+pass 99-phone/closeAndOpen (android-3-cheap-keep35, 46.3s)
+     {"ms until the preview shows after a reload":6504,"ms until every file is back after a reload":15,"remembered before closing":{"open":"pmyb8lwet4moja","opening":null},"remembered after closing":{"open":"pmyb8lwet4moja","opening":null},"first thing after opening again":["editor",[]],"ms until the preview shows after closing the browser and opening it again":9208,"ms until every file is back after closing the browser and opening it again":11}
+    ✗ Open again brings the project back: {"id":"pmyb8lwet4moja","clips":3,"gone":false}
+FAIL 99-phone/updated (android-3-cheap-keep35, 13.9s)
+     {"copies let go":[1,["epic-cut-011903b7609d","epic-cutout-2","epic-cutout-chip","epic-lists"]],"after the reload":{"view":"editor","clips":3,"name":"Project 1","rows":[],"toasts":[]},"it says so, or goes on all the same":["says so",101]}
+
+7 passed, 1 failed, 1 skipped on android-3-cheap-keep35
