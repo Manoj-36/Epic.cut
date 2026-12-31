@@ -1,53 +1,30 @@
 {
- "round": 34,
+ "round": 35,
  "parts": [
   {
    "browser": "chrome",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "chrome-a",
-   "filter": "^(05|06|07|24|62|94|98-desk|45)"
+   "name": "chrome-say",
+   "filter": "^(63-say|39-layers|95-screen|62-isolate)"
+  },
+  {
+   "browser": "edge",
+   "serve": "dev",
+   "angle": "",
+   "args": "",
+   "name": "edge-say",
+   "filter": "^(63-say|39-layers|95-screen|62-isolate)"
   },
   {
    "browser": "chrome",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "chrome-b",
-   "filter": "^(33-cuts|61|23|25|27|98-places|95|96|39|43-picked)"
-  },
-  {
-   "browser": "chrome",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "chrome-c",
-   "filter": "^(28|29|35|22|44|46|50|34)"
-  },
-  {
-   "browser": "edge",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "edge-a",
-   "filter": "^(05|06|07|24|62|94|98-desk|45)"
-  },
-  {
-   "browser": "edge",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "edge-b",
-   "filter": "^(33-cuts|61|23|25|27|98-places|95|96|39|43-picked)"
-  },
-  {
-   "browser": "edge",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "edge-c",
-   "filter": "^(28|29|35|22|44|46|50|34)"
+   "name": "low-say",
+   "filter": "^(63-say|39-layers-all|95-screen|06-phones|07-projects)",
+   "size": "low"
   },
   {
    "browser": "safari",
@@ -63,18 +40,9 @@
    "serve": "built",
    "angle": "",
    "args": "",
-   "name": "safari-lay",
-   "filter": "^(39-layers-all|43-picked/(pickedHead|pickedTrail)|62-isolate)",
+   "name": "safari-say",
+   "filter": "^(63-say|39-layers-all)",
    "on": "macos-15"
-  },
-  {
-   "browser": "chrome",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "low-a",
-   "filter": "^(05|06|07|24|62|94|98-desk|45)",
-   "size": "low"
   }
  ]
 }
