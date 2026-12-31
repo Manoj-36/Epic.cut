@@ -1,0 +1,849 @@
+12-31 05:38:33.312     0     0 I init    : starting service 'android-hardware-media-c2-goldfish-hal-1-0'...
+12-31 05:38:53.953   429   477 D MediaCodecList: Allowing only non-surface-encoder OMX codecs
+12-31 05:38:53.955   429   477 D MediaCodecList: ignored failed builder
+12-31 05:38:53.957   429   477 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:38:53.959   318   375 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:38:53.965   318   375 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 05:38:53.966   318   375 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-31 05:38:53.967   318   375 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-31 05:38:54.159   429   477 D MediaCodecsXmlParser: parsing /apex/com.android.media.swcodec/etc/media_codecs.xml...
+12-31 05:38:54.159   429   477 D MediaCodecsXmlParser: disabling c2.android.gsm.decoder
+12-31 05:38:54.160   429   477 D MediaCodecsXmlParser: disabling c2.android.mpeg2.decoder
+12-31 05:38:54.160   429   477 I MediaCodecsXmlParser: Did not find media_codecs_performance.xml in search path
+12-31 05:38:54.160   429   477 I MediaCodecsXmlParser: Did not find media_codecs_c2.xml in search path
+12-31 05:38:54.160   429   477 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance_c2.xml...
+12-31 05:38:54.161   429   477 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs.xml...
+12-31 05:38:54.161   429   477 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 85 of /vendor/etc/media_codecs.xml
+12-31 05:38:54.161   429   477 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 88 of /vendor/etc/media_codecs.xml
+12-31 05:38:54.161   429   477 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 91 of /vendor/etc/media_codecs.xml
+12-31 05:38:54.161   429   477 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 95 of /vendor/etc/media_codecs.xml
+12-31 05:38:54.161   429   477 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 98 of /vendor/etc/media_codecs.xml
+12-31 05:38:54.161   429   477 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 101 of /vendor/etc/media_codecs.xml
+12-31 05:38:54.161   429   477 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 104 of /vendor/etc/media_codecs.xml
+12-31 05:38:54.161   429   477 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_audio.xml...
+12-31 05:38:54.162   429   477 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_telephony.xml...
+12-31 05:38:54.162   429   477 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_video.xml...
+12-31 05:38:54.162   429   477 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance.xml...
+12-31 05:38:54.162   429   477 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-31 05:38:54.163   429   477 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-31 05:38:54.163   318   375 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:38:54.165   318   375 E Codec2-FilterWrapper: plugin not OK: -19
+12-31 05:38:54.165   429   477 I Codec2InfoBuilder: adding type 'video/avc'
+12-31 05:38:54.167   318   375 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 05:38:54.168   429   477 I Codec2InfoBuilder: adding type 'video/hevc'
+12-31 05:38:54.168   318   375 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-31 05:38:54.169   429   477 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-31 05:38:54.169   318   375 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-31 05:38:54.169   429   477 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-31 05:38:54.171   429   477 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+12-31 05:38:54.173   429   477 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+12-31 05:38:54.174   429   477 I Codec2InfoBuilder: adding type 'audio/3gpp'
+12-31 05:38:54.175   429   477 I Codec2InfoBuilder: adding type 'audio/3gpp'
+12-31 05:38:54.176   429   477 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+12-31 05:38:54.177   429   477 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+12-31 05:38:54.178   429   477 I Codec2InfoBuilder: adding type 'video/av01'
+12-31 05:38:54.179   429   477 I Codec2InfoBuilder: adding type 'video/avc'
+12-31 05:38:54.181   429   477 I Codec2InfoBuilder: adding type 'video/avc'
+12-31 05:38:54.182   429   477 I Codec2InfoBuilder: adding type 'audio/flac'
+12-31 05:38:54.183   429   477 I Codec2InfoBuilder: adding type 'audio/flac'
+12-31 05:38:54.185   429   477 I Codec2InfoBuilder: adding type 'audio/g711-alaw'
+12-31 05:38:54.191   429   477 I Codec2InfoBuilder: adding type 'audio/g711-mlaw'
+12-31 05:38:54.192   429   477 D Codec2InfoBuilder: codec entry for 'c2.android.gsm.decoder' is disabled
+12-31 05:38:54.196   429   477 I Codec2InfoBuilder: adding type 'video/3gpp'
+12-31 05:38:54.205   429   477 I Codec2InfoBuilder: adding type 'video/3gpp'
+12-31 05:38:54.206   429   477 I Codec2InfoBuilder: adding type 'video/hevc'
+12-31 05:38:54.208   429   477 I Codec2InfoBuilder: adding type 'video/hevc'
+12-31 05:38:54.209   429   477 I Codec2InfoBuilder: adding type 'audio/mpeg'
+12-31 05:38:54.209   429   477 D Codec2InfoBuilder: codec entry for 'c2.android.mpeg2.decoder' is disabled
+12-31 05:38:54.210   429   477 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+12-31 05:38:54.210   429   477 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+12-31 05:38:54.211   429   477 I Codec2InfoBuilder: adding type 'audio/opus'
+12-31 05:38:54.212   429   477 I Codec2InfoBuilder: adding type 'audio/opus'
+12-31 05:38:54.212   429   477 I Codec2InfoBuilder: adding type 'audio/raw'
+12-31 05:38:54.212   429   477 I Codec2InfoBuilder: adding type 'audio/vorbis'
+12-31 05:38:54.213   429   477 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-31 05:38:54.214   429   477 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-31 05:38:54.216   429   477 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-31 05:38:54.217   429   477 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-31 05:38:54.217   480   744 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:54.223   480   756 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:38:54.238   480   756 D MediaCodec: flushMediametrics
+12-31 05:38:54.239   480   756 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:54.242   480   756 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:54.242   480   756 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:54.257   480   744 D MediaCodec: flushMediametrics
+12-31 05:38:54.260   480   744 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:54.286   480   813 D MediaCodec: flushMediametrics
+12-31 05:38:54.286   480   813 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:54.287   480   813 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:54.287   480   813 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:54.292   480   813 D CCodecBufferChannel: [c2.android.vorbis.decoder#531] MediaCodec discarded an unknown buffer
+12-31 05:38:54.292   480   813 D CCodecBufferChannel: [c2.android.vorbis.decoder#531] MediaCodec discarded an unknown buffer
+12-31 05:38:54.292   480   813 D CCodecBufferChannel: [c2.android.vorbis.decoder#531] MediaCodec discarded an unknown buffer
+12-31 05:38:54.303   480   813 D MediaCodec: flushMediametrics
+12-31 05:38:54.315   480   744 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:54.321   480   816 D MediaCodec: flushMediametrics
+12-31 05:38:54.321   480   816 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:54.322   480   816 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:54.322   480   816 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:54.332   480   744 D MediaCodec: flushMediametrics
+12-31 05:38:54.335   480   744 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:54.359   480   822 D MediaCodec: flushMediametrics
+12-31 05:38:54.361   480   822 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:54.361   480   822 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:54.361   480   822 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:54.373   480   822 D MediaCodec: flushMediametrics
+12-31 05:38:54.377   480   744 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:54.381   480   832 D MediaCodec: flushMediametrics
+12-31 05:38:54.382   480   832 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:54.382   480   832 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:54.382   480   832 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:54.392   480   832 D CCodecBufferChannel: [c2.android.vorbis.decoder#171] MediaCodec discarded an unknown buffer
+12-31 05:38:54.392   480   832 D CCodecBufferChannel: [c2.android.vorbis.decoder#171] MediaCodec discarded an unknown buffer
+12-31 05:38:54.392   480   832 D CCodecBufferChannel: [c2.android.vorbis.decoder#171] MediaCodec discarded an unknown buffer
+12-31 05:38:54.395   480   744 D MediaCodec: flushMediametrics
+12-31 05:38:54.399   480   744 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:54.409   480   837 D MediaCodec: flushMediametrics
+12-31 05:38:54.410   480   837 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:54.410   480   837 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:54.410   480   837 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:54.419   480   837 D CCodecBufferChannel: [c2.android.vorbis.decoder#346] MediaCodec discarded an unknown buffer
+12-31 05:38:54.419   480   837 D CCodecBufferChannel: [c2.android.vorbis.decoder#346] MediaCodec discarded an unknown buffer
+12-31 05:38:54.419   480   837 D CCodecBufferChannel: [c2.android.vorbis.decoder#346] MediaCodec discarded an unknown buffer
+12-31 05:38:54.429   480   837 D MediaCodec: flushMediametrics
+12-31 05:38:54.800   480   821 I ActivityManager: Process WebViewLoader-x86_64 (pid 868) has died: psvc PER 
+12-31 05:38:55.689   743  1116 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:55.698   743  1120 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:38:55.725   743  1120 D MediaCodec: flushMediametrics
+12-31 05:38:55.726   743  1120 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:55.746   743  1120 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:55.746   743  1120 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:55.846   743  1116 D MediaCodec: flushMediametrics
+12-31 05:38:55.854   743  1116 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:55.864   743  1191 D MediaCodec: flushMediametrics
+12-31 05:38:55.865   743  1191 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:55.865   743  1191 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:55.865   743  1191 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:55.880   743  1191 D MediaCodec: flushMediametrics
+12-31 05:38:55.882   743  1116 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:55.890   743  1194 D MediaCodec: flushMediametrics
+12-31 05:38:55.892   743  1194 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:55.892   743  1194 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:55.892   743  1194 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:55.901   743  1194 D MediaCodec: flushMediametrics
+12-31 05:39:01.504  1566  1566 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:01.504  1566  1566 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:01.541  1566  1927 D CCodec  : allocate(c2.goldfish.hevc.decoder)
+12-31 05:39:01.552  1566  1927 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:39:01.556   318   318 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 05:39:01.560  1566  1927 I CCodec  : Created component [c2.goldfish.hevc.decoder]
+12-31 05:39:01.580  1566  1926 D MediaCodec: flushMediametrics
+12-31 05:39:01.581  1566  1927 D CCodec  : [c2.goldfish.hevc.decoder] buffers are bound to CCodec for this session
+12-31 05:39:01.591  1566  1927 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:39:01.631  1566  1926 D MediaCodec: flushMediametrics
+12-31 05:39:01.633  1566  1926 D MediaCodec: flushMediametrics
+12-31 05:39:02.497  1566  1996 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:02.500  1566  1996 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:02.603  1566  2111 D CCodec  : allocate(c2.goldfish.hevc.decoder)
+12-31 05:39:02.608   318  1943 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 05:39:02.609  1566  2111 I CCodec  : Created component [c2.goldfish.hevc.decoder]
+12-31 05:39:02.612  1566  2099 D MediaCodec: flushMediametrics
+12-31 05:39:02.612  1566  2111 D CCodec  : [c2.goldfish.hevc.decoder] buffers are bound to CCodec for this session
+12-31 05:39:02.613  1566  2111 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:39:02.722  1566  2099 D MediaCodec: flushMediametrics
+12-31 05:39:02.722  1566  2099 D MediaCodec: flushMediametrics
+12-31 05:39:05.598   480   514 I ActivityManager: Start proc 2461:com.android.chrome/u0a126 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-31 05:39:06.419   480   514 I ActivityManager: Start proc 2553:com.google.android.webview:webview_service/u0a124 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-31 05:39:10.800  3058  3137 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:17.307   480   514 I ActivityManager: Start proc 3693:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 05:39:17.974   480   514 I ActivityManager: Start proc 3746:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at si3.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at xe2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at ie2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at Jc0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:11)
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at l62.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:28)
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-31 05:39:18.197  3542  3604 E PhenotypeFlagCommitter: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-31 05:39:18.420  3693  3693 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-31 05:39:19.382  3746  3826 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x7ba57e92e000 was not free to use
+12-31 05:39:19.402  3746  3826 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+12-31 05:39:19.402  3746  3826 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+12-31 05:39:29.414  3542  3542 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5398
+12-31 05:39:29.458  3542  3542 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:265059
+12-31 05:39:29.468   480   514 I ActivityManager: Start proc 4236:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+12-31 05:39:29.935  3542  3542 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5225
+12-31 05:39:29.980   480   514 I ActivityManager: Start proc 4250:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-31 05:39:30.020  3542  3542 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5112
+12-31 05:39:30.035  3542  3542 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5154
+12-31 05:39:30.126   480   514 I ActivityManager: Start proc 4263:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+12-31 05:39:30.143  3542  3542 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:45147
+12-31 05:39:30.227  4236  4236 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+12-31 05:39:30.259   480   514 I ActivityManager: Start proc 4276:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+12-31 05:39:30.279  4250  4250 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-31 05:39:30.298   480   514 I ActivityManager: Start proc 4282:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+12-31 05:39:30.491   480   514 I ActivityManager: Start proc 4302:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+12-31 05:39:30.716  4263  4263 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+12-31 05:39:30.773  4276  4276 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+12-31 05:39:31.182  4250  4308 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:31.186   480  2349 I ActivityManager: Killing 4250:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a126i-8998 (adj 0): isolated not needed
+12-31 05:39:31.224  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4250)
+12-31 05:39:31.363  4302  4302 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolated=true
+12-31 05:39:31.456  4282  4282 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+12-31 05:39:31.741  4276  4333 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:31.742  4236  4320 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:31.758  4263  4325 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:31.771   480  2351 I ActivityManager: Killing 4276:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a126i-8996 (adj 0): isolated not needed
+12-31 05:39:31.788  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4276)
+12-31 05:39:31.821  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4236)
+12-31 05:39:31.829   480  2351 I ActivityManager: Killing 4236:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a126i-8999 (adj 0): isolated not needed
+12-31 05:39:31.858  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4263)
+12-31 05:39:31.864   480  1549 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (pid 4263) has died: vis BTOP
+12-31 05:39:31.869   480  1549 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3 in 1000ms for connection
+12-31 05:39:32.203  4282  4373 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:32.204  4302  4371 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:32.283   480  1339 I ActivityManager: Killing 4282:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a126i-8995 (adj 0): isolated not needed
+12-31 05:39:32.284   480   498 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 (pid 4302) has died: vis BTOP
+12-31 05:39:32.285   480   498 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6 in 30000ms for connection
+12-31 05:39:32.293  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4302)
+12-31 05:39:32.299   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:32.299   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:32.299   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:32.386  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4282)
+12-31 05:39:32.893   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:32.893   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:32.893   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:34.984   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:34.985   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:34.985   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:35.436   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:35.436   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:35.436   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:36.717  3746  4586 E cr_MediaCodecUtil: Decoder for type video/av01 is not supported on this device [requireSoftware=false, requireHardware=true].
+12-31 05:39:36.917  3746  3834 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:39:36.950  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:36.956  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:37.176  3746  4681 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:39:37.189  3746  4681 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:39:37.209   318  1943 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:39:37.219  3746  4681 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:39:37.241  3746  4674 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:39:37.243  3746  4674 D MediaCodec: flushMediametrics
+12-31 05:39:37.245  3746  4674 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835905
+12-31 05:39:37.253  3746  4681 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:39:37.254  3746  4681 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:39:37.263  3746  3834 D MediaCodec: keep callback message for reclaim
+12-31 05:39:37.264  3746  4681 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:39:37.264  3746  4681 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:39:37.264  3746  4681 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:39:37.264  3746  4681 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:39:37.265  3746  4681 D CCodecBufferChannel: [c2.goldfish.h264.decoder#852] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+12-31 05:39:37.265  3746  4681 D CCodecBufferChannel: [c2.goldfish.h264.decoder#852] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:39:37.266  3746  4681 I CCodecBufferChannel: [c2.goldfish.h264.decoder#852] Created output block pool with allocatorID 18 => poolID 17 - OK
+12-31 05:39:37.266  3746  4681 D CCodecBufferChannel: [c2.goldfish.h264.decoder#852] Configured output block pool ids 17 => OK
+12-31 05:39:37.266  3746  4681 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:37.266  3746  4681 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:37.266  3746  4681 D Codec2Client: setOutputSurface -- generation=3835905 consumer usage=0x900
+12-31 05:39:37.310  3746  4681 D Codec2Client: Surface configure completed
+12-31 05:39:37.326  3746  3834 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:39:37.342  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:37.350  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:37.580  3746  4700 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:39:37.670  3746  4700 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:39:37.731  3746  4698 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:39:37.740  3746  4698 D MediaCodec: flushMediametrics
+12-31 05:39:37.740  3746  4698 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835906
+12-31 05:39:37.740  3746  4700 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:39:37.821  3746  4700 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:39:37.928  3746  3834 D MediaCodec: keep callback message for reclaim
+12-31 05:39:37.928  3746  4700 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:39:37.928  3746  4700 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:39:37.928  3746  4700 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:39:37.928  3746  4700 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:39:37.928  3746  4700 D CCodecBufferChannel: [c2.goldfish.h264.decoder#26] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+12-31 05:39:37.929  3746  4700 D CCodecBufferChannel: [c2.goldfish.h264.decoder#26] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:39:37.929  3746  4700 I CCodecBufferChannel: [c2.goldfish.h264.decoder#26] Created output block pool with allocatorID 18 => poolID 18 - OK
+12-31 05:39:37.929  3746  4700 D CCodecBufferChannel: [c2.goldfish.h264.decoder#26] Configured output block pool ids 18 => OK
+12-31 05:39:37.929  3746  4700 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:37.929  3746  4700 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:37.929  3746  4700 D Codec2Client: setOutputSurface -- generation=3835906 consumer usage=0x900
+12-31 05:39:37.975  3746  4700 D Codec2Client: Surface configure completed
+12-31 05:39:38.835  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:38.954  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:39.050  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:39.444  3746  3834 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 05:39:39.444  3746  4674 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835907
+12-31 05:39:39.445  3746  4674 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:39.452  3746  4674 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:39.452  3746  4674 D Codec2Client: setOutputSurface -- generation=3835907 consumer usage=0x900
+12-31 05:39:39.456  3746  4674 D Codec2Client: Surface configure completed
+12-31 05:39:39.458  3746  4674 D CCodecBufferChannel: [c2.goldfish.h264.decoder#852] MediaCodec discarded an unknown buffer
+12-31 05:39:39.458  3746  4674 D CCodecBufferChannel: [c2.goldfish.h264.decoder#852] MediaCodec discarded an unknown buffer
+12-31 05:39:39.458  3746  4674 D CCodecBufferChannel: [c2.goldfish.h264.decoder#852] MediaCodec discarded an unknown buffer
+12-31 05:39:39.458  3746  4674 D CCodecBufferChannel: [c2.goldfish.h264.decoder#852] MediaCodec discarded an unknown buffer
+12-31 05:39:39.479  3746  3834 W cr_MediaCodecBridge: Codec released
+12-31 05:39:40.040  3746  4674 D MediaCodec: flushMediametrics
+12-31 05:39:40.043  3746  4674 D MediaCodec: flushMediametrics
+12-31 05:39:40.599   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:40.599   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:40.599   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:40.606   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:40.606   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:40.661   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:40.933  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:40.992  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.015  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.069  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.102  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.126  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.161   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:41.161   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:41.161   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:41.180  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.305  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.333  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.386  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.443  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.481  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.553  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.608  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.858  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.877   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:41.877   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:41.877   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:41.912  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:41.945  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.017  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:42.096  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.201   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:42.201   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:42.201   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:42.219  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.282  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:42.511  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.553  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.570  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:42.622  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.639  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.654  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:42.713  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.733  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.796  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:42.913  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:42.913  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:42.913  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.913  3058  3174 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.913  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:42.913  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:42.913  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.913  3058  3174 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.914  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:42.914  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:42.914  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.914  3058  3174 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.919  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:42.919  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:42.919  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.919  3058  3174 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.921  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:42.921  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:42.921  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.921  3058  3174 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.921  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:42.921  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:42.921  3058  3174 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.921  3058  3174 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:42.921  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:42.968  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:43.015  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.064  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:43.085  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:43.111  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.342  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.940   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:43.940   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:43.940   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:44.018  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.176  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.204  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.222  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.246  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.333  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:44.417  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:44.451  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.496  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:44.537  3058  4821 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@9d75d49
+12-31 05:39:44.539  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:44.572  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.625   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:44.625   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:44.625   480   512 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:44.744  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:44.826  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:45.166  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:45.720  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:45.908  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:46.080  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:46.172  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:46.414  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:46.645  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:46.754  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:46.937  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:47.226  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:47.481  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:47.648  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:47.798  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:48.013  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:48.364  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:48.657  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:48.993  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:49.161  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:49.266  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:49.506  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:49.884  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.046  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.293  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.704  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.937  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.097  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.264  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.548  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:51.679  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:51.809  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:52.010  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:52.246  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:52.365  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:52.699  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:52.826  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.035  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.236  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.401  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.586  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.631  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.674  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.719  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.857  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.908  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:53.936  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:54.059  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:54.243  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:54.479  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:54.583  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:54.726  3746  3834 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 05:39:54.738  3746  4698 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835908
+12-31 05:39:54.744  3746  4698 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:54.759  3746  4698 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:54.759  3746  4698 D Codec2Client: setOutputSurface -- generation=3835908 consumer usage=0x900
+12-31 05:39:54.778  3746  4698 D Codec2Client: Surface configure completed
+12-31 05:39:54.783  3746  4698 D CCodecBufferChannel: [c2.goldfish.h264.decoder#26] MediaCodec discarded an unknown buffer
+12-31 05:39:54.784  3746  4698 D CCodecBufferChannel: [c2.goldfish.h264.decoder#26] MediaCodec discarded an unknown buffer
+12-31 05:39:54.787  3746  4698 D CCodecBufferChannel: [c2.goldfish.h264.decoder#26] MediaCodec discarded an unknown buffer
+12-31 05:39:54.787  3746  4698 D CCodecBufferChannel: [c2.goldfish.h264.decoder#26] MediaCodec discarded an unknown buffer
+12-31 05:39:54.800  3746  3834 W cr_MediaCodecBridge: Codec released
+12-31 05:39:54.844  3746  3834 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:39:54.846  3746  4698 D MediaCodec: flushMediametrics
+12-31 05:39:54.849  3746  4698 D MediaCodec: flushMediametrics
+12-31 05:39:54.853  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:55.047     0     0 I         : MediaCodec_loop (4698) used greatest stack depth: 10896 bytes left
+12-31 05:39:54.868  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:55.068  3746  5148 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:39:55.140   318   318 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:39:55.167  3746  5148 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:39:55.218  3746  5145 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:39:55.238  3746  5145 D MediaCodec: flushMediametrics
+12-31 05:39:55.240  3746  5145 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835909
+12-31 05:39:55.242  3746  5148 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:39:55.243  3746  5148 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:39:55.243  3746  3834 D MediaCodec: keep callback message for reclaim
+12-31 05:39:55.243  3746  5148 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:39:55.243  3746  5148 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:39:55.243  3746  5148 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:39:55.243  3746  5148 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:39:55.244  3746  5148 D CCodecBufferChannel: [c2.goldfish.h264.decoder#382] Created input block pool with allocatorID 16 => poolID 19 - OK (0)
+12-31 05:39:55.245  3746  5148 D CCodecBufferChannel: [c2.goldfish.h264.decoder#382] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:39:55.251  3746  5148 I CCodecBufferChannel: [c2.goldfish.h264.decoder#382] Created output block pool with allocatorID 18 => poolID 19 - OK
+12-31 05:39:55.251  3746  5148 D CCodecBufferChannel: [c2.goldfish.h264.decoder#382] Configured output block pool ids 19 => OK
+12-31 05:39:55.251  3746  5148 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:55.252  3746  5148 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:55.252  3746  5148 D Codec2Client: setOutputSurface -- generation=3835909 consumer usage=0x900
+12-31 05:39:55.260  3746  5148 D Codec2Client: Surface configure completed
+12-31 05:39:55.969  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:56.078  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:56.132  3058  3134 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:56.167  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354000a92900]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:58.403  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:58.687  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:59.025  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:59.170  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:59.355  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:59.487  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:59.567  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:59.700  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:39:59.908  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:00.138  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:00.314  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:00.397  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:00.458  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:00.508  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:00.535  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:00.566  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:00.614  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:00.680  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:00.851  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:00.979  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:01.048  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:01.086  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:01.149  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:01.204  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:01.231  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:01.314  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:01.479  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:02.787  3058  3138 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:40:02.837  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:02.982  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:03.133  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:03.169  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:03.219  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:03.273  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:03.357  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:03.797  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:03.832  3058  3121 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:40:03.993  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:04.185  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:04.389  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:04.583  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:04.668  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:04.790  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:04.879  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:05.011  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:05.132  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:05.238  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:05.570  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:05.722  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:05.810  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:06.107  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:06.336  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:06.531  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:06.731  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:06.915  3058  3138 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:40:07.009  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:07.183  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:07.284  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:07.357  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:07.400  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:07.444  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:07.638  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:07.713  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:07.910  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:07.998  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:08.162  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:08.274  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:08.373  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:08.503  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:08.546  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:08.589  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:08.612  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:08.638  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:08.845  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:08.951  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:09.039  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:09.138  3746  3835 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 05:40:09.146  3746  5145 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835910
+12-31 05:40:09.149  3746  5145 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:40:09.153  3746  5145 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:40:09.163  3746  5145 D Codec2Client: setOutputSurface -- generation=3835910 consumer usage=0x900
+12-31 05:40:09.173  3746  5145 D Codec2Client: Surface configure completed
+12-31 05:40:09.176  3746  5145 D CCodecBufferChannel: [c2.goldfish.h264.decoder#382] MediaCodec discarded an unknown buffer
+12-31 05:40:09.176  3746  5145 D CCodecBufferChannel: [c2.goldfish.h264.decoder#382] MediaCodec discarded an unknown buffer
+12-31 05:40:09.176  3746  5145 D CCodecBufferChannel: [c2.goldfish.h264.decoder#382] MediaCodec discarded an unknown buffer
+12-31 05:40:09.176  3746  5145 D CCodecBufferChannel: [c2.goldfish.h264.decoder#382] MediaCodec discarded an unknown buffer
+12-31 05:40:09.178  3746  3835 W cr_MediaCodecBridge: Codec released
+12-31 05:40:09.179  3746  3835 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:40:09.198  3746  3835 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:09.216  3746  5145 D MediaCodec: flushMediametrics
+12-31 05:40:09.217  3746  3835 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:09.222  3746  5145 D MediaCodec: flushMediametrics
+12-31 05:40:09.243  3746  5557 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:40:09.282   318   318 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:40:09.286  3746  5557 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:40:09.329  3746  5555 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:40:09.340  3746  5555 D MediaCodec: flushMediametrics
+12-31 05:40:09.340  3746  5555 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835911
+12-31 05:40:09.341  3746  5557 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:40:09.344  3746  5557 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:40:09.344  3746  3835 D MediaCodec: keep callback message for reclaim
+12-31 05:40:09.344  3746  5557 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:40:09.344  3746  5557 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:40:09.345  3746  5557 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:40:09.345  3746  5557 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:40:09.345  3746  5557 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] Created input block pool with allocatorID 16 => poolID 20 - OK (0)
+12-31 05:40:09.345  3746  5557 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:40:09.346  3746  5557 I CCodecBufferChannel: [c2.goldfish.h264.decoder#97] Created output block pool with allocatorID 18 => poolID 20 - OK
+12-31 05:40:09.346  3746  5557 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] Configured output block pool ids 20 => OK
+12-31 05:40:09.346  3746  5557 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:40:09.346  3746  5557 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:40:09.346  3746  5557 D Codec2Client: setOutputSurface -- generation=3835911 consumer usage=0x900
+12-31 05:40:09.359  3746  5557 D Codec2Client: Surface configure completed
+12-31 05:40:09.806  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354000a92900]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:10.414  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:10.466  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:10.495  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:10.543  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:10.611  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:10.714  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:10.775  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:10.936  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:11.003  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:11.036  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:11.082  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:11.132  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:11.143  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354000a92900]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:11.215  3746  3835 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:40:11.221  3746  3835 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:11.266  3746  3835 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:11.287  3746  5569 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:40:11.300  3746  5569 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:40:11.304  3746  5568 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:40:11.304  3746  5568 D MediaCodec: flushMediametrics
+12-31 05:40:11.304  3746  5568 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835912
+12-31 05:40:11.304  3746  5569 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:40:11.372  3746  5569 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:40:11.381  3746  3835 D MediaCodec: keep callback message for reclaim
+12-31 05:40:11.384  3746  5569 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:40:11.384  3746  5569 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:40:11.384  3746  5569 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:40:11.384  3746  5569 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:40:11.384  3746  5569 D CCodecBufferChannel: [c2.goldfish.h264.decoder#566] Created input block pool with allocatorID 16 => poolID 21 - OK (0)
+12-31 05:40:11.384  3746  5569 D CCodecBufferChannel: [c2.goldfish.h264.decoder#566] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:40:11.386  3746  5569 I CCodecBufferChannel: [c2.goldfish.h264.decoder#566] Created output block pool with allocatorID 18 => poolID 21 - OK
+12-31 05:40:11.386  3746  5569 D CCodecBufferChannel: [c2.goldfish.h264.decoder#566] Configured output block pool ids 21 => OK
+12-31 05:40:11.386  3746  5569 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:40:11.386  3746  5569 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:40:11.386  3746  5569 D Codec2Client: setOutputSurface -- generation=3835912 consumer usage=0x900
+12-31 05:40:11.392  3746  5569 D Codec2Client: Surface configure completed
+12-31 05:40:11.652  3746  3835 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 05:40:11.652  3746  5568 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835913
+12-31 05:40:11.652  3746  5568 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:40:11.653  3746  5568 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:40:11.653  3746  5568 D Codec2Client: setOutputSurface -- generation=3835913 consumer usage=0x900
+12-31 05:40:11.662  3746  5568 D Codec2Client: Surface configure completed
+12-31 05:40:11.662  3746  5568 D CCodecBufferChannel: [c2.goldfish.h264.decoder#566] MediaCodec discarded an unknown buffer
+12-31 05:40:11.662  3746  5568 D CCodecBufferChannel: [c2.goldfish.h264.decoder#566] MediaCodec discarded an unknown buffer
+12-31 05:40:11.662  3746  5568 D CCodecBufferChannel: [c2.goldfish.h264.decoder#566] MediaCodec discarded an unknown buffer
+12-31 05:40:11.662  3746  5568 D CCodecBufferChannel: [c2.goldfish.h264.decoder#566] MediaCodec discarded an unknown buffer
+12-31 05:40:11.667  3746  3835 W cr_MediaCodecBridge: Codec released
+12-31 05:40:11.732  3746  5568 D MediaCodec: flushMediametrics
+12-31 05:40:11.732  3746  5568 D MediaCodec: flushMediametrics
+12-31 05:40:11.784  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:11.881  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:11.953  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:11.998  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.039  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.085  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.119  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.165  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.218  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.250  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.405  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.550  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.608  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.739  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.796  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.831  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.867  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.905  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:12.948  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.139  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.190  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.380  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.468  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.520  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.548  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.573  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.607  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.635  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.692  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:13.726  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:13.767  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:13.828  3693  3785 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 2116
+12-31 05:40:14.016  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:14.194  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:14.239  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:14.300  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:14.425  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:15.049  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:15.142  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:15.181  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:15.211  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:15.238  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:15.269  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:15.296  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:15.358  3746  3835 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 05:40:15.359  3746  5555 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835914
+12-31 05:40:15.360  3746  5555 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:40:15.362  3746  5555 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:40:15.362  3746  5555 D Codec2Client: setOutputSurface -- generation=3835914 consumer usage=0x900
+12-31 05:40:15.365  3746  5555 D Codec2Client: Surface configure completed
+12-31 05:40:15.366  3746  5555 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] MediaCodec discarded an unknown buffer
+12-31 05:40:15.366  3746  5555 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] MediaCodec discarded an unknown buffer
+12-31 05:40:15.366  3746  5555 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] MediaCodec discarded an unknown buffer
+12-31 05:40:15.366  3746  5555 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] MediaCodec discarded an unknown buffer
+12-31 05:40:15.370  3746  3835 W cr_MediaCodecBridge: Codec released
+12-31 05:40:15.370  3746  3835 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:40:15.379  3746  3835 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:15.379  3746  5555 D MediaCodec: flushMediametrics
+12-31 05:40:15.380  3746  5555 D MediaCodec: flushMediametrics
+12-31 05:40:15.382  3746  3835 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:15.391  3746  5630 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:40:15.393   318  4778 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:40:15.394  3746  5630 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:40:15.402  3746  5628 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:40:15.403  3746  5628 D MediaCodec: flushMediametrics
+12-31 05:40:15.403  3746  5628 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835915
+12-31 05:40:15.403  3746  5630 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:40:15.405  3746  5630 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:40:15.410  3746  3835 D MediaCodec: keep callback message for reclaim
+12-31 05:40:15.410  3746  5630 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:40:15.410  3746  5630 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:40:15.410  3746  5630 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:40:15.411  3746  5630 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:40:15.411  3746  5630 D CCodecBufferChannel: [c2.goldfish.h264.decoder#380] Created input block pool with allocatorID 16 => poolID 22 - OK (0)
+12-31 05:40:15.411  3746  5630 D CCodecBufferChannel: [c2.goldfish.h264.decoder#380] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:40:15.411  3746  5630 I CCodecBufferChannel: [c2.goldfish.h264.decoder#380] Created output block pool with allocatorID 18 => poolID 22 - OK
+12-31 05:40:15.411  3746  5630 D CCodecBufferChannel: [c2.goldfish.h264.decoder#380] Configured output block pool ids 22 => OK
+12-31 05:40:15.411  3746  5630 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:40:15.421  3746  5630 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:40:15.421  3746  5630 D Codec2Client: setOutputSurface -- generation=3835915 consumer usage=0x900
+12-31 05:40:15.425  3746  5630 D Codec2Client: Surface configure completed
+12-31 05:40:15.702  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354000a92900]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:16.107  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:16.134  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:16.254  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:16.286  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:16.351  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:16.423  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:16.546  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:16.578  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:16.609  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:16.613  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8563)] [.WebGL-0x354000a92900]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+12-31 05:40:16.893  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.391  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.443  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.507  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.539  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.576  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.601  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.624  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.665  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.811  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.867  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.920  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.941  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.962  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:17.992  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x354003b3ea00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:18.018  3746  3826 E chromium: [ERROR:logger.cc(46)] Too many GL errors, not reporting any more for this context. use --disable-gl-error-limit to see all errors.
+12-31 05:40:18.764  3746  3834 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 05:40:18.768  3746  5628 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835916
+12-31 05:40:18.769  3746  5628 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:40:18.769  3746  5628 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:40:18.769  3746  5628 D Codec2Client: setOutputSurface -- generation=3835916 consumer usage=0x900
+12-31 05:40:18.772  3746  5628 D Codec2Client: Surface configure completed
+12-31 05:40:18.774  3746  5628 D CCodecBufferChannel: [c2.goldfish.h264.decoder#380] MediaCodec discarded an unknown buffer
+12-31 05:40:18.775  3746  5628 D CCodecBufferChannel: [c2.goldfish.h264.decoder#380] MediaCodec discarded an unknown buffer
+12-31 05:40:18.775  3746  5628 D CCodecBufferChannel: [c2.goldfish.h264.decoder#380] MediaCodec discarded an unknown buffer
+12-31 05:40:18.776  3746  5628 D CCodecBufferChannel: [c2.goldfish.h264.decoder#380] MediaCodec discarded an unknown buffer
+12-31 05:40:18.776  3746  3834 W cr_MediaCodecBridge: Codec released
+12-31 05:40:18.798   480   514 I ActivityManager: Start proc 5663:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai7 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7}
+12-31 05:40:18.816  3746  5628 D MediaCodec: flushMediametrics
+12-31 05:40:18.819  3746  5628 D MediaCodec: flushMediametrics
+12-31 05:40:18.872  3746  3826 E chromium: [ERROR:shared_image_manager.cc(154)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 78:26:2E:D9:9A:16:52:C3:B3:FD:C1:FD:7C:8C:6D:65
+12-31 05:40:18.919  3746  3826 E chromium: [ERROR:shared_image_manager.cc(154)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 78:26:2E:D9:9A:16:52:C3:B3:FD:C1:FD:7C:8C:6D:65
+12-31 05:40:18.985  5663  5663 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 isIsolated=true
+12-31 05:40:19.096  5663  5676 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:40:19.147  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=5663)
+12-31 05:40:19.150   480  2360 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7
+12-31 05:40:19.150   125   125 W lowmemorykiller: Failed to open /proc/5663/oom_score_adj; errno=2: process 5663 might have been killed
+12-31 05:40:19.151   480  2360 I ActivityManager: Killing 5663:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0a126i-8993 (adj 905): isolated not needed
+12-31 05:40:19.913   480   514 I ActivityManager: Start proc 5686:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai8 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8}
+12-31 05:40:19.980  5686  5686 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 isIsolated=true
+12-31 05:40:20.035  5686  5699 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:40:20.039   480  2360 I ActivityManager: Killing 5686:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0a126i-8992 (adj 0): isolated not needed
+12-31 05:40:20.064  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=5686)
+12-31 05:40:22.309   480   514 I ActivityManager: Start proc 5713:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0ai9 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9}
+12-31 05:40:22.384  5713  5713 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 isIsolated=true
+12-31 05:40:22.534  5713  5726 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:40:22.539   480   497 I ActivityManager: Killing 5713:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0a126i-8991 (adj 0): isolated not needed
+12-31 05:40:22.545  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=5713)
+12-31 05:40:23.245  3746  3834 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:40:23.251  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:23.254  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:23.332  3746  5747 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:40:23.333   318  4778 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:40:23.334  3746  5747 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:40:23.353  3746  5746 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:40:23.354  3746  5746 D MediaCodec: flushMediametrics
+12-31 05:40:23.354  3746  5746 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835917
+12-31 05:40:23.354  3746  5747 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:40:23.355  3746  5747 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:40:23.360  3746  3834 D MediaCodec: keep callback message for reclaim
+12-31 05:40:23.360  3746  5747 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:40:23.360  3746  5747 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:40:23.360  3746  5747 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:40:23.360  3746  5747 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:40:23.360  3746  5747 D CCodecBufferChannel: [c2.goldfish.h264.decoder#965] Created input block pool with allocatorID 16 => poolID 23 - OK (0)
+12-31 05:40:23.360  3746  5747 D CCodecBufferChannel: [c2.goldfish.h264.decoder#965] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:40:23.360  3746  5747 I CCodecBufferChannel: [c2.goldfish.h264.decoder#965] Created output block pool with allocatorID 18 => poolID 23 - OK
+12-31 05:40:23.360  3746  5747 D CCodecBufferChannel: [c2.goldfish.h264.decoder#965] Configured output block pool ids 23 => OK
+12-31 05:40:23.360  3746  5747 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:40:23.360  3746  5747 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:40:23.360  3746  5747 D Codec2Client: setOutputSurface -- generation=3835917 consumer usage=0x900
+12-31 05:40:23.362  3746  5747 D Codec2Client: Surface configure completed
+12-31 05:40:24.814  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:24.917  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:25.025  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:25.179  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:25.204   480   514 I ActivityManager: Start proc 5792:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0ai10 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:10}
+12-31 05:40:25.301  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:25.328  5792  5792 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10 isIsolated=true
+12-31 05:40:25.389  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:25.468  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:25.525  5792  5811 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:40:25.544   480  2360 I ActivityManager: Killing 5792:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0a126i-8990 (adj 0): isolated not needed
+12-31 05:40:25.559  3542  3542 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=5792)
+12-31 05:40:25.611  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:25.739  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:25.852  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:25.982  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:26.232  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:26.244  3746  3834 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:40:26.245  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:26.245  3746  3834 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:40:26.246  3746  5823 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:40:26.247  3746  5823 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:40:26.251  3746  5822 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:40:26.252  3746  5822 D MediaCodec: flushMediametrics
+12-31 05:40:26.253  3746  5822 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3835918
+12-31 05:40:26.253  3746  5823 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:40:26.254  3746  5823 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:40:26.259  3746  3834 D MediaCodec: keep callback message for reclaim
+12-31 05:40:26.259  3746  5823 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:40:26.259  3746  5823 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:40:26.259  3746  5823 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:40:26.259  3746  5823 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:40:26.269  3746  5823 D CCodecBufferChannel: [c2.goldfish.h264.decoder#558] Created input block pool with allocatorID 16 => poolID 24 - OK (0)
+12-31 05:40:26.269  3746  5823 D CCodecBufferChannel: [c2.goldfish.h264.decoder#558] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:40:26.269  3746  5823 I CCodecBufferChannel: [c2.goldfish.h264.decoder#558] Created output block pool with allocatorID 18 => poolID 24 - OK
+12-31 05:40:26.270  3746  5823 D CCodecBufferChannel: [c2.goldfish.h264.decoder#558] Configured output block pool ids 24 => OK
+12-31 05:40:26.270  3746  5823 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:40:26.270  3746  5823 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:40:26.270  3746  5823 D Codec2Client: setOutputSurface -- generation=3835918 consumer usage=0x900
+12-31 05:40:26.340  3746  5823 D Codec2Client: Surface configure completed
+12-31 05:40:26.614  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:27.785  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:27.809  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:27.858  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:27.904  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:27.974  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:40:28.076  3746  3826 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x35400be30e00]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
