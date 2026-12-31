@@ -1,0 +1,42 @@
+pass 05-keep/reload (high, 3.9s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 05-keep/quickChange (high, 8.6s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 05-keep/nothingIsSwept (high, 11.0s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 05-keep/chooseAgain (high, 12.9s)
+     device: {"tier":"low","draw":33.1,"decode":0}
+pass 05-keep/oneOfTwo (high, 8.2s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+skip 05-keep/secondCopy (high, 0.9s) phones by Apple only
+pass 05-keep/listsComeBack (high, 7.1s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 05-keep/pictures (high, 17.8s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 05-keep/fromBefore (high, 15.6s)
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 05-keep/early (high, 17.3s)
+     device: {"tier":"low","draw":33.3,"decode":0}
+pass 06-phones/jump (high, 2.6s)
+     {"ms":373}
+     device: {"tier":"low","draw":0,"decode":7}
+pass 06-phones/blobsRefused (high, 4.2s)
+     device: {"tier":"low","draw":33.6,"decode":0}
+pass 06-phones/nothingKept (high, 9.2s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 06-phones/stopsKeeping (high, 12.0s)
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 06-phones/oldKeeping (high, 4.2s)
+     device: {"tier":"low","draw":33.9,"decode":58}
+pass 06-phones/leftWhileOpening (high, 6.4s)
+pass 62-isolate/oneOrTheOther (high, 8.4s)
+     {"seconds for 13 s of sound":4.4,"voice only: talk and noise, dB":[-0.2,-61.4],"background only: talk and noise, dB":[-27.3,0]}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 62-isolate/ownClipAndFile (high, 9.3s)
+     device: {"tier":"low","draw":34.5,"decode":0}
+pass 62-isolate/stopAndKeep (high, 13.7s)
+     {"said while opening":[""]}
+     device: {"tier":"low","draw":33.8,"decode":0}
+skip 62-isolate/longClip (high, 1.3s) takes many minutes
+
+18 passed, 0 failed, 2 skipped on high

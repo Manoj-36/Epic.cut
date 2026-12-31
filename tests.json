@@ -1,0 +1,860 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": true,
+    "detail": {
+     "have": [
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.901
+ },
+ {
+  "id": "05-keep/quickChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the first was still being read",
+    "ok": true,
+    "detail": [
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   },
+   {
+    "name": "no clip is called missing",
+    "ok": true,
+    "detail": [
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [
+   "open again 0 refused just now"
+  ],
+  "seconds": 8.57
+ },
+ {
+  "id": "05-keep/nothingIsSwept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video is still kept",
+    "ok": true,
+    "detail": {
+     "listed": 1,
+     "stored": 1
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.984
+ },
+ {
+  "id": "05-keep/chooseAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that only the copy is gone, and shows which clip it was",
+    "ok": true,
+    "detail": [
+     "00:06\nThis clip is not kept in Epic Cut any more\n\nLook where you took it from and choose it again. Your edits are all here.\n\nChoose again",
+     true
+    ]
+   },
+   {
+    "name": "another video is refused, and it says what is needed",
+    "ok": true,
+    "detail": [
+     "You chose a video of 0:10. Still missing: a video of 0:06."
+    ]
+   },
+   {
+    "name": "the picked video is in place with all edits",
+    "ok": true,
+    "detail": {
+     "span": 1,
+     "exposure": 0.3,
+     "have": true,
+     "assets": 1
+    }
+   },
+   {
+    "name": "and it stays",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.879
+ },
+ {
+  "id": "05-keep/oneOfTwo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both are missing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the chosen one is back, and only that one",
+    "ok": true,
+    "detail": [
+     [
+      "hd.mp4",
+      false
+     ],
+     [
+      "code.mp4",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "it says what is still missing",
+    "ok": true,
+    "detail": "One clip is back. Still missing: a video of 0:06."
+   },
+   {
+    "name": "it stays over a restart",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.169
+ },
+ {
+  "id": "05-keep/secondCopy",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones by Apple only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.931
+ },
+ {
+  "id": "05-keep/listsComeBack",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the project is in the list again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with its files",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.115
+ },
+ {
+  "id": "05-keep/pictures",
+  "device": "high",
+  "checks": [
+   {
+    "name": "two clips, each with its picture",
+    "ok": true,
+    "detail": [
+     [
+      "big",
+      true
+     ],
+     [
+      "hd, 0:06",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "the lost one is told, not offered",
+    "ok": true,
+    "detail": "One clip of an earlier video is not kept here any more. The originals should still be where you took them from: open the video and choose them again."
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.75
+ },
+ {
+  "id": "05-keep/fromBefore",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all clips are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and still kept after the clean-up",
+    "ok": true,
+    "detail": [
+     [
+      {
+       "id": "amyb6pxan4mzvh",
+       "name": "hd.mp4",
+       "type": "video/mp4",
+       "size": 4716601,
+       "where": "opfs"
+      },
+      {
+       "id": "amyb6pxbg5tz4q",
+       "name": "big.jpg",
+       "type": "image/jpeg",
+       "size": 564405,
+       "where": "opfs"
+      }
+     ],
+     [
+      [
+       "amyb6pxbg5tz4q",
+       564405
+      ],
+      [
+       "amyb6pxan4mzvh",
+       4716601
+      ]
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 15.574
+ },
+ {
+  "id": "05-keep/early",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video was kept",
+    "ok": true,
+    "detail": [
+     "hd.mp4"
+    ]
+   },
+   {
+    "name": "and is there after a reload",
+    "ok": true,
+    "detail": [
+     "Picked early",
+     1,
+     ""
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.298
+ },
+ {
+  "id": "06-phones/jump",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the picture is there without Play",
+    "ok": true,
+    "detail": {
+     "n": 150,
+     "ms": 373
+    }
+   },
+   {
+    "name": "and after jumps in a row",
+    "ok": true,
+    "detail": [
+     225,
+     156,
+     204
+    ]
+   },
+   {
+    "name": "no decoders pile up",
+    "ok": true,
+    "detail": {
+     "most": 2,
+     "errors": 0
+    }
+   }
+  ],
+  "measures": {
+   "ms": 373
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 0,
+   "decode": 7
+  },
+  "console": [],
+  "seconds": 2.633
+ },
+ {
+  "id": "06-phones/blobsRefused",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing is said, because all is kept",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "three files, kept as numbers in pieces",
+    "ok": true,
+    "detail": {
+     "files": [
+      [
+       "amyb6qopd4wvju",
+       "db"
+      ],
+      [
+       "amyb6qoq2582s0",
+       "db"
+      ],
+      [
+       "amyb6qp3o6puen",
+       "db"
+      ]
+     ],
+     "blobs": [
+      [
+       "amyb6qopd4wvju/0",
+       4194304
+      ],
+      [
+       "amyb6qopd4wvju/1",
+       522297
+      ],
+      [
+       "amyb6qoq2582s0/0",
+       564405
+      ],
+      [
+       "amyb6qp3o6puen/0",
+       193141
+      ],
+      [
+       "pic-amyb6qopd4wvju",
+       8878
+      ],
+      [
+       "pic-amyb6qoq2582s0",
+       6625
+      ]
+     ]
+    }
+   },
+   {
+    "name": "the cover is kept too",
+    "ok": true,
+    "detail": [
+     [
+      "pmyb6qoot2qakg",
+      24494
+     ]
+    ]
+   },
+   {
+    "name": "Home shows the project and its cover",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again with its pictures",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "every byte is the same",
+    "ok": true,
+    "detail": [
+     true,
+     true,
+     true
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.189
+ },
+ {
+  "id": "06-phones/nothingKept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Home says so before any work, and what to do",
+    "ok": true,
+    "detail": "This tab cannot keep your projects. It may be a private tab: open Epic Cut in an ordinary tab, or save a backup before you close this one."
+   },
+   {
+    "name": "no message on top of it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the sign is honest",
+    "ok": true,
+    "detail": "Kept only until you close this page"
+   },
+   {
+    "name": "and people can carry on",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "the project opens again in this tab",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.19
+ },
+ {
+  "id": "06-phones/stopsKeeping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "said once, in plain words",
+    "ok": true,
+    "detail": [
+     "The last changes could not be saved. This may be a private tab. To keep your work, open Epic Cut in an ordinary tab, or save a backup before you close this one."
+    ]
+   },
+   {
+    "name": "the sign says it",
+    "ok": true,
+    "detail": "Not saved"
+   },
+   {
+    "name": "saved as soon as it is possible",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.042
+ },
+ {
+  "id": "06-phones/oldKeeping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "an older project opens with its file",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "its cover is kept the new way from then on",
+    "ok": true,
+    "detail": [
+     [
+      "pmyb6r8f72sxti",
+      900
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 58
+  },
+  "console": [],
+  "seconds": 4.184
+ },
+ {
+  "id": "06-phones/leftWhileOpening",
+  "device": "high",
+  "checks": [
+   {
+    "name": "left while opening: the project opens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "after a crash: Home, with the project in the list",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 6.382
+ },
+ {
+  "id": "62-isolate/oneOrTheOther",
+  "device": "high",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what it does while it works",
+    "ok": true,
+    "detail": "Separating voice and background 2%\n\nMinimize"
+   },
+   {
+    "name": "the talk stays",
+    "ok": true,
+    "detail": [
+     -0.18216604346193208,
+     -61.44268283055692
+    ]
+   },
+   {
+    "name": "the noise goes",
+    "ok": true,
+    "detail": [
+     -0.18216604346193208,
+     -61.44268283055692
+    ]
+   },
+   {
+    "name": "no second wait",
+    "ok": true,
+    "detail": 108
+   },
+   {
+    "name": "the talk goes",
+    "ok": true,
+    "detail": [
+     -27.270635341340153,
+     -0.0013946618736041384
+    ]
+   },
+   {
+    "name": "the noise stays",
+    "ok": true,
+    "detail": [
+     -27.270635341340153,
+     -0.0013946618736041384
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "on again at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds for 13 s of sound": 4.4,
+   "voice only: talk and noise, dB": [
+    -0.2,
+    -61.4
+   ],
+   "background only: talk and noise, dB": [
+    -27.3,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.389
+ },
+ {
+  "id": "62-isolate/ownClipAndFile",
+  "device": "high",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a quarter of the background",
+    "ok": true,
+    "detail": -12.036980870953183
+   },
+   {
+    "name": "two clips",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "main",
+      {
+       "id": "xmyb6rrmg3zdc2",
+       "voice": 1,
+       "back": 0
+      }
+     ],
+     [
+      "audio",
+      "audio",
+      {
+       "id": "xmyb6rrmg3zdc2",
+       "voice": 0,
+       "back": 0.25
+      }
+     ]
+    ]
+   },
+   {
+    "name": "they sound as before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the file sounds like the preview",
+    "ok": true,
+    "detail": 0.00003676861524581909
+   },
+   {
+    "name": "the background deleted",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.325
+ },
+ {
+  "id": "62-isolate/stopAndKeep",
+  "device": "high",
+  "checks": [
+   {
+    "name": "made",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopped",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "made small it goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again, it is there",
+    "ok": true,
+    "detail": [
+     "editor",
+     [
+      "voice"
+     ],
+     null
+    ]
+   },
+   {
+    "name": "and sounds the same",
+    "ok": true,
+    "detail": [
+     0.00008053251486127172,
+     0.00008053251486127172
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "said while opening": [
+    ""
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.661
+ },
+ {
+  "id": "62-isolate/longClip",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "takes many minutes",
+  "tier": null,
+  "console": [],
+  "seconds": 1.26
+ }
+]
