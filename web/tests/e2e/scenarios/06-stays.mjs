@@ -16,7 +16,7 @@ const all = {
   },
   /** One box from Add to the first picture, with a count. */
   async boxToPicture(t) {
-    await pick(t, 'uhd.mp4'); await t.ev(() => { globalThis.__see = []; const t0 = performance.now(), f = () => { const b = document.querySelector('.wk'); __see.push({ t: performance.now() - t0, box: b?.innerText.replace(/\s+/g, ' ') ?? '', waits: epic.player.waits, ed: epic.get().view === 'editor' && epic.get().project.tracks.flatMap((k) => k.clips).length > 0 }); if (performance.now() - t0 < 90000) requestAnimationFrame(f); }; f(); });
+    await pick(t, 'uhd.mp4'); await until(t, () => !document.querySelector('.pk-go .pk-add').disabled && !document.querySelector('.wk'), 'Add', 60000); await t.ev(() => { globalThis.__see = []; const t0 = performance.now(), f = () => { const b = document.querySelector('.wk'); __see.push({ t: performance.now() - t0, box: b?.innerText.replace(/\s+/g, ' ') ?? '', waits: epic.player.waits, ed: epic.get().view === 'editor' && epic.get().project.tracks.flatMap((k) => k.clips).length > 0 }); if (performance.now() - t0 < 90000) requestAnimationFrame(f); }; f(); });
     await add(t); await sleep(400); await until(t, () => epic.get().view === 'editor' && !epic.player.waits && !document.querySelector('.wk'), 'the picture without the box', 90000); await sleep(200); const s = await t.ev(() => __see), first = s.find((x) => x.box), pic = s.find((x) => x.ed && !x.waits), gap = s.filter((x) => x.t > 300 && !x.box && (!pic || x.t < pic.t));
     t.measure('ms to the box, to the picture', [first && Math.round(first.t), pic && Math.round(pic.t)]); t.check('no moment without a word', !gap.length, gap.slice(0, 2)); if (first) t.check('says what and how far', /Importing your (video|clips) \d+%/.test(first.box), first.box);
   },
