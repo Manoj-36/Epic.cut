@@ -1,0 +1,30 @@
+pass 29-cutout/object (android-1-small-low-end-cut49, 105.7s)
+     {"ms to the first suggestion, tool included":12291,"ms to the outline":5410,"ms for a frame as well":611,"ms for 1.2 s of video":36409,"file":{"bytes":18531,"pace":"{\"cut3\":927.7}"},"red kept, else kept (% of the car)":[[0.03,100,71],[0.1,100,74],[0.18,100,76],[0.3,100,84],[0.5,98,66],[0.75,100,74],[1.1,100,75]]}
+pass 29-cutout/picture (android-1-small-low-end-cut49, 18.6s)
+     {"kept without a tap: middle and share":["0.63","0.59","0.41"]}
+FAIL 29-cutout/closed (android-1-small-low-end-cut49, 33.4s) t.crash is not a function
+     {"ms to half of it":14122}
+pass 29-cutout/alone (android-1-small-low-end-cut49, 54.2s)
+FAIL 29-cutout/troubles (android-1-small-low-end-cut49, 65.3s) waited too long for word that it failed: [[],null,[],1]
+FAIL 31-cut-points/auto (android-1-small-low-end-cut49, 33.4s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/alone (android-1-small-low-end-cut49, 34.4s) waited too long for the cut-out: [[],null]
+pass 31-cut-points/brush (android-1-small-low-end-cut49, 22.5s)
+    ✗ something is kept without a tap: []
+    ✗ the picture has most of the screen and all buttons are in sight: {"share":0.4626865671641791,"g":[["Keep",68,40,true],["Remove",80,40,true],["Frame",74,40,true],["Undo the last point",44,44,true],["Redo the point",44,44,true],["Previous picture with points",40,44,true],["Next picture with points",40,44,true],["Darken the rest",43,44,true],["Show on a checker",43,44,true],["Show on black",43,44,true],["Show on white",43,44,true],["Brush",80,40,true],["Clear all",70,40,true],["Track object",253,44,true],["Cancel",67,44,true]]}
+FAIL 31-cut-points/points (android-1-small-low-end-cut49, 18.1s) Cannot read properties of undefined (reading 'type')
+TypeError: Cannot read properties of undefined (reading 'type')
+    at <anonymous>:1:74
+    at <anonymous>:1:193
+    at <anonymous>:1:344
+     {"picture, share of the height":"0.46"}
+FAIL 31-cut-points/fingers (android-1-small-low-end-cut49, 24.4s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+    ✗ and the points are still there
+FAIL 31-cut-points/through (android-1-small-low-end-cut49, 19.4s) Cannot read properties of undefined (reading 'getBoundingClientRect')
+TypeError: Cannot read properties of undefined (reading 'getBoundingClientRect')
+    at <anonymous>:1:161
+    at <anonymous>:1:237
+    at <anonymous>:1:388
+FAIL 31-cut-points/reopen (android-1-small-low-end-cut49, 36.6s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/otherProject (android-1-small-low-end-cut49, 22.5s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+
+4 passed, 9 failed, 0 skipped on android-1-small-low-end-cut49

@@ -1,0 +1,756 @@
+[
+ {
+  "id": "29-cutout/object",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [
+   {
+    "name": "the kept part is shown on the car",
+    "ok": true,
+    "detail": [
+     [
+      0.5219207579672696,
+      0.761531007751938,
+      0.00671875
+     ],
+     0.017235040880375682,
+     0.24553857928440462
+    ]
+   },
+   {
+    "name": "the clip has an outline of its own",
+    "ok": true,
+    "detail": {
+     "c": {
+      "id": "cmybs7zta2lyg0",
+      "kind": "video",
+      "start": 0,
+      "dur": 1.2,
+      "in": 1.9,
+      "span": 1.2,
+      "speed": 1,
+      "curve": null,
+      "reverse": false,
+      "still": false,
+      "keepPitch": true,
+      "volume": 1,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "muted": false,
+      "voice": "none",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "rotation": 0,
+      "opacity": 1,
+      "flipH": false,
+      "flipV": false,
+      "fit": "cover",
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      },
+      "adjust": {
+       "exposure": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "temp": 0,
+       "tint": 0,
+       "highlights": 0,
+       "shadows": 0,
+       "fade": 0,
+       "vignette": 0,
+       "sharpen": 0,
+       "grain": 0,
+       "bright": 0,
+       "whites": 0,
+       "blacks": 0,
+       "brilliance": 0,
+       "clarity": 0
+      },
+      "filter": "",
+      "filterAmount": 1,
+      "effect": "",
+      "effectAmount": 0.6,
+      "blend": "normal",
+      "mask": {
+       "shape": "none",
+       "x": 0,
+       "y": 0,
+       "w": 0.6,
+       "h": 0.6,
+       "rotation": 0,
+       "feather": 0.05,
+       "invert": false
+      },
+      "chroma": {
+       "on": false,
+       "color": "#00ff00",
+       "similarity": 0.35,
+       "smooth": 0.1
+      },
+      "cutout": true,
+      "animIn": "",
+      "animInDur": 0.5,
+      "animOut": "",
+      "animOutDur": 0.5,
+      "animLoop": "",
+      "trans": null,
+      "kf": {},
+      "assetId": "amybs7w7b29jqg",
+      "matte": "xmybs9ckp32c7l",
+      "cutMarks": [
+       {
+        "t": 2.1999999999999997,
+        "taps": [
+         [
+          419.48970471398303,
+          990.5587923728813,
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     "files": [
+      {
+       "id": "xmybs9ckp32c7l",
+       "kind": "matte",
+       "name": "Cut-out of track-thing",
+       "size": 18531
+      }
+     ],
+     "pace": "{\"cut3\":927.7}"
+    }
+   },
+   {
+    "name": "undo brings the ground back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the car stays and the ground goes, also before the tap and after the cut",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      100,
+      71
+     ],
+     [
+      0.1,
+      100,
+      74
+     ],
+     [
+      0.18,
+      100,
+      76
+     ],
+     [
+      0.3,
+      100,
+      84
+     ],
+     [
+      0.5,
+      98,
+      66
+     ],
+     [
+      0.75,
+      100,
+      74
+     ],
+     [
+      1.1,
+      100,
+      75
+     ]
+    ]
+   },
+   {
+    "name": "it exports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out, no errors",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, tool included": 12291,
+   "ms to the outline": 5410,
+   "ms for a frame as well": 611,
+   "ms for 1.2 s of video": 36409,
+   "file": {
+    "bytes": 18531,
+    "pace": "{\"cut3\":927.7}"
+   },
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     100,
+     71
+    ],
+    [
+     0.1,
+     100,
+     74
+    ],
+    [
+     0.18,
+     100,
+     76
+    ],
+    [
+     0.3,
+     100,
+     84
+    ],
+    [
+     0.5,
+     98,
+     66
+    ],
+    [
+     0.75,
+     100,
+     74
+    ],
+    [
+     1.1,
+     100,
+     75
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 105.707
+ },
+ {
+  "id": "29-cutout/picture",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [
+   {
+    "name": "the person is kept without a tap",
+    "ok": true,
+    "detail": [
+     0.6328192329024276,
+     0.5909825771150646,
+     0.40692708333333333
+    ]
+   },
+   {
+    "name": "the face is solid",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "the whole person stays, the wall, the flag and the rocket go",
+    "ok": true,
+    "detail": {
+     "lost": [],
+     "left": []
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kept without a tap: middle and share": [
+    "0.63",
+    "0.59",
+    "0.41"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 18.621
+ },
+ {
+  "id": "29-cutout/closed",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [],
+  "measures": {
+   "ms to half of it": 14122
+  },
+  "state": "FAIL",
+  "why": "t.crash is not a function",
+  "console": [],
+  "seconds": 33.35
+ },
+ {
+  "id": "29-cutout/alone",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [
+   {
+    "name": "the clip has its outline",
+    "ok": true,
+    "detail": [
+     "Cut out in 36 s. Play it once to check the edges."
+    ]
+   },
+   {
+    "name": "it was tried first",
+    "ok": true,
+    "detail": [
+     "/assets/worker-BtS0PUnl.js",
+     "/assets/worker-ChydvF7x.js",
+     "/assets/worker-CwarIVqR.js",
+     "/assets/worker-DR7T7aJC.js",
+     "/assets/worker-KgQqnC7A.js",
+     "/assets/worker-u3cFBsak.js"
+    ]
+   },
+   {
+    "name": "nothing else goes wrong",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 54.185
+ },
+ {
+  "id": "29-cutout/troubles",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for word that it failed: [[],null,[],1]",
+  "console": [],
+  "seconds": 65.264
+ },
+ {
+  "id": "31-cut-points/auto",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [
+   {
+    "name": "both ways are offered",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the cut-out: [[],null]",
+  "console": [],
+  "seconds": 33.353
+ },
+ {
+  "id": "31-cut-points/alone",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the cut-out: [[],null]",
+  "console": [],
+  "seconds": 34.351
+ },
+ {
+  "id": "31-cut-points/brush",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [
+   {
+    "name": "a stroke sets points along its way",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 156.8000030517578,
+      "y": 146.5
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 176.6999969482422,
+      "y": 181.89999389648438
+     },
+     {
+      "n": "3",
+      "off": false,
+      "x": 196.60000610351562,
+      "y": 217.3000030517578
+     }
+    ]
+   },
+   {
+    "name": "one step back takes the whole stroke",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and one forward brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with Remove it takes away",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 156.8000030517578,
+      "y": 146.5
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 176.6999969482422,
+      "y": 181.89999389648438
+     },
+     {
+      "n": "3",
+      "off": false,
+      "x": 196.60000610351562,
+      "y": 217.3000030517578
+     },
+     {
+      "n": "4",
+      "off": true,
+      "x": 219.8000030517578,
+      "y": 117
+     },
+     {
+      "n": "5",
+      "off": true,
+      "x": 219.8000030517578,
+      "y": 140.60000228881836
+     },
+     {
+      "n": "6",
+      "off": true,
+      "x": 219.8000030517578,
+      "y": 164.1999969482422
+     }
+    ]
+   },
+   {
+    "name": "a tap still sets one point",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 22.504
+ },
+ {
+  "id": "31-cut-points/points",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [
+   {
+    "name": "something is kept without a tap",
+    "ok": false,
+    "detail": []
+   },
+   {
+    "name": "the picture has most of the screen and all buttons are in sight",
+    "ok": false,
+    "detail": {
+     "share": 0.4626865671641791,
+     "g": [
+      [
+       "Keep",
+       68,
+       40,
+       true
+      ],
+      [
+       "Remove",
+       80,
+       40,
+       true
+      ],
+      [
+       "Frame",
+       74,
+       40,
+       true
+      ],
+      [
+       "Undo the last point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Redo the point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Previous picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Next picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Darken the rest",
+       43,
+       44,
+       true
+      ],
+      [
+       "Show on a checker",
+       43,
+       44,
+       true
+      ],
+      [
+       "Show on black",
+       43,
+       44,
+       true
+      ],
+      [
+       "Show on white",
+       43,
+       44,
+       true
+      ],
+      [
+       "Brush",
+       80,
+       40,
+       true
+      ],
+      [
+       "Clear all",
+       70,
+       40,
+       true
+      ],
+      [
+       "Track object",
+       253,
+       44,
+       true
+      ],
+      [
+       "Cancel",
+       67,
+       44,
+       true
+      ]
+     ]
+    }
+   },
+   {
+    "name": "buttons are large enough for a finger",
+    "ok": true,
+    "detail": [
+     [
+      "Keep",
+      68,
+      40,
+      true
+     ],
+     [
+      "Remove",
+      80,
+      40,
+      true
+     ],
+     [
+      "Frame",
+      74,
+      40,
+      true
+     ],
+     [
+      "Undo the last point",
+      44,
+      44,
+      true
+     ],
+     [
+      "Redo the point",
+      44,
+      44,
+      true
+     ],
+     [
+      "Previous picture with points",
+      40,
+      44,
+      true
+     ],
+     [
+      "Next picture with points",
+      40,
+      44,
+      true
+     ],
+     [
+      "Darken the rest",
+      43,
+      44,
+      true
+     ],
+     [
+      "Show on a checker",
+      43,
+      44,
+      true
+     ],
+     [
+      "Show on black",
+      43,
+      44,
+      true
+     ],
+     [
+      "Show on white",
+      43,
+      44,
+      true
+     ],
+     [
+      "Brush",
+      80,
+      40,
+      true
+     ],
+     [
+      "Clear all",
+      70,
+      40,
+      true
+     ],
+     [
+      "Track object",
+      253,
+      44,
+      true
+     ],
+     [
+      "Cancel",
+      67,
+      44,
+      true
+     ]
+    ]
+   },
+   {
+    "name": "three numbered points, the last removes",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 140.1999969482422,
+      "y": 128.8000030517578
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 146.8000030517578,
+      "y": 223.1999969482422
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 180,
+      "y": 176
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "picture, share of the height": "0.46"
+  },
+  "state": "FAIL",
+  "why": "Cannot read properties of undefined (reading 'type')\nTypeError: Cannot read properties of undefined (reading 'type')\n    at <anonymous>:1:74\n    at <anonymous>:1:193\n    at <anonymous>:1:344",
+  "console": [],
+  "seconds": 18.086
+ },
+ {
+  "id": "31-cut-points/fingers",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the question: [[],\"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair.\"]",
+  "console": [],
+  "seconds": 24.385
+ },
+ {
+  "id": "31-cut-points/through",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [
+   {
+    "name": "it says how far it is and that editing goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopping leaves the clip alone",
+    "ok": true,
+    "detail": {
+     "cutout": false,
+     "id": "cmybsglffw9o16",
+     "past": 0
+    }
+   },
+   {
+    "name": "and the points are still there",
+    "ok": false,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Cannot read properties of undefined (reading 'getBoundingClientRect')\nTypeError: Cannot read properties of undefined (reading 'getBoundingClientRect')\n    at <anonymous>:1:161\n    at <anonymous>:1:237\n    at <anonymous>:1:388",
+  "console": [],
+  "seconds": 19.404
+ },
+ {
+  "id": "31-cut-points/reopen",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the cut-out: [[],null]",
+  "console": [],
+  "seconds": 36.58
+ },
+ {
+  "id": "31-cut-points/otherProject",
+  "device": "android-1-small-low-end-cut49",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the question: [[],\"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair.\"]",
+  "console": [],
+  "seconds": 22.47
+ }
+]

@@ -1,0 +1,21 @@
+12.8 eval 2283 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+15.6 eval 5495 ms slow "((x) => T.imp(...x))(...[[\"track-thing.mp4\"]])"
+21.1 eval 1643 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmybs7zta03v2y\",\"name\":\"Test\",\"created\":1798734739726,\"modified\":1798734739726,\"width\":720,\"heig
+43.3 fingers 3637 ms slow [{"pts":[[173.6074946288209,228.1601333457535]],"wait":16},{"pts":[[175.05423747016238,229.19964486879147]],"wait":8},{"pts":[[176.5009803115039,230.2
+86.6 eval 19132 ms slow "(async (was, times) => { const now = epic.get().project, out = [], w = 360, h = 640; for (const at of times) { T.load(was); const a = await T.pixels(
+105.7 eval 10488 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+128.7 fingers 2312 ms slow [{"pts":[[284.171875,61.6875]],"wait":16},{"pts":[[268.9993489583333,80.89322916666667]],"wait":8},{"pts":[[253.82682291666666,100.09895833333334]],"w
+133.3 eval 1536 ms slow "(async () => { const d = await T.pixels(1, 360, 640); let n = 0, s = 0; for (let y = 60; y < 170; y += 5) for (let x = 0; x < 1; x++) { const i = (Ma
+136.6 eval 2656 ms slow "(async () => { void epic.createProject('9:16', [await T.file('track-thing.mp4')]); for (let i = 0; i < 100 && !epic.get().project.assets.length; i++)
+225.8 fingers 1551 ms slow [{"pts":[[168.2,199.6]],"wait":50},{}]
+371.6 fingers 1845 ms slow [{"pts":[[146.8125,128.8]],"wait":16},{"pts":[[151.0794642857143,136.3857142857143]],"wait":14},{"pts":[[155.34642857142856,143.9714285714286]],"wait"
+395.6 eval 3 ms FAILED Cannot read properties of undefined (reading 'type')
+TypeError: Cannot read properties of undefined (reading 'type')
+    at <anonymous>:1:74
+    at <anonymous>:1:193
+    at <anonymous>:1:344 "(() => { const l = T.asked.at(-1); return l.type === 'peek' && l.at.taps.filter((q) => q[2] < 2).length === 3 && l.at.taps.filter((q) => q[2] > 1).le
+397.5 eval 1908 ms slow "((x) => T.imp(...x))(...[[\"b_astro.mp4\"]])"
+439.2 eval 2 ms FAILED Cannot read properties of undefined (reading 'getBoundingClientRect')
+TypeError: Cannot read properties of undefined (reading 'getBoundingClientRect')
+    at <anonymous>:1:161
+    at <anonymous>:1:237 "(() => { const r = [...document.querySelectorAll('.ct-go .btn')].find((e) => /^(Track object|Cut out)$/.test(e.textContent.trim())).getBoundingClient
