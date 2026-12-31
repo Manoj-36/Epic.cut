@@ -1,0 +1,297 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "iphone-5-17-pro-max-keep36",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": true,
+    "detail": {
+     "have": [
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "files after, ms": [
+    20,
+    []
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 20.563
+ },
+ {
+  "id": "05-keep/nothingIsSwept",
+  "device": "iphone-5-17-pro-max-keep36",
+  "checks": [
+   {
+    "name": "the video is still kept",
+    "ok": true,
+    "detail": {
+     "listed": 1,
+     "stored": 1
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 14.347
+ },
+ {
+  "id": "05-keep/chooseAgain",
+  "device": "iphone-5-17-pro-max-keep36",
+  "checks": [
+   {
+    "name": "it says that only the copy is gone, and shows which clip it was",
+    "ok": true,
+    "detail": [
+     "00:06\nThis clip is not kept in Epic Cut any more\nLook in your Photos and choose it again. Your edits are all here.\n\nChoose again\n",
+     true
+    ]
+   },
+   {
+    "name": "another video is refused, and it says what is needed",
+    "ok": true,
+    "detail": [
+     "You chose a video of 0:10. Still missing: a video of 0:06."
+    ]
+   },
+   {
+    "name": "the picked video is in place with all edits",
+    "ok": true,
+    "detail": {
+     "span": 1,
+     "exposure": 0.3,
+     "have": true,
+     "assets": 1
+    }
+   },
+   {
+    "name": "and it stays",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 29.038
+ },
+ {
+  "id": "05-keep/oneOfTwo",
+  "device": "iphone-5-17-pro-max-keep36",
+  "checks": [
+   {
+    "name": "both are missing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the chosen one is back, and only that one",
+    "ok": true,
+    "detail": [
+     [
+      "hd.mp4",
+      false
+     ],
+     [
+      "code.mp4",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "it says what is still missing",
+    "ok": true,
+    "detail": "One clip is back. Still missing: a video of 0:06."
+   },
+   {
+    "name": "it stays over a restart",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 18.694
+ },
+ {
+  "id": "05-keep/secondCopy",
+  "device": "iphone-5-17-pro-max-keep36",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones by Apple only",
+  "console": [],
+  "seconds": 4.893
+ },
+ {
+  "id": "05-keep/listsComeBack",
+  "device": "iphone-5-17-pro-max-keep36",
+  "checks": [
+   {
+    "name": "the project is in the list again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with its files",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 14.708
+ },
+ {
+  "id": "05-keep/early",
+  "device": "iphone-5-17-pro-max-keep36",
+  "checks": [
+   {
+    "name": "the video was kept",
+    "ok": true,
+    "detail": [
+     "hd.mp4"
+    ]
+   },
+   {
+    "name": "and is there after a reload",
+    "ok": true,
+    "detail": [
+     "Picked early",
+     1,
+     ""
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 31
+ },
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "iphone-5-17-pro-max-keep36",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 16511
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmyba65fc4uo9s",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "the preview shows after closing the browser and opening it again",
+    "ok": true,
+    "detail": 4459
+   },
+   {
+    "name": "everything is there after closing the browser and opening it again",
+    "ok": true,
+    "detail": {
+     "id": "pmyba65fc4uo9s",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 16511,
+   "ms until every file is back after a reload": 7,
+   "remembered before closing": {
+    "open": "pmyba65fc4uo9s",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": "pmyba65fc4uo9s",
+    "opening": null
+   },
+   "first thing after opening again": [
+    "editor",
+    []
+   ],
+   "ms until the preview shows after closing the browser and opening it again": 4459,
+   "ms until every file is back after closing the browser and opening it again": 10
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 61.846
+ },
+ {
+  "id": "99-phone/updated",
+  "device": "iphone-5-17-pro-max-keep36",
+  "checks": [
+   {
+    "name": "never \"could not be worked out\"",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Open again brings the project back",
+    "ok": true,
+    "detail": {
+     "id": "pmyba791u08jyk",
+     "clips": 1,
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "copies let go": [
+    1,
+    [
+     "epic-cutout-2",
+     "epic-cutout-chip",
+     "epic-cut-e02bf2a24ee9",
+     "epic-lists"
+    ]
+   ],
+   "after the reload": {
+    "view": "editor",
+    "clips": 1,
+    "name": "Untitled",
+    "rows": [],
+    "toasts": []
+   },
+   "it says so, or goes on all the same": [
+    "says so",
+    1314
+   ]
+  },
+  "state": "pass",
+  "console": [
+   "worker start-b44b04f4.js#worker-BjXeqRJq.js: could not start",
+   "warn: look Epic Cut was updated while it was open. Open it again to go on. @http://127.0.0.1:5290/assets/index-Bz5BTWhe.js:17:180481"
+  ],
+  "seconds": 26.928
+ }
+]
