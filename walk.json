@@ -1,0 +1,74 @@
+[
+ {
+  "id": "06-stays/closedAtOnce",
+  "device": "android-3-cheap-ic",
+  "checks": [
+   {
+    "name": "closed 0 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 2,
+     "clips": 2,
+     "here": true,
+     "says": ""
+    }
+   },
+   {
+    "name": "closed 60 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": true,
+     "says": ""
+    }
+   },
+   {
+    "name": "closed 250 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": true,
+     "says": ""
+    }
+   }
+  ],
+  "measures": {
+   "ms until the clip is there, closed after 0 ms": 4723,
+   "ms until the clip is there, closed after 60 ms": 512,
+   "ms until the clip is there, closed after 250 ms": 507
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 89.807
+ },
+ {
+  "id": "06-stays/boxToPicture",
+  "device": "android-3-cheap-ic",
+  "checks": [
+   {
+    "name": "no moment without a word",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what and how far",
+    "ok": true,
+    "detail": "Importing your clips 1% You can go on editing meanwhile. Minimize"
+   }
+  ],
+  "measures": {
+   "ms to the box, to the picture": [
+    219,
+    2065
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 19.182
+ }
+]
