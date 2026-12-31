@@ -1,0 +1,637 @@
+12-31 05:38:21.252   123   123 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-31 05:38:21.263   123   123 I lowmemorykiller: Process polling is supported
+12-31 05:38:21.264   123   123 I lowmemorykiller: Process reaper initialized with 2 threads in the pool
+12-31 05:38:27.288     0     0 I init    : starting service 'android-hardware-media-c2-goldfish-hal-1-0'...
+12-31 05:38:27.281   326   326 W android.hardware.media.c2@1.0-service-goldfish: Could not read additional policy file '/vendor/etc/seccomp_policy/codec2.vendor.ext.policy'
+12-31 05:38:27.287   326   326 D android.hardware.media.c2@1.0-service-goldfish: Instantiating Codec2's Goldfish IComponentStore service...
+12-31 05:38:27.348   326   326 I android.hardware.media.c2@1.0-service-goldfish: Codec2's IComponentStore service created.
+12-31 05:38:28.684   437   437 I CodecServiceRegistrant: Creating software Codec2 service...
+12-31 05:38:28.690   437   437 I CodecServiceRegistrant: Preferred Codec2 store is set to "default".
+12-31 05:38:28.690   437   437 I CodecServiceRegistrant: Software Codec2 service created and registered.
+12-31 05:38:38.885   123   123 I lowmemorykiller: lmkd data connection established
+12-31 05:38:48.953   426   482 D MediaCodecList: Allowing only non-surface-encoder OMX codecs
+12-31 05:38:48.954   426   482 D MediaCodecList: ignored failed builder
+12-31 05:38:48.955   426   482 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:38:48.957   326   355 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:38:48.964   326   355 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 05:38:48.965   326   355 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-31 05:38:48.967   326   355 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-31 05:38:49.114   426   482 D MediaCodecsXmlParser: parsing /apex/com.android.media.swcodec/etc/media_codecs.xml...
+12-31 05:38:49.115   426   482 D MediaCodecsXmlParser: disabling c2.android.gsm.decoder
+12-31 05:38:49.115   426   482 D MediaCodecsXmlParser: disabling c2.android.mpeg2.decoder
+12-31 05:38:49.115   426   482 I MediaCodecsXmlParser: Did not find media_codecs_performance.xml in search path
+12-31 05:38:49.115   426   482 I MediaCodecsXmlParser: Did not find media_codecs_c2.xml in search path
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance_c2.xml...
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs.xml...
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 85 of /vendor/etc/media_codecs.xml
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 88 of /vendor/etc/media_codecs.xml
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 91 of /vendor/etc/media_codecs.xml
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 95 of /vendor/etc/media_codecs.xml
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 98 of /vendor/etc/media_codecs.xml
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 101 of /vendor/etc/media_codecs.xml
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 104 of /vendor/etc/media_codecs.xml
+12-31 05:38:49.116   426   482 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_audio.xml...
+12-31 05:38:49.117   426   482 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_telephony.xml...
+12-31 05:38:49.117   426   482 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_video.xml...
+12-31 05:38:49.118   426   482 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance.xml...
+12-31 05:38:49.118   426   482 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-31 05:38:49.119   426   482 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-31 05:38:49.120   326   355 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:38:49.121   326   355 E Codec2-FilterWrapper: plugin not OK: -19
+12-31 05:38:49.122   426   482 I Codec2InfoBuilder: adding type 'video/avc'
+12-31 05:38:49.123   326   355 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 05:38:49.124   426   482 I Codec2InfoBuilder: adding type 'video/hevc'
+12-31 05:38:49.124   326   355 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-31 05:38:49.125   426   482 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-31 05:38:49.125   326   355 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-31 05:38:49.126   426   482 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-31 05:38:49.132   426   482 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+12-31 05:38:49.134   426   482 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+12-31 05:38:49.135   426   482 I Codec2InfoBuilder: adding type 'audio/3gpp'
+12-31 05:38:49.141   426   482 I Codec2InfoBuilder: adding type 'audio/3gpp'
+12-31 05:38:49.141   426   482 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+12-31 05:38:49.142   426   482 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+12-31 05:38:49.143   426   482 I Codec2InfoBuilder: adding type 'video/av01'
+12-31 05:38:49.151   426   482 I Codec2InfoBuilder: adding type 'video/avc'
+12-31 05:38:49.156   426   482 I Codec2InfoBuilder: adding type 'video/avc'
+12-31 05:38:49.158   426   482 I Codec2InfoBuilder: adding type 'audio/flac'
+12-31 05:38:49.158   426   482 I Codec2InfoBuilder: adding type 'audio/flac'
+12-31 05:38:49.159   426   482 I Codec2InfoBuilder: adding type 'audio/g711-alaw'
+12-31 05:38:49.160   426   482 I Codec2InfoBuilder: adding type 'audio/g711-mlaw'
+12-31 05:38:49.160   426   482 D Codec2InfoBuilder: codec entry for 'c2.android.gsm.decoder' is disabled
+12-31 05:38:49.161   426   482 I Codec2InfoBuilder: adding type 'video/3gpp'
+12-31 05:38:49.162   426   482 I Codec2InfoBuilder: adding type 'video/3gpp'
+12-31 05:38:49.163   426   482 I Codec2InfoBuilder: adding type 'video/hevc'
+12-31 05:38:49.164   426   482 I Codec2InfoBuilder: adding type 'video/hevc'
+12-31 05:38:49.165   426   482 I Codec2InfoBuilder: adding type 'audio/mpeg'
+12-31 05:38:49.166   426   482 D Codec2InfoBuilder: codec entry for 'c2.android.mpeg2.decoder' is disabled
+12-31 05:38:49.167   426   482 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+12-31 05:38:49.168   426   482 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+12-31 05:38:49.169   426   482 I Codec2InfoBuilder: adding type 'audio/opus'
+12-31 05:38:49.169   426   482 I Codec2InfoBuilder: adding type 'audio/opus'
+12-31 05:38:49.170   426   482 I Codec2InfoBuilder: adding type 'audio/raw'
+12-31 05:38:49.170   426   482 I Codec2InfoBuilder: adding type 'audio/vorbis'
+12-31 05:38:49.172   426   482 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-31 05:38:49.173   426   482 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-31 05:38:49.173   426   482 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-31 05:38:49.180   426   482 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-31 05:38:49.183   483   762 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:49.190   483   776 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:38:49.199   483   776 D MediaCodec: flushMediametrics
+12-31 05:38:49.200   483   776 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:49.201   483   776 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:49.201   483   776 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:49.216   483   776 D CCodecBufferChannel: [c2.android.vorbis.decoder#315] MediaCodec discarded an unknown buffer
+12-31 05:38:49.216   483   776 D CCodecBufferChannel: [c2.android.vorbis.decoder#315] MediaCodec discarded an unknown buffer
+12-31 05:38:49.216   483   776 D CCodecBufferChannel: [c2.android.vorbis.decoder#315] MediaCodec discarded an unknown buffer
+12-31 05:38:49.240   483   762 D MediaCodec: flushMediametrics
+12-31 05:38:49.246   483   762 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:49.250   483   818 D MediaCodec: flushMediametrics
+12-31 05:38:49.251   483   818 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:49.251   483   818 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:49.251   483   818 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:49.261   483   818 D CCodecBufferChannel: [c2.android.vorbis.decoder#899] MediaCodec discarded an unknown buffer
+12-31 05:38:49.261   483   818 D CCodecBufferChannel: [c2.android.vorbis.decoder#899] MediaCodec discarded an unknown buffer
+12-31 05:38:49.261   483   818 D CCodecBufferChannel: [c2.android.vorbis.decoder#899] MediaCodec discarded an unknown buffer
+12-31 05:38:49.262   483   762 D MediaCodec: flushMediametrics
+12-31 05:38:49.264   483   762 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:49.268   483   821 D MediaCodec: flushMediametrics
+12-31 05:38:49.269   483   821 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:49.272   483   821 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:49.272   483   821 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:49.284   483   762 D MediaCodec: flushMediametrics
+12-31 05:38:49.300   483   762 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:49.307   483   827 D MediaCodec: flushMediametrics
+12-31 05:38:49.307   483   827 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:49.308   483   827 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:49.308   483   827 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:49.321   483   827 D CCodecBufferChannel: [c2.android.vorbis.decoder#900] MediaCodec discarded an unknown buffer
+12-31 05:38:49.321   483   827 D CCodecBufferChannel: [c2.android.vorbis.decoder#900] MediaCodec discarded an unknown buffer
+12-31 05:38:49.321   483   827 D CCodecBufferChannel: [c2.android.vorbis.decoder#900] MediaCodec discarded an unknown buffer
+12-31 05:38:49.327   483   762 D MediaCodec: flushMediametrics
+12-31 05:38:49.329   483   762 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:49.335   483   830 D MediaCodec: flushMediametrics
+12-31 05:38:49.336   483   830 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:49.337   483   830 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:49.337   483   830 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:49.350   483   762 D MediaCodec: flushMediametrics
+12-31 05:38:49.353   483   762 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:49.367   483   835 D MediaCodec: flushMediametrics
+12-31 05:38:49.368   483   835 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:49.369   483   835 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:49.369   483   835 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:49.381   483   835 D MediaCodec: flushMediametrics
+12-31 05:38:49.820   483   902 I ActivityManager: Process WebViewLoader-x86_64 (pid 873) has died: psvc PER 
+12-31 05:38:50.929   747  1127 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:50.977   747  1181 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:38:51.001   747  1181 D MediaCodec: flushMediametrics
+12-31 05:38:51.001   747  1181 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:51.003   747  1181 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:51.003   747  1181 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:51.088   747  1127 D MediaCodec: flushMediametrics
+12-31 05:38:51.093   747  1127 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:51.099   747  1208 D MediaCodec: flushMediametrics
+12-31 05:38:51.099   747  1208 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:51.099   747  1208 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:51.099   747  1208 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:51.157   747  1127 D MediaCodec: flushMediametrics
+12-31 05:38:51.173   747  1127 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:51.213   747  1222 D MediaCodec: flushMediametrics
+12-31 05:38:51.214   747  1222 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:51.218   747  1222 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:38:51.218   747  1222 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:38:51.261   747  1222 D CCodecBufferChannel: [c2.android.vorbis.decoder#760] MediaCodec discarded an unknown buffer
+12-31 05:38:51.262   747  1222 D CCodecBufferChannel: [c2.android.vorbis.decoder#760] MediaCodec discarded an unknown buffer
+12-31 05:38:51.262   747  1222 D CCodecBufferChannel: [c2.android.vorbis.decoder#760] MediaCodec discarded an unknown buffer
+12-31 05:38:51.272   747  1127 D MediaCodec: flushMediametrics
+12-31 05:38:56.727  1593  1593 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:56.727  1593  1593 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:38:56.740  1593  1935 D CCodec  : allocate(c2.goldfish.hevc.decoder)
+12-31 05:38:56.741  1593  1935 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:38:56.749   326  1223 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 05:38:56.753  1593  1935 I CCodec  : Created component [c2.goldfish.hevc.decoder]
+12-31 05:38:56.775  1593  1934 D MediaCodec: flushMediametrics
+12-31 05:38:56.775  1593  1935 D CCodec  : [c2.goldfish.hevc.decoder] buffers are bound to CCodec for this session
+12-31 05:38:56.776  1593  1935 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:38:56.827  1593  1934 D MediaCodec: flushMediametrics
+12-31 05:38:56.827  1593  1934 D MediaCodec: flushMediametrics
+12-31 05:38:58.682  1681  2265 W chromium: [1231/053858.681574:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-31 05:39:01.403   483   519 I ActivityManager: Start proc 2542:com.android.chrome/u0a126 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-31 05:39:02.073   483   519 I ActivityManager: Start proc 2620:com.google.android.webview:webview_service/u0a124 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-31 05:39:03.048   483  1959 I ActivityManager: Start proc 2747:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-31 05:39:03.999  1680  2231 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:04.390  2542  2710 W .android.chrome: Long monitor contention with owner CrAsyncTask #1 (2614) at boolean JB0.g(java.lang.String)(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:62) waiters=0 in boolean JB0.g(java.lang.String) for 525ms
+12-31 05:39:04.413  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:04.413  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:04.517  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:04.517  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:04.657  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:04.657  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:04.689  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:04.689  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:05.437   483   519 I ActivityManager: Start proc 2977:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 05:39:05.728  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:05.730  1680  2234 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-31 05:39:06.182  2977  2977 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-31 05:39:06.817  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:07.076  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:07.651  2542  2542 E chromium: [ERROR:gpu_process_host.cc(991)] GPU process exited unexpectedly: exit_code=0
+12-31 05:39:07.651  2542  2542 W chromium: [WARNING:gpu_process_host.cc(1338)] The GPU process has crashed 1 time(s)
+12-31 05:39:07.658   483  1768 I ActivityManager: Killing 2977:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-9000 (adj 0): isolated not needed
+12-31 05:39:09.284   483   519 I ActivityManager: Start proc 3413:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 05:39:10.446   483   519 I ActivityManager: Start proc 3480:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-31 05:39:10.691  3413  3413 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at si3.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at xe2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at ie2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at Jc0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:11)
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at l62.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:28)
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-31 05:39:11.060  3280  3328 E PhenotypeFlagCommitter: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-31 05:39:13.133  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:13.136  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:13.138  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:14.579  1040  2359 W .gms.persistent: Verification of void org.chromium.net.impl.CronetUrlRequestContext.shutdown() took 614.903ms (149.62 bytecodes/s) (4056B approximate peak alloc)
+12-31 05:39:14.894  1040  2359 W .gms.persistent: Long monitor contention with owner CronetInit (3710) at void il.run()(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):3) waiters=0 in iu org.chromium.net.impl.CronetUrlRequestContext.b(java.lang.String, org.chromium.net.UrlRequest$Callback, java.util.concurrent.Executor, int, java.util.Collection, boolean, boolean, boolean, boolean, int, boolean, int, org.chromium.net.RequestFinishedInfo$Listener, int, long) for 196ms
+12-31 05:39:14.999  1040  2359 W .gms.persistent: Verification of void org.chromium.net.impl.CronetUploadDataStream.onRewindSucceeded() took 103.299ms (309.78 bytecodes/s) (2264B approximate peak alloc)
+12-31 05:39:20.773   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:20.773   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:20.773   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:20.854   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:20.854   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:20.854   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:21.056  3280  3280 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:265059
+12-31 05:39:21.085  3280  3280 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5398
+12-31 05:39:21.129  3280  3280 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5225
+12-31 05:39:21.152  3280  3280 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5112
+12-31 05:39:21.171   483   519 I ActivityManager: Start proc 3997:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+12-31 05:39:21.281  3280  3280 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5154
+12-31 05:39:21.288  3280  3280 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:45147
+12-31 05:39:21.396   483   519 I ActivityManager: Start proc 4021:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-31 05:39:21.402   483   519 I ActivityManager: Start proc 4022:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+12-31 05:39:21.713   483   519 I ActivityManager: Start proc 4047:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+12-31 05:39:21.779   483   519 I ActivityManager: Start proc 4053:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+12-31 05:39:21.833  4021  4021 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-31 05:39:21.839  3997  3997 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+12-31 05:39:21.864   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:21.864   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:21.864   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:21.917   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:21.930   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:21.930   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:22.010  4022  4022 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+12-31 05:39:22.021  4053  4053 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+12-31 05:39:22.304   483   519 I ActivityManager: Start proc 4092:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai7 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+12-31 05:39:22.380  4047  4047 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+12-31 05:39:22.811   483   826 I ActivityManager: Killing 4053:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a126i-8994 (adj 0): isolated not needed
+12-31 05:39:22.831  3280  3280 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4053)
+12-31 05:39:22.945  4022  4110 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:22.968   483   826 I ActivityManager: Killing 4022:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a126i-8996 (adj 0): isolated not needed
+12-31 05:39:22.972  3280  3280 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4022)
+12-31 05:39:23.001  3997  4093 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:23.049  4021  4102 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:23.089  4047  4124 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:23.112  3280  3280 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4021)
+12-31 05:39:23.227  4092  4092 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolated=true
+12-31 05:39:23.234  3280  3280 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=3997)
+12-31 05:39:23.262   483  2424 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (pid 4021) has died: vis BTOP
+12-31 05:39:23.266   483  2424 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2 in 10000ms for connection
+12-31 05:39:23.280   483  2221 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 3997) has died: vis BTOP
+12-31 05:39:23.281   483  2221 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1 in 49984ms for connection
+12-31 05:39:23.296   483  2424 I ActivityManager: Killing 4047:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a126i-8995 (adj 0): isolated not needed
+12-31 05:39:23.343  3280  3280 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4047)
+12-31 05:39:23.411  4092  4162 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 05:39:23.438  3280  3280 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4092)
+12-31 05:39:23.439   483   504 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 (pid 4092) has died: vis BTOP
+12-31 05:39:23.440   483   504 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6 in 10000ms for connection
+12-31 05:39:23.538   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:23.538   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:23.538   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:23.548   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 05:39:23.628   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 05:39:23.668   483   517 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 05:39:29.480  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:29.480  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:29.480  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.480  3010  3125 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.501  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:29.501  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:29.501  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.501  3010  3125 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.501  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:29.501  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:29.501  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.501  3010  3125 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.529  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:29.529  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:29.529  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.529  3010  3125 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.543  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:29.543  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:29.543  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.543  3010  3125 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.543  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-31 05:39:29.543  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-31 05:39:29.543  3010  3125 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.543  3010  3125 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-31 05:39:29.692  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:29.922  3010  4292 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@8761868
+12-31 05:39:30.008  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:30.077  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:30.222  3480  4305 E cr_MediaCodecUtil: Decoder for type video/av01 is not supported on this device [requireSoftware=false, requireHardware=true].
+12-31 05:39:30.303  3480  3553 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:39:30.335  3480  3553 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:30.349  3480  3553 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:30.401  3480  4320 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:39:30.430  3480  4320 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 05:39:30.482   326  1223 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:39:30.512  3480  4320 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:39:30.547  3480  4319 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:39:30.564  3480  4319 D MediaCodec: flushMediametrics
+12-31 05:39:30.568  3480  4319 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3563521
+12-31 05:39:30.569  3480  4320 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:39:30.575  3480  4320 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:39:30.576  3480  3553 D MediaCodec: keep callback message for reclaim
+12-31 05:39:30.576  3480  4320 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:39:30.576  3480  4320 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:39:30.576  3480  4320 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:39:30.577  3480  4320 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:39:30.580  3480  4320 D CCodecBufferChannel: [c2.goldfish.h264.decoder#659] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+12-31 05:39:30.583  3480  4320 D CCodecBufferChannel: [c2.goldfish.h264.decoder#659] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:39:30.584  3480  4320 I CCodecBufferChannel: [c2.goldfish.h264.decoder#659] Created output block pool with allocatorID 18 => poolID 17 - OK
+12-31 05:39:30.584  3480  4320 D CCodecBufferChannel: [c2.goldfish.h264.decoder#659] Configured output block pool ids 17 => OK
+12-31 05:39:30.584  3480  4320 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:30.584  3480  4320 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:30.584  3480  4320 D Codec2Client: setOutputSurface -- generation=3563521 consumer usage=0x900
+12-31 05:39:30.619  3480  4320 D Codec2Client: Surface configure completed
+12-31 05:39:30.674  3480  3553 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:39:30.683  3480  4325 D CCodecBufferChannel: [c2.goldfish.h264.decoder#659] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-31 05:39:30.686  3480  3553 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:30.692  3480  3553 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:30.870  3480  4328 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:39:31.050  3480  4328 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:39:31.099  3480  4327 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:39:31.127  3480  4327 D MediaCodec: flushMediametrics
+12-31 05:39:31.127  3480  4327 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3563522
+12-31 05:39:31.216  3480  4328 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:39:31.217  3480  4328 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:39:31.219  3480  3553 D MediaCodec: keep callback message for reclaim
+12-31 05:39:31.219  3480  4328 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:39:31.219  3480  4328 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:39:31.219  3480  4328 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:39:31.219  3480  4328 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:39:31.219  3480  4328 D CCodecBufferChannel: [c2.goldfish.h264.decoder#473] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+12-31 05:39:31.219  3480  4328 D CCodecBufferChannel: [c2.goldfish.h264.decoder#473] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:39:31.220  3480  4328 I CCodecBufferChannel: [c2.goldfish.h264.decoder#473] Created output block pool with allocatorID 18 => poolID 18 - OK
+12-31 05:39:31.220  3480  4328 D CCodecBufferChannel: [c2.goldfish.h264.decoder#473] Configured output block pool ids 18 => OK
+12-31 05:39:31.220  3480  4328 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:31.220  3480  4328 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:31.220  3480  4328 D Codec2Client: setOutputSurface -- generation=3563522 consumer usage=0x900
+12-31 05:39:31.254  3480  4328 D Codec2Client: Surface configure completed
+12-31 05:39:31.577  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:33.295  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:33.518  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:33.620  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:33.692  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:33.823  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:34.148  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:34.347  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:34.473  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:34.746  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:34.899  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:35.041  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:35.178  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:35.319  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:35.447  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:35.638  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:35.846  3480  3553 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 05:39:35.888  3480  4319 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3563523
+12-31 05:39:35.891  3480  4319 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:35.892  3480  4319 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:35.892  3480  4319 D Codec2Client: setOutputSurface -- generation=3563523 consumer usage=0x900
+12-31 05:39:35.894  3480  4319 D Codec2Client: Surface configure completed
+12-31 05:39:35.895  3480  4319 D CCodecBufferChannel: [c2.goldfish.h264.decoder#659] MediaCodec discarded an unknown buffer
+12-31 05:39:35.898  3480  4319 D CCodecBufferChannel: [c2.goldfish.h264.decoder#659] MediaCodec discarded an unknown buffer
+12-31 05:39:35.899  3480  4319 D CCodecBufferChannel: [c2.goldfish.h264.decoder#659] MediaCodec discarded an unknown buffer
+12-31 05:39:35.899  3480  4319 D CCodecBufferChannel: [c2.goldfish.h264.decoder#659] MediaCodec discarded an unknown buffer
+12-31 05:39:35.904  3480  3553 W cr_MediaCodecBridge: Codec released
+12-31 05:39:35.918  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:35.928  3480  4319 D MediaCodec: flushMediametrics
+12-31 05:39:35.933  3480  4319 D MediaCodec: flushMediametrics
+12-31 05:39:35.951  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:36.169  3480  3553 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:39:36.169  3480  3553 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:36.170  3480  3553 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:36.184  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:36.200  3480  4393 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:39:36.202  3480  4393 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:39:36.233  3480  4392 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:39:36.233  3480  4392 D MediaCodec: flushMediametrics
+12-31 05:39:36.234  3480  4392 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3563524
+12-31 05:39:36.234  3480  4393 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:39:36.236  3480  4393 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:39:36.237  3480  3553 D MediaCodec: keep callback message for reclaim
+12-31 05:39:36.237  3480  4393 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:39:36.237  3480  4393 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:39:36.237  3480  4393 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:39:36.237  3480  4393 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:39:36.237  3480  4393 D CCodecBufferChannel: [c2.goldfish.h264.decoder#826] Created input block pool with allocatorID 16 => poolID 19 - OK (0)
+12-31 05:39:36.237  3480  4393 D CCodecBufferChannel: [c2.goldfish.h264.decoder#826] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:39:36.237  3480  4393 I CCodecBufferChannel: [c2.goldfish.h264.decoder#826] Created output block pool with allocatorID 18 => poolID 19 - OK
+12-31 05:39:36.237  3480  4393 D CCodecBufferChannel: [c2.goldfish.h264.decoder#826] Configured output block pool ids 19 => OK
+12-31 05:39:36.237  3480  4393 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:36.238  3480  4393 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:36.238  3480  4393 D Codec2Client: setOutputSurface -- generation=3563524 consumer usage=0x900
+12-31 05:39:36.239  3480  4393 D Codec2Client: Surface configure completed
+12-31 05:39:36.246  3480  4325 D CCodecBufferChannel: [c2.goldfish.h264.decoder#826] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-31 05:39:36.303  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:36.512  3480  3553 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 05:39:36.520  3480  4327 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3563525
+12-31 05:39:36.521  3480  4327 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:36.522  3480  4327 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:36.522  3480  4327 D Codec2Client: setOutputSurface -- generation=3563525 consumer usage=0x900
+12-31 05:39:36.636  3480  4327 D Codec2Client: Surface configure completed
+12-31 05:39:36.773  3480  4327 D CCodecBufferChannel: [c2.goldfish.h264.decoder#473] MediaCodec discarded an unknown buffer
+12-31 05:39:36.773  3480  4327 D CCodecBufferChannel: [c2.goldfish.h264.decoder#473] MediaCodec discarded an unknown buffer
+12-31 05:39:36.773  3480  4327 D CCodecBufferChannel: [c2.goldfish.h264.decoder#473] MediaCodec discarded an unknown buffer
+12-31 05:39:36.773  3480  4327 D CCodecBufferChannel: [c2.goldfish.h264.decoder#473] MediaCodec discarded an unknown buffer
+12-31 05:39:36.816  3480  3553 W cr_MediaCodecBridge: Codec released
+12-31 05:39:36.980  3480  4327 D MediaCodec: flushMediametrics
+12-31 05:39:36.981  3480  4327 D MediaCodec: flushMediametrics
+12-31 05:39:37.783  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:37.886  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:38.127  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:38.217  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:38.286  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:38.377  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:38.413  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:38.592  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:38.739  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:38.845  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:39.227  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:39.321  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:39.561  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:39.891  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:40.014  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:40.055  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:40.090  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:40.118  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:40.388  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:40.787  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.044  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.169  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.505  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.719  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.843  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:41.899  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:42.031  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:42.092  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:42.500  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:42.936  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.166  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.282  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.368  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.525  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.638  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.774  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:43.972  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.101  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.311  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.419  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.521  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:44.558  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:44.558  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:44.711  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:44.861  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:44.890  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:44.906  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:44.933  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:45.057  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:45.109  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:45.120  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:45.139  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:45.153  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:45.167  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:45.195  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:45.202  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:45.266  3480  3553 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 05:39:45.291  3480  4392 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3563526
+12-31 05:39:45.305  3480  4392 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:45.332  3480  4392 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:45.334  3480  4392 D Codec2Client: setOutputSurface -- generation=3563526 consumer usage=0x900
+12-31 05:39:45.370  3480  4392 D Codec2Client: Surface configure completed
+12-31 05:39:45.377  3480  4392 D CCodecBufferChannel: [c2.goldfish.h264.decoder#826] MediaCodec discarded an unknown buffer
+12-31 05:39:45.377  3480  4392 D CCodecBufferChannel: [c2.goldfish.h264.decoder#826] MediaCodec discarded an unknown buffer
+12-31 05:39:45.377  3480  4392 D CCodecBufferChannel: [c2.goldfish.h264.decoder#826] MediaCodec discarded an unknown buffer
+12-31 05:39:45.377  3480  4392 D CCodecBufferChannel: [c2.goldfish.h264.decoder#826] MediaCodec discarded an unknown buffer
+12-31 05:39:45.411  3480  3553 W cr_MediaCodecBridge: Codec released
+12-31 05:39:45.412  3480  3553 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 05:39:45.426  3480  3553 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:45.457  3480  3553 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 05:39:45.469  3480  4392 D MediaCodec: flushMediametrics
+12-31 05:39:45.472  3480  4392 D MediaCodec: flushMediametrics
+12-31 05:39:45.529  3480  4459 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-31 05:39:45.586   326  4390 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 05:39:45.591  3480  4459 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-31 05:39:45.678  3480  4458 I MediaCodec: MediaCodec will operate in async mode
+12-31 05:39:45.748  3480  4458 D MediaCodec: flushMediametrics
+12-31 05:39:45.748  3480  4458 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3563527
+12-31 05:39:45.750  3480  4459 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-31 05:39:45.751  3480  4459 W Codec2Client: query -- param skipped: index = 1107298332.
+12-31 05:39:45.752  3480  3553 D MediaCodec: keep callback message for reclaim
+12-31 05:39:45.754  3480  4459 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 05:39:45.754  3480  4459 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 05:39:45.754  3480  4459 W Codec2Client: query -- param skipped: index = 1610614798.
+12-31 05:39:45.754  3480  4459 W Codec2Client: query -- param skipped: index = 2684356609.
+12-31 05:39:45.754  3480  4459 D CCodecBufferChannel: [c2.goldfish.h264.decoder#360] Created input block pool with allocatorID 16 => poolID 20 - OK (0)
+12-31 05:39:45.755  3480  4459 D CCodecBufferChannel: [c2.goldfish.h264.decoder#360] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-31 05:39:45.758  3480  4459 I CCodecBufferChannel: [c2.goldfish.h264.decoder#360] Created output block pool with allocatorID 18 => poolID 20 - OK
+12-31 05:39:45.758  3480  4459 D CCodecBufferChannel: [c2.goldfish.h264.decoder#360] Configured output block pool ids 20 => OK
+12-31 05:39:45.758  3480  4459 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-31 05:39:45.758  3480  4459 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-31 05:39:45.758  3480  4459 D Codec2Client: setOutputSurface -- generation=3563527 consumer usage=0x900
+12-31 05:39:45.762  3480  4459 D Codec2Client: Surface configure completed
+12-31 05:39:45.969  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.092  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.104  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.134  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.148  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.193  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.250  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.426  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.544  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.564  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.611  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.623  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.631  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.700  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.734  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.743  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.750  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.795  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.877  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.885  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.930  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.972  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:46.992  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.001  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.015  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.025  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.093  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.317  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.413  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.444  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.515  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.572  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.627  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.639  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.661  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.686  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.687  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.732  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.756  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.857  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.925  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.954  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.964  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:47.986  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.011  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.026  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.049  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.133  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.171  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.213  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.270  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.284  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.324  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.365  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.408  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.434  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.443  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.471  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.535  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.552  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.563  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.571  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.594  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.620  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.644  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.649  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.657  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.663  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:48.669  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.675  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.697  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.699  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.702  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.713  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.720  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.725  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.753  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.793  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.798  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.803  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.814  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.867  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.930  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:48.946  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:48.978  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.106  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.174  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.269  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.334  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.454  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:49.465  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.514  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.536  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:49.538  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.548  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.593  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.614  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.625  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.711  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.734  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.742  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.752  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.757  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.801  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.851  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.854  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.901  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.938  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:49.994  3010  3081 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:50.007  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:50.031  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:50.031  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:50.038  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.100  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:50.134  3010  3070 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:50.140  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.149  3010  3076 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 05:39:50.223  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.306  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.376  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.444  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.539  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:50.903  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.077  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.271  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.301  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.331  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.368  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.626  3480  3523 E chromium: [ERROR:gles2_cmd_decoder.cc(8554)] [.WebGL-0x3612008df100]GL ERROR :GL_INVALID_VALUE : glFramebufferTexture2D: <- error from previous GL command
+12-31 05:39:51.654   483   505 I ActivityManager: Process com.google.android.gms (pid 1309) has died: fg  BTOP
+12-31 05:39:51.848   483   826 I ActivityManager: Process com.google.android.gms.persistent (pid 1040) has died: fg  BTOP
+12-31 05:39:52.110   326  4390 E Codec2-Component: Client died ! no component to release !!
+12-31 05:39:52.223   483  1768 E ProcessStats: Executing service ServiceState{344081f org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=10f777c} without owner
+12-31 05:39:52.232   483  1768 E ProcessStats: Binding service ServiceState{344081f org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=10f777c} without owner
+12-31 05:39:52.233   483  1768 E ProcessStats: Starting service ServiceState{344081f org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=10f777c} without owner
+12-31 05:39:52.234   483  1768 E ProcessStats: Binding service ServiceState{344081f org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=10f777c} without owner
+12-31 05:39:52.240   483  1768 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.PrivilegedProcessService0
+12-31 05:39:52.241   123   123 W lowmemorykiller: Failed to open /proc/3480/oom_score_adj; errno=2: process 3480 might have been killed
+12-31 05:39:52.242   483  1768 I ActivityManager: Killing 3413:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8999 (adj 0): isolated not needed
+12-31 05:39:52.495   483  1962 I ActivityManager: Process com.android.chrome:privileged_process0 (pid 3480) has died: cch CACC
+12-31 05:39:53.524  3010  3074 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40

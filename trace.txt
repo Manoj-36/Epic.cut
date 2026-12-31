@@ -1,0 +1,4 @@
+13.8 eval 6763 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+21.3 eval 5262 ms slow "(async () => { await epic.createProject('9:16', [await T.file('noisy.mp4')]); })(...[])"
+48.8 eval 262 ms FAILED the page on the phone went away "(() => epic.get().project.tracks.flatMap((k) => k.clips.map((c) => ({ ...c, on: k.kind }))))(...[])"
+49.1 picture 1587 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-62-isolate-stopAndKeep.png"
