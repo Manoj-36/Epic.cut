@@ -1,0 +1,30 @@
+    ✗ each sign does its work: [["overlay","upper right",null],["overlay","duplicate",4,4],["overlay","delete",4,4]]
+FAIL 23-overlays/signs (android-5-large-lay36, 106.8s)
+pass 39-layers-all/wholeTimeline (android-5-large-lay36, 102.9s)
+pass 39-layers/drag (android-5-large-lay36, 47.2s)
+pass 43-picked/pickedTrail (android-5-large-lay36, 47.9s)
+     {"sits right, per cent":"motiontail 97.3","of the person untouched, behind them coloured, before them coloured, per cent":"100/100/100, 15/23/23, 1/1/0"}
+pass 43-picked/pickedHead (android-5-large-lay36, 34.7s)
+     {"sits right, per cent":"bobblehead 100.0","times as large":[1.5000000000000004,1.4500000000000004,1.5000000000000004]}
+pass 43-picked/pickedByFinger (android-5-large-lay36, 148.0s)
+     {"seconds from the tap to the effect":{"Cartoon Body":19.407,"Green Screen Body":0.352,"Heatmap Body":0.356,"Bounding Box":2.353,"Blur Faces":66.4,"Big Head":0.694},"of the picture changed, steps of 255":"Blur Faces 2.2, Cartoon Body 3.4, Green Screen Body 5.7, Bounding Box 12.4, Big Head 18.4, Heatmap Body 71.1"}
+    the page stands still; what the phone is busy with:
+Tasks: 362 total,   1 running, 361 sleeping,   0 stopped,   0 zombie
+  Mem:  6072048K total,  5161340K used,   910708K free,   302292K buffers
+ Swap:  4554032K total,   324632K used,  4229400K free,  3372208K cached
+400%cpu   0%user   0%nice   4%sys 396%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7711 root         20   0  10G 5.1M 4.1M R  3.8   0.0   0:00.02 top -b -n 1 -m 8
+  547 system       -3  -8  10G  37M  21M S  3.8   0.6   2:13.82 surfaceflinger
+ 7680 root         20   0    0    0    0 I  0.0   0.0   0:00.02 [kworker/1:0-virtio_vsock]
+ 6533 root         20   0    0    0    0 I  0.0   0.0   0:00.02 [kworker/0:1-events]
+ 6234 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/2:0-mm_percpu_wq]
+ 5855 root         20   0    0    0    0 I  0.0   0.0   0:00.66 [kworker/3:0-virtio_vsock]
+ 5721 root         20   0    0    0    0 I  0.0   0.0   0:00.32 [kworker/u8:2-events_unbound]
+ 5443 u0_a95       20   0  15G 119M  67M S  0.0   2.0   0:00.13 android.process.acore
+
+FAIL 61-soundtools/soundEffects (android-5-large-lay36, 310.5s) no answer from the phone in 300 s: script
+pass 95-screen/panelsOpen (android-5-large-lay36, 31.9s)
+pass 95-screen/addTextByTapping (android-5-large-lay36, 18.7s)
+
+7 passed, 2 failed, 0 skipped on android-5-large-lay36
