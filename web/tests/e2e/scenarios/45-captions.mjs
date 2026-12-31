@@ -35,7 +35,7 @@ const SAID = 'ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು ಕನ್ನ
 
 export default {
   async withoutModel(t) {
-    t.front.fake = { [`${HOME}manifest.json`]: Buffer.from('{"v":1,"models":[]}') };
+    t.front.fake = { [`${HOME}manifest.json`]: Buffer.from('{"v":1,"models":[]}') }; await list(t);
     const [a] = await imp(t, 'talk.mp4'); await t.ev((x) => epic.addAssets([x]), a);
     // The runtime alone may be there already: Remove BG brings its tool by itself while a project is open.
     const cut = t.front.log.some((u) => /models\/cutout/.test(u));
