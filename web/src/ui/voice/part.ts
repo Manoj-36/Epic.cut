@@ -3,7 +3,7 @@ import { type Clip, assetOf, findClip } from '../../core/model.ts';
 import { splitParts } from '../../core/ops.ts';
 import type { FromVoice, ToVoice } from '../../ai/voice/protocol.ts';
 import { type Finder, PIECE, SMALL, type Sides, findVoice, stretches } from '../../ai/voice/run.ts';
-import { packVoice, voiceFiles } from '../../engine/parts.ts';
+import { apart, packVoice, voiceFiles } from '../../engine/parts.ts';
 import { askNewer } from '../newer.ts';
 import { isPhone } from '../phone.ts';
 import { appBase } from '../player.ts';
@@ -35,7 +35,7 @@ const find = async (c: Clip): Promise<string | null> => {
     const from = Math.max(0, c.in - MORE), to = Math.min(a.duration + 0.1, c.in + c.span + MORE), n = Math.round((to - from) * RATE), cores = navigator.hardwareConcurrency || 2, many = stretches(n, player.device?.tier === 'low' ? 1 : isPhone() ? Math.min(2, cores - 1) : Math.min(3, cores - 1)).length;
     const run = async () => {
       const lanes = await Promise.all(Array.from({ length: many }, () => lane(all, no))), got = lanes.map((): { l: Blob[]; r: Blob[] } => ({ l: [], r: [] })); let two = false; const box1 = (x: Int16Array<ArrayBuffer>) => new Blob([x]);
-      const keep = (k: number, s: Sides<Int16Array<ArrayBuffer>>, first = false) => { if (!two) for (let i = 0; i < s.l.length; i += 3) if (Math.abs(s.l[i] - s.r[i]) > 2) { two = true; break; } if (first) { got[k].l.unshift(box1(s.l)); got[k].r.unshift(box1(s.r)); } else { got[k].l.push(box1(s.l)); got[k].r.push(box1(s.r)); } };
+      const keep = (k: number, s: Sides<Int16Array<ArrayBuffer>>, first = false) => { two ||= apart(s.l, s.r); if (first) { got[k].l.unshift(box1(s.l)); got[k].r.unshift(box1(s.r)); } else { got[k].l.push(box1(s.l)); got[k].r.push(box1(s.r)); } };
       const joins = await findVoice(n, lanes, async (at, m) => { const s = await player.sides(a.id, from + at / RATE, m); if (!s) throw new Error('no sound'); return s; }, keep, (part) => { if (halt === no) box(part); }, player.device?.tier === 'low' ? SMALL : PIECE);
       joins.forEach((s, k) => { if (s) keep(k, s, true); }); return packVoice(from, n, got.flatMap((g) => g.l), two ? got.flatMap((g) => g.r) : null);
     };
