@@ -86,8 +86,8 @@ export const ExportDialog = () => {
   useEffect(() => { set({ toasts: get().toasts.filter((x) => x.bad) }); /* an older message must not lie on the buttons here */ player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; giveBack(u); }; }, []);
   // What this device can encode, asked once per rate.
   useEffect(() => { let off = false; void (async () => { const o: Record<string, boolean> = {}; await Promise.all(SHORT.flatMap(({ v }) => KINDS.map(async (k) => { const [w, h] = frameSize(p.width, p.height, v); o[`${k.id}${v}`] = await askEncode(k.id, w, h, fps); }))); if (!off) setCan(o); })(); return () => { off = true; }; }, [fps]); // eslint-disable-line
-  const kinds = KINDS.filter((k) => !can || SHORT.some((s) => can[`${k.id}${s.v}`])), sizes = SHORT.filter((s) => !can || can[`${kind}${s.v}`]);
-  useEffect(() => { if (!can) return; if (kinds.length && !kinds.some((k) => k.id === kind)) setKind(kinds[0].id); else if (sizes.length && !sizes.some((s) => s.v === height)) setHeight((sizes.filter((s) => s.v <= height).at(-1) ?? sizes[0]).v); }, [can, kind]); // eslint-disable-line
+  const kinds = KINDS.filter((k) => !can || SHORT.some((s) => can[`${k.id}${s.v}`])), sizes = SHORT.filter((s) => !can || what === 'picture' || can[`${kind}${s.v}`]); // a picture needs no video encoder
+  useEffect(() => { if (!can) return; if (kinds.length && !kinds.some((k) => k.id === kind)) setKind(kinds[0].id); else if (sizes.length && !sizes.some((s) => s.v === height)) setHeight((sizes.filter((s) => s.v <= height).at(-1) ?? sizes[0]).v); }, [can, kind, what]); // eslint-disable-line
 
   // Only what goes with the chosen size: rates of pictures first, then bits.
   const [w, h] = frameSize(p.width, p.height, height), good = goodMbps(w, h, fps, kind), [fine, setFine] = useState({ fps: RATES, mbps: MBPS });
@@ -132,7 +132,7 @@ export const ExportDialog = () => {
     } finally { sleep(); document.removeEventListener('visibilitychange', hid); job.current = null; setRun(null); }
   };
   // Started from the top bar: waits until it is known what this device can do, then goes.
-  useEffect(() => { if (!go || !can) return; if (sizes.length && !can[`${kind}${height}`]) return; setGo(false); if (sizes.length) void start(); else setRun(null); }, [go, can, kind, height]); // eslint-disable-line
+  useEffect(() => { if (!go || !can) return; if (what !== 'picture' && sizes.length && !can[`${kind}${height}`]) return; setGo(false); if (sizes.length) void start(); else setRun(null); }, [go, can, kind, height]); // eslint-disable-line
   useEffect(() => { startNow = () => { if (!run && !done && total > 0 && !(what === 'video' && can && !sizes.length)) void start(); }; return () => { startNow = null; }; });
   const cancel = () => { job.current?.cancel(); };
   const save = async () => { if (!done) return; setSaving('Saving'); try { const how = await saveFile(done.file, done.file.name, (v) => setSaving(`Saving ${Math.round(v * 100)}%`)); setSaving(how === 'app' ? (!inShell() ? 'Saved' : done.file.type.startsWith('audio') ? 'Saved to your music, in Epic Cut' : 'Saved to your gallery, in the album Epic Cut') : how === 'viewer' ? 'Saved' : how === 'asked' ? 'Look in your downloads. Nothing there? Hold or right-click the video and choose Save.' : isApple() ? 'Saved to Files, in Downloads' : 'Saved to your downloads'); } catch (e) { setSaving(''); setError((e as Error).message); } };
