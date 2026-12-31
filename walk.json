@@ -1,0 +1,39 @@
+[
+ {
+  "id": "62-isolate/longClip",
+  "device": "voice10-long5-small",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": "Separating voice and background 75% Minimize"
+   },
+   {
+    "name": "a different sound in the middle",
+    "ok": true,
+    "detail": [
+     0.12499659178426026,
+     0.12345729912524944
+    ]
+   },
+   {
+    "name": "it plays on",
+    "ok": true,
+    "detail": 154.15533333333346
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "clip, seconds": 300,
+   "took, seconds": 115,
+   "kept, MB": 28.8
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 136.535
+ }
+]
