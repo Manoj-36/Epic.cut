@@ -1,0 +1,32 @@
+pass 00-smoke/starts (high, 3.8s)
+     {"bootMs":2396,"worker":{"decoders":2,"maxDecoders":2,"frames":0,"maxFrames":2,"decodeErrors":0,"heldMB":0,"glErrors":[],"lost":false}}
+     device: {"tier":"high","draw":40.6,"decode":0}
+pass 28-follow/face (high, 16.7s)
+     {"ms for 5 s of video, all in":7681,"sunglasses":{"typical":0.8,"worst":2.2,"on":[225,103],"keys":57}}
+     device: {"tier":"high","draw":41,"decode":37}
+pass 28-follow/several (high, 20.8s)
+     {"the tapped face, then after the cut":{"d":{"typical":0.7,"worst":1.4,"on":[226,103]},"e":{"typical":1.6,"worst":4,"on":[225,103]},"keys":29}}
+     device: {"tier":"high","draw":41.7,"decode":41}
+pass 28-follow/point (high, 32.6s)
+     {"ms for the clip":12901,"star on the point":{"typical":0.6,"worst":2.2,"on":[270,265],"keys":17},"two points":{"typical":0.7,"worst":1.7,"on":[256,261],"grows":0.7,"want":0.697}}
+     device: {"tier":"high","draw":42.2,"decode":24}
+pass 28-follow/object (high, 46.8s)
+     {"cuts in it":[2.5],"star on the car":{"typical":2.1,"worst":5.3,"on":[255,257],"keys":15},"told":["cut-out: its files are here"],"after following again from 2 s":{"typical":1.7,"worst":4.7,"on":[258,255]},"after the cut":{"typical":2.4,"worst":7.2,"on":[256,256]}}
+     device: {"tier":"high","draw":41.8,"decode":53}
+pass 28-follow/hide (high, 27.2s)
+     {"red still seen on the screen, of 10,000 points: waiting, then at 1.2, 2 and 0.5 s":[0,0,0,0,0,0,0],"ms until a new moment shows none":[362,617,371],"moments at which it is covered":"100.0% of 73","of the picture changed, per cent":[3.7,3.3,1.7]}
+     device: {"tier":"high","draw":44,"decode":43}
+pass 28-follow/hands (high, 58.2s)
+     {"star on the left hand, and when it is back":{"d":{"typical":0.7,"worst":1.9,"on":[242,213]},"e":{"typical":0.2,"worst":1,"on":[243,212]},"keys":42},"seen and not seen":[[0,1],[4.2,0],[5,1]],"star on the first finger":{"typical":0.8,"worst":2.3,"on":[180,111]},"the other hand":{"typical":0.9,"worst":2.1,"on":[270,215]}}
+     device: {"tier":"high","draw":41.8,"decode":62}
+pass 28-follow/textFollows (high, 12.6s)
+     {"text":{"typical":1.5,"worst":4.1,"on":[134,-38],"keys":37}}
+     device: {"tier":"high","draw":42,"decode":58}
+pass 30-looks/cutout (high, 3.8s)
+     {"backgroundShare":0.573,"firstMs":890}
+     device: {"tier":"high","draw":42.1,"decode":0}
+pass 32-cutline/people (high, 5.4s)
+     {"open, first look, ms a look, how far from the original":{"opened":84,"first":159,"off":0.1909722222222222,"far":0,"shapes":[{"W":320,"H":192,"ms":188,"body":1},{"W":192,"H":320,"ms":187,"body":1},{"W":256,"H":256,"ms":170,"body":1}],"error":0}}
+     device: {"tier":"high","draw":41.7,"decode":0}
+
+10 passed, 0 failed, 0 skipped on high
