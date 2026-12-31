@@ -1,0 +1,4816 @@
+[
+ {
+  "id": "23-overlays/signs",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "each sign does its work",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "dragged, it makes the layer larger",
+    "ok": true,
+    "detail": [
+     0.5,
+     0.68256,
+     [
+      136.10000610351562,
+      173.10000610351562
+     ],
+     [
+      [
+       "cmyb3td673g1vi"
+      ],
+      null,
+      "none",
+      "<div class=\"st-layer\"><div class=\"st-box show\" style=\"width: 161.3px; height: 28",
+      {
+       "x": 94.5,
+       "y": 114.69999694824219,
+       "width": 40,
+       "height": 40,
+       "top": 114.69999694824219,
+       "right": 134.5,
+       "bottom": 154.6999969482422,
+       "left": 94.5
+      }
+     ]
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.8,
+   "decode": 219
+  },
+  "console": [],
+  "seconds": 26.21
+ },
+ {
+  "id": "23-overlays/blends",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "fourteen ways",
+    "ok": true,
+    "detail": [
+     [
+      "Normal",
+      "Multiply",
+      "Screen",
+      "Overlay",
+      "Darken",
+      "Lighten",
+      "Color dodge",
+      "Color burn",
+      "Linear burn",
+      "Add",
+      "Hard light",
+      "Soft light",
+      "Difference",
+      "Exclusion"
+     ],
+     [
+      [
+       "main",
+       0
+      ],
+      [
+       "overlay",
+       1
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "each is what its name says",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.698
+ },
+ {
+  "id": "23-overlays/edges",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "a frame, then rounder, then a circle",
+    "ok": true,
+    "detail": [
+     1,
+     0.9467178649237464,
+     0.7855446623093675
+    ]
+   },
+   {
+    "name": "a feathered edge is wider",
+    "ok": true,
+    "detail": [
+     378,
+     1384
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 39.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.242
+ },
+ {
+  "id": "23-overlays/blurSides",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "ahead and behind",
+    "ok": true,
+    "detail": [
+     [
+      319.48690236307016,
+      49
+     ],
+     [
+      338.6864564530686,
+      48
+     ],
+     [
+      300.2918017992611,
+      48
+     ]
+    ]
+   },
+   {
+    "name": "twice is longer",
+    "ok": true,
+    "detail": [
+     [
+      319.48690236307016,
+      49
+     ],
+     [
+      319.64649072801046,
+      77
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.317
+ },
+ {
+  "id": "25-editing/linked",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "both texts moved with their clips",
+    "ok": true,
+    "detail": {
+     "cmyb3ua59q9lak": 0,
+     "cmyb3ua5ar8s88": 1,
+     "cmyb3ua5ass96n": 3,
+     "cmyb3ua5at3mse": 1.5,
+     "cmyb3ua5avkxoq": 3.5
+    }
+   },
+   {
+    "name": "one undo puts everything back",
+    "ok": true,
+    "detail": {
+     "cmyb3ua59q9lak": 0,
+     "cmyb3ua5ar8s88": 2,
+     "cmyb3ua5ass96n": 4,
+     "cmyb3ua5at3mse": 2.5,
+     "cmyb3ua5avkxoq": 4.5
+    }
+   },
+   {
+    "name": "deleting a clip takes its text along and says so",
+    "ok": true,
+    "detail": {
+     "s": {
+      "cmyb3ua59q9lak": 0,
+      "cmyb3ua5ass96n": 2,
+      "cmyb3ua5avkxoq": 2.5
+     },
+     "r": [
+      "Also removed the linked clip that was over it"
+     ]
+    }
+   },
+   {
+    "name": "with the switch off they stay",
+    "ok": true,
+    "detail": {
+     "cmyb3ua59q9lak": 0,
+     "cmyb3ua5ar8s88": 1,
+     "cmyb3ua5ass96n": 3,
+     "cmyb3ua5at3mse": 2.5,
+     "cmyb3ua5avkxoq": 4.5
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.581
+ },
+ {
+  "id": "25-editing/gaps",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the gap shows the background colour",
+    "ok": true,
+    "detail": [
+     32,
+     64,
+     96
+    ]
+   },
+   {
+    "name": "the clip after the gap is in the right place",
+    "ok": true,
+    "detail": 135
+   },
+   {
+    "name": "180 frames",
+    "ok": true,
+    "detail": 180
+   },
+   {
+    "name": "frames before and after are right",
+    "ok": true,
+    "detail": [
+     0,
+     59,
+     120,
+     179
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.483
+ },
+ {
+  "id": "25-editing/offClips",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the sticker shows",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "switched off it is gone and the video shows",
+    "ok": true,
+    "detail": 30
+   },
+   {
+    "name": "a main clip that is off is a stretch of background",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and silent",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.777
+ },
+ {
+  "id": "25-editing/curvesAndColours",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "plain grey",
+    "ok": true,
+    "detail": [
+     128,
+     128,
+     128
+    ]
+   },
+   {
+    "name": "master curve lifts the middle to 75%",
+    "ok": true,
+    "detail": [
+     192,
+     192,
+     192
+    ]
+   },
+   {
+    "name": "the red curve changes red alone",
+    "ok": true,
+    "detail": [
+     65,
+     129,
+     129
+    ]
+   },
+   {
+    "name": "red without strength is grey",
+    "ok": true,
+    "detail": [
+     128,
+     128,
+     128
+    ]
+   },
+   {
+    "name": "the aqua sliders leave red alone",
+    "ok": true,
+    "detail": [
+     224,
+     32,
+     32
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.656
+ },
+ {
+  "id": "25-editing/colourTable",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the file is in the project",
+    "ok": true,
+    "detail": {
+     "name": "swap",
+     "files": 1
+    }
+   },
+   {
+    "name": "red and blue change places",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   },
+   {
+    "name": "half strength is half way",
+    "ok": true,
+    "detail": [
+     129,
+     129,
+     129
+    ]
+   },
+   {
+    "name": "the finished file has it too",
+    "ok": true,
+    "detail": [
+     62,
+     130,
+     191
+    ]
+   },
+   {
+    "name": "a wrong file is refused in words",
+    "ok": true,
+    "detail": {
+     "y": null,
+     "said": [
+      "This is not a color table (.cube) that Epic Cut can read."
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.669
+ },
+ {
+  "id": "25-editing/deepBlends",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "all six match",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.984
+ },
+ {
+  "id": "25-editing/movingStrengths",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "adjustments fade in",
+    "ok": true,
+    "detail": [
+     [
+      64,
+      64,
+      64
+     ],
+     [
+      112,
+      112,
+      112
+     ],
+     [
+      185,
+      185,
+      185
+     ]
+    ]
+   },
+   {
+    "name": "a mask moves over the middle",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      64,
+      64,
+      64
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.528
+ },
+ {
+  "id": "25-editing/backgroundPicture",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the picture fills the space round the video",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      63,
+      91,
+      119,
+      41,
+      69,
+      98,
+      37,
+      63,
+      94,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      171,
+      157,
+      144,
+      169,
+      148,
+      126,
+      207,
+      198,
+      193,
+      73,
+      97,
+      123,
+      53,
+      76,
+      105,
+      46,
+      70,
+      99,
+      171,
+      93,
+      92,
+      157,
+      98,
+      80,
+      39,
+      31,
+      31
+     ]
+    ]
+   },
+   {
+    "name": "it is in the file",
+    "ok": true,
+    "detail": 107622
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.7,
+   "decode": 30
+  },
+  "console": [],
+  "seconds": 3.952
+ },
+ {
+  "id": "25-editing/scenes",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the clip is split at its scene changes",
+    "ok": true,
+    "detail": {
+     "n": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "said": [
+      "Split into 4 clips"
+     ],
+     "work": null
+    }
+   }
+  ],
+  "measures": {
+   "cuts": {
+    "n": [
+     0,
+     2,
+     4,
+     6
+    ],
+    "said": [
+     "Split into 4 clips"
+    ],
+    "work": null
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.239
+ },
+ {
+  "id": "25-editing/copyLook",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "only the chosen parts went over",
+    "ok": true,
+    "detail": [
+     [
+      "golden",
+      "glow",
+      0.7,
+      "pop",
+      0.3
+     ],
+     [
+      "golden",
+      "",
+      1,
+      "pop",
+      1
+     ],
+     [
+      "golden",
+      "",
+      1,
+      "pop",
+      1
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.606
+ },
+ {
+  "id": "25-editing/order",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the later one is in front",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "brought forwards",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.518
+ },
+ {
+  "id": "25-editing/sameInFile",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "195 frames",
+    "ok": true,
+    "detail": 195
+   },
+   {
+    "name": "the same frame fits best everywhere",
+    "ok": true,
+    "detail": [
+     {
+      "f": 0,
+      "off": [
+       null,
+       0.82,
+       8
+      ]
+     },
+     {
+      "f": 17,
+      "off": [
+       8.81,
+       1.21,
+       11.27
+      ]
+     },
+     {
+      "f": 45,
+      "off": [
+       10.44,
+       2.52,
+       12.57
+      ]
+     },
+     {
+      "f": 59,
+      "off": [
+       10.85,
+       3.18,
+       44.34
+      ]
+     },
+     {
+      "f": 60,
+      "off": [
+       44.41,
+       1.02,
+       2.98
+      ]
+     },
+     {
+      "f": 88,
+      "off": [
+       3.42,
+       1.24,
+       3.9
+      ]
+     },
+     {
+      "f": 119,
+      "off": [
+       2.98,
+       1.12,
+       13.13
+      ]
+     },
+     {
+      "f": 125,
+      "off": [
+       0.64,
+       0.64,
+       0.72
+      ]
+     },
+     {
+      "f": 136,
+      "off": [
+       8.26,
+       1.44,
+       10.47
+      ]
+     },
+     {
+      "f": 160,
+      "off": [
+       7.94,
+       0.87,
+       10.19
+      ]
+     },
+     {
+      "f": 194,
+      "off": [
+       7.88,
+       0.72,
+       null
+      ]
+     }
+    ]
+   },
+   {
+    "name": "and its colours are the same but for what the video format loses (2.5 of 255 without any look)",
+    "ok": true,
+    "detail": [
+     {
+      "f": 0,
+      "off": [
+       null,
+       0.82,
+       8
+      ]
+     },
+     {
+      "f": 17,
+      "off": [
+       8.81,
+       1.21,
+       11.27
+      ]
+     },
+     {
+      "f": 45,
+      "off": [
+       10.44,
+       2.52,
+       12.57
+      ]
+     },
+     {
+      "f": 59,
+      "off": [
+       10.85,
+       3.18,
+       44.34
+      ]
+     },
+     {
+      "f": 60,
+      "off": [
+       44.41,
+       1.02,
+       2.98
+      ]
+     },
+     {
+      "f": 88,
+      "off": [
+       3.42,
+       1.24,
+       3.9
+      ]
+     },
+     {
+      "f": 119,
+      "off": [
+       2.98,
+       1.12,
+       13.13
+      ]
+     },
+     {
+      "f": 125,
+      "off": [
+       0.64,
+       0.64,
+       0.72
+      ]
+     },
+     {
+      "f": 136,
+      "off": [
+       8.26,
+       1.44,
+       10.47
+      ]
+     },
+     {
+      "f": 160,
+      "off": [
+       7.94,
+       0.87,
+       10.19
+      ]
+     },
+     {
+      "f": 194,
+      "off": [
+       7.88,
+       0.72,
+       null
+      ]
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "difference to the frame before, the same, the next": [
+    {
+     "f": 0,
+     "off": [
+      null,
+      0.82,
+      8
+     ]
+    },
+    {
+     "f": 17,
+     "off": [
+      8.81,
+      1.21,
+      11.27
+     ]
+    },
+    {
+     "f": 45,
+     "off": [
+      10.44,
+      2.52,
+      12.57
+     ]
+    },
+    {
+     "f": 59,
+     "off": [
+      10.85,
+      3.18,
+      44.34
+     ]
+    },
+    {
+     "f": 60,
+     "off": [
+      44.41,
+      1.02,
+      2.98
+     ]
+    },
+    {
+     "f": 88,
+     "off": [
+      3.42,
+      1.24,
+      3.9
+     ]
+    },
+    {
+     "f": 119,
+     "off": [
+      2.98,
+      1.12,
+      13.13
+     ]
+    },
+    {
+     "f": 125,
+     "off": [
+      0.64,
+      0.64,
+      0.72
+     ]
+    },
+    {
+     "f": 136,
+     "off": [
+      8.26,
+      1.44,
+      10.47
+     ]
+    },
+    {
+     "f": 160,
+     "off": [
+      7.94,
+      0.87,
+      10.19
+     ]
+    },
+    {
+     "f": 194,
+     "off": [
+      7.88,
+      0.72,
+      null
+     ]
+    }
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.8,
+   "decode": 141
+  },
+  "console": [],
+  "seconds": 13.694
+ },
+ {
+  "id": "25-editing/musicUnderSpeech",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "down to 30% under the words and the same elsewhere",
+    "ok": true,
+    "detail": {
+     "before": [
+      0.08394757223598798,
+      0.0839463883662435,
+      0.08394595279776172
+     ],
+     "after": [
+      0.08394757223598798,
+      0.02518391650874042,
+      0.08394595279776172
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "level": {
+    "before": [
+     0.08394757223598798,
+     0.0839463883662435,
+     0.08394595279776172
+    ],
+    "after": [
+     0.08394757223598798,
+     0.02518391650874042,
+     0.08394595279776172
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.8,
+   "decode": 0
+  },
+  "console": [
+   "page: TypeError: Cannot read properties of null (reading 'text')\n    at clipName (http://127.0.0.1:54150/src/ui/timeline/paint.ts:213:62)\n    at clip (http://127.0.0.1:54150/src/ui/timeline/paint.ts:374:16)\n    at TimelineView.paint (http://127.0.0.1:54150/src/ui/timeline/view.ts:531:5)\n    at frame (http://127.0.0.1:54150/src/ui/timeline/view.ts:398:68)"
+  ],
+  "seconds": 4.675
+ },
+ {
+  "id": "25-editing/ownFont",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the words are drawn in it",
+    "ok": true,
+    "detail": {
+     "was": 347,
+     "now": 248,
+     "same": 251
+    }
+   },
+   {
+    "name": "a wrong file is refused in words",
+    "ok": true,
+    "detail": [
+     null,
+     [
+      "x.ttf: This is not a font file. TTF, OTF, WOFF and WOFF2 work."
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.705
+ },
+ {
+  "id": "25-editing/templateWithTable",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the table came along",
+    "ok": true,
+    "detail": {
+     "files": [
+      "swap"
+     ],
+     "lut": true,
+     "at": 0.2
+    }
+   },
+   {
+    "name": "and colours the new clip the same way",
+    "ok": true,
+    "detail": [
+     [
+      139,
+      114,
+      87,
+      124,
+      97,
+      71,
+      91,
+      59,
+      36,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53
+     ],
+     [
+      139,
+      114,
+      87,
+      124,
+      97,
+      71,
+      91,
+      59,
+      36,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 39.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.081
+ },
+ {
+  "id": "25-editing/movingPictures",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "each moment shows the right picture of the GIF",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "moves.gif: the square travels and leaves nothing behind",
+    "ok": true,
+    "detail": [
+     [
+      2,
+      122,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ],
+     [
+      442,
+      562,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ]
+    ]
+   },
+   {
+    "name": "moves.webp: the square travels and leaves nothing behind",
+    "ok": true,
+    "detail": [
+     [
+      2,
+      122,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ],
+     [
+      442,
+      562,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ]
+    ]
+   },
+   {
+    "name": "and in the finished file",
+    "ok": true,
+    "detail": [
+     200,
+     323
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.618
+ },
+ {
+  "id": "25-editing/linkedCost",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "under 8 ms",
+    "ok": true,
+    "detail": {
+     "median": 4.8,
+     "worst": 17.4
+    }
+   }
+  ],
+  "measures": {
+   "msPerLinkedTrim": {
+    "median": 4.8,
+    "worst": 17.4
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.413
+ },
+ {
+  "id": "25-editing/oldProject",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it opens with everything filled in",
+    "ok": true,
+    "detail": {
+     "files": [],
+     "linked": true,
+     "gaps": false,
+     "n": 3,
+     "said": [
+      "Opened \"Test\""
+     ]
+    }
+   },
+   {
+    "name": "and can be edited",
+    "ok": true,
+    "detail": {
+     "cmyb3vq90fuw4mj": 0,
+     "cmyb3vq90fvvfg1": 1,
+     "cmyb3vq90fwcnj5": 3,
+     "cmyb3vq90fx9upr": 1.5
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.585
+ },
+ {
+  "id": "25-editing/groupOnScreen",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "both are grouped and selected",
+    "ok": true,
+    "detail": {
+     "sel": [
+      "cmyb3vs9pg4j79k",
+      "cmyb3vs9pg6ntw4"
+     ],
+     "g": [
+      "cmyb3vs9pg4j79k",
+      "cmyb3vs9pg6ntw4"
+     ],
+     "adding": false
+    }
+   },
+   {
+    "name": "tapping one selects both",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "dragging one moves both",
+    "ok": true,
+    "detail": {
+     "cmyb3vs9og19pz2": 0,
+     "cmyb3vs9og2uto4": 2,
+     "cmyb3vs9og3cfn9": 4,
+     "cmyb3vs9pg4j79k": 2,
+     "cmyb3vs9pg6ntw4": 3.5
+    }
+   },
+   {
+    "name": "the end of the group can be trimmed",
+    "ok": true,
+    "detail": {
+     "d": 0.5,
+     "st": {
+      "cmyb3vs9og19pz2": 0,
+      "cmyb3vs9og2uto4": 2,
+      "cmyb3vs9og3cfn9": 4,
+      "cmyb3vs9pg4j79k": 2,
+      "cmyb3vs9pg6ntw4": 3.5
+     }
+    }
+   },
+   {
+    "name": "another tap chooses just that clip",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.3,
+   "decode": 56
+  },
+  "console": [],
+  "seconds": 8.712
+ },
+ {
+  "id": "33-cuts/known1",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "flashzoom 0.18, shredder 0.18, tvroll 0.01, rgbsplit 0.01",
+   "shows least": "keyhole 37.6, rgbsplit 37.7, burncracks 47.5, prismflash 47.8",
+   "closest to an older one": "lensflare 30.5, lightsweep 34.8, rainbowswirl 57.9, clouddive 67.4"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 39.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 27.616
+ },
+ {
+  "id": "33-cuts/known2",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "rollzoom 0.70, swirl 0.14, wavewarp 0.10, countin 0.06",
+   "shows least": "bokehmix 37.9, godrays 40.9, rgbshake 44.6, paperplane 47.3",
+   "closest to an older one": "bokehmix 31.3, blinkeye 39.6, lightning 42.3, jolt 44.4"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 39.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 29.605
+ },
+ {
+  "id": "33-cuts/known3",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "swingin 0.34, pullin 0.34, bookpage 0.18, dooropen 0.09",
+   "shows least": "butterfly 32.7, sparkledust 34.6, crosszoom 45.5, puzzle 47.8",
+   "closest to an older one": "aperture 33.3, filmburn 37.5, crosswarp 41.3, sparkledust 43.8"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 39.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 27.961
+ },
+ {
+  "id": "33-cuts/settings1",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "43 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "blocksin color 3.5, coloursmash size 7.1, lightsweep color 9.0, petals strength 9.1"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 44.784
+ },
+ {
+  "id": "33-cuts/settings2",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "43 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "waterdrop strength 2.9, godrays color 5.1, photostack color 8.4, godrays strength 10.8"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 43.232
+ },
+ {
+  "id": "33-cuts/settings3",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "38 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "sparkledust color 1.8, coderain color 3.3, shakecut strength 5.8, lightstreaks color 9.8"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 37.401
+ },
+ {
+  "id": "33-cuts/moves",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "31 clip moves show and come to rest",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "shows least": "animLoop c-flip 31.4, animLoop c-pop 32.8, animLoop c-pendulum 33.2, animLoop c-pulse 41.2"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 38,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.318
+ },
+ {
+  "id": "33-cuts/panel",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "four tabs: In, Out, Combo, Loop",
+    "ok": true,
+    "detail": [
+     "In ·",
+     "Out ·",
+     "Combo",
+     "Loop"
+    ]
+   },
+   {
+    "name": "all four are in sight",
+    "ok": true,
+    "detail": [
+     277.1875,
+     375,
+     390
+    ]
+   },
+   {
+    "name": "kinds: All and Basic first",
+    "ok": true,
+    "detail": [
+     "All",
+     "Basic",
+     "Slide",
+     "Bounce",
+     "Spin",
+     "Open",
+     "Paper and ink",
+     "Shake and glitch"
+    ]
+   },
+   {
+    "name": "a tap puts the way in on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the favorite is kept on its own page",
+    "ok": true,
+    "detail": [
+     "Swipe in"
+    ]
+   },
+   {
+    "name": "ways out have names of their own",
+    "ok": true,
+    "detail": [
+     "None",
+     "Fade out",
+     "Float up",
+     "Float down",
+     "Glide left",
+     "Glide right"
+    ]
+   },
+   {
+    "name": "an old name finds the new one",
+    "ok": true,
+    "detail": [
+     "Float down"
+    ]
+   },
+   {
+    "name": "combos have a page of their own",
+    "ok": true,
+    "detail": [
+     "None",
+     "Slow zoom in",
+     "Slow zoom out",
+     "Slow pan left",
+     "Slow pan right",
+     "Zoom pulse",
+     "Fade zoom",
+     "Zoom in and out",
+     "Slide through",
+     "Rise through",
+     "Spin through",
+     "Flip through",
+     "Pop in and out",
+     "Snap zoom",
+     "Shake zoom",
+     "Rotate zoom",
+     "Tilt pan",
+     "Tilt side to side",
+     "Pendulum"
+    ]
+   },
+   {
+    "name": "a combo that comes and goes takes the place of both",
+    "ok": true,
+    "detail": [
+     "",
+     "",
+     "c-spin"
+    ]
+   },
+   {
+    "name": "and a way in takes its place again",
+    "ok": true,
+    "detail": [
+     "pop",
+     ""
+    ]
+   },
+   {
+    "name": "every name is whole",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.309
+ },
+ {
+  "id": "33-cuts/wall",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "fourteen tabs, Trending and Basic first",
+    "ok": true,
+    "detail": [
+     "Trending",
+     "Basic",
+     "Camera",
+     "Zoom",
+     "Slide",
+     "Light",
+     "Glitch",
+     "Spin",
+     "Distort",
+     "Mask",
+     "Wipe",
+     "3D",
+     "Paper",
+     "Nature"
+    ]
+   },
+   {
+    "name": "all 176 are there",
+    "ok": true,
+    "detail": 176
+   },
+   {
+    "name": "every name is whole",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "each has a finished picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.098
+ },
+ {
+  "id": "46-importing/slowPhone",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "nothing shows while the chooser is open",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "soon",
+    "ok": true,
+    "detail": 347
+   },
+   {
+    "name": "says so, inside the screen",
+    "ok": true,
+    "detail": {
+     "text": "Preparing your clips This takes a moment. Minimize",
+     "in": true,
+     "w": 216
+    }
+   },
+   {
+    "name": "no made-up number",
+    "ok": true,
+    "detail": "Preparing your clips This takes a moment. Minimize"
+   },
+   {
+    "name": "explains when it takes long",
+    "ok": true,
+    "detail": {
+     "text": "Preparing your clips Your phone is getting them ready. Long videos take a moment. Minimize",
+     "in": true,
+     "w": 216
+    }
+   },
+   {
+    "name": "there all the way to the timeline",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "counts the files",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the bar never goes back",
+    "ok": true,
+    "detail": 5
+   },
+   {
+    "name": "gone when they are there",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "ms until something shows once it closed": 347,
+   "ms from the answer to the timeline": 108
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 38.4,
+   "decode": 0
+  },
+  "console": [
+   "page: TypeError: Cannot read properties of null (reading 'push')\n    at f (<anonymous>:1:229)"
+  ],
+  "seconds": 12.566
+ },
+ {
+  "id": "46-importing/silentPhone",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "nothing shows while the small menu may be open",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "there before the chooser closes",
+    "ok": true,
+    "detail": {
+     "text": "Waiting for your clips They come in as soon as your phone has them. Minimize",
+     "in": true,
+     "w": 216
+    }
+   },
+   {
+    "name": "then says they are made ready",
+    "ok": true,
+    "detail": {
+     "text": "Preparing your clips Your phone is getting them ready. Long videos take a moment. Minimize",
+     "in": true,
+     "w": 216
+    }
+   },
+   {
+    "name": "there all the way, with the count",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "gone when they are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "there again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone after closing the chooser",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and stays away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.2,
+   "decode": 0
+  },
+  "console": [
+   "page: TypeError: Cannot read properties of null (reading 'push')\n    at f (<anonymous>:1:229)"
+  ],
+  "seconds": 22.986
+ },
+ {
+  "id": "46-importing/noStrayCard",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "gone after closing the chooser",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone after a file that cannot be read, which is said",
+    "ok": true,
+    "detail": [
+     "Epic Cut could not read \"broken.mp4\". Try an MP4, MOV or WebM file."
+    ]
+   },
+   {
+    "name": "nothing comes late",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and nothing stays after an import",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.967
+ },
+ {
+  "id": "46-importing/fromDisk",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "in before a card was due",
+    "ok": true,
+    "detail": [
+     -1,
+     3,
+     30
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.287
+ },
+ {
+  "id": "70-play/oneClipHd",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 71
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 4.5
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "1080p": {
+    "startMs": 71,
+    "fps": 30.1,
+    "medianGap": 33,
+    "p95Gap": 37,
+    "worstGap": 50,
+    "over50ms": 0,
+    "undecoded": 2,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.81
+ },
+ {
+  "id": "70-play/typicalEdit",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 125
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 5.04
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "typical": {
+    "startMs": 125,
+    "fps": 28.5,
+    "medianGap": 33,
+    "p95Gap": 42,
+    "worstGap": 122,
+    "over50ms": 4,
+    "undecoded": 16,
+    "scale": 0.52,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.406
+ },
+ {
+  "id": "70-play/tenOverlays",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 135
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 3.75
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "tenOverlays": {
+    "startMs": 135,
+    "fps": 20.4,
+    "medianGap": 51,
+    "p95Gap": 56,
+    "worstGap": 76,
+    "over50ms": 37,
+    "undecoded": 630,
+    "scale": 0.4,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 1,
+    "longestTask": 60,
+    "load": 0
+   },
+   "decodersAtOnce": 12,
+   "picturesHeld": 57
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 21
+  },
+  "console": [],
+  "seconds": 7.196
+ },
+ {
+  "id": "70-play/sixtyClips",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 112
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 6.02
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "decoders are closed behind the playhead",
+    "ok": true,
+    "detail": {
+     "decoders": 2,
+     "maxDecoders": 3,
+     "frames": 9,
+     "maxFrames": 11,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "sixtyCuts": {
+    "startMs": 112,
+    "fps": 30,
+    "medianGap": 33,
+    "p95Gap": 35,
+    "worstGap": 40,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "decodersAtOnce": 3
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 384
+  },
+  "console": [],
+  "seconds": 8.975
+ },
+ {
+  "id": "70-play/uhd",
+  "device": "iphone",
+  "checks": [],
+  "measures": {
+   "4K": {
+    "startMs": 120,
+    "fps": 8.1,
+    "medianGap": 91,
+    "p95Gap": 342,
+    "worstGap": 342,
+    "over50ms": 17,
+    "undecoded": 59,
+    "scale": 0.4,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 1,
+    "longestTask": 177,
+    "load": 0
+   },
+   "picturesHeld": 7,
+   "MBinPictures": 83
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 38.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.316
+ },
+ {
+  "id": "70-play/fps120",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 104
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 3.01
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "120fps": {
+    "startMs": 104,
+    "fps": 30.1,
+    "medianGap": 33,
+    "p95Gap": 34,
+    "worstGap": 35,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.955
+ },
+ {
+  "id": "70-play/reversedAndFast",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 106
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 4.44
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "reverse then 3x": {
+    "startMs": 106,
+    "fps": 26.2,
+    "medianGap": 34,
+    "p95Gap": 66,
+    "worstGap": 194,
+    "over50ms": 11,
+    "undecoded": 29,
+    "scale": 0.55,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 38,
+   "decode": 170
+  },
+  "console": [],
+  "seconds": 7.613
+ },
+ {
+  "id": "70-play/cutoutPlaying",
+  "device": "iphone",
+  "checks": [],
+  "measures": {
+   "cutout": {
+    "startMs": 129,
+    "fps": 12.9,
+    "medianGap": 74,
+    "p95Gap": 79,
+    "worstGap": 159,
+    "over50ms": 42,
+    "undecoded": 83,
+    "scale": 0.4,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 1,
+    "longestTask": 54,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.504
+ },
+ {
+  "id": "70-play/editWhilePlaying",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "keeps playing through six edits",
+    "ok": true,
+    "detail": {
+     "startMs": 86,
+     "fps": 30.1,
+     "medianGap": 33,
+     "p95Gap": 42,
+     "worstGap": 57,
+     "over50ms": 2,
+     "undecoded": 0,
+     "scale": 1,
+     "soundGaps": 0,
+     "soundLate": 0,
+     "longTasks": 0,
+     "longestTask": 0,
+     "playing": true,
+     "at": 3.35,
+     "load": 0
+    }
+   },
+   {
+    "name": "sound has no gaps",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "nothing went wrong in the console",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "editing": {
+    "startMs": 86,
+    "fps": 30.1,
+    "medianGap": 33,
+    "p95Gap": 42,
+    "worstGap": 57,
+    "over50ms": 2,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.6,
+   "decode": 331
+  },
+  "console": [],
+  "seconds": 5.619
+ },
+ {
+  "id": "70-play/seekWhilePlaying",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "carries on within half a second each time",
+    "ok": true,
+    "detail": [
+     127,
+     99,
+     99,
+     97,
+     98,
+     100
+    ]
+   },
+   {
+    "name": "still playing after 25 quick seeks",
+    "ok": true,
+    "detail": {
+     "startMs": 108,
+     "fps": 34.4,
+     "medianGap": 21,
+     "p95Gap": 90,
+     "worstGap": 94,
+     "over50ms": 7,
+     "undecoded": 0,
+     "scale": 1,
+     "soundGaps": 0,
+     "soundLate": 0,
+     "longTasks": 0,
+     "longestTask": 0,
+     "playing": true,
+     "at": 9.52,
+     "load": 0,
+     "extra": [
+      127,
+      99,
+      99,
+      97,
+      98,
+      100
+     ]
+    }
+   },
+   {
+    "name": "clean console",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "msToCarryOn": [
+    127,
+    99,
+    99,
+    97,
+    98,
+    100
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "mid",
+   "draw": 0,
+   "decode": 144
+  },
+  "console": [],
+  "seconds": 4.222
+ },
+ {
+  "id": "70-play/playPauseHammer",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "ends paused and answers",
+    "ok": true,
+    "detail": {
+     "playing": false,
+     "look": {
+      "mean": 24.94258680555376,
+      "sd": 46.14690877877282,
+      "cell": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       49,
+       77,
+       106,
+       60,
+       88,
+       117,
+       48,
+       75,
+       105,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "name": "no decoders left behind",
+    "ok": true,
+    "detail": {
+     "decoders": 1,
+     "maxDecoders": 2,
+     "frames": 5,
+     "maxFrames": 7,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.253
+ },
+ {
+  "id": "70-play/scrub",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "hd.mp4: a jump shows within a second",
+    "ok": true,
+    "detail": [
+     217,
+     267,
+     281,
+     366,
+     368,
+     469,
+     536,
+     583
+    ]
+   },
+   {
+    "name": "hd.mp4: settles within half a second",
+    "ok": true,
+    "detail": {
+     "ms": 1952,
+     "settleMs": 284,
+     "picturesPerSecond": 12.3,
+     "worstWait": 220
+    }
+   },
+   {
+    "name": "longgop.mp4: a jump shows within a second",
+    "ok": true,
+    "detail": [
+     335,
+     393,
+     591,
+     691,
+     825,
+     944,
+     1121,
+     1748
+    ]
+   },
+   {
+    "name": "longgop.mp4: settles within half a second",
+    "ok": false,
+    "detail": {
+     "ms": 2072,
+     "settleMs": 529,
+     "picturesPerSecond": 11.1,
+     "worstWait": 599
+    }
+   }
+  ],
+  "measures": {
+   "hd.mp4": {
+    "jumpMedian": 368,
+    "jumpWorst": 583,
+    "ms": 1952,
+    "settleMs": 284,
+    "picturesPerSecond": 12.3,
+    "worstWait": 220
+   },
+   "longgop.mp4": {
+    "jumpMedian": 825,
+    "jumpWorst": 1748,
+    "ms": 2072,
+    "settleMs": 529,
+    "picturesPerSecond": 11.1,
+    "worstWait": 599
+   }
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 123
+  },
+  "console": [],
+  "seconds": 18.516
+ },
+ {
+  "id": "80-export/mp4",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "H.264, 640 by 360",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 640,
+     "height": 360,
+     "avg_frame_rate": "30/1",
+     "start_time": "0.000000",
+     "duration": "5.000000",
+     "nb_read_frames": "150"
+    }
+   },
+   {
+    "name": "150 frames",
+    "ok": true,
+    "detail": "150"
+   },
+   {
+    "name": "5 seconds",
+    "ok": true,
+    "detail": "5.013333"
+   },
+   {
+    "name": "AAC at 48 kHz",
+    "ok": true,
+    "detail": {
+     "codec_name": "aac",
+     "codec_type": "audio",
+     "sample_rate": "48000",
+     "channels": 2,
+     "avg_frame_rate": "0/0",
+     "start_time": "0.000000",
+     "duration": "5.013333",
+     "nb_read_frames": "235"
+    }
+   },
+   {
+    "name": "every frame is the right one, once",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "speed": {
+    "seconds": 0.8,
+    "framesPerSecond": 178,
+    "codec": "avc",
+    "audio": "aac",
+    "kB": 528
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.322
+ },
+ {
+  "id": "80-export/toDisk",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "60 frames",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 640,
+     "height": 360,
+     "avg_frame_rate": "30/1",
+     "start_time": "0.000000",
+     "duration": "2.000000",
+     "nb_read_frames": "60"
+    }
+   },
+   {
+    "name": "has sound",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "usedDisk": true
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.529
+ },
+ {
+  "id": "80-export/webm",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "WebM with Opus, or MP4 with sound where there is no Opus",
+    "ok": true,
+    "detail": {
+     "streams": [
+      {
+       "codec_name": "vp9",
+       "codec_type": "video",
+       "width": 640,
+       "height": 360,
+       "avg_frame_rate": "24/1",
+       "start_time": "0.000000",
+       "duration": "4.000000",
+       "nb_read_frames": "96"
+      },
+      {
+       "codec_name": "aac",
+       "codec_type": "audio",
+       "sample_rate": "48000",
+       "channels": 2,
+       "avg_frame_rate": "0/0",
+       "start_time": "0.000000",
+       "duration": "4.010667",
+       "nb_read_frames": "188"
+      }
+     ],
+     "format": {
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration": "4.010667",
+      "size": "34155"
+     }
+    }
+   },
+   {
+    "name": "96 frames",
+    "ok": true,
+    "detail": "96"
+   },
+   {
+    "name": "webm: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      1,
+      2,
+      3
+     ],
+     "beep": [
+      0.999,
+      1.999,
+      3
+     ]
+    }
+   },
+   {
+    "name": "webm: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     -0.001,
+     -0.001,
+     0
+    ]
+   }
+  ],
+  "measures": {
+   "webm: sound minus picture, s": [
+    -0.001,
+    -0.001,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.8
+ },
+ {
+  "id": "80-export/wav",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "3 s of 48 kHz stereo",
+    "ok": true,
+    "detail": {
+     "streams": [
+      {
+       "codec_name": "pcm_s16le",
+       "codec_type": "audio",
+       "sample_rate": "48000",
+       "channels": 2,
+       "avg_frame_rate": "0/0",
+       "duration": "3.000000",
+       "nb_read_frames": "36"
+      }
+     ],
+     "format": {
+      "format_name": "wav",
+      "duration": "3.000000",
+      "size": "576044"
+     }
+    }
+   },
+   {
+    "name": "it is not silent",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.287
+ },
+ {
+  "id": "80-export/syncA",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "plain: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "beep": [
+      0.999,
+      1.999,
+      3,
+      3.999,
+      5.001,
+      5.999,
+      6.999
+     ]
+    }
+   },
+   {
+    "name": "plain: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     -0.001,
+     -0.001,
+     0,
+     -0.001,
+     0.001,
+     -0.001,
+     -0.001
+    ]
+   },
+   {
+    "name": "trimmed: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      0.466667,
+      1.466667,
+      2.466667,
+      3.466667,
+      4.466667
+     ],
+     "beep": [
+      0.45,
+      1.45,
+      2.45,
+      3.45,
+      4.45
+     ]
+    }
+   },
+   {
+    "name": "trimmed: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     -0.017,
+     -0.017,
+     -0.017,
+     -0.017,
+     -0.017
+    ]
+   }
+  ],
+  "measures": {
+   "plain: sound minus picture, s": [
+    -0.001,
+    -0.001,
+    0,
+    -0.001,
+    0.001,
+    -0.001,
+    -0.001
+   ],
+   "trimmed: sound minus picture, s": [
+    -0.017,
+    -0.017,
+    -0.017,
+    -0.017,
+    -0.017
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.891
+ },
+ {
+  "id": "80-export/syncB",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "2x: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      0.5,
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5
+     ],
+     "beep": [
+      0.517,
+      1.009,
+      1.518,
+      2.011,
+      2.515,
+      3.013,
+      3.513
+     ]
+    }
+   },
+   {
+    "name": "2x: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     0.017,
+     0.009,
+     0.018,
+     0.011,
+     0.015,
+     0.013,
+     0.013
+    ]
+   },
+   {
+    "name": "half: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      2,
+      4
+     ],
+     "beep": [
+      1.993,
+      3.995
+     ]
+    }
+   },
+   {
+    "name": "half: in sync within 80 ms",
+    "ok": true,
+    "detail": [
+     -0.007,
+     -0.005
+    ]
+   }
+  ],
+  "measures": {
+   "2x: sound minus picture, s": [
+    0.017,
+    0.009,
+    0.018,
+    0.011,
+    0.015,
+    0.013,
+    0.013
+   ],
+   "half: sound minus picture, s": [
+    -0.007,
+    -0.005
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.514
+ },
+ {
+  "id": "80-export/syncCurve",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "curve: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      1.433333,
+      2.866667,
+      4.3,
+      5.666667,
+      6.266667,
+      6.766667,
+      7.266667
+     ],
+     "beep": [
+      1.434,
+      2.862,
+      4.291,
+      5.649,
+      6.267,
+      6.768,
+      7.264
+     ]
+    }
+   },
+   {
+    "name": "curve: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     0.001,
+     -0.005,
+     -0.009,
+     -0.018,
+     0,
+     0.001,
+     -0.003
+    ]
+   }
+  ],
+  "measures": {
+   "curve: sound minus picture, s": [
+    0.001,
+    -0.005,
+    -0.009,
+    -0.018,
+    0,
+    0.001,
+    -0.003
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.289
+ },
+ {
+  "id": "80-export/syncBackwards",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "flashes and beeps in the same places",
+    "ok": true,
+    "detail": {
+     "flash": [
+      0.433333,
+      1.433333,
+      2.433333,
+      3.433333
+     ],
+     "beep": [
+      0.4,
+      1.4,
+      2.4,
+      3.4
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 113
+  },
+  "console": [],
+  "seconds": 3.94
+ },
+ {
+  "id": "80-export/syncAcrossCuts",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "five cuts: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      0.2,
+      0.933333,
+      1.666667,
+      2.4,
+      3.133333
+     ],
+     "beep": [
+      0.199,
+      0.933,
+      1.666,
+      2.399,
+      3.133
+     ]
+    }
+   },
+   {
+    "name": "five cuts: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     -0.001,
+     0,
+     -0.001,
+     -0.001,
+     0
+    ]
+   }
+  ],
+  "measures": {
+   "five cuts: sound minus picture, s": [
+    -0.001,
+    0,
+    -0.001,
+    -0.001,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.6,
+   "decode": 76
+  },
+  "console": [],
+  "seconds": 3.816
+ },
+ {
+  "id": "80-export/lateTracks",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "length matches",
+    "ok": true,
+    "detail": [
+     "3.520000",
+     3.5
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.521
+ },
+ {
+  "id": "80-export/higherFrameRate",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "120 frames at 60",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 640,
+     "height": 360,
+     "avg_frame_rate": "60/1",
+     "start_time": "0.000000",
+     "duration": "2.000000",
+     "nb_read_frames": "120"
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.802
+ },
+ {
+  "id": "80-export/range",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "starts at frame 90 and holds 60",
+    "ok": true,
+    "detail": [
+     90,
+     60
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.504
+ },
+ {
+  "id": "80-export/portraitWithEverything",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "540 by 960, 75 frames",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 540,
+     "height": 960,
+     "avg_frame_rate": "30/1",
+     "start_time": "0.000000",
+     "duration": "2.500000",
+     "nb_read_frames": "75"
+    }
+   },
+   {
+    "name": "no black frames",
+    "ok": true,
+    "detail": "66.2"
+   }
+  ],
+  "measures": {
+   "speed": {
+    "framesPerSecond": 9.1
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.022
+ },
+ {
+  "id": "80-export/rightAfterImport",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "has its picture",
+    "ok": true,
+    "detail": {
+     "audio": "aac",
+     "frames": 30
+    }
+   },
+   {
+    "name": "has its sound",
+    "ok": true,
+    "detail": {
+     "audio": "aac",
+     "frames": 30
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.972
+ },
+ {
+  "id": "80-export/longFileKeepsSound",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "has a sound track",
+    "ok": true,
+    "detail": "aac"
+   },
+   {
+    "name": "it is not silent",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.585
+ },
+ {
+  "id": "80-export/cancelMid",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "stops",
+    "ok": true,
+    "detail": {
+     "end": "cancelled",
+     "ms": 124
+    }
+   },
+   {
+    "name": "its worker is gone",
+    "ok": true,
+    "detail": [
+     "blob:http://127.0.0.1:54150/91fffda4-bfd9-4476-9ac6-e3dd408fb7a3",
+     "blob:http://127.0.0.1:54150/c2bbb212-8135-448e-896e-832b4b231c82",
+     "blob:http://127.0.0.1:54150/1514c423-9c16-4341-8b8d-4c68e401a10d"
+    ]
+   },
+   {
+    "name": "the preview still draws",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "cancelMs": 124
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.693
+ },
+ {
+  "id": "80-export/cancelEarly",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "answers, so the dialog can close",
+    "ok": true,
+    "detail": "cancelled"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 3.24
+ },
+ {
+  "id": "80-export/workerDies",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "says so instead of waiting for ever",
+    "ok": true,
+    "detail": "error: Uncaught Error: test crash"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.3,
+   "decode": 0
+  },
+  "console": [
+   "page: Error: test crash\n    at <anonymous>:1:35"
+  ],
+  "seconds": 3.241
+ },
+ {
+  "id": "80-export/twiceInARow",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "one.mp4 has 30 frames",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two.mp4 has 30 frames",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.336
+ },
+ {
+  "id": "97-way/knownStep",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "finds the step to a tenth of a point",
+    "ok": true,
+    "detail": {
+     "chip": "WebGL 2.0 (OpenGL ES 3.0 Chromium) ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+     "now": 0.025,
+     "now, ms": 85
+    }
+   }
+  ],
+  "measures": {
+   "off by, points": {
+    "chip": "WebGL 2.0 (OpenGL ES 3.0 Chromium) ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "now": 0.025,
+    "now, ms": 85
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.209
+ },
+ {
+  "id": "97-way/between",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the grey copy",
+    "ok": true,
+    "detail": {
+     "grey": 52.7,
+     "grey, ms": 23,
+     "tween": 68.1,
+     "tween, ms": 192
+    }
+   },
+   {
+    "name": "the picture between",
+    "ok": true,
+    "detail": {
+     "grey": 52.7,
+     "grey, ms": 23,
+     "tween": 68.1,
+     "tween, ms": 192
+    }
+   }
+  ],
+  "measures": {
+   "nearness, dB": {
+    "grey": 52.7,
+    "grey, ms": 23,
+    "tween": 68.1,
+    "tween, ms": 192
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.302
+ },
+ {
+  "id": "97-way/inARow",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "near the real one",
+    "ok": true,
+    "detail": {
+     "full, the way in the middle, coarse to fine": [
+      "0.1 -0.1",
+      "0.5 0",
+      "1.5 -0.4",
+      "1.5 -0.5",
+      "1.4 -0.5"
+     ],
+     "full, tween": 44.7,
+     "light, the way in the middle, coarse to fine": [
+      "0.1 0",
+      "0.5 0",
+      "1.5 -0.5",
+      "1.5 -0.6"
+     ],
+     "light, tween": 44.6
+    }
+   }
+  ],
+  "measures": {
+   "step 9 -6": {
+    "full, the way in the middle, coarse to fine": [
+     "0.1 -0.1",
+     "0.5 0",
+     "1.5 -0.4",
+     "1.5 -0.5",
+     "1.4 -0.5"
+    ],
+    "full, tween": 44.7,
+    "light, the way in the middle, coarse to fine": [
+     "0.1 0",
+     "0.5 0",
+     "1.5 -0.5",
+     "1.5 -0.6"
+    ],
+    "light, tween": 44.6
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.747
+ },
+ {
+  "id": "98-places/tools",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the most used first while nothing is chosen",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   },
+   {
+    "name": "the next sign is half in sight, so the row shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Split",
+      "Captions",
+      "Filters",
+      "Adjust",
+      "Aspect ratio",
+      "Effects",
+      "Text",
+      "Audio",
+      "Transitions",
+      "Stickers",
+      "Overlay",
+      "Transcript",
+      "Background",
+      "Type to edit",
+      "3D text",
+      "Templates",
+      "Mute clips",
+      "Marker",
+      "Hide, lock",
+      "Edit",
+      "Cover",
+      "Search",
+      "Project"
+     ],
+     "row": [
+      "Split",
+      "Captions",
+      "Filters",
+      "Adjust",
+      "Aspect ratio",
+      "Effects"
+     ],
+     "half": [
+      "Text"
+     ]
+    }
+   },
+   {
+    "name": "every tool is there once",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   },
+   {
+    "name": "the row follows a clip without sound",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Unlink",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a clip without sound shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Split",
+      "Speed",
+      "Delete",
+      "Filters",
+      "Animations",
+      "Effects",
+      "Body effects",
+      "Adjust",
+      "Retouch",
+      "Video quality",
+      "Remove BG",
+      "Relight",
+      "Stabilize",
+      "Duplicate",
+      "Tracking",
+      "Camera tracking",
+      "Crop",
+      "Close-up",
+      "Mask",
+      "Chroma key",
+      "Opacity",
+      "Transform",
+      "Auto reframe",
+      "Motion blur",
+      "Replace",
+      "Reverse",
+      "Freeze",
+      "Split scenes",
+      "Unlink",
+      "Overlay",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Split",
+      "Speed",
+      "Delete",
+      "Filters",
+      "Animations"
+     ],
+     "half": [
+      "Effects"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a clip without sound is whole",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations"
+    ]
+   },
+   {
+    "name": "every tool of a clip without sound is there once",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Unlink",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     380.421875,
+     390
+    ]
+   },
+   {
+    "name": "the row follows a text",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a text shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Add text",
+      "Style",
+      "Animations",
+      "Delete",
+      "Split",
+      "Duplicate",
+      "Lasting text",
+      "Effects",
+      "Fonts",
+      "Bubbles",
+      "Tracking",
+      "Auto split",
+      "Layers",
+      "Basic",
+      "Select",
+      "All texts",
+      "Keyframe",
+      "Keyframes",
+      "Motion blur",
+      "Unlink",
+      "Copy look",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Add text",
+      "Style",
+      "Animations",
+      "Delete",
+      "Split"
+     ],
+     "half": [
+      "Duplicate"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a text is whole",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split"
+    ]
+   },
+   {
+    "name": "every tool of a text is there once",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     379.890625,
+     390
+    ]
+   },
+   {
+    "name": "the row follows a sound",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a sound shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Volume",
+      "Fade",
+      "Delete",
+      "Split",
+      "Speed",
+      "Audio effects",
+      "Reduce noise",
+      "Enhance voice",
+      "Loudness",
+      "Beats",
+      "Replace",
+      "Duplicate",
+      "Unlink",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Volume",
+      "Fade",
+      "Delete",
+      "Split",
+      "Speed"
+     ],
+     "half": [
+      "Audio effects"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a sound is whole",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed"
+    ]
+   },
+   {
+    "name": "every tool of a sound is there once",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     380.3125,
+     390
+    ]
+   },
+   {
+    "name": "the row follows a effect",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust",
+     "Split",
+     "Mask",
+     "Duplicate",
+     "Tracking",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a effect shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Effect",
+      "Layers",
+      "Delete",
+      "Filter",
+      "Adjust",
+      "Split",
+      "Mask",
+      "Duplicate",
+      "Tracking",
+      "Unlink",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Effect",
+      "Layers",
+      "Delete",
+      "Filter",
+      "Adjust"
+     ],
+     "half": [
+      "Split"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a effect is whole",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust"
+    ]
+   },
+   {
+    "name": "every tool of a effect is there once",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust",
+     "Split",
+     "Mask",
+     "Duplicate",
+     "Tracking",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     379.78125,
+     390
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.9,
+   "decode": 39
+  },
+  "console": [],
+  "seconds": 5.425
+ },
+ {
+  "id": "98-places/cornersAreFree",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "at 1.05 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       25,
+       52,
+       65,
+       92
+      ],
+      [
+       325.29998779296875,
+       52,
+       365.29998779296875,
+       92
+      ],
+      [
+       317.5,
+       538.2000122070312,
+       357.5,
+       578.2000122070312
+      ],
+      [
+       32.79999923706055,
+       538.2000122070312,
+       72.80000305175781,
+       578.2000122070312
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       328.5,
+       7,
+       382.5,
+       45
+      ]
+     ]
+    }
+   },
+   {
+    "name": "at 1.25 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       10.5,
+       52,
+       50.5,
+       92
+      ],
+      [
+       339.8999938964844,
+       52,
+       379.8999938964844,
+       92
+      ],
+      [
+       317.5,
+       538.2000122070312,
+       357.5,
+       578.2000122070312
+      ],
+      [
+       32.79999923706055,
+       538.2000122070312,
+       72.80000305175781,
+       578.2000122070312
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       328.5,
+       7,
+       382.5,
+       45
+      ]
+     ]
+    }
+   },
+   {
+    "name": "at 2 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       10.5,
+       52,
+       50.5,
+       92
+      ],
+      [
+       339.8999938964844,
+       52,
+       379.8999938964844,
+       92
+      ],
+      [
+       317.5,
+       538.2000122070312,
+       357.5,
+       578.2000122070312
+      ],
+      [
+       32.79999923706055,
+       538.2000122070312,
+       72.80000305175781,
+       578.2000122070312
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       328.5,
+       7,
+       382.5,
+       45
+      ]
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.2,
+   "decode": 38
+  },
+  "console": [],
+  "seconds": 4.288
+ },
+ {
+  "id": "98-places/handlesJoin",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "no gap between the handles and the clip",
+    "ok": true,
+    "detail": [
+     {
+      "n": 0,
+      "some": []
+     },
+     {
+      "x": 135,
+      "y": 691.6015625,
+      "w": 160,
+      "h": 48
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37,
+   "decode": 38
+  },
+  "console": [
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  "seconds": 4.61
+ },
+ {
+  "id": "98-places/layers",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "starts folded",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a text is a thin line",
+    "ok": true,
+    "detail": {
+     "x": 135,
+     "y": 661.6015625,
+     "w": 120,
+     "h": 6
+    }
+   },
+   {
+    "name": "Layers opens the rows",
+    "ok": true,
+    "detail": {
+     "x": 135,
+     "y": 553.0859375,
+     "w": 120,
+     "h": 36
+    }
+   },
+   {
+    "name": "the picture makes room",
+    "ok": true,
+    "detail": [
+     510,
+     420
+    ]
+   },
+   {
+    "name": "and folds them again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on the line opens it and chooses the text",
+    "ok": true,
+    "detail": [
+     "cmyb46fdw2fah0ak"
+    ]
+   },
+   {
+    "name": "its edge trims it there",
+    "ok": true,
+    "detail": 1.3333333333333335
+   },
+   {
+    "name": "one undo brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap beside the clips chooses nothing",
+    "ok": true,
+    "detail": [
+     [],
+     117,
+     774,
+     "tl"
+    ]
+   },
+   {
+    "name": "the project remembers its open layers",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "choosing a text opens the rows",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and they fold when it is left",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.1,
+   "decode": 54
+  },
+  "console": [],
+  "seconds": 8.03
+ },
+ {
+  "id": "98-places/split",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "no row and no scissors between the timeline and the tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Split is there with nothing chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with nothing chosen the clip is cut",
+    "ok": true,
+    "detail": [
+     1.5,
+     2.5
+    ]
+   },
+   {
+    "name": "and nothing is chosen after it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": [
+     4
+    ]
+   },
+   {
+    "name": "a chosen text is cut, the clip is not",
+    "ok": true,
+    "detail": [
+     [
+      "main",
+      [
+       4
+      ]
+     ],
+     [
+      "fx",
+      [
+       2
+      ]
+     ],
+     [
+      "text",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "audio",
+      [
+       4
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the arrow beside the tools leaves the clip",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.5,
+   "decode": 32
+  },
+  "console": [],
+  "seconds": 7.481
+ },
+ {
+  "id": "98-places/restAndAdd",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "Mute clips takes the sound off the main clips",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo gives it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a track can be locked",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what is chosen stands in the strip and is numbered",
+    "ok": true,
+    "detail": {
+     "strip": 2,
+     "ticks": "1,2",
+     "all": 5,
+     "fits": true
+    }
+   },
+   {
+    "name": "Videos shows no photos",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap in the strip takes one out",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Add puts it on the timeline",
+    "ok": true,
+    "detail": [
+     10,
+     4
+    ]
+   },
+   {
+    "name": "and the page is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37.1,
+   "decode": 106
+  },
+  "console": [],
+  "seconds": 10.112
+ },
+ {
+  "id": "98-places/quietAdds",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "both are there",
+    "ok": true,
+    "detail": [
+     243.6796875,
+     751.203125
+    ]
+   },
+   {
+    "name": "a drag there moves the time",
+    "ok": true,
+    "detail": [
+     null,
+     1
+    ]
+   },
+   {
+    "name": "Add audio opens the sounds",
+    "ok": true,
+    "detail": [
+     "audio",
+     1
+    ]
+   },
+   {
+    "name": "Add text opens the texts, and nothing more",
+    "ok": true,
+    "detail": [
+     "text",
+     1
+    ]
+   },
+   {
+    "name": "with a sound that one is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.843
+ },
+ {
+  "id": "98-places/textRow",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the row",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "3D text"
+    ]
+   },
+   {
+    "name": "Add text puts one on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "All texts, once there is one",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "All texts",
+     "3D text"
+    ]
+   },
+   {
+    "name": "templates open",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 37,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.358
+ }
+]
