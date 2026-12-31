@@ -8,6 +8,7 @@ import { Icon } from '../icons.tsx';
 import { addClip, importFiles, toast, useStore } from '../store.ts';
 import { FilePick } from './inspect/FilePick.tsx';
 import { Glyph, Hint, secs } from './inspect/shared.tsx';
+import { useAsks, wanted } from '../edit/find.ts';
 import { flipKept, useKept } from './inspect/favs.ts';
 import { hear, hearFile, placeSound, putSound, quiet, swapFor, usePreview, useSwap } from './inspect/preview.ts';
 import { Aloud } from './inspect/Aloud.tsx';
@@ -28,7 +29,7 @@ const Row = ({ id, name, sub, onHear, onAdd, keep }: { id: string; name: string;
 };
 
 const Shelf = ({ list, find }: { list: SoundInfo[]; find: string }) => {
-  const groups = useMemo(() => ['All', 'Favorites', ...new Set(list.map((s) => s.group))], [list]), kept = useKept(), [g, setG] = useState('All'), [q, setQ] = useState('');
+  const groups = useMemo(() => ['All', 'Favorites', ...new Set(list.map((s) => s.group))], [list]), kept = useKept(), [g, setG] = useState('All'), [q, setQ] = useState(() => wanted('sound'));
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const show = list.filter((s) => (g === 'All' || (g === 'Favorites' ? kept.includes(s.id) : s.group === g) || words.length) && words.every((w) => `${s.name} ${s.group} ${s.words}`.toLowerCase().includes(w)));
   return (
@@ -93,14 +94,14 @@ let lastPart: Part = 'music';
 /** Which part of the sounds opens next. */
 export const startWith = (p: Part) => { lastPart = p; };
 export const Audio = () => {
-  const [part, setPart] = useState<Part>(lastPart);
+  const asks = useAsks(), [was, setWas] = useState(asks), [part, setPart] = useState<Part>(lastPart); if (was !== asks) { setWas(asks); setPart(lastPart); }
   const swap = useSwap();
   useEffect(() => () => { quiet(); swapFor(null); }, []);
   return (
     <div className="px">
       {swap && <div className="px-line px-swap"><Icon n="replace" s={18} /><span className="grow">Choose the new sound</span><Btn small onClick={() => swapFor(null)}>Cancel</Btn></div>}
       <div className="px-top"><Tabs items={[{ id: 'music', name: 'Music' }, { id: 'sounds', name: 'Sound FX' }, { id: 'say', name: 'Text to speech' }, { id: 'record', name: 'Record' }, { id: 'files', name: 'Yours' }]} value={part} onChange={(v) => { quiet(); lastPart = v; setPart(v); }} /></div>
-      {part === 'music' ? <Shelf key="m" list={MUSIC} find="Find music" /> : part === 'sounds' ? <Shelf key="s" list={SOUNDS} find="Find a sound effect" /> : part === 'say' ? <Aloud /> : part === 'record' ? <Record /> : <Mine />}
+      {part === 'music' ? <Shelf key={`m${asks}`} list={MUSIC} find="Find music" /> : part === 'sounds' ? <Shelf key={`s${asks}`} list={SOUNDS} find="Find a sound effect" /> : part === 'say' ? <Aloud /> : part === 'record' ? <Record /> : <Mine />}
       {part !== 'record' && part !== 'say' && part !== 'files' && <Hint>Made by Epic Cut on this device, free to use in any video.</Hint>}
     </div>
   );

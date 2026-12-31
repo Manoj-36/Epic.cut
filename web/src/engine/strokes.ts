@@ -129,6 +129,20 @@ export class Strokes {
   }
 }
 
+/** A picture made smaller: each point is the mean of all that lies in its place, parts of points counted as parts. */
+export const averaged = (d: ArrayLike<number>, W: number, H: number, w: number, h: number): Uint8ClampedArray => {
+  if (W % w === 0 && H % h === 0) { // whole blocks, as nearly always
+    const kx = W / w, ky = H / h, n = kx * ky, o = new Uint8ClampedArray(w * h * 4), l = new Uint32Array(w * 3);
+    for (let y = 0, q = 0; y < h; y++) { l.fill(0); for (let v = 0, p = y * ky * W * 4; v < ky; v++) for (let x = 0, c = 0; x < w; x++, c += 3) { let r = 0, g = 0, b = 0; for (let u = 0; u < kx; u++, p += 4) { r += d[p]; g += d[p + 1]; b += d[p + 2]; } l[c] += r; l[c + 1] += g; l[c + 2] += b; }
+      for (let c = 0; c < w * 3; c += 3, q += 4) { o[q] = l[c] / n; o[q + 1] = l[c + 1] / n; o[q + 2] = l[c + 2] / n; o[q + 3] = 255; } }
+    return o;
+  }
+  const parts = (A: number, a: number) => { const k = A / a, from = new Int32Array(a), n = Math.ceil(k) + 1, part = new Float32Array(a * n); for (let i = 0; i < a; i++) { const lo = i * k, hi = lo + k; from[i] = Math.floor(lo + 1e-6); for (let j = 0; j < n; j++) part[i * n + j] = Math.max(0, Math.min(hi, from[i] + j + 1) - Math.max(lo, from[i] + j)) / k; } return { from, n, part }; };
+  const X = parts(W, w), Y = parts(H, h), row = new Float32Array(w * H * 3), o = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < H; y++) for (let x = 0, q = y * w * 3; x < w; x++, q += 3) for (let j = 0; j < X.n; j++) { const v = X.part[x * X.n + j]; if (v < 1e-4) continue; const p = (y * W + X.from[x] + j) * 4; row[q] += d[p] * v; row[q + 1] += d[p + 1] * v; row[q + 2] += d[p + 2] * v; }
+  for (let y = 0, q = 0; y < h; y++) for (let x = 0; x < w; x++, q += 4) { let r = 0, g = 0, b = 0; for (let j = 0; j < Y.n; j++) { const v = Y.part[y * Y.n + j]; if (v < 1e-4) continue; const p = ((Y.from[y] + j) * w + x) * 3; r += row[p] * v; g += row[p + 1] * v; b += row[p + 2] * v; } o[q] = r; o[q + 1] = g; o[q + 2] = b; o[q + 3] = 255; }
+  return o;
+};
 /** What was found in small pictures, and what only larger ones show. */
 export const joinStrokes = (a: StrokeSlot[], b: StrokeSlot[]): StrokeSlot[] => {
   const over = (p: StrokeSlot, q: StrokeSlot) => { const w = Math.min(p.box.x + p.box.w / 2, q.box.x + q.box.w / 2) - Math.max(p.box.x - p.box.w / 2, q.box.x - q.box.w / 2) + 0.01, h = Math.min(p.box.y + p.box.h / 2, q.box.y + q.box.h / 2) - Math.max(p.box.y - p.box.h / 2, q.box.y - q.box.h / 2) + 0.01; return p.start < q.end && q.start < p.end && w > 0 && h > 0 ? (w * h) / Math.min((p.box.w + 0.01) * (p.box.h + 0.01), (q.box.w + 0.01) * (q.box.h + 0.01)) : 0; };
