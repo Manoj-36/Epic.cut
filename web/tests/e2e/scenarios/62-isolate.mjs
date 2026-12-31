@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { imp, load, project, put, tool, tools } from '../build.mjs';
 import { OUT, exportTo, sleep, soundOf } from '../lib.mjs';
-const mix = (t, at, dur, step = 1) => t.ev(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v + r[i]) / Math.SQRT2).filter((_, i) => i % k === 0), (q) => Math.round(q * 32768)) : T.rms(l); }, at, dur, step);
+const mix = (t, at, dur, step = 1) => t.ev(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v + r[i]) / Math.SQRT2).filter((_, i) => i % k === 0), (q) => Math.round(q * 32768)) : Math.sqrt(l.reduce((s, v) => s + v * v, 0) / l.length); }, at, dur, step);
 const rms = (t, at, dur) => mix(t, at, dur, 0), db = (a, b) => 20 * Math.log10((a + 1e-9) / (b + 1e-9));
 const clips = (t) => t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips.map((c) => ({ ...c, on: k.kind }))));
 const keep = async (t, name) => { if (process.env.EPIC_PC || process.env.EPIC_PHONE || process.env.SHOTS) await t.page.screenshot({ path: path.join(process.env.SHOTS ?? OUT, `fail-look-${name}.png`) }).catch(() => {}); }; // kept beside the lists of a run
