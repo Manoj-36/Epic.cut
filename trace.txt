@@ -1,0 +1,8 @@
+11.3 go 3018 ms slow "http://127.0.0.1:5290/"
+16.0 eval 1804 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+18.8 eval 3269 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+23.3 eval 8692 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+32.0 eval 4611 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+118.2 eval 3208 ms slow "(async () => { await epic.createProject('9:16', [await T.file('noisy.mp4')]); })(...[])"
+135.2 eval 1687 ms slow "(() => epic.get().project.tracks.flatMap((k) => k.clips.map((c) => ({ ...c, on: k.kind }))))(...[])"
+160.4 eval 2597 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
