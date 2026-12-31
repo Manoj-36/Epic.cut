@@ -1,0 +1,488 @@
+[
+ {
+  "id": "06-phones/jump",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the picture is there without Play",
+    "ok": true,
+    "detail": {
+     "n": 150,
+     "ms": 380
+    }
+   },
+   {
+    "name": "and after jumps in a row",
+    "ok": true,
+    "detail": [
+     225,
+     156,
+     204
+    ]
+   },
+   {
+    "name": "no decoders pile up",
+    "ok": true,
+    "detail": {
+     "most": 2,
+     "errors": 0
+    }
+   }
+  ],
+  "measures": {
+   "ms": 380
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.7,
+   "decode": 7
+  },
+  "console": [],
+  "seconds": 4.422
+ },
+ {
+  "id": "06-phones/blobsRefused",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing is said, because all is kept",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "three files, kept as numbers in pieces",
+    "ok": true,
+    "detail": {
+     "files": [
+      [
+       "amyb44ped422th",
+       "db"
+      ],
+      [
+       "amyb44pf85rmi4",
+       "db"
+      ],
+      [
+       "amyb44pse6ntqt",
+       "db"
+      ]
+     ],
+     "blobs": [
+      [
+       "amyb44ped422th/0",
+       4194304
+      ],
+      [
+       "amyb44ped422th/1",
+       522297
+      ],
+      [
+       "amyb44pf85rmi4/0",
+       564405
+      ],
+      [
+       "amyb44pse6ntqt/0",
+       193141
+      ],
+      [
+       "pic-amyb44ped422th",
+       8878
+      ],
+      [
+       "pic-amyb44pf85rmi4",
+       6625
+      ]
+     ]
+    }
+   },
+   {
+    "name": "the cover is kept too",
+    "ok": true,
+    "detail": [
+     [
+      "pmyb44pdl27200",
+      24494
+     ]
+    ]
+   },
+   {
+    "name": "Home shows the project and its cover",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again with its pictures",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "every byte is the same",
+    "ok": true,
+    "detail": [
+     true,
+     true,
+     true
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.646
+ },
+ {
+  "id": "06-phones/nothingKept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Home says so before any work, and what to do",
+    "ok": true,
+    "detail": "This tab cannot keep your projects. It may be a private tab: open Epic Cut in an ordinary tab, or save a backup before you close this one."
+   },
+   {
+    "name": "no message on top of it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the sign is honest",
+    "ok": true,
+    "detail": "Kept only until you close this page"
+   },
+   {
+    "name": "and people can carry on",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "the project opens again in this tab",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.351
+ },
+ {
+  "id": "06-phones/stopsKeeping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "said once, in plain words",
+    "ok": true,
+    "detail": [
+     "The last changes could not be saved. This may be a private tab. To keep your work, open Epic Cut in an ordinary tab, or save a backup before you close this one."
+    ]
+   },
+   {
+    "name": "the sign says it",
+    "ok": true,
+    "detail": "Not saved"
+   },
+   {
+    "name": "saved as soon as it is possible",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.01
+ },
+ {
+  "id": "06-phones/oldKeeping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "an older project opens with its file",
+    "ok": true,
+    "detail": 255
+   },
+   {
+    "name": "its cover is kept the new way from then on",
+    "ok": true,
+    "detail": [
+     [
+      "pmyb45cgn2t760",
+      900
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 83
+  },
+  "console": [],
+  "seconds": 6.173
+ },
+ {
+  "id": "06-phones/leftWhileOpening",
+  "device": "high",
+  "checks": [
+   {
+    "name": "left while opening: the project opens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "after a crash: Home, with the project in the list",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 10.096
+ },
+ {
+  "id": "61-soundtools/everythingInTheBar",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a phone has the bar",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.986
+ },
+ {
+  "id": "61-soundtools/tapHearSet",
+  "device": "high",
+  "checks": [
+   {
+    "name": "more than 45 to choose from",
+    "ok": true,
+    "detail": 50
+   },
+   {
+    "name": "a tap lays it on and plays it",
+    "ok": true,
+    "detail": {
+     "voice": "telephone",
+     "on": true
+    }
+   },
+   {
+    "name": "it stops again by itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "its strength can be set",
+    "ok": true,
+    "detail": 0.4
+   },
+   {
+    "name": "None takes it off",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a telephone has no low end",
+    "ok": true,
+    "detail": {
+     "tel": 0.10752598278947517,
+     "dry": 0.3884580300535804
+    }
+   },
+   {
+    "name": "five kinds to look through",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.593
+ },
+ {
+  "id": "61-soundtools/noiseOut",
+  "device": "high",
+  "checks": [
+   {
+    "name": "on, and a different sound",
+    "ok": true,
+    "detail": {
+     "clean": 0.8,
+     "was": {
+      "rms": 0.2166525896866906,
+      "top": 0.7261818647384644
+     },
+     "now": {
+      "rms": 0.215860794217766,
+      "top": 0.7233211994171143
+     }
+    }
+   },
+   {
+    "name": "quicker than the sound lasts",
+    "ok": true,
+    "detail": "24.8 times"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.028
+ },
+ {
+  "id": "61-soundtools/loudnessAndVolume",
+  "device": "high",
+  "checks": [
+   {
+    "name": "measured and set",
+    "ok": true,
+    "detail": {
+     "to": -14,
+     "gain": 0.886
+    }
+   },
+   {
+    "name": "the other clips follow",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "up to 1000",
+    "ok": true,
+    "detail": [
+     10,
+     true
+    ]
+   },
+   {
+    "name": "and still nothing over the top",
+    "ok": true,
+    "detail": {
+     "rms": 0.381557438429086,
+     "top": 0.9822608828544617
+    }
+   },
+   {
+    "name": "the middle of the slider is 100",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.441
+ },
+ {
+  "id": "61-soundtools/soundEffects",
+  "device": "high",
+  "checks": [
+   {
+    "name": "more than 75 of them",
+    "ok": true,
+    "detail": 82
+   },
+   {
+    "name": "kept ones have a place",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap plays it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the plus adds it at the playhead",
+    "ok": true,
+    "detail": 1.5
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.391
+ },
+ {
+  "id": "61-soundtools/exportIsPreview",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sample for sample",
+    "ok": true,
+    "detail": 0.00003567337989807129
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.323
+ }
+]
