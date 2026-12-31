@@ -1,0 +1,413 @@
+[
+ {
+  "id": "29-cutout/object",
+  "device": "high",
+  "checks": [],
+  "measures": {
+   "ms to the first suggestion, tool included": 31007,
+   "ms to the outline": 2901,
+   "ms for a frame as well": 795
+  },
+  "state": "FAIL",
+  "why": "The object is in an invalid state.\ngetImageData@[native code]\n@\n@",
+  "tier": {
+   "tier": "high",
+   "draw": 3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 48.177
+ },
+ {
+  "id": "29-cutout/picture",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "fetch failed",
+  "tier": null,
+  "console": [],
+  "seconds": 421.888
+ },
+ {
+  "id": "29-cutout/closed",
+  "device": "high",
+  "checks": [],
+  "measures": {
+   "ms to half of it": 22329
+  },
+  "state": "FAIL",
+  "why": "t.crash is not a function",
+  "tier": {
+   "tier": "mid",
+   "draw": 0,
+   "decode": 65
+  },
+  "console": [],
+  "seconds": 42.748
+ },
+ {
+  "id": "29-cutout/alone",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the clip has its outline",
+    "ok": true,
+    "detail": [
+     "Cut out. In some pictures it was not seen and is empty there. Play it once to check.",
+     "This device cannot remove backgrounds this way. Choose with points under Remove BG instead."
+    ]
+   },
+   {
+    "name": "it was tried first",
+    "ok": true,
+    "detail": [
+     "/assets/sound.worker-DexWxBkZ.js",
+     "/assets/sound.worker-DexWxBkZ.js",
+     "/assets/sound.worker-DexWxBkZ.js",
+     "/assets/sound.worker-DexWxBkZ.js",
+     "/assets/sound.worker-DexWxBkZ.js",
+     "/assets/sound.worker-DexWxBkZ.js"
+    ]
+   },
+   {
+    "name": "nothing else goes wrong",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 40.952
+ },
+ {
+  "id": "29-cutout/troubles",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for word that it failed: [[],null,[],1]",
+  "tier": null,
+  "console": [],
+  "seconds": 61.83
+ },
+ {
+  "id": "31-cut-points/auto",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both ways are offered",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the cut-out: [[],\"Add filesSamples00:10b_astro\"]",
+  "tier": null,
+  "console": [],
+  "seconds": 24.987
+ },
+ {
+  "id": "31-cut-points/brush",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a stroke sets points along its way",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 670.2999877929688,
+      "y": 224.3000030517578
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 705.2999877929688,
+      "y": 286.6000061035156
+     },
+     {
+      "n": "3",
+      "off": false,
+      "x": 740.5,
+      "y": 348.8999938964844
+     }
+    ]
+   },
+   {
+    "name": "one step back takes the whole stroke",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and one forward brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with Remove it takes away",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 670.2999877929688,
+      "y": 224.3000030517578
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 705.2999877929688,
+      "y": 286.6000061035156
+     },
+     {
+      "n": "3",
+      "off": false,
+      "x": 740.5,
+      "y": 348.8999938964844
+     },
+     {
+      "n": "4",
+      "off": true,
+      "x": 781,
+      "y": 171.8000030517578
+     },
+     {
+      "n": "5",
+      "off": true,
+      "x": 781,
+      "y": 213.5
+     },
+     {
+      "n": "6",
+      "off": true,
+      "x": 781,
+      "y": 255.20000457763672
+     }
+    ]
+   },
+   {
+    "name": "a tap still sets one point",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 0,
+   "decode": 5
+  },
+  "console": [],
+  "seconds": 11.321
+ },
+ {
+  "id": "31-cut-points/points",
+  "device": "high",
+  "checks": [
+   {
+    "name": "something is kept without a tap",
+    "ok": false,
+    "detail": []
+   },
+   {
+    "name": "the picture has most of the screen and all buttons are in sight",
+    "ok": true,
+    "detail": {
+     "share": 0.4933920704845815,
+     "g": [
+      [
+       "Keep",
+       62,
+       40,
+       true
+      ],
+      [
+       "Remove",
+       73,
+       40,
+       true
+      ],
+      [
+       "Frame",
+       67,
+       40,
+       true
+      ],
+      [
+       "Undo the last point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Redo the point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Previous picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Next picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Darken the rest",
+       40,
+       44,
+       true
+      ],
+      [
+       "Show on a checker",
+       40,
+       44,
+       true
+      ],
+      [
+       "Show on black",
+       40,
+       44,
+       true
+      ],
+      [
+       "Show on white",
+       40,
+       44,
+       true
+      ],
+      [
+       "Brush",
+       76,
+       30,
+       true
+      ],
+      [
+       "Clear all",
+       67,
+       30,
+       true
+      ],
+      [
+       "Track object",
+       232,
+       44,
+       true
+      ],
+      [
+       "Cancel",
+       68,
+       44,
+       true
+      ]
+     ]
+    }
+   },
+   {
+    "name": "three numbered points, the last removes",
+    "ok": false,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 641,
+      "y": 193
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 653,
+      "y": 359
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "picture, share of the height": "0.49"
+  },
+  "state": "FAIL",
+  "why": "undefined is not an object (evaluating 'l.type')\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "tier": null,
+  "console": [],
+  "seconds": 14.447
+ },
+ {
+  "id": "31-cut-points/fingers",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the question: [[],\"Add filesSamples00:10b_astro\"]",
+  "tier": null,
+  "console": [],
+  "seconds": 21.312
+ },
+ {
+  "id": "31-cut-points/through",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says how far it is and that editing goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopping leaves the clip alone",
+    "ok": true,
+    "detail": {
+     "cutout": false,
+     "id": "cmybsx9pvtdsdq",
+     "past": 0
+    }
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the outline: [[],\"Add filesSamples00:10b_astro\"]",
+  "tier": {
+   "tier": "low",
+   "draw": 0,
+   "decode": 5
+  },
+  "console": [],
+  "seconds": 32.76
+ },
+ {
+  "id": "31-cut-points/reopen",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the outline: [[],\"Add filesSamples00:10b_astro\"]",
+  "tier": null,
+  "console": [],
+  "seconds": 24.194
+ },
+ {
+  "id": "31-cut-points/otherProject",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the question: [[],\"Add filesSamples00:10b_astro\"]",
+  "tier": null,
+  "console": [],
+  "seconds": 21.45
+ }
+]

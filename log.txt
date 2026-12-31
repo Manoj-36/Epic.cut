@@ -1,0 +1,33 @@
+FAIL 29-cutout/object (high, 48.2s) The object is in an invalid state.
+getImageData@[native code]
+@
+@
+     {"ms to the first suggestion, tool included":31007,"ms to the outline":2901,"ms for a frame as well":795}
+     device: {"tier":"high","draw":3,"decode":0}
+FAIL 29-cutout/picture (high, 421.9s) fetch failed
+FAIL 29-cutout/closed (high, 42.7s) t.crash is not a function
+     {"ms to half of it":22329}
+     device: {"tier":"mid","draw":0,"decode":65}
+pass 29-cutout/alone (high, 41.0s)
+FAIL 29-cutout/troubles (high, 61.8s) waited too long for word that it failed: [[],null,[],1]
+FAIL 31-cut-points/auto (high, 25.0s) waited too long for the cut-out: [[],"Add filesSamples00:10b_astro"]
+pass 31-cut-points/brush (high, 11.3s)
+     device: {"tier":"low","draw":0,"decode":5}
+    ✗ something is kept without a tap: []
+    ✗ three numbered points, the last removes: [{"n":"1","off":false,"x":641,"y":193},{"n":"2","off":false,"x":653,"y":359}]
+FAIL 31-cut-points/points (high, 14.4s) undefined is not an object (evaluating 'l.type')
+@
+@
+@
+@
+Promise@[native code]
+_execute@
+evaluateJavaScriptFunction@
+     {"picture, share of the height":"0.49"}
+FAIL 31-cut-points/fingers (high, 21.3s) waited too long for the question: [[],"Add filesSamples00:10b_astro"]
+FAIL 31-cut-points/through (high, 32.8s) waited too long for the outline: [[],"Add filesSamples00:10b_astro"]
+     device: {"tier":"low","draw":0,"decode":5}
+FAIL 31-cut-points/reopen (high, 24.2s) waited too long for the outline: [[],"Add filesSamples00:10b_astro"]
+FAIL 31-cut-points/otherProject (high, 21.4s) waited too long for the question: [[],"Add filesSamples00:10b_astro"]
+
+2 passed, 10 failed, 0 skipped on high
