@@ -1,0 +1,83 @@
+pass 06-phones/jump (low, 5.3s)
+     {"ms":431}
+     device: {"tier":"low","draw":36.7,"decode":6}
+pass 06-phones/blobsRefused (low, 8.6s)
+     device: {"tier":"low","draw":36.5,"decode":0}
+pass 06-phones/nothingKept (low, 12.4s)
+     device: {"tier":"low","draw":36.2,"decode":0}
+pass 06-phones/stopsKeeping (low, 14.9s)
+     device: {"tier":"low","draw":36.3,"decode":0}
+pass 06-phones/oldKeeping (low, 9.0s)
+     device: {"tier":"low","draw":36.3,"decode":0}
+pass 06-phones/leftWhileOpening (low, 14.4s)
+pass 07-projects/firstStart (low, 4.7s)
+     device: {"tier":"low","draw":36,"decode":0}
+pass 07-projects/openAndOrder (low, 11.3s)
+     device: {"tier":"low","draw":36.6,"decode":0}
+pass 07-projects/lostClips (low, 11.1s)
+pass 07-projects/everyWay (low, 92.0s)
+     device: {"tier":"low","draw":36.3,"decode":0}
+pass 07-projects/editPhoto (low, 12.6s)
+     device: {"tier":"low","draw":36.2,"decode":0}
+pass 07-projects/camera (low, 5.4s)
+     device: {"tier":"low","draw":35.5,"decode":0}
+pass 07-projects/deleteAndUndo (low, 22.9s)
+     device: {"tier":"low","draw":35.8,"decode":0}
+    ✗ holding a project chooses it
+FAIL 07-projects/holdAndRename (low, 6.9s) no button named /^Rename$/ on this screen yet
+     device: {"tier":"low","draw":35.6,"decode":0}
+pass 07-projects/after30Days (low, 13.8s)
+     device: {"tier":"low","draw":46.7,"decode":0}
+pass 07-projects/notMissing (low, 12.5s)
+     device: {"tier":"low","draw":36.9,"decode":0}
+pass 39-layers-all/wholeTimeline (low, 125.0s)
+     device: {"tier":"low","draw":41.4,"decode":181}
+pass 63-say/typed (low, 14.8s)
+     {"seconds to the first sound, opening included":5.926}
+     device: {"tier":"low","draw":36.5,"decode":60}
+pass 63-say/fromTexts (low, 15.3s)
+     device: {"tier":"low","draw":36.6,"decode":276}
+pass 95-screen/firstScreen (low, 6.0s)
+     device: {"tier":"low","draw":36,"decode":0}
+pass 95-screen/everythingHasAName (low, 4.0s)
+     device: {"tier":"low","draw":35,"decode":0}
+pass 95-screen/touchTargets (low, 4.5s)
+     device: {"tier":"low","draw":36,"decode":0}
+pass 95-screen/playButton (low, 5.7s)
+     device: {"tier":"low","draw":36,"decode":413}
+pass 95-screen/undoRedoButtons (low, 4.8s)
+     device: {"tier":"low","draw":35.7,"decode":0}
+pass 95-screen/splitButton (low, 4.7s)
+     device: {"tier":"low","draw":35.9,"decode":0}
+pass 95-screen/deleteButton (low, 4.7s)
+     device: {"tier":"low","draw":35.8,"decode":0}
+pass 95-screen/tapSelects (low, 5.8s)
+     device: {"tier":"low","draw":35.5,"decode":0}
+pass 95-screen/nothingSelectedTools (low, 4.6s)
+     device: {"tier":"low","draw":36.1,"decode":0}
+pass 95-screen/dragTimelineScrubs (low, 5.6s)
+     device: {"tier":"low","draw":36.1,"decode":85}
+pass 95-screen/pinchZooms (low, 4.6s)
+     device: {"tier":"low","draw":36.1,"decode":0}
+pass 95-screen/dragEdgeTrims (low, 7.7s)
+     device: {"tier":"low","draw":36.3,"decode":25}
+pass 95-screen/holdAndDragReorders (low, 8.9s)
+     device: {"tier":"low","draw":36.6,"decode":0}
+pass 95-screen/panelsOpen (low, 15.7s)
+     device: {"tier":"low","draw":36,"decode":0}
+pass 95-screen/addTextByTapping (low, 6.4s)
+     device: {"tier":"low","draw":35.7,"decode":0}
+pass 95-screen/speedSlider (low, 7.2s)
+     device: {"tier":"low","draw":36.3,"decode":0}
+pass 95-screen/exportDialog (low, 5.3s)
+     device: {"tier":"low","draw":36,"decode":0}
+skip 95-screen/keyboard (low, 3.2s) keyboards only
+pass 95-screen/keepsWorkAfterReload (low, 6.9s)
+     device: {"tier":"low","draw":35.9,"decode":0}
+pass 95-screen/sideways (low, 4.6s)
+     device: {"tier":"low","draw":36.1,"decode":0}
+pass 95-screen/timelineStaysLight (low, 9.9s)
+     {"pageFrames":{"paints":10,"paintMedian":4.9,"paintP95":8.8,"idleP95":17,"median":17,"p95":25,"worst":130,"longTasks":3,"longest":64}}
+     device: {"tier":"low","draw":35.8,"decode":64}
+
+38 passed, 1 failed, 1 skipped on low
