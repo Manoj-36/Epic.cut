@@ -2,8 +2,9 @@
 // new files come through the phone's own chooser; what Epic Cut already keeps on this device is there at once.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { type Asset, uid } from '../../core/model.ts';
-import { MEDIA, type Known, createWith, fileFor, knownFiles, pickFiles } from '../home/storage.ts';
+import { MEDIA, type Known, createWith, fileFor, keepEarly, knownFiles, pickFiles } from '../home/storage.ts';
 import { read, write } from '../home/db.ts';
+import { opening } from './opening.ts';
 import { addAssets, get, onAsset, onTheWay, player, settle, takeIn, toast } from '../store.ts';
 import { posterOf } from '../panels/inspect/poster.ts';
 
@@ -43,6 +44,7 @@ export const takeFiles = async (l: File[]) => {
     let x: Item | null = null; try { const a = await player.importFile(uid('a'), f, f.name); x = { a, blob: f, fresh: true }; } catch (e) { toast((e as Error).message, { bad: true }); }
     if (mine !== turn) { if (x) void player.forget(x.a.id).catch(() => {}); continue; }
     if (x && !fits(x.a)) { toast(x.a.kind === 'audio' ? 'Sound goes in with Audio, in the bar below.' : x.a.kind === 'video' ? 'Choose a photo here.' : 'Choose a video here.'); void player.forget(x.a.id).catch(() => {}); x = null; }
+    if (x) keepEarly(x.a, f); /* now, not after Add: whoever closes the page a moment later still has it next time */
     say({ waiting: Math.max(0, s.waiting - 1), ...(x ? { fresh: [x, ...s.fresh], picked: s.ask?.one ? [x.a.id] : [...s.picked, x.a.id] } : {}) }); way.step(i);
   } } finally { way.end(); }
 };
@@ -52,12 +54,13 @@ export const finish = async () => {
   const ask = s.ask; if (!ask || s.busy || !s.picked.length) return; const all = itemsOf(s), chosen = s.picked.map((id) => all.find((x) => x.a.id === id)).filter((x): x is Item => !!x); say({ busy: true });
   const use: { a: Asset; blob: Blob; fresh: boolean }[] = []; for (const x of chosen) { const blob = x.blob ?? await fileFor(x.a); if (blob) use.push({ a: x.a, blob, fresh: x.fresh }); else toast(`"${x.a.name}" could not be read just now.`, { bad: true }); }
   if (!use.length) { say({ busy: false }); return; }
+  const box = opening(use.map((x) => x.a.id), use.every((x) => x.a.kind === 'video'));
   try {
     if (ask.ratio !== undefined) await createWith(ask.ratio, use);
     else { for (const x of use) await takeIn(x.a, x.blob, x.fresh); const as = use.map((x) => x.a); if (ask.take) ask.take(as[0]); else { addAssets(as, ask.to, ask.at); settle(); } }
-    turn++; const left = s.fresh.filter((x) => !use.some((u) => u.a.id === x.a.id)); say(REST); if (ask.ratio === undefined) for (const x of left) void player.forget(x.a.id).catch(() => {});
+    box.ready(); turn++; const left = s.fresh.filter((x) => !use.some((u) => u.a.id === x.a.id)); say(REST); if (ask.ratio === undefined) for (const x of left) void player.forget(x.a.id).catch(() => {});
     ask.then?.();
-  } catch (e) { say({ busy: false }); toast((e as Error).message, { bad: true }); }
+  } catch (e) { box.stop(); say({ busy: false }); toast((e as Error).message, { bad: true }); }
 };
 
 // ---------- the small pictures ----------

@@ -27,11 +27,12 @@ export interface Shelf {
   copying: { id: string; name: string; size: number; at: number } | null;
   /** Assets of the open project whose file is not on this device. */
   missing: Asset[];
+  trying: boolean; // some of them are here and only could not be opened: it is tried again by itself
   opening: string | null;
   /** Files that could not be stored: they work until the page is closed. */
   loose: string[];
 }
-let shelf: Shelf = { ready: false, mode: 'memory', cards: [], usage: 0, quota: 0, saved: 'yes', copying: null, missing: [], opening: null, loose: [] };
+let shelf: Shelf = { ready: false, mode: 'memory', cards: [], usage: 0, quota: 0, saved: 'yes', copying: null, missing: [], trying: false, opening: null, loose: [] };
 const subs = new Set<() => void>();
 const put = (p: Partial<Shelf>) => { shelf = { ...shelf, ...p }; for (const f of subs) f(); };
 export const useShelf = <T,>(f: (s: Shelf) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(shelf));
@@ -85,6 +86,10 @@ const keepNext = async () => {
   void measure();
 };
 
+/** Begins to keep a file before it is in a project. */
+export const keepEarly = (a: { id: string; name: string }, b: Blob) => { queue.push({ a, b }); void keepNext(); };
+/** How much of these files is kept already, 0 to 1. What cannot be kept here counts too: nothing more will come of it. */
+export const keptShare = (ids: string[]) => { if (shelf.mode !== 'device' || !ids.length) return 1; let n = 0; for (const id of ids) n += hand === id ? (shelf.copying?.id === id ? shelf.copying.at : 0) : queue.some((q) => q.a.id === id) ? 0 : 1; return n / ids.length; };
 const nap = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** Files that are here but could not be read this time. */
 const shy = new Set<string>();
@@ -193,7 +198,7 @@ const enter = async (p: Project, my = ++turn): Promise<boolean> => {
   if (my !== turn) return false;
   place({ open: p.id });
   void claim(p.id);
-  put({ missing: [], opening: p.id, saved: 'yes' });
+  put({ missing: [], trying: false, opening: p.id, saved: 'yes' });
   await player.clear();
   if (my !== turn) return false;
   set({ sound: {} }); sounds = get().sound;
@@ -245,7 +250,7 @@ export const fileFor = (a: Asset) => fileOf(a.id, a);
 /** A new project with files that were already looked at. `fresh` ones are copied to this device, the others are here. */
 export const createWith = async (ratio: string, use: { a: Asset; blob: Blob; fresh: boolean }[]) => {
   const p = await createProject(ratio); for (const x of use) await takeIn(x.a, x.blob, x.fresh); const as = use.map((x) => x.a), v = as.find((a) => a.kind !== 'audio');
-  if (ratio === 'auto' && v) shapeLike(v); addAssets(as, undefined, 0); if (isPhone()) select(null); return p;
+  if (ratio === 'auto' && v) shapeLike(v); addAssets(as, undefined, 0); if (isPhone()) select(null); void flush(); /* not in a moment: the page may be closed at once */ return p;
 };
 
 export const openProject = async (id: string) => {
@@ -272,7 +277,7 @@ export const openProject = async (id: string) => {
   if (!mine()) return;
   put({ missing, opening: null });
   place({ opening: null });
-  if (missing.some((a) => shy.has(a.id))) toast('Some files could not be read just now. They are still here.', { bad: true, action: { label: 'Try again', run: () => void retry() } });
+  if (missing.some((a) => shy.has(a.id))) keepTrying(id);
   else if (!missing.length) mend();
   for (const a of p.assets) { if (get().project.id !== id) return; if (missing.includes(a) || (!a.hasAudio && a.kind !== 'audio')) continue; const s = await read<Sound>('sounds', a.id).catch(() => undefined); if (s) { sounds = { ...get().sound, [a.id]: s }; set({ sound: sounds }); } else listen(a); }
 };
@@ -287,16 +292,25 @@ export const pickFiles = (accept: string, many = true, camera = false) => new Pr
 });
 export const MEDIA = 'video/*,image/*,audio/*,.mov,.mp4,.m4v,.webm,.mkv,.mp3,.m4a,.wav,.aac,.flac,.ogg,.heic';
 
+/** Whether a missing file was never copied, because the page was closed before that. */
+export const neverKept = (id: string) => whys.get(id) === 'never kept';
+/** A phone that hands a file out only later is no reason to call it missing: it is asked again by itself, for a minute and whenever the page comes back. */
+let asks = 0;
+const keepTrying = (project: string) => {
+  const mine = ++asks; put({ trying: true });
+  void (async () => { for (const ms of [1000, 2500, 5000, 10000, 20000, 25000]) { await nap(ms); while (document.hidden) await nap(500); if (mine !== asks || get().project.id !== project || !shelf.missing.some((a) => shy.has(a.id))) break; await retry(true); } if (mine === asks) put({ trying: false }); })();
+};
+globalThis.document?.addEventListener('visibilitychange', () => { if (!document.hidden && !shelf.opening && !shelf.trying && shelf.missing.some((a) => shy.has(a.id))) keepTrying(get().project.id); });
 /** Reads files of the open project again that were refused before. */
-export const retry = async () => {
+export const retry = async (quiet = false) => {
   const left: Asset[] = []; for (const a of shelf.missing) { const b = await fileOf(a.id, a); if (!b) { left.push(a); continue; } if (await back(a, b, () => true)) { shy.delete(a.id); listen(a); } else { left.push(a); player.blobs.delete(a.id); shy.add(a.id); } }
-  put({ missing: left }); toast(left.length ? 'Still not readable. Close this page and open it again.' : 'All files are back.', { bad: !!left.length }); if (!left.length) mend();
+  put({ missing: left }); if (!quiet) toast(left.length ? 'Still not readable. Close this page and open it again.' : 'All files are back.', { bad: !!left.length }); if (!left.length) mend();
 };
 /** What a file is, without taking it into the project. */
 const lookAt = async (f: File): Promise<Asset | string> => { const id = uid('q'); try { return await player.importFile(id, f, f.name); } catch (e) { return (e as Error).message; } finally { await player.forget(id).catch(() => {}); } };
 const told = (a: Asset) => (a.kind === 'image' ? 'a photo' : `a ${a.kind === 'audio' ? 'sound' : 'video'} of ${long(a.duration)}`), list = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0] ?? '');
 /** Puts a file in the place of a missing one, with everything that was done to it. */
-const standIn = async (a: Asset, f: File, b: Asset | null) => {
+export const standIn = async (a: Asset, f: File, b: Asset | null) => {
   const now: Asset = b ? { ...b, id: a.id, name: a.name } : a; await player.restore(now, f);
   if (b) { const swap = (p: Project): Project => ({ ...p, assets: p.assets.map((x) => (x.id === a.id ? now : x)) }); set({ project: swap(get().project), past: get().past.map(swap), future: get().future.map(swap) }); changed(get().project); }
   queue.push({ a: now, b: f }); void keepNext(); listen(now); put({ missing: shelf.missing.filter((x) => x.id !== a.id) }); if (!shelf.missing.length) mend();

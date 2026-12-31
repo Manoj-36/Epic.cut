@@ -1,0 +1,37 @@
+// Clips stay: closed at a bad moment, opened a month later, or on a phone that hands its files out late. And whoever adds a video sees all the time that it comes in.
+import { sleep } from '../lib.mjs';
+const until = async (t, f, what, ms = 20000) => { const t0 = Date.now(); while (!(await t.ev(f))) { if (Date.now() - t0 > ms) throw new Error(`waited too long for ${what}`); await sleep(50); } return Date.now() - t0; };
+const again = async (t) => { await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => !!window.epic, { timeout: 30000 }); await t.ev(() => { globalThis.T ??= { toasts: () => [], flush: () => 0 }; }); };
+/** The page for choosing clips, with an answer from the phone's own chooser. */
+const pick = async (t, name) => { await t.ev(async (n) => { const b = await (await fetch(`/__media/${n}`)).blob(); HTMLInputElement.prototype.click = function () { if (this.type !== 'file') return; const d = new DataTransfer(); d.items.add(new File([b], n, { type: 'video/mp4' })); this.files = d.files; this.dispatchEvent(new Event('change')); }; epic.set({ view: 'home' }); }, name); await sleep(300); await t.ui.press(/^New video$/); await until(t, () => !!document.querySelector('.pk'), 'the page for clips'); await sleep(400); await t.ev(() => { if (!document.querySelector('.pk-tile.on')) document.querySelector('.pk-more, .pk-first').click(); }); await until(t, () => !!document.querySelector('.pk-tile.on'), 'the video, chosen'); };
+const whole = (t) => t.ev(() => ({ view: epic.get().view, assets: epic.get().project.assets.length, clips: epic.get().project.tracks.flatMap((k) => k.clips).length, here: epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)), says: document.querySelector('.st-gone')?.innerText.slice(0, 80) ?? '' }));
+const add = (t) => t.ev(() => document.querySelector('.pk-go .pk-add').click());
+/** Every sentence that calls a clip missing, noted from the first moment on. */
+const spy = () => { if (typeof document === 'undefined') return; globalThis.__bad = []; const look = () => { for (const q of document.querySelectorAll('.st-gone, .px-asset.missing, .px-hint')) if (/not kept|missing|not saved in time|Find file/i.test(q.innerText)) globalThis.__bad.push([Math.round(performance.now()), q.innerText.slice(0, 60)]); }; setInterval(look, 60); };
+
+const all = {
+  /** Closed right after Add, while the copy may still be on its way. */
+  async closedAtOnce(t) {
+    for (const ms of [0, 60, 250]) { await pick(t, 'uhd.mp4'); await sleep(400); await add(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.tracks.flatMap((k) => k.clips).length > 0, 'the editor'); await sleep(ms); await again(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length > 0, 'the project', 15000).catch(() => {}); await sleep(2500); const w = await whole(t); t.check(`closed ${ms} ms after Add: project and clip are there`, w.assets === 1 && w.clips === 1 && w.here && !w.says, w); }
+  },
+  /** One box from Add to the first picture, with a count. */
+  async boxToPicture(t) {
+    await pick(t, 'uhd.mp4'); await t.ev(() => { globalThis.__see = []; const t0 = performance.now(), f = () => { const b = document.querySelector('.wk'); __see.push({ t: performance.now() - t0, box: b?.innerText.replace(/\s+/g, ' ') ?? '', waits: epic.player.waits, ed: epic.get().view === 'editor' && epic.get().project.tracks.flatMap((k) => k.clips).length > 0 }); if (performance.now() - t0 < 12000) requestAnimationFrame(f); }; f(); });
+    await add(t); await sleep(400); await until(t, () => epic.get().view === 'editor' && !epic.player.waits && !document.querySelector('.wk'), 'the picture without the box', 30000); await sleep(200); const s = await t.ev(() => __see), first = s.find((x) => x.box), pic = s.find((x) => x.ed && !x.waits), gap = s.filter((x) => x.t > 300 && !x.box && (!pic || x.t < pic.t));
+    t.measure('ms to the box, to the picture', [first && Math.round(first.t), pic && Math.round(pic.t)]); t.check('no moment without a word', !gap.length, gap.slice(0, 2)); if (first) t.check('says what and how far', /Importing your video \d+%/.test(first.box), first.box);
+  },
+  /** Opened again after five weeks. */
+  async aMonthLater(t) {
+    await pick(t, 'hd.mp4'); await add(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 1, 'the editor'); await sleep(2500); await t.ev(() => epic.edit((p) => { p.name = 'A month ago'; })); await sleep(1500); await t.ev(() => localStorage.setItem('__later', '1'));
+    await again(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length > 0, 'the project'); await sleep(9000); /* the sweep of old files comes after 6 s */ await again(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length > 0, 'the project'); await sleep(2500); const w = await whole(t); t.check('it is five weeks later', await t.ev(() => Date.now() - performance.timeOrigin > 30 * 864e5)); t.check('everything is there', w.here && w.clips === 1 && !w.says && (await t.ev(() => epic.get().project.name)) === 'A month ago', w); t.check('nothing was called missing on the way', !(await t.ev(() => __bad.length)), await t.ev(() => __bad.slice(0, 3)));
+  },
+  /** The phone does not hand the file out for a while: it comes by itself and is never called missing. */
+  async handedOutLate(t) {
+    await pick(t, 'hd.mp4'); await add(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 1, 'the editor'); await sleep(3000); await t.ev(() => localStorage.setItem('__refuse', '9000')); await again(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length > 0, 'the project'); await t.ev(() => epic.set({ panel: 'media', sheet: 'media' })); await sleep(6000); t.check('says that it is being opened', await t.ev(() => /being opened/.test(document.querySelector('.st-coming')?.innerText ?? '')), await whole(t));
+    await until(t, () => epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)), 'the clip by itself', 40000); await sleep(400); t.check('never called missing', !(await t.ev(() => __bad.length)), await t.ev(() => __bad.slice(0, 3))); t.check('no note stays', await t.ev(() => !document.querySelector('.st-gone')));
+  },
+};
+const before = () => { if (typeof document === 'undefined') return; const no = Number(localStorage.getItem('__refuse') ?? 0), t0 = performance.now(), late = () => no && performance.now() - t0 < no; if (localStorage.getItem('__later')) { const was = Date.now.bind(Date), D = Date; Date.now = () => was() + 35 * 864e5; globalThis.Date = new Proxy(D, { construct: (X, a) => (a.length ? new X(...a) : new X(D.now())) }); }
+  if (no) { const F = FileSystemFileHandle.prototype, g = F.getFile; F.getFile = async function () { if (late()) throw new DOMException('not now', 'NotReadableError'); return g.call(this); }; const I = IDBObjectStore.prototype, w = I.get; I.get = function (k) { if (late() && this.name === 'blobs' && String(k).endsWith('~2')) throw new DOMException('not now', 'UnknownError'); return w.call(this, k); }; const C = Cache.prototype, m = C.match; C.match = async function (...a) { if (late() && String(a[0]).includes('epic-file')) throw new DOMException('not now', 'NotReadableError'); return m.apply(this, a); }; } };
+for (const k of ['aMonthLater', 'handedOutLate']) all[k].open = { before: new Function(`(${before})(); (${spy})();`) };
+export default all;
