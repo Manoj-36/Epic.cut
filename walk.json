@@ -1,0 +1,28 @@
+[
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "iphone-4-17-ten",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "fetch failed",
+  "console": [],
+  "seconds": 94.171
+ },
+ {
+  "id": "45-captions/offlineBuilt",
+  "device": "iphone-4-17-ten",
+  "checks": [
+   {
+    "name": "makes captions behind the policy",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 40 s for () => !document.querySelector('.px-live')",
+  "console": [],
+  "seconds": 97.348
+ }
+]

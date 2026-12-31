@@ -1,0 +1,13 @@
+78.3 go 6791 ms slow "http://127.0.0.1:5290/__blank"
+85.6 eval 9480 ms slow "({r:document.readyState,u:location.href})"
+95.5 go 1634 ms slow "http://127.0.0.1:5290/"
+97.7 eval 1668 ms slow "({r:document.readyState,u:location.href})"
+99.6 eval 1675 ms slow "({r:document.readyState,u:location.href})"
+101.8 eval 2330 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+104.2 eval 1693 ms slow "(() => { window.epic?.set({ view: 'editor' }); })(...[])"
+152.4 eval 28 ms FAILED fetch failed "(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/man
+152.4 picture 20049 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/fail-45-captions-makeAndCorrect.png"
+172.4 go 3407 ms slow "http://127.0.0.1:5290/__blank"
+185.3 eval 1741 ms slow "(() => !document.querySelector('.px-live'))(...[])"
+190.1 eval 1506 ms slow "(async () => { epic.set({ view: 'editor' }); const [a] = await epic.importFiles([new File([await (await fetch('/__media/talk.mp4')).blob()], 'talk.mp
+233.9 picture 35855 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/fail-45-captions-offlineBuilt.png"
