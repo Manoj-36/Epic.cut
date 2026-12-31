@@ -1,6 +1,6 @@
 // A second look at the letters of texts whose words, times and places are already known. Each word is cut out of the sharpest pictures the video has,
 // by itself, so that a word in another weight, font or colour than its neighbours keeps its own look.
-import { oneByOne, twins } from './twins.ts';
+import { alike, oneByOne, twins } from './twins.ts';
 import { DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { type Look, type Yuv, lookOf } from './look.ts';
 import { type Box, type Patch, cropOf, cut, dataOf, distance, hex, inkBox, median, yuvOf } from './pixels.ts';
@@ -144,7 +144,14 @@ const kinds = (all: Say[]) => {
 const kindOfAll = (ws: Say[]) => { const l = ws.filter((w) => w.odds); if (!l.length) return null; const sum = KINDS.map((_, i) => l.reduce((a, w) => a + Math.log(w.odds![i] + 1e-3) * Math.min(1, w.sure), 0)), part = (of: (k: (typeof KINDS)[number]) => number, n: number) => { const top = Math.max(...sum), v = Array(n).fill(0); KINDS.forEach((k, i) => (v[of(k)] += Math.exp(sum[i] - top))); return v.indexOf(Math.max(...v)); }; return { heft: part((k) => k.heft, 3), serif: part((k) => k.serif, 2) === 1, lean: part((k) => k.lean, 2) === 1 }; };
 
 /** The same words in the same place again after a blink are one text that flickers, not two. */
-const whole = (texts: FoundText[]): FoundText[] => { const out: FoundText[] = []; for (const f of [...texts].sort((a, b) => a.start - b.start)) { const was = out.find((q) => q.text === f.text && f.start - q.end < 0.36 && f.start > q.end - 0.05 && Math.abs(q.x - f.x) < 0.02 && Math.abs(q.y - f.y) < 0.02 && Math.abs(q.w - f.w) < 0.15 * f.w); if (was) { was.end = f.end; was.animLoop ||= 'blink'; was.animOut = f.animOut; was.animOutDur = f.animOutDur; } else out.push({ ...f }); } return texts.length === out.length ? texts : out; };
+const whole = (texts: FoundText[]): FoundText[] => {
+  const out: FoundText[] = [];
+  for (const f of [...texts].sort((a, b) => a.start - b.start)) {
+    const was = out.findLast((q) => q.text === f.text && Math.abs(q.x - f.x) < 0.02 && Math.abs(q.y - f.y) < 0.02), gap = was ? f.start - was.end : 9; // only the one right before it: in between it may have stood in other letters
+    if (was && gap < 0.36 && gap > -0.05 && Math.abs(was.w - f.w) < 0.15 * f.w && (gap > 0.05 || alike(was, f))) { was.end = f.end; was.animLoop ||= 'blink'; was.animOut = f.animOut; was.animOutDur = f.animOutDur; } else out.push({ ...f });
+  }
+  return texts.length === out.length ? texts : out;
+};
 
 /** The texts with the look their letters really have. A line whose words differ becomes several texts. */
 export const decide = (seen: Seen2[], PW: number, PH: number): FoundText[] => {

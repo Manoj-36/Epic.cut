@@ -21,11 +21,13 @@ const SHORT = new Set('a i is it to of in we my on at as he or by do so if me up
 const SAME = 24, NEW = 42;
 const gap = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.5, (a[2] - b[2]) * 1.5);
 
+/** Set anew in other letters: another font, weight or slant, and it stood only a moment or is wider or narrower now. */
+const anew = (a: FoundText, b: FoundText) => (a.style.font !== b.style.font || !!a.style.italic !== !!b.style.italic || Math.abs((a.style.weight ?? 400) - (b.style.weight ?? 400)) >= 250) && (a.end - a.start < 0.6 || Math.abs(Math.log(a.w / b.w)) > 0.04);
 /** One word found twice in one place, one right after the other or both at a time, is one. */
-const once = (l: FoundText[]): FoundText[] => {
+export const once = (l: FoundText[]): FoundText[] => {
   const out = l.map((f) => f); for (let i = 0; i < out.length; i++) for (let j = 0; j < out.length; j++) {
     const a = out[i], b = out[j]; if (i === j || a.path || b.path || a.text.includes('\n') || plain(a.text) !== plain(b.text) || !plain(a.text) || a.start > b.start || b.start - a.end > 0.2 || b.end - b.start < 0.05 || Math.abs(a.x - b.x) > Math.max(a.w, b.w) * 0.3 || Math.abs(a.y - b.y) > Math.max(a.h, b.h) * 0.45 || Math.abs(Math.log(a.h / b.h)) > 0.45) continue;
-    if (b.start > a.end - 0.05 && (a.style.font !== b.style.font && a.end - a.start < 0.6)) continue; /* set anew in other letters */ const lead = b.end - b.start > (a.end - a.start) * 1.5 ? b : a; out[i] = { ...lead, start: a.start, end: Math.max(a.end, b.end), animIn: a.animIn, animInDur: a.animInDur, animOut: a.end > b.end ? a.animOut : b.animOut, animOutDur: a.end > b.end ? a.animOutDur : b.animOutDur }; out.splice(j, 1); i = -1; break;
+    if (b.start > a.end - 0.05 && (anew(a, b) || out.some((c) => c !== a && c !== b && plain(c.text) === plain(a.text) && c.start > a.start && c.start < b.start && Math.abs(c.x - a.x) < a.w * 0.3 && Math.abs(c.y - a.y) < a.h * 0.45))) continue; const lead = b.end - b.start > (a.end - a.start) * 1.5 ? b : a; out[i] = { ...lead, start: a.start, end: Math.max(a.end, b.end), animIn: a.animIn, animInDur: a.animInDur, animOut: a.end > b.end ? a.animOut : b.animOut, animOutDur: a.end > b.end ? a.animOutDur : b.animOutDur }; out.splice(j, 1); i = -1; break;
   } return out;
 };
 

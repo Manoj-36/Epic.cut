@@ -9,6 +9,8 @@ export interface Sounding { rate: number; ensure(from: number, to: number): Prom
 /** Puts the file together: the seconds of sound it begins at, then all of the left side, then all of the right when there is one. */
 export const packVoice = (from: number, n: number, l: BlobPart[], r: BlobPart[] | null): Blob => { const h = new DataView(new ArrayBuffer(HEAD)); h.setUint32(0, MAGIC, true); h.setUint32(4, r ? 2 : 1, true); h.setFloat64(8, from, true); h.setUint32(16, n, true); return new Blob([h.buffer, ...l, ...(r ?? [])]); };
 export const whole = (x: Float32Array): Int16Array<ArrayBuffer> => { const o = new Int16Array(x.length); for (let i = 0; i < x.length; i++) o[i] = Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767))); return o; };
+/** Whether two sides differ enough to keep both. One microphone written to both sides comes back from a phone's file with small differences, 40 dB down or less. */
+export const apart = (l: Int16Array, r: Int16Array): boolean => { let d = 0, m = 0; for (let i = 0; i < l.length; i++) { d += (l[i] - r[i]) ** 2; m += (l[i] + r[i]) ** 2; } return d > 25 * l.length && d > 1e-4 * m; };
 
 export class VoiceFile {
   private held = new Map<number, { s: Int16Array[]; used: number }>(); private jobs = new Map<number, Promise<void>>(); private tick = 0;

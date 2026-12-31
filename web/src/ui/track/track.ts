@@ -24,9 +24,10 @@ interface S {
   grip: { grip: number; better: [number, number] | null } | null; // how good the first point is
   job: Job | null;
   wear: { id: string; say: string } | null; // an effect on somebody waits for what is being looked for
+  hide: boolean; // Blur Object was chosen: what is followed next is hidden
   n: number; // goes up with each result
 }
-let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, pair: false, grip: null, job: null, wear: null, n: 0 };
+let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, pair: false, grip: null, job: null, wear: null, hide: false, n: 0 };
 const subs = new Set<() => void>();
 export const put = (p: Partial<S>) => {
   s = { ...s, ...p }; for (const f of subs) f(); if (!('job' in p) && !('wear' in p)) return; const j = s.job; player.tight('track', !!j);

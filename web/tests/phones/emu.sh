@@ -10,3 +10,5 @@ for k in window_animation_scale transition_animation_scale animator_duration_sca
 adb shell "echo 'chrome --disable-fre --no-first-run --no-default-browser-check --remote-allow-origins=*$([ "$API" -lt 35 ] && echo ' --in-process-gpu')' > /data/local/tmp/chrome-command-line"
 adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS 2>/dev/null || true # else Chrome's own question lies over every picture
 adb shell am set-debug-app --persistent com.android.chrome
+# A few minutes after its first start Google Play services put in their own updates and end themselves, and Android ends Chrome with them when it is just using a font of theirs ("depends on provider ...FontsProvider in dying proc"). That has nothing to do with what is tested.
+adb shell pm disable-user --user 0 com.google.android.gms > /dev/null 2>&1 || true
