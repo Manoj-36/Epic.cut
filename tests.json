@@ -1,0 +1,297 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": true,
+    "detail": {
+     "have": [
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "files after, ms": [
+    14117,
+    []
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "mid",
+   "draw": 3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 40.263
+ },
+ {
+  "id": "05-keep/quickChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the first was still being read",
+    "ok": true,
+    "detail": [
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   },
+   {
+    "name": "no clip is called missing",
+    "ok": true,
+    "detail": [
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": false,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "mid",
+   "draw": 3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 66.84
+ },
+ {
+  "id": "05-keep/nothingIsSwept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video is still kept",
+    "ok": true,
+    "detail": {
+     "listed": 1,
+     "stored": 1
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "mid",
+   "draw": 3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.301
+ },
+ {
+  "id": "05-keep/chooseAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that only the copy is gone, and shows which clip it was",
+    "ok": true,
+    "detail": [
+     "00:06\nThis clip is not kept in Epic Cut any more\n\nLook where you took it from and choose it again. Your edits are all here.\n\nChoose again",
+     false
+    ]
+   },
+   {
+    "name": "another video is refused, and it says what is needed",
+    "ok": true,
+    "detail": [
+     "You chose a video of 0:10. Still missing: a video of 0:06."
+    ]
+   },
+   {
+    "name": "the picked video is in place with all edits",
+    "ok": true,
+    "detail": {
+     "span": 1,
+     "exposure": 0.3,
+     "have": true,
+     "assets": 1
+    }
+   },
+   {
+    "name": "and it stays",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 61.749
+ },
+ {
+  "id": "05-keep/oneOfTwo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both are missing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the chosen one is back, and only that one",
+    "ok": true,
+    "detail": [
+     [
+      "hd.mp4",
+      false
+     ],
+     [
+      "code.mp4",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "it says what is still missing",
+    "ok": true,
+    "detail": "One clip is back. Still missing: a video of 0:06."
+   },
+   {
+    "name": "it stays over a restart",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "mid",
+   "draw": 3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 33.505
+ },
+ {
+  "id": "05-keep/secondCopy",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones by Apple only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.966
+ },
+ {
+  "id": "05-keep/listsComeBack",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the project is in the list again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with its files",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 16.559
+ },
+ {
+  "id": "05-keep/pictures",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "this computer makes no pictures at all",
+  "tier": null,
+  "console": [],
+  "seconds": 1.011
+ },
+ {
+  "id": "05-keep/fromBefore",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Not enough arguments\nmove@[native code]\n@\n@",
+  "tier": null,
+  "console": [],
+  "seconds": 13.391
+ },
+ {
+  "id": "05-keep/early",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video was kept",
+    "ok": true,
+    "detail": [
+     "hd.mp4"
+    ]
+   },
+   {
+    "name": "and is there after a reload",
+    "ok": true,
+    "detail": [
+     "Picked early",
+     1,
+     ""
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 12.438
+ }
+]

@@ -1,0 +1,20 @@
+pass 05-keep/reload (high, 40.3s)
+     {"files after, ms":[14117,[]]}
+     device: {"tier":"mid","draw":3,"decode":0}
+pass 05-keep/quickChange (high, 66.8s)
+     device: {"tier":"mid","draw":3,"decode":0}
+pass 05-keep/nothingIsSwept (high, 11.3s)
+     device: {"tier":"mid","draw":3,"decode":0}
+pass 05-keep/chooseAgain (high, 61.7s)
+pass 05-keep/oneOfTwo (high, 33.5s)
+     device: {"tier":"mid","draw":3,"decode":0}
+skip 05-keep/secondCopy (high, 1.0s) phones by Apple only
+pass 05-keep/listsComeBack (high, 16.6s)
+skip 05-keep/pictures (high, 1.0s) this computer makes no pictures at all
+FAIL 05-keep/fromBefore (high, 13.4s) Not enough arguments
+move@[native code]
+@
+@
+pass 05-keep/early (high, 12.4s)
+
+7 passed, 1 failed, 2 skipped on high
