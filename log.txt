@@ -1,0 +1,29 @@
+pass 00-smoke/starts (high, 1.7s)
+     {"bootMs":876,"worker":{"decoders":2,"maxDecoders":3,"frames":7,"maxFrames":8,"decodeErrors":0,"heldMB":0,"glErrors":[],"lost":false}}
+pass 61-soundtools/everythingInTheBar (high, 0.8s)
+FAIL 61-soundtools/tapHearSet (high, 7.1s) EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval' blob:".
+
+     device: {"tier":"low","draw":28,"decode":0}
+FAIL 61-soundtools/noiseOut (high, 1.9s) EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval' blob:".
+
+     device: {"tier":"low","draw":27.6,"decode":0}
+FAIL 61-soundtools/loudnessAndVolume (high, 4.0s) EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval' blob:".
+
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 61-soundtools/soundEffects (high, 3.9s)
+     device: {"tier":"low","draw":27.7,"decode":0}
+FAIL 61-soundtools/exportIsPreview (high, 2.5s) EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval' blob:".
+
+     device: {"tier":"low","draw":28.3,"decode":0}
+    ✗ and back
+FAIL 62-isolate/oneOrTheOther (high, 7.3s)
+     {"seconds for 13 s of sound":3.7,"voice only: talk and noise, dB":[-0.2,-61.4],"background only: talk and noise, dB":[-27.3,0]}
+     device: {"tier":"low","draw":28,"decode":0}
+pass 62-isolate/ownClipAndFile (high, 7.8s)
+     device: {"tier":"low","draw":28.6,"decode":0}
+    ✗ opened again, it is there: ["editor",[]]
+    ✗ and sounds the same: [0.00008053251486127172,0]
+FAIL 62-isolate/stopAndKeep (high, 41.3s)
+     device: {"tier":"low","draw":28,"decode":0}
+
+4 passed, 6 failed, 0 skipped on high

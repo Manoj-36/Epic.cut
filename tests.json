@@ -1,0 +1,467 @@
+[
+ {
+  "id": "00-smoke/starts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "imports a video",
+    "ok": true,
+    "detail": {
+     "id": "amyb3uza32fh4a",
+     "kind": "video",
+     "name": "code.mp4",
+     "size": 230266,
+     "duration": 10,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "puts it on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "draws a picture",
+    "ok": true,
+    "detail": {
+     "mean": 25.441399305554132,
+     "sd": 46.78081220184481,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      59,
+      87,
+      116,
+      57,
+      85,
+      114,
+      45,
+      72,
+      103,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": {
+     "decoders": 2,
+     "maxDecoders": 3,
+     "frames": 7,
+     "maxFrames": 8,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "bootMs": 876,
+   "worker": {
+    "decoders": 2,
+    "maxDecoders": 3,
+    "frames": 7,
+    "maxFrames": 8,
+    "decodeErrors": 0,
+    "heldMB": 0,
+    "glErrors": [],
+    "lost": false
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.718
+ },
+ {
+  "id": "61-soundtools/everythingInTheBar",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a phone has the bar",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 0.798
+ },
+ {
+  "id": "61-soundtools/tapHearSet",
+  "device": "high",
+  "checks": [
+   {
+    "name": "more than 45 to choose from",
+    "ok": true,
+    "detail": 50
+   },
+   {
+    "name": "a tap lays it on and plays it",
+    "ok": true,
+    "detail": {
+     "voice": "telephone",
+     "on": true
+    }
+   },
+   {
+    "name": "it stops again by itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "its strength can be set",
+    "ok": true,
+    "detail": 0.4
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval' blob:\".\n",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.129
+ },
+ {
+  "id": "61-soundtools/noiseOut",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval' blob:\".\n",
+  "tier": {
+   "tier": "low",
+   "draw": 27.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.928
+ },
+ {
+  "id": "61-soundtools/loudnessAndVolume",
+  "device": "high",
+  "checks": [
+   {
+    "name": "measured and set",
+    "ok": true,
+    "detail": {
+     "to": -14,
+     "gain": 0.886
+    }
+   },
+   {
+    "name": "the other clips follow",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "up to 1000",
+    "ok": true,
+    "detail": [
+     10,
+     true
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval' blob:\".\n",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.986
+ },
+ {
+  "id": "61-soundtools/soundEffects",
+  "device": "high",
+  "checks": [
+   {
+    "name": "more than 75 of them",
+    "ok": true,
+    "detail": 82
+   },
+   {
+    "name": "kept ones have a place",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap plays it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the plus adds it at the playhead",
+    "ok": true,
+    "detail": 1.5
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.938
+ },
+ {
+  "id": "61-soundtools/exportIsPreview",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval' blob:\".\n",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.539
+ },
+ {
+  "id": "62-isolate/oneOrTheOther",
+  "device": "high",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what it does while it works",
+    "ok": true,
+    "detail": "Separating voice and background 4%\n\nMinimize"
+   },
+   {
+    "name": "the talk stays",
+    "ok": true,
+    "detail": [
+     -0.18216604346193208,
+     -61.44268283055692
+    ]
+   },
+   {
+    "name": "the noise goes",
+    "ok": true,
+    "detail": [
+     -0.18216604346193208,
+     -61.44268283055692
+    ]
+   },
+   {
+    "name": "no second wait",
+    "ok": true,
+    "detail": 108
+   },
+   {
+    "name": "the talk goes",
+    "ok": true,
+    "detail": [
+     -27.270635341340153,
+     -0.0013946618736041384
+    ]
+   },
+   {
+    "name": "the noise stays",
+    "ok": true,
+    "detail": [
+     -27.270635341340153,
+     -0.0013946618736041384
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": false,
+    "detail": ""
+   },
+   {
+    "name": "on again at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds for 13 s of sound": 3.7,
+   "voice only: talk and noise, dB": [
+    -0.2,
+    -61.4
+   ],
+   "background only: talk and noise, dB": [
+    -27.3,
+    0
+   ]
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.35
+ },
+ {
+  "id": "62-isolate/ownClipAndFile",
+  "device": "high",
+  "checks": [
+   {
+    "name": "done",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a quarter of the background",
+    "ok": true,
+    "detail": -12.036980870953183
+   },
+   {
+    "name": "two clips",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "main",
+      {
+       "id": "xmyb3vph03hvzs",
+       "voice": 1,
+       "back": 0
+      }
+     ],
+     [
+      "audio",
+      "audio",
+      {
+       "id": "xmyb3vph03hvzs",
+       "voice": 0,
+       "back": 0.25
+      }
+     ]
+    ]
+   },
+   {
+    "name": "they sound as before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the file sounds like the preview",
+    "ok": true,
+    "detail": 0.00003676861524581909
+   },
+   {
+    "name": "the background deleted",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.806
+ },
+ {
+  "id": "62-isolate/stopAndKeep",
+  "device": "high",
+  "checks": [
+   {
+    "name": "stopped",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "made small it goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "opened again, it is there",
+    "ok": false,
+    "detail": [
+     "editor",
+     []
+    ]
+   },
+   {
+    "name": "and sounds the same",
+    "ok": false,
+    "detail": [
+     0.00008053251486127172,
+     0
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 41.286
+ }
+]
