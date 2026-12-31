@@ -12,6 +12,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
     { name: 'TinyASR', by: 'Telegram', use: 'Captions in Kannada, Tamil, Telugu, Malayalam, Hindi and English', licence: APACHE },
     { name: 'YODAS v3', by: 'ESPnet', use: 'Recorded talk that taught TinyASR', licence: 'CC BY 3.0' },
     { name: 'Silero VAD', by: 'Silero Team', use: 'Finding speech for captions', licence: 'MIT' },
+    { name: 'CMU Pronouncing Dictionary', by: 'Carnegie Mellon University', use: 'English words in Kannada letters', licence: 'BSD 2-clause' },
     { name: 'Omnilingual ASR CTC 300M', by: 'Meta', use: 'Captions in Indian languages', licence: APACHE },
     { name: 'Whisper base.en', by: 'OpenAI', use: 'Captions in English', licence: APACHE },
     { name: 'Sangraha', by: 'AI4Bharat', use: 'Spelling in captions', licence: 'CC BY 4.0' },
