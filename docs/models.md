@@ -16,6 +16,7 @@ What was looked at to replace or add, with licence, size and score. "Measured" i
 | SAM 2.1 tiny | Apache 2.0 | 43 MB | at 768 as good as EdgeTAM at 1024 ([cutout.md](cutout.md)) | no: twice the download for the same |
 | RVM | GPL 3.0 | 15 MB | 87.4, 88.2 | no: an app with it inside would have to be given out under the GPL as a whole, with its source, which does not go together with the App Store's terms |
 | PP-HumanSeg v2 Lite, 192 by 192 | Apache 2.0 | 2.8 MB | 78.4, 78.9 | at 320 by 192 |
+| the same at 224 by 128, for the preview of weaker devices, as much work as the old one | | | 78.3, 78.6; filmed upright 85.4, 79.5 | there |
 | the same at 448 by 256 | | | 84.1, 86.1 | no: twice the work for 1.5 |
 | PP-MattingV2 at 512 | Apache 2.0 | 36 MB | 81.4, 81.8, 397 ms | no |
 | MODNet | Apache 2.0 | 26 MB | 78.8, 80.4, 653 ms | no |

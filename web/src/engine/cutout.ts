@@ -19,8 +19,8 @@ export const sizesOf = (ops: Op[], w: number, h: number): [number, number, numbe
   for (const o of ops) { const [a, b, c] = s[o.i]; s.push(o.op === 'conv' || o.op === 'dw' ? [Math.ceil(a / o.stride!), Math.ceil(b / o.stride!), o.c!] : o.op === 'pool' ? [o.n!, o.n!, c] : o.op === 'resize' ? [h / o.d!, w / o.d!, c] : o.op === 'cat' ? [a, b, o.all!.reduce((n, i) => n + s[i][2], 0)] : o.op === 'out' ? [h, w, 1] : [a, b, c]); }
   return s;
 };
-/** The shape a picture is looked at in. The network sees a thing best when it is not squeezed, and more of it in a longer picture. */
-export const viewFor = (w: number, h: number): [number, number] => (w > h * 1.15 ? [320, 192] : h > w * 1.15 ? [192, 320] : [256, 256]);
+/** The shape a picture is looked at in. The network sees a thing best when it is not squeezed, and more of it in a longer picture. `light`: half the work, for the preview of weaker devices. */
+export const viewFor = (w: number, h: number, light = false): [number, number] => { const [a, b, c] = light ? [224, 128, 160] : [320, 192, 256]; return w > h * 1.15 ? [a, b] : h > w * 1.15 ? [b, a] : [c, c]; };
 interface T { t: WebGLTexture; h: number; w: number; c: number; n: number } // n = slices of 4 channels, laid side by side
 type GL = WebGL2RenderingContext;
 

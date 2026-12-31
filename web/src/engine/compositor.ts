@@ -922,7 +922,7 @@ export class Compositor {
   private segment(c: Clip, tex: Tex, pic: Picture, t: number, dw: number, dh: number, shown: number): Cut {
     // Somebody small is looked at from near: the finder sees little more than its own few cells, and all of them should be spent on the person.
     const at = pic.at ?? fileAt(c, t), q = bodyAt(c.worn?.body, at, 0.4), b = this.around(q, dw, dh), one = [0, 0, 1, 1];
-    const gl = this.gl, [w, h] = viewFor(b[2] * dw, b[3] * dh), f = this.fbo('seg', w, h);
+    const gl = this.gl, [w, h] = viewFor(b[2] * dw, b[3] * dh, this.lite() < 1), f = this.fbo('seg', w, h);
     this.into(f, [0, 0, 0, 1]); gl.disable(gl.BLEND);
     const bare: Clip = { ...c, adjust: ZERO, grade: undefined, blend: 'normal', filter: '', flipH: false, flipV: false, mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
     this.layer(tex, bare, { cx: (0.5 - b[0]) / b[2], cy: (0.5 - b[1]) / b[3], sx: 1 / b[2], sy: 1 / b[3], rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, w, h, 0, { rotation: pic.rotation, plain: true });
