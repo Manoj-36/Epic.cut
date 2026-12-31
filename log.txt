@@ -1,0 +1,14 @@
+pass 23-overlays/signs (android-2-tall-low-end-lay33, 58.0s)
+    ✗ between the rows it is a layer again, right over the main video: [["hello","bye","glow","two","one","later","m1","m2"],{"main":69,"one":0,"two":98}]
+    ✗ a text goes under an overlay it never meets, and stays: ["hello","bye","glow","two","one","later","m1","m2"]
+    ✗ Down is one row: ["hello","bye","later","two","one","m1","m2"]
+FAIL 39-layers-all/wholeTimeline (android-2-tall-low-end-lay33, 63.0s) "Undo" is switched off
+pass 39-layers/drag (android-2-tall-low-end-lay33, 17.4s)
+pass 43-picked/pickedTrail (android-2-tall-low-end-lay33, 40.3s)
+     {"sits right, per cent":"motiontail 97.3","of the person untouched, behind them coloured, before them coloured, per cent":"100/100/100, 15/23/23, 1/1/0"}
+pass 43-picked/pickedHead (android-2-tall-low-end-lay33, 21.4s)
+     {"sits right, per cent":"bobblehead 100.0","times as large":[1.5000000000000004,1.4500000000000004,1.5000000000000004]}
+pass 43-picked/pickedByFinger (android-2-tall-low-end-lay33, 81.9s)
+     {"seconds from the tap to the effect":{"Cartoon Body":11.19,"Green Screen Body":0.308,"Heatmap Body":0.4,"Bounding Box":2.088,"Blur Faces":19.313,"Big Head":0.692},"of the picture changed, steps of 255":"Blur Faces 2.2, Cartoon Body 2.7, Green Screen Body 4.8, Bounding Box 12.3, Big Head 18.3, Heatmap Body 71.1"}
+
+5 passed, 1 failed, 0 skipped on android-2-tall-low-end-lay33
