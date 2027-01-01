@@ -1,0 +1,742 @@
+[
+ {
+  "id": "44-new-looks/newLooks1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "9 at 95 or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, first half: score": "blackhole 97.7, melting 97.8, spiralart 97.8, colorsmoke 98.4, timeslice 99.5, lowpoly 99.7, retroanime 100.0, clay 100.0, goldcracks 100.0",
+   "new, first half: points lost": "lowpoly on astro.png: preview like export 96; colorsmoke on astro.png: can tell what it shows 89; spiralart on astro.png: preview like export 74; blackhole on astro.png: can tell what it shows 97; melting on astro.png: can tell what it shows 79; colorsmoke on b_coffee.mp4: can tell what it shows 85; timeslice on b_coffee.mp4: something new 86; spiralart on b_coffee.mp4: preview like export 67; lowpoly on b_cat.mp4: preview like export 94; colorsmoke on b_cat.mp4: can tell what it shows 82; blackhole on b_cat.mp4: can tell what it shows 42; melting on b_cat.mp4: can tell what it shows 61"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.6,
+   "decode": 105
+  },
+  "console": [],
+  "seconds": 62.262
+ },
+ {
+  "id": "44-new-looks/again1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "9 at 95 or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawn again, first half: score": "leds 98.3, datamosh 98.8, undersea 99.7, bits 99.8, poster 100.0, dust 100.0, snow 100.0, hearts 100.0, oil 100.0",
+   "drawn again, first half: points lost": "bits on astro.png: no burnt white 93; leds on astro.png: no burnt white 63; leds on astro.png: preview like export 94; datamosh on b_cat.mp4: can tell what it shows 72; undersea on b_cat.mp4: can tell what it shows 93"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.4,
+   "decode": 85
+  },
+  "console": [],
+  "seconds": 46.818
+ },
+ {
+  "id": "44-new-looks/again2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "8 at 95 or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawn again, second half: score": "letters 97.9, lightning 98.5, tear 98.6, glasspanes 98.8, confetti 98.8, digicam 98.9, sparkle 100.0, glow 100.0",
+   "drawn again, second half: points lost": "tear on astro.png: can tell what it shows 87; letters on astro.png: no burnt white 49; digicam on astro.png: no burnt white 70; lightning on astro.png: no burnt white 72; confetti on astro.png: plain to see 88; glasspanes on astro.png: no burnt white 68; tear on b_coffee.mp4: can tell what it shows 87; letters on b_coffee.mp4: no flat veil 95; lightning on b_coffee.mp4: no burnt white 88; tear on b_cat.mp4: can tell what it shows 89; confetti on b_cat.mp4: plain to see 80"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.3,
+   "decode": 96
+  },
+  "console": [],
+  "seconds": 40.414
+ },
+ {
+  "id": "45-captions/withoutModel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing for captions is loaded before they are opened",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "Kannada comes first, then its neighbours, Hindi and English",
+    "ok": true,
+    "detail": [
+     "kn",
+     "ta",
+     "te",
+     "ml",
+     "hi",
+     "en"
+    ]
+   },
+   {
+    "name": "says plainly that it cannot and offers no button",
+    "ok": true,
+    "detail": {
+     "langs": [
+      "kn",
+      "ta",
+      "te",
+      "ml",
+      "hi",
+      "en"
+     ],
+     "note": "Epic Cut cannot write Kannada captions by itself yet. You can type along below, or open a subtitle file.",
+     "go": false
+    }
+   },
+   {
+    "name": "the runtime stays away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 69.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.86
+ },
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "high",
+  "checks": [
+   {
+    "name": "writes what was said",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyd85w4r992q1",
+      "start": 0.51,
+      "dur": 2.84,
+      "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+      "words": [
+       {
+        "text": "ನಮಸ್ಕಾರ",
+        "at": 0.51,
+        "p": 0.999999999328697
+       },
+       {
+        "text": "ಮೈಸೂರು",
+        "at": 1.51,
+        "p": 0.9999999991092304
+       },
+       {
+        "text": "ನೀರು",
+        "at": 2.51,
+        "p": 0.9999999991174988
+       }
+      ]
+     },
+     {
+      "id": "cmyd85w4rb7nb9",
+      "start": 4.21,
+      "dur": 1.1400000000000006,
+      "text": "ಕನ್ನಡ",
+      "words": [
+       {
+        "text": "ಕನ್ನಡ",
+        "at": 4.21,
+        "p": 0.9999999991139686
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "each word at its moment",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಮೈಸೂರು",
+      "at": 1.51,
+      "p": 0.9999999991092304
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991174988
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a tapped word is corrected and keeps its time",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಬೆಂಗಳೂರು",
+      "at": 1.51
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991174988
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "and the next word is open",
+    "ok": true,
+    "detail": "<input class=\"px-word\" dir=\"auto\" size=\"5\" aria-label=\"Correct the word ನೀರು\" enterkeyhint=\"next\" autocapitalize=\"off\" value=\"ನೀರು\">"
+   },
+   {
+    "name": "undo brings the word back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo once more takes all captions away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "works again without downloading anything",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds": 1.106
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 28
+  },
+  "console": [],
+  "seconds": 8.46
+ },
+ {
+  "id": "45-captions/offlineBuilt",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "only in the built app (vite preview)",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.75
+ },
+ {
+  "id": "45-captions/speedAndCuts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "only what is left of the video is written, where it plays now",
+    "ok": true,
+    "detail": {
+     "c": [
+      {
+       "id": "cmyd868xuapp9z",
+       "start": 0.81,
+       "dur": 1.14,
+       "text": "ಕನ್ನಡ",
+       "words": [
+        {
+         "text": "ಕನ್ನಡ",
+         "at": 0.81,
+         "p": 0.9999999991139686
+        }
+       ]
+      }
+     ],
+     "start": 3.4
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 18
+  },
+  "console": [],
+  "seconds": 5.828
+ },
+ {
+  "id": "45-captions/oneBar",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing about files before",
+    "ok": true,
+    "detail": "Captions from speechಕನ್ನಡKannadaதமிழ்Tamil · Not yetతెలుగుTelugu · Not yetമലയാളംMalayalam · Not yetहिन्दीHindi · Not yetEnglishNot yetFew wordsTwo linesLong linesGenerate captionsRead every line before you export."
+   },
+   {
+    "name": "starts at the left end",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "never goes back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "keeps moving",
+    "ok": true,
+    "detail": 56.40000000002328
+   },
+   {
+    "name": "it says that it prepares, and moves meanwhile",
+    "ok": true,
+    "detail": 326
+   },
+   {
+    "name": "nothing about files on the way",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and the captions are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second time brings nothing in",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the captions come in the end",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "steps": 344,
+   "longest without moving, ms": 56,
+   "where": {
+    "from": 5,
+    "to": 7,
+    "after": 5479,
+    "says": "Captions in KannadaCancelWriting Kannada captions5%You can g"
+   },
+   "where the first part ends": 3
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.55
+ },
+ {
+  "id": "45-captions/longAndStop",
+  "device": "high",
+  "checks": [
+   {
+    "name": "lines arrive while it listens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what was heard before Stop is kept",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "at": "Writing Kannada captions29%"
+    }
+   },
+   {
+    "name": "nothing is lost or doubled in two and a half minutes",
+    "ok": true,
+    "detail": {
+     "n": 96,
+     "off": -1
+    }
+   }
+  ],
+  "measures": {
+   "secondsFor144": 3.297,
+   "longestTaskMs": 0
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.158
+ },
+ {
+  "id": "45-captions/whisperKind",
+  "device": "high",
+  "checks": [
+   {
+    "name": "words with times from where it listened",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 0.48,
+      "p": 0.9999999790593063
+     },
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 1.33,
+      "p": 0.9999998765816264
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.09,
+      "p": 0.9999998750738335
+     },
+     {
+      "text": "ran",
+      "at": 2.33,
+      "p": 0.9999987229614559
+     },
+     {
+      "text": "the",
+      "at": 4.180000000000001,
+      "p": 0.999999960991233
+     },
+     {
+      "text": "big",
+      "at": 4.430000000000001,
+      "p": 0.9999999184082531
+     },
+     {
+      "text": "house",
+      "at": 4.790000000000001,
+      "p": 0.999999795657835
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.507
+ },
+ {
+  "id": "45-captions/oneLineAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the line is heard anew and stays where it was",
+    "ok": true,
+    "detail": {
+     "id": "cmyd8717d9olp4",
+     "start": 0.51,
+     "dur": 2.84,
+     "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+     "words": [
+      {
+       "text": "ನಮಸ್ಕಾರ",
+       "at": 0.51,
+       "p": 0.999999999328697
+      },
+      {
+       "text": "ಮೈಸೂರು",
+       "at": 1.5099999999999998,
+       "p": 0.9999999991092304
+      },
+      {
+       "text": "ನೀರು",
+       "at": 2.51,
+       "p": 0.9999999991174988
+      }
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.799
+ },
+ {
+  "id": "45-captions/badDownloads",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a damaged part is refused",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a cut connection is said plainly",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the next try works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.4,
+   "decode": 0
+  },
+  "console": [
+   "speech Error: Some files arrived damaged. Try again.\n    at Shelf.fetch (http://127.0.0.1:59170/src/ai/speech/shelf.ts:114:123)\n    at async start (http://127.0.0.1:59170/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:158:2)\n    at async begin (http://127.0.0.1:59170/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:248:3)\n    at async self.onmessage (http://127.0.0.1:59170/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:289:5)",
+   "Failed to load resource: net::ERR_EMPTY_RESPONSE",
+   "speech NoNetwork\n    at Shelf.bring (http://127.0.0.1:59170/src/ai/speech/shelf.ts:80:10)\n    at async Shelf.load (http://127.0.0.1:59170/src/ai/speech/shelf.ts:64:12)\n    at async Shelf.fetch (http://127.0.0.1:59170/src/ai/speech/shelf.ts:106:12)\n    at async start (http://127.0.0.1:59170/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:158:2)\n    at async begin (http://127.0.0.1:59170/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:248:3)\n    at async self.onmessage (http://12"
+  ],
+  "seconds": 17.442
+ },
+ {
+  "id": "45-captions/realModel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "writes the sentence",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "downloadAndOpen": 0.978,
+   "hear": 1.231,
+   "longestTaskMs": 0,
+   "text": "Today we are going to visit the | palace in the middle of the city, after | lunch, we will walk to the market...",
+   "toasts": []
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.342
+ },
+ {
+  "id": "45-captions/realPeople",
+  "device": "high",
+  "checks": [
+   {
+    "name": "en: most words are right",
+    "ok": true,
+    "detail": "all nouns alongside the world's safe for you always begin with a capital letter even in the middle of a sentence the hospital has followed protocol for infection control including separating the patient from others to prevent possible infection of others"
+   },
+   {
+    "name": "en: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "All",
+      "at": 0.48,
+      "p": 1
+     },
+     {
+      "text": "nouns",
+      "at": 0.8,
+      "p": 1
+     },
+     {
+      "text": "alongside",
+      "at": 1.3599999999999999,
+      "p": 1
+     },
+     {
+      "text": "the",
+      "at": 2,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "en words right": 95.1,
+   "en ready, listening, s": [
+    1.223,
+    2.029
+   ],
+   "en text": "All nouns alongside the world's safe for | you always begin with a capital letter | even in the middle of a sentence. | The hospital has followed protocol for | infection control, including separating | the patient from others to prevent | possible infection of others."
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.234
+ },
+ {
+  "id": "45-captions/pictures",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.136
+ },
+ {
+  "id": "45-captions/people_kn",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.089
+ },
+ {
+  "id": "45-captions/people_ta",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.082
+ },
+ {
+  "id": "45-captions/people_te",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.11
+ },
+ {
+  "id": "45-captions/people_ml",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.063
+ },
+ {
+  "id": "45-captions/people_hi",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.084
+ },
+ {
+  "id": "45-captions/people_en",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.314
+ }
+]
