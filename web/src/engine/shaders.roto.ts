@@ -7,13 +7,14 @@
  * P(p,c,h,a): the person `h` high with the middle at c, turned by a. Q(): the same of the blurred one, for shadows. arc(): a thin dashed arc from a to b.
  * grow(): how somebody arrives: starts small at 0.22 s, there at 0.53 s. fit(): how much smaller all is on an upright picture. big(h): that high, or as high as somebody as wide as this one fits. sheet(): how large a drawing sheet is.
  */
+import { pick } from './shaders.known.ts';
 export const ROTO_HEAD = `uniform sampler2D u_tag; uniform float u_ta; uniform vec4 u_dt[12];
-const int GLY[13]=int[13](31599,11415,29671,29647,23497,31183,31215,29257,31727,31695,2728,3022,1040);
+int gly(int k){ return ${pick([31599, 11415, 29671, 29647, 23497, 31183, 31215, 29257, 31727, 31695, 2728, 3022, 1040], 'k')}; }
 float fill(vec2 q,vec2 a,vec2 b){ vec2 e=clamp((q-a)*u_res.y+.5,0.,1.)*clamp((b-q)*u_res.y+.5,0.,1.); return e.x*e.y; }
 float line(float d,float w){ return clamp((w*.5-abs(d))*u_res.y+.5,0.,1.)*min(1.,w*u_res.y); }
 float mark(vec2 q,vec2 c,float w){ return fill(q,c-w*.5,c+w*.5); }
 float tag(vec2 q){ vec2 e=step(0.,q)*step(q,vec2(1)); return texture(u_tag,q).a*e.x*e.y; }
-float read(vec2 q,float h,vec2 v){ q*=5./h; if(q.y<0.||q.y>=5.||q.x<0.||q.x>=52.) return 0.; int n=int(q.x/4.),g=0; float r=q.x-float(n)*4.; if(r>=3.||n==6) return 0.; if(n==0) g=10; else if(n==1||n==8) g=12; else if(n==7) g=11; else { int e=n<6?5-n:12-n,y=int(n<6?v.x:v.y); for(int i=0;i<3;i++) if(i<e) y/=10; g=y%10; } return float((GLY[g]>>(14-int(q.y)*3-int(r)))&1); }
+float read(vec2 q,float h,vec2 v){ q*=5./h; if(q.y<0.||q.y>=5.||q.x<0.||q.x>=52.) return 0.; int n=int(q.x/4.),g=0; float r=q.x-float(n)*4.; if(r>=3.||n==6) return 0.; if(n==0) g=10; else if(n==1||n==8) g=12; else if(n==7) g=11; else { int e=n<6?5-n:12-n,y=int(n<6?v.x:v.y); for(int i=0;i<3;i++) if(i<e) y/=10; g=y%10; } return float((gly(g)>>(14-int(q.y)*3-int(r)))&1); }
 float arc(vec2 q,vec2 a,vec2 b,float f,float w){ vec2 d=b-a,n=vec2(-d.y,d.x)*sign(f),v=q-(a+b)*.5-n*.5*abs(f); float R=dot(d,d)*(.25+.25*f*f); if(abs(dot(v,v)-R)>.012||dot(q-a,n)>0.||R<1e-4) return 0.; R=sqrt(R); return line(length(v)-R,w)*step(fract(atan(v.y,v.x)*R/(w*6.)),.6); }
 vec2 at(vec2 p,vec2 c,float h,float a){ float y=u_res.x/u_res.y; return vec2(u_who.x,u_who.y-u_who.w*.5)+(p-c)*vec2(y,1.)*rot(a)/vec2(y,1.)*max(u_who.w,.05)/h; }
 #ifdef FAR
