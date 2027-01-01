@@ -1,0 +1,58 @@
+18.0 go 3053 ms slow "http://127.0.0.1:5290/__blank"
+21.9 go 3063 ms slow "http://127.0.0.1:5290/"
+26.3 eval 1950 ms slow "({r:document.readyState,u:location.href})"
+28.8 eval 10088 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+39.8 eval 2688 ms slow "(() => { globalThis.T = tools(); function tools() {\n    const E = window.epic, P = E.player;\n    const file = async (n) => { const r = await fetch(
+42.5 eval 2571 ms slow "(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); })(...[])"
+46.0 eval 1917 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmyd2m13h0t63b\",\"name\":\"Test\",\"created\":1798812656909,\"modified\":1798812656909,\"width\":720,\"heig
+50.7 picture 2203 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+53.9 picture 1696 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+59.0 picture 2174 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+62.3 picture 1629 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+64.4 eval 3278 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+67.7 eval 3223 ms slow "((x) => T.imp(...x))(...[[\"track-face.mp4\"]])"
+71.2 picture 1782 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+73.4 eval 8456 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+83.0 picture 3627 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+89.5 picture 3267 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+93.2 eval 6030 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[3])"
+100.6 picture 2281 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+103.4 eval 2147 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+108.4 eval 3664 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+115.0 eval 1525 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+117.8 picture 1787 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+120.4 eval 1686 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+122.1 go 3025 ms slow "http://127.0.0.1:5290/__blank"
+126.8 go 3019 ms slow "http://127.0.0.1:5290/"
+132.7 eval 3276 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+136.0 eval 2339 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+138.4 eval 2453 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+141.0 eval 5909 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+147.3 eval 4963 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+152.3 eval 2619 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+155.0 eval 2681 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+157.7 eval 2552 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+160.3 eval 2707 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+163.0 eval 2525 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+165.6 eval 2650 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+168.3 eval 2812 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+171.1 eval 2790 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+174.0 eval 2995 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+177.0 eval 2398 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+179.5 eval 6085 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+185.6 eval 5464 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+191.1 eval 2391 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+193.5 eval 2603 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+196.2 eval 2484 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+198.7 eval 5854 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+204.6 eval 7394 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+212.0 eval 6101 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+218.2 eval 2574 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+220.8 eval 2539 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+223.4 eval 2913 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+226.3 eval 2735 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+229.1 eval 2700 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+231.8 eval 2306 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+234.2 eval 5151 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+240.9 eval 13270 ms slow "(async () => Array.from((await T.pixels(2.1, 90, 160)).filter((_, i) => i % 4 < 3)))(...[])"
+255.7 eval 5591 ms slow "(async () => Array.from((await T.pixels(2.1, 90, 160)).filter((_, i) => i % 4 < 3)))(...[])"
