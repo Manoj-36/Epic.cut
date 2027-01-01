@@ -44,10 +44,13 @@ const PACKED = new Set(['body-finder.onnx', 'hand-points.onnx']);
 let base = '';
 
 const load = async (name: string) => {
-  let r: Response;
-  try { r = await fetch(new URL(`models/tracking/${name}${PACKED.has(name) ? '.gz' : ''}`, base), { credentials: 'same-origin' }); } catch { throw new Error('This tool could not be loaded. Check the connection and try again.'); }
-  if (!r.ok) throw new Error('This tool could not be loaded. Check the connection and try again.');
-  const b = await gunzip(new Uint8Array(await r.arrayBuffer())); if (b.length !== SIZE[name]) throw new Error('This tool arrived incomplete. Try again.');
+  const late = new Error('This tool could not be loaded. Check the connection and try again.'); let b = new Uint8Array();
+  // A file that arrives short is asked for once more before anybody hears of it.
+  for (let i = 0; i < 2 && b.length !== SIZE[name]; i++) {
+    let r: Response; try { r = await fetch(new URL(`models/tracking/${name}${PACKED.has(name) ? '.gz' : ''}`, base), { credentials: 'same-origin' }); } catch { if (i) throw late; continue; }
+    if (!r.ok) throw late; const raw = new Uint8Array(await r.arrayBuffer()); b = new Uint8Array(await gunzip(raw).catch(() => new Uint8Array())); if (b.length !== SIZE[name]) console.info(`track: ${name} came with ${raw.length} bytes, ${b.length} of ${SIZE[name]} inside`);
+  }
+  if (b.length !== SIZE[name]) throw new Error('This tool arrived incomplete. Try again.');
   return unpack(b);
 };
 let runtime: Promise<Ort> | null = null;
