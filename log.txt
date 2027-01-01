@@ -1,0 +1,60 @@
+pass 05-keep/reload (high, 5.5s)
+     {"files after, ms":[1,[]]}
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 05-keep/quickChange (high, 9.3s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 05-keep/nothingIsSwept (high, 11.7s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 05-keep/chooseAgain (high, 13.1s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 05-keep/oneOfTwo (high, 10.8s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+skip 05-keep/secondCopy (high, 1.6s) phones by Apple only
+pass 05-keep/listsComeBack (high, 8.3s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 05-keep/pictures (high, 18.2s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 05-keep/fromBefore (high, 16.7s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 05-keep/early (high, 17.4s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 06-stays/closedAtOnce (high, 17.7s)
+     {"ms until the clip is there, closed after 0 ms":505,"ms until the clip is there, closed after 60 ms":717,"ms until the clip is there, closed after 250 ms":644}
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 06-stays/boxToPicture (high, 3.9s)
+     {"ms to the box, to the picture":[190,80]}
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 06-stays/aMonthLater (high, 21.0s)
+     device: {"tier":"low","draw":28.6,"decode":0}
+pass 06-stays/handedOutLate (high, 15.7s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 46-importing/slowPhone (high, 9.4s)
+     {"ms until something shows once it closed":323,"ms from the answer to the timeline":77}
+     device: {"tier":"low","draw":28.3,"decode":0}
+skip 46-importing/silentPhone (high, 1.7s) iPhones only
+pass 46-importing/noStrayCard (high, 6.5s)
+     device: {"tier":"low","draw":28.5,"decode":0}
+pass 46-importing/fromDisk (high, 2.9s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 85-template/fromHome (high, 25.3s)
+     {"found":["3 shots in 00:06, 1.5 seconds each on average","3 plain cuts","Split screen with 2 panels and 1 picture on top of the main one","Music at 120 beats a minute. The cuts do not follow the beat","3 shots with a zoom or pan","Looks: Darken","Natural colors","The template holds only the edit, not the video. Grain, glow and dark corners are left out.","Use it now","Save for later"]}
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 85-template/fill (high, 28.2s)
+     {"found":["3 shots in 00:06, 1.5 seconds each on average","3 plain cuts","Split screen with 2 panels and 1 picture on top of the main one","Music at 120 beats a minute. The cuts do not follow the beat","3 shots with a zoom or pan","Looks: Darken","Natural colors","The template holds only the edit, not the video. Grain, glow and dark corners are left out.","Use it now","Save for later"],"places":[[1,1.2,false],[2,1.5,true],[3,1.2,true],[4,1.8,false],[5,1,true],[6,1.5,false]]}
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 85-template/adjust (high, 4.1s)
+     device: {"tier":"low","draw":28.4,"decode":140}
+pass 85-template/stopAndErrors (high, 8.4s)
+     {"broken file":"This video could not be studied\n\nEpic Cut could not read \"noise.mp4\". Try an MP4, MOV or WebM file."}
+     device: {"tier":"low","draw":28,"decode":0}
+pass 85-template/ownVideoStays (high, 23.6s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 85-template/links (high, 28.4s)
+     {"page link":"The video could not be read from this link\n\nIts site does not let other web pages read it, or there is no connection. Save the video first, then choose the file."}
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 85-template/reloadWhileAway (high, 5.4s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 85-template/shared (high, 23.9s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+
+24 passed, 0 failed, 2 skipped on high

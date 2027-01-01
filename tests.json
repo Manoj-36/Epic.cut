@@ -1,0 +1,1357 @@
+[
+ {
+  "id": "05-keep/reload",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": true,
+    "detail": {
+     "have": [
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "files after, ms": [
+    1,
+    []
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.473
+ },
+ {
+  "id": "05-keep/quickChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the first was still being read",
+    "ok": true,
+    "detail": [
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   },
+   {
+    "name": "no clip is called missing",
+    "ok": true,
+    "detail": [
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.9,
+   "decode": 0
+  },
+  "console": [
+   "open again 0 refused just now"
+  ],
+  "seconds": 9.312
+ },
+ {
+  "id": "05-keep/nothingIsSwept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video is still kept",
+    "ok": true,
+    "detail": {
+     "listed": 1,
+     "stored": 1
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.682
+ },
+ {
+  "id": "05-keep/chooseAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that only the copy is gone, and shows which clip it was",
+    "ok": true,
+    "detail": [
+     "00:06\nThis clip is not kept in Epic Cut any more\n\nThe browser cleared its copy. The original is not touched. Look where you took it from and choose it again. Your edits are all here.\n\nChoose again",
+     true
+    ]
+   },
+   {
+    "name": "another video is refused, and it says what is needed",
+    "ok": true,
+    "detail": [
+     "You chose a video of 0:10. Still missing: a video of 0:06."
+    ]
+   },
+   {
+    "name": "the picked video is in place with all edits",
+    "ok": true,
+    "detail": {
+     "span": 1,
+     "exposure": 0.3,
+     "have": true,
+     "assets": 1
+    }
+   },
+   {
+    "name": "and it stays",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.107
+ },
+ {
+  "id": "05-keep/oneOfTwo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both are missing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the chosen one is back, and only that one",
+    "ok": true,
+    "detail": [
+     [
+      "hd.mp4",
+      false
+     ],
+     [
+      "code.mp4",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "it says what is still missing",
+    "ok": true,
+    "detail": "One clip is back. Still missing: a video of 0:06."
+   },
+   {
+    "name": "it stays over a restart",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.764
+ },
+ {
+  "id": "05-keep/secondCopy",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones by Apple only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.556
+ },
+ {
+  "id": "05-keep/listsComeBack",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the project is in the list again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with its files",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.29
+ },
+ {
+  "id": "05-keep/pictures",
+  "device": "high",
+  "checks": [
+   {
+    "name": "two clips, each with its picture",
+    "ok": true,
+    "detail": [
+     [
+      "big",
+      true
+     ],
+     [
+      "hd, 0:06",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "the lost one is told, not offered",
+    "ok": true,
+    "detail": "One clip of an earlier video is not kept here any more. The originals should still be where you took them from: open the video and choose them again."
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 18.199
+ },
+ {
+  "id": "05-keep/fromBefore",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all clips are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and still kept after the clean-up",
+    "ok": true,
+    "detail": [
+     [
+      {
+       "id": "amycq99yv4gv18",
+       "name": "hd.mp4",
+       "type": "video/mp4",
+       "size": 4716601,
+       "where": "opfs"
+      },
+      {
+       "id": "amycq99zl5ur7m",
+       "name": "big.jpg",
+       "type": "image/jpeg",
+       "size": 564405,
+       "where": "opfs"
+      }
+     ],
+     [
+      [
+       "amycq99zl5ur7m",
+       564405
+      ],
+      [
+       "amycq99yv4gv18",
+       4716601
+      ]
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 16.672
+ },
+ {
+  "id": "05-keep/early",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video was kept",
+    "ok": true,
+    "detail": [
+     "hd.mp4"
+    ]
+   },
+   {
+    "name": "and is there after a reload",
+    "ok": true,
+    "detail": [
+     "Picked early",
+     1,
+     ""
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.354
+ },
+ {
+  "id": "06-stays/closedAtOnce",
+  "device": "high",
+  "checks": [
+   {
+    "name": "closed 0 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": true,
+     "says": ""
+    }
+   },
+   {
+    "name": "closed 60 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": true,
+     "says": ""
+    }
+   },
+   {
+    "name": "closed 250 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": true,
+     "says": ""
+    }
+   }
+  ],
+  "measures": {
+   "ms until the clip is there, closed after 0 ms": 505,
+   "ms until the clip is there, closed after 60 ms": 717,
+   "ms until the clip is there, closed after 250 ms": 644
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.673
+ },
+ {
+  "id": "06-stays/boxToPicture",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no moment without a word",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says what and how far",
+    "ok": true,
+    "detail": "Importing your video 0% You can go on editing meanwhile. Minimize"
+   }
+  ],
+  "measures": {
+   "ms to the box, to the picture": [
+    190,
+    80
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.851
+ },
+ {
+  "id": "06-stays/aMonthLater",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it is five weeks later",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "everything is there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": true,
+     "says": ""
+    }
+   },
+   {
+    "name": "nothing was called missing on the way",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 20.959
+ },
+ {
+  "id": "06-stays/handedOutLate",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says that it is being opened",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": false,
+     "says": ""
+    }
+   },
+   {
+    "name": "never called missing",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no note stays",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 15.713
+ },
+ {
+  "id": "46-importing/slowPhone",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing shows while the chooser is open",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "soon",
+    "ok": true,
+    "detail": 323
+   },
+   {
+    "name": "says so, inside the screen",
+    "ok": true,
+    "detail": {
+     "text": "Preparing your clips This takes a moment. Minimize",
+     "in": true,
+     "w": 216
+    }
+   },
+   {
+    "name": "no made-up number",
+    "ok": true,
+    "detail": "Preparing your clips This takes a moment. Minimize"
+   },
+   {
+    "name": "explains when it takes long",
+    "ok": true,
+    "detail": {
+     "text": "Preparing your clips This device is getting them ready. Long videos take a moment. Minimize",
+     "in": true,
+     "w": 216
+    }
+   },
+   {
+    "name": "there all the way to the timeline",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "counts the files",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the bar never goes back",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "gone when they are there",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "ms until something shows once it closed": 323,
+   "ms from the answer to the timeline": 77
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.417
+ },
+ {
+  "id": "46-importing/silentPhone",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "iPhones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.652
+ },
+ {
+  "id": "46-importing/noStrayCard",
+  "device": "high",
+  "checks": [
+   {
+    "name": "gone after closing the chooser",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone after a file that cannot be read, which is said",
+    "ok": true,
+    "detail": [
+     "Epic Cut could not read \"broken.mp4\". Try an MP4, MOV or WebM file."
+    ]
+   },
+   {
+    "name": "nothing comes late",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and nothing stays after an import",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.451
+ },
+ {
+  "id": "46-importing/fromDisk",
+  "device": "high",
+  "checks": [
+   {
+    "name": "in before a card was due",
+    "ok": true,
+    "detail": [
+     -1,
+     3,
+     32
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.928
+ },
+ {
+  "id": "85-template/fromHome",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says what was found",
+    "ok": true,
+    "detail": "3 shots in 00:06, 1.5 seconds each on average\n3 plain cuts\nSplit screen with 2 panels and 1 picture on top of the main one\nMusic at 120 beats a minute. The cuts do not follow the beat\n3 shots with a zoom or pan\nLooks: Darken\nNatural colors\n\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\nUse it now\nSave for later"
+   },
+   {
+    "name": "nothing of the video is stored after the study",
+    "ok": true,
+    "detail": {
+     "before": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     },
+     "now": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     }
+    }
+   },
+   {
+    "name": "the project has no such file",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "found": [
+    "3 shots in 00:06, 1.5 seconds each on average",
+    "3 plain cuts",
+    "Split screen with 2 panels and 1 picture on top of the main one",
+    "Music at 120 beats a minute. The cuts do not follow the beat",
+    "3 shots with a zoom or pan",
+    "Looks: Darken",
+    "Natural colors",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 25.319
+ },
+ {
+  "id": "85-template/fill",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says what was found",
+    "ok": true,
+    "detail": "3 shots in 00:06, 1.5 seconds each on average\n3 plain cuts\nSplit screen with 2 panels and 1 picture on top of the main one\nMusic at 120 beats a minute. The cuts do not follow the beat\n3 shots with a zoom or pan\nLooks: Darken\nNatural colors\n\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\nUse it now\nSave for later"
+   },
+   {
+    "name": "nothing of the video is stored after the study",
+    "ok": true,
+    "detail": {
+     "before": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     },
+     "now": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     }
+    }
+   },
+   {
+    "name": "the project has no such file",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "six places",
+    "ok": true,
+    "detail": 6
+   },
+   {
+    "name": "open places are drawn",
+    "ok": true,
+    "detail": [
+     21.46357285546715,
+     31.244021170143075,
+     24.23794466884533
+    ]
+   },
+   {
+    "name": "the template holds numbers and names only",
+    "ok": true,
+    "detail": 2863
+   },
+   {
+    "name": "one file goes into the first place",
+    "ok": true,
+    "detail": [
+     {
+      "n": 1,
+      "dur": 1.2,
+      "start": 0,
+      "ids": [
+       "cmycqcq386nwoz"
+      ],
+      "assetId": "amycqcr20l8nf1",
+      "box": false
+     },
+     {
+      "n": 2,
+      "dur": 1.5000000000000002,
+      "start": 1.2,
+      "ids": [
+       "cmycqcq39a1w0a"
+      ],
+      "box": true
+     },
+     {
+      "n": 3,
+      "dur": 1.2000000000000002,
+      "start": 1.5,
+      "ids": [
+       "cmycqcq39csqtj"
+      ],
+      "box": true
+     },
+     {
+      "n": 4,
+      "dur": 1.7999999999999998,
+      "start": 2.7,
+      "ids": [
+       "cmycqcq388gqv5"
+      ],
+      "box": false
+     },
+     {
+      "n": 5,
+      "dur": 0.9999999999999996,
+      "start": 3.1,
+      "ids": [
+       "cmycqcq39ex6y4"
+      ],
+      "box": true
+     },
+     {
+      "n": 6,
+      "dur": 1.5,
+      "start": 4.5,
+      "ids": [
+       "cmycqcq3991wpx"
+      ],
+      "box": false
+     }
+    ]
+   },
+   {
+    "name": "repeat fills the rest",
+    "ok": true,
+    "detail": [
+     {
+      "n": 1,
+      "dur": 1.2,
+      "start": 0,
+      "ids": [
+       "cmycqcq386nwoz"
+      ],
+      "assetId": "amycqcr20l8nf1",
+      "box": false
+     },
+     {
+      "n": 2,
+      "dur": 1.5000000000000002,
+      "start": 1.2,
+      "ids": [
+       "cmycqcq39a1w0a"
+      ],
+      "assetId": "amycqcr20l8nf1",
+      "box": true
+     },
+     {
+      "n": 3,
+      "dur": 1.2000000000000002,
+      "start": 1.5,
+      "ids": [
+       "cmycqcq39csqtj"
+      ],
+      "assetId": "amycqcr20l8nf1",
+      "box": true
+     },
+     {
+      "n": 4,
+      "dur": 1.7999999999999998,
+      "start": 2.7,
+      "ids": [
+       "cmycqcq388gqv5"
+      ],
+      "assetId": "amycqcr20l8nf1",
+      "box": false
+     },
+     {
+      "n": 5,
+      "dur": 0.9999999999999996,
+      "start": 3.1,
+      "ids": [
+       "cmycqcq39ex6y4"
+      ],
+      "assetId": "amycqcr20l8nf1",
+      "box": true
+     },
+     {
+      "n": 6,
+      "dur": 1.5,
+      "start": 4.5,
+      "ids": [
+       "cmycqcq3991wpx"
+      ],
+      "assetId": "amycqcr20l8nf1",
+      "box": false
+     }
+    ]
+   },
+   {
+    "name": "the file is cropped to the shape of its place",
+    "ok": true,
+    "detail": [
+     1.125,
+     1.125
+    ]
+   },
+   {
+    "name": "it keeps its time",
+    "ok": true,
+    "detail": 1.2000000000000002
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "found": [
+    "3 shots in 00:06, 1.5 seconds each on average",
+    "3 plain cuts",
+    "Split screen with 2 panels and 1 picture on top of the main one",
+    "Music at 120 beats a minute. The cuts do not follow the beat",
+    "3 shots with a zoom or pan",
+    "Looks: Darken",
+    "Natural colors",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ],
+   "places": [
+    [
+     1,
+     1.2,
+     false
+    ],
+    [
+     2,
+     1.5,
+     true
+    ],
+    [
+     3,
+     1.2,
+     true
+    ],
+    [
+     4,
+     1.8,
+     false
+    ],
+    [
+     5,
+     1,
+     true
+    ],
+    [
+     6,
+     1.5,
+     false
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 28.16
+ },
+ {
+  "id": "85-template/adjust",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the start can be moved",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "so can the framing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "starts later, as long as before",
+    "ok": true,
+    "detail": [
+     3,
+     2
+    ]
+   },
+   {
+    "name": "shows the left end",
+    "ok": true,
+    "detail": {
+     "l": 0,
+     "r": 0.68359375,
+     "t": 0,
+     "b": 0
+    }
+   },
+   {
+    "name": "the picture changed",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "its sound is on",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 140
+  },
+  "console": [],
+  "seconds": 4.088
+ },
+ {
+  "id": "85-template/stopAndErrors",
+  "device": "high",
+  "checks": [
+   {
+    "name": "stops",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing left after stopping",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing left after an error",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "broken file": "This video could not be studied\n\nEpic Cut could not read \"noise.mp4\". Try an MP4, MOV or WebM file."
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.444
+ },
+ {
+  "id": "85-template/ownVideoStays",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the person's own copy is untouched",
+    "ok": true,
+    "detail": {
+     "before": {
+      "files": [
+       "media/amycqd3wh2wczn~mycqd3x7"
+      ],
+      "bytes": 3587653,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [
+        "pic-amycqd3wh2wczn"
+       ],
+       "epic-cut/cards": [
+        "pmycqd3dr0phhc"
+       ],
+       "epic-cut/files": [
+        "amycqd3wh2wczn"
+       ],
+       "epic-cut/projects": [
+        "pmycqd3dr0phhc"
+       ],
+       "epic-cut/sounds": [
+        "amycqd3wh2wczn",
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.open",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     },
+     "now": {
+      "files": [
+       "media/amycqd3wh2wczn~mycqd3x7"
+      ],
+      "bytes": 3587653,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [
+        "pic-amycqd3wh2wczn"
+       ],
+       "epic-cut/cards": [
+        "pmycqd3dr0phhc"
+       ],
+       "epic-cut/files": [
+        "amycqd3wh2wczn"
+       ],
+       "epic-cut/projects": [
+        "pmycqd3dr0phhc"
+       ],
+       "epic-cut/sounds": [
+        "amycqd3wh2wczn",
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.open",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     }
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 23.552
+ },
+ {
+  "id": "85-template/links",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens the reel in its own app, without who shared it",
+    "ok": true,
+    "detail": {
+     "text": "Save the reel in Instagram first\nOpen the reel in Instagram.\nTap Share, then Download.\nCome back here and choose the saved video.\nOpen in Instagram\nChoose the saved video\nBack\n\nNo Download button? It shows only on public reels whose maker allows it. You can choose any other saved video instead.",
+     "href": "https://www.instagram.com/reel/abc123/",
+     "rel": "noopener noreferrer",
+     "tall": [
+      46,
+      46,
+      46
+     ]
+    }
+   },
+   {
+    "name": "asks the network for nothing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "other sites say to save it first",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a link to a video file is read and studied",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the frame is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "page link": "The video could not be read from this link\n\nIts site does not let other web pages read it, or there is no connection. Save the video first, then choose the file."
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 0
+  },
+  "console": [
+   "Access to fetch at 'http://127.0.0.1:51014/index.html' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "seconds": 28.35
+ },
+ {
+  "id": "85-template/reloadWhileAway",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the same screen is back, one tap from choosing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it does not come back again",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.363
+ },
+ {
+  "id": "85-template/shared",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the shared copy is gone as soon as the study starts",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing left",
+    "ok": true,
+    "detail": {
+     "files": [],
+     "bytes": 0,
+     "caches": [
+      "epic-lists",
+      "epic-cutout-2",
+      "epic-cutout-chip"
+     ],
+     "records": {
+      "epic-cut/blobs": [],
+      "epic-cut/cards": [],
+      "epic-cut/files": [],
+      "epic-cut/projects": [],
+      "epic-cut/sounds": [
+       "~visits"
+      ]
+     },
+     "local": [
+      "epic.now",
+      "epic.stops.look",
+      "epic.visits"
+     ]
+    }
+   },
+   {
+    "name": "the next start clears a left copy",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 23.93
+ }
+]
