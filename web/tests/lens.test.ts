@@ -13,7 +13,7 @@ describe('effects on the whole picture', () => {
   it('every one is offered, listed and compared with an older one', () => {
     const ids = Object.keys(LENS); expect(LENS_4.map((x) => x[0]).toSorted()).toEqual(ids.toSorted());
     for (const [id, near] of LENS_4) { const e = EFFECTS.find((x) => x.id === id)!; expect(e.name.length, id).toBeLessThanOrEqual(19); expect(ALSO.effect[id], id).toBeTruthy(); expect(FX[near], near).toBeTruthy(); expect(needOf(id), id).toBeUndefined(); expect(fxSource(id)).toContain(LENS_HEAD[id] ?? ''); }
-    for (const id of [...Object.keys(PASTS), ...LIKES_CUT]) expect([...ids, ...Object.keys(LIGHT_HEAD), 'bobblehead' /* shaders.picked.ts */]).toContain(id); // the trails of shaders.light.ts read earlier pictures too, see light.test.ts
+    for (const id of [...Object.keys(PASTS), ...LIKES_CUT]) expect([...ids, ...Object.keys(LIGHT_HEAD), 'bobblehead' /* shaders.picked.ts */, 'timeslice' /* shaders.fresh.ts */]).toContain(id); // the trails of shaders.light.ts read earlier pictures too, see light.test.ts
   });
   it('has nothing old Safari compilers refuse', () => { for (const [id, b] of Object.entries(LENS)) { expect(b, id).not.toMatch(/\bwhile\b|random|gl_FragDepth|\bdo\b/); for (const m of b.matchAll(/for\((.*?);(.*?);/g)) expect(m[2], id).toMatch(/^\w+(<|<=|>=|>)-?\d+$/); expect(b.split('{').length, id).toBe(b.split('}').length); expect(b.split('(').length, id).toBe(b.split(')').length); } });
   it('the figure before a light needs no outline, but uses one', () => { const c = newClip('video', { assetId: 'a', effect: 'backlit' }); expect(lacks(c)).toBeNull(); expect(livecut(c)).toBe(false); c.quickCut = true; expect(livecut(c)).toBe(true); });
