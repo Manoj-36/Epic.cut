@@ -151,7 +151,8 @@ export class Cutter {
     const same = prior ? null : this.last.find((x) => x.asked === asked); if (same) return same.got;
     // Points are taken one after the other, as a finger gave them: only then does it show that one of them lies on a thing of its own, a stick in the
     // hand, which is followed by itself. All at once they would be one thing, and the stick is soon lost. What is already known is not asked again.
-    const last = taps[taps.length - 1], stem = Math.max(1, together, 1 + taps.reduce((k, q, i) => (q[2] > 1 ? i : k), -1)); if (!prior && taps.length > stem) await this.mark(v, key, taps.slice(0, -1), null, undefined, together);
+    // A frame somebody drew and the points in it are one answer, though.
+    const last = taps[taps.length - 1]; if (!prior && taps.length > together && !taps.slice(together).some((q) => q[2] > 1) && taps[0][2] < (together > 1 ? 4 : 2)) await this.mark(v, key, taps.slice(0, -1), null, undefined, together);
     const had = prior || !taps.length ? null : this.last.find((x) => x.asked === JSON.stringify(taps.slice(0, -1)));
     // One more point on the same picture, within the window: the answer before is the best start, and one short step is enough.
     const more = had && last[2] < 2 && taps.every((q) => q[0] > had.got.crop[0] && q[1] > had.got.crop[1] && q[0] < had.got.crop[0] + had.got.crop[2] && q[1] < had.got.crop[1] + had.got.crop[3]) ? had : null;

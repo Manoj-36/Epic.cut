@@ -155,15 +155,15 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number, back?: H
   tell(back?.at ?? 0, guessOf(c, from)); await idle(); // The preview gives back what it does not need right now.
   if (stopped) return null; if (player.device?.tier !== 'high') await player.remote.call('rest').catch(() => {});
   const old = from !== undefined && c.matte ? player.blobs.get(c.matte) : undefined;
-  let sofar: Held | undefined; const go = (first: Taps[], proof?: Shape) => ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: first, size: SIZE, every: 0, ...(proof ? { proof } : {}), ...(old ? { keepBefore: { t: from!, matte: old } } : back ? { back } : {}) },
+  let sofar: Held | undefined; const go = (first: Taps[], proof?: Shape, one?: number) => ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: first, size: SIZE, every: 0, ...(proof ? { proof } : {}), ...(one ? { one } : {}), ...(old ? { keepBefore: { t: from!, matte: old } } : back ? { back } : {}) },
     (m) => { if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (stopped) return; if (m.type === 'part') void show.add(m.from, m.to, m.matte); else { sofar = { ...m.held, key }; holdCut({ project, clip: c.id, held: sofar }); } });
   /** On the graphics chip, alone in its worker. Null: it is not there or no help, and the processor does it. */
   const quick = async () => {
-    if (isStill(c) || !(await chipHere())) return null; const [m, ...rest] = use, known = chipSaid() === 'gpu'; let first = use, proof: Shape | undefined;
+    if (isStill(c) || !(await chipHere())) return null; const [m, ...rest] = use, known = chipSaid() === 'gpu'; let first = use, proof: Shape | undefined, one: number | undefined;
     // What a single tap means is found out by the processor's tools, and on the first run so is what the chip must see.
-    if (!known || (m.taps[0]?.[2] === 1 && !m.taps.some((q) => q[2] > 1))) { const r = await ask({ type: 'peek', from: footage(a), at: m, size: SIZE }); if (r.type !== 'peeked') return null; first = [{ ...m, taps: r.meant }, ...rest]; if (!known) proof = r; }
+    if (!known || (m.taps[0]?.[2] === 1 && !m.taps.some((q) => q[2] > 1))) { const r = await ask({ type: 'peek', from: footage(a), at: m, size: SIZE }); if (r.type !== 'peeked') return null; first = [{ ...m, taps: r.meant }, ...rest]; one = r.one; if (!known) proof = r; }
     if (stopped) return null; onChip(true); const over = chipBegun();
-    try { const r = await go(first, proof); over(); chipSaid('gpu'); return r; } catch (e) { over(); if (stopped || (e as Error).message === 'cancelled') throw e; console.info('cut-out goes on without the graphics chip:', String(e).slice(0, 160)); chipSaid('cpu'); return null; } finally { onChip(false); }
+    try { const r = await go(first, proof, one); over(); chipSaid('gpu'); return r; } catch (e) { over(); if (stopped || (e as Error).message === 'cancelled') throw e; console.info('cut-out goes on without the graphics chip:', String(e).slice(0, 160)); chipSaid('cpu'); return null; } finally { onChip(false); }
   };
   const start = performance.now(); let fast = false;
   try {
