@@ -1,0 +1,276 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "iphone-4-17-ct",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     162.1328125,
+     664,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "\nCutting out 0%\nYou can go on editing.\nMinimize\n"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": false,
+    "detail": [
+     "This video could not be read to the end."
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 269,
+   "ms for one tap": 10705,
+   "where the tap went, what is kept": {
+    "red": 17,
+    "dot": [
+     205,
+     367.6000061035156
+    ],
+    "stage": [
+     0,
+     52,
+     402,
+     426
+    ],
+    "says": "\n1\n"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 18109,
+   "and during the run": [
+    "info: cut-out: the tap stays what it was: InvalidStateError: The object is in an invalid state.",
+    "info: cut-out: goes on with one part: The object is in an invalid state.",
+    "info: cut-out: the tap stays what it was: InvalidStateError: Cannot create ImageBitmap from canvas that can't be rendered",
+    "info: cut-out: goes on with the general program: Cannot create ImageBitmap from canvas that can't be rendered",
+    "info: cut-out: the tap stays what it was: InvalidStateError: Cannot create ImageBitmap from canvas that can't be rendered",
+    "warn: track InvalidStateError: Cannot create ImageBitmap from canvas that can't be rendered",
+    "info: cut-out: no person, 0.42",
+    "warn: track Error: This video could not be read to the end."
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 155.108
+ },
+ {
+  "id": "99-phone/cutoutPerson",
+  "device": "iphone-4-17-ct",
+  "checks": [
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     2,
+     3
+    ]
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "it is seen as a person",
+    "ok": true,
+    "detail": [
+     "info: cut-out: a person, 0.95",
+     "info: cut-out: a person, 0.95",
+     "info: cut-out: 25 looks at 140 pictures, 1957 ms each, 512 on wasm, two at work, 17 guesses right; figure 1967, reading 387, waiting for the look 273, remembering and outline 1100, tidying 276, learning 268, between 0, waiting for outlines between 0, waiting for pictures 33"
+    ]
+   },
+   {
+    "name": "the person is on the screen after every jump",
+    "ok": true,
+    "detail": [
+     [
+      0.3,
+      1270
+     ],
+     [
+      1.1,
+      1081
+     ],
+     [
+      0.7,
+      1162
+     ],
+     [
+      1.9,
+      892
+     ],
+     [
+      0.5,
+      1192
+     ],
+     [
+      2.4,
+      787
+     ],
+     [
+      1.5,
+      980
+     ],
+     [
+      0.9,
+      1124
+     ]
+    ]
+   },
+   {
+    "name": "the outline fits all the way",
+    "ok": true,
+    "detail": [
+     [
+      0.2,
+      95.3
+     ],
+     [
+      0.6,
+      95.8
+     ],
+     [
+      1,
+      93.4
+     ],
+     [
+      1.4,
+      94.6
+     ],
+     [
+      1.8,
+      96.1
+     ],
+     [
+      2.2,
+      95.2
+     ],
+     [
+      2.6,
+      95.4
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the whole clip here, not a phone's speed": 55300,
+   "during the run": [
+    "info: cut-out: a person, 0.95",
+    "info: cut-out: a person, 0.95",
+    "info: cut-out: 25 looks at 140 pictures, 1957 ms each, 512 on wasm, two at work, 17 guesses right; figure 1967, reading 387, waiting for the look 273, remembering and outline 1100, tidying 276, learning 268, between 0, waiting for outlines between 0, waiting for pictures 33"
+   ],
+   "points of the person on the screen itself, of 14400": [
+    [
+     0.3,
+     1270
+    ],
+    [
+     1.1,
+     1081
+    ],
+    [
+     0.7,
+     1162
+    ],
+    [
+     1.9,
+     892
+    ],
+    [
+     0.5,
+     1192
+    ],
+    [
+     2.4,
+     787
+    ],
+    [
+     1.5,
+     980
+    ],
+    [
+     0.9,
+     1124
+    ]
+   ],
+   "how much of the outline is right, %": [
+    [
+     0.2,
+     95.3
+    ],
+    [
+     0.6,
+     95.8
+    ],
+    [
+     1,
+     93.4
+    ],
+    [
+     1.4,
+     94.6
+    ],
+    [
+     1.8,
+     96.1
+    ],
+    [
+     2.2,
+     95.2
+    ],
+    [
+     2.6,
+     95.4
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 178.694
+ }
+]
