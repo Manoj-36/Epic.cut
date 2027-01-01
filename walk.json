@@ -1,0 +1,579 @@
+[
+ {
+  "id": "28-follow/face",
+  "device": "android-3-cheap-hc",
+  "checks": [
+   {
+    "name": "the sunglasses stay on the eyes",
+    "ok": true,
+    "detail": {
+     "typical": 1,
+     "worst": 8.3,
+     "on": [
+      226,
+      103
+     ]
+    }
+   },
+   {
+    "name": "as few ordinary keys",
+    "ok": true,
+    "detail": 62
+   },
+   {
+    "name": "they sit between the eyes",
+    "ok": true,
+    "detail": [
+     226,
+     103
+    ]
+   },
+   {
+    "name": "one undo takes them away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the spotlight darkens what is around",
+    "ok": true,
+    "detail": [
+     {
+      "top": 52.21861111111111,
+      "fx": {
+       "asset": "amydfausj2k5l1",
+       "what": "face",
+       "part": "face",
+       "size": true,
+       "turn": true,
+       "hide": true,
+       "off": [
+        0,
+        0,
+        1.7,
+        0
+       ],
+       "shape": [
+        0.9249900284861152,
+        1.0810927352769952
+       ]
+      }
+     },
+     119.8476388888889
+    ]
+   },
+   {
+    "name": "the clip itself gets keys",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 5 s of video, all in": 21678,
+   "sunglasses": {
+    "typical": 1,
+    "worst": 8.3,
+    "on": [
+     226,
+     103
+    ],
+    "keys": 62
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 47.568
+ },
+ {
+  "id": "28-follow/hands",
+  "device": "android-3-cheap-hc",
+  "checks": [
+   {
+    "name": "it tells that the hand was away",
+    "ok": true,
+    "detail": "Hand followed Follow another Not seen from 4.2 s to 5.1 s. Tap a grey part to go there. Wrong or lost? Mark again Left hand Right hand Whole hand Between two fingers Thumb First finger Middle finger Ring finger Little finger Put on it A picture A text A star Hide or stress it Blur Pixels Spotlight O"
+   },
+   {
+    "name": "the star stays on the hand while the hands cross",
+    "ok": true,
+    "detail": {
+     "typical": 0.9,
+     "worst": 2.5,
+     "on": [
+      242,
+      213
+     ]
+    }
+   },
+   {
+    "name": "and is on it again after it was away",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 1.9,
+     "on": [
+      243,
+      213
+     ]
+    }
+   },
+   {
+    "name": "hidden while the hand is away",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 4.16667,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 5.06667,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "it stays on the fingertip",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 1,
+      "worst": 3.3,
+      "on": [
+       180,
+       112
+      ]
+     },
+     [
+      176,
+      112
+     ]
+    ]
+   },
+   {
+    "name": "the other hand needs no new run",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 2.6,
+     "on": [
+      270,
+      215
+     ]
+    }
+   },
+   {
+    "name": "a blur follows it too",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "star on the left hand, and when it is back": {
+    "d": {
+     "typical": 0.9,
+     "worst": 2.5,
+     "on": [
+      242,
+      213
+     ]
+    },
+    "e": {
+     "typical": 0.6,
+     "worst": 1.9,
+     "on": [
+      243,
+      213
+     ]
+    },
+    "keys": 40
+   },
+   "seen and not seen": [
+    [
+     0,
+     1
+    ],
+    [
+     4.17,
+     0
+    ],
+    [
+     5.07,
+     1
+    ]
+   ],
+   "star on the first finger": {
+    "typical": 1,
+    "worst": 3.3,
+    "on": [
+     180,
+     112
+    ]
+   },
+   "the other hand": {
+    "typical": 0.8,
+    "worst": 2.6,
+    "on": [
+     270,
+     215
+    ]
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 49.938
+ },
+ {
+  "id": "46-spots/changeAfter",
+  "device": "android-3-cheap-hc",
+  "checks": [
+   {
+    "name": "one place: as always",
+    "ok": true,
+    "detail": {
+     "id": "cmydfddeba3p3j",
+     "k": 1,
+     "start": 1.8399999999999999,
+     "end": 5.48,
+     "text": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ",
+     "font": "Noto Sans Kannada",
+     "color": "#ffffff",
+     "size": 62,
+     "x": 0,
+     "y": 0.3,
+     "in": "",
+     "move": 0.5,
+     "n": 7,
+     "w": 0.6756281693070024,
+     "h": 0.07685416666666667,
+     "lines": 2
+    }
+   },
+   {
+    "name": "after: every word is inside the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "after: none lies on another",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "after: each stays in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "after: two show together, on two tracks",
+    "ok": true,
+    "detail": 13
+   },
+   {
+    "name": "after: several fonts and colours",
+    "ok": true,
+    "detail": [
+     "Anek Kannada Wide",
+     "Noto Sans Kannada",
+     "Noto Serif Kannada",
+     "Anek Kannada",
+     "Baloo Tamma 2",
+     "Tiro Kannada",
+     "Akaya Kanadaka"
+    ]
+   },
+   {
+    "name": "after: all over the picture",
+    "ok": true,
+    "detail": [
+     0.5531350763780463,
+     0.6950436817097942
+    ]
+   },
+   {
+    "name": "after: words type on as they are spoken",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "after: every word keeps its time",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no word is lost",
+    "ok": true,
+    "detail": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ."
+   },
+   {
+    "name": "shuffled: every word is inside the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "shuffled: none lies on another",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "shuffled: each stays in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "shuffled: two show together, on two tracks",
+    "ok": true,
+    "detail": 11
+   },
+   {
+    "name": "shuffled: several fonts and colours",
+    "ok": true,
+    "detail": [
+     "Noto Sans Kannada",
+     "Tiro Kannada",
+     "Anek Kannada",
+     "Noto Serif Kannada",
+     "Baloo Tamma 2",
+     "Anek Kannada Wide",
+     "Akaya Kanadaka"
+    ]
+   },
+   {
+    "name": "shuffled: all over the picture",
+    "ok": true,
+    "detail": [
+     0.6428637501128419,
+     0.6981191173715107
+    ]
+   },
+   {
+    "name": "shuffled: words type on as they are spoken",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "shuffled: every word keeps its time",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "shuffling moves them",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "handwritten letters everywhere",
+    "ok": true,
+    "detail": [
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka"
+    ]
+   },
+   {
+    "name": "places stay, also one chosen by hand",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no word gets much wider",
+    "ok": true,
+    "detail": [
+     0.8666304507945558,
+     1.0417298558146044,
+     0.9921303927446559,
+     1.035689750155682,
+     1.0180424009032145,
+     0.909224634976218,
+     0.8887660968114763,
+     0.8006571547568471,
+     0.9405499815377572,
+     0.9245446709822174,
+     0.9992872143732257,
+     0.7601724423213143,
+     1.037312544553305,
+     1.0522404319030485,
+     1.0026828699153931,
+     0.999138716286629,
+     0.8472187160450699,
+     1.0042323551949721,
+     0.7757540806485748,
+     1.038760439341208,
+     0.9126773873979253,
+     1.0359353696390607,
+     0.884827465910235
+    ]
+   },
+   {
+    "name": "only that one moves",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "back in one place with every word",
+    "ok": true,
+    "detail": [
+     7,
+     7,
+     "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ."
+    ]
+   },
+   {
+    "name": "each line at its time",
+    "ok": true,
+    "detail": [
+     2.220446049250313e-16,
+     0,
+     0,
+     0,
+     3.552713678800501e-15,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "undo brings the places back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "after shortest s": 0.4399999999999995,
+   "shuffled shortest s": 0.6000000000000014
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 63.693
+ },
+ {
+  "id": "46-spots/front",
+  "device": "android-3-cheap-hc",
+  "checks": [
+   {
+    "name": "all captions stand behind now",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the person hides the middle of the word",
+    "ok": true,
+    "detail": [
+     [
+      8567,
+      19286,
+      8303
+     ],
+     [
+      2512,
+      1,
+      3340
+     ]
+    ]
+   },
+   {
+    "name": "what is beside them stays",
+    "ok": true,
+    "detail": [
+     [
+      8567,
+      19286,
+      8303
+     ],
+     [
+      2512,
+      1,
+      3340
+     ]
+    ]
+   },
+   {
+    "name": "and off again",
+    "ok": true,
+    "detail": [
+     [
+      8567,
+      19286,
+      8303
+     ],
+     [
+      8567,
+      19286,
+      8303
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "red left, middle, right": [
+    [
+     8567,
+     19286,
+     8303
+    ],
+    [
+     2512,
+     1,
+     3340
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 51.994
+ }
+]
