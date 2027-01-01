@@ -4,15 +4,17 @@
 // ending that belongs to the word stays with it: "videoದಲ್ಲಿ".
 import type { Word } from '../../core/words.ts';
 
-/** What the file "english.kn" holds: words by how common they are, how English words are written in the other script, and endings. */
-export interface EnglishFile { v: 1; words: string[]; own: Record<string, string>; ends: string[]; loose: string[]; bent: [string, string][] }
+/** What the file "english.kn" holds: words by how common they are, how English words are written in the
+ *  other script, endings, and words of the language itself that only look like an English one with an ending (ಬಾರಿಗೆ, ಕಾಲಿನ);
+ *  "twice": short words whose last letter may be doubled before an ending (ಬಸ್ಸಿನ). Long ones always may, short ones are mostly Kannada (ಹಿಟ್ಟಿನ, of flour). */
+export interface EnglishFile { v: 1; words: string[]; own: Record<string, string>; ends: string[]; loose: string[]; bent: [string, string][]; keep?: string[]; twice?: string[] }
 
 export class English {
-  private rank = new Map<string, number>(); private by = new Map<string, string[]>(); private own: Map<string, string>; private ends: string[]; private loose: Set<string>; private bent: [string, string][];
+  private rank = new Map<string, number>(); private by = new Map<string, string[]>(); private own: Map<string, string>; private ends: string[]; private loose: Set<string>; private bent: [string, string][]; private keep: Set<string>; private twice: Set<string>;
   constructor(f: EnglishFile) {
     if (f?.v !== 1) throw new Error('Captions could not be loaded. Try again.');
     f.words.forEach((l, k) => { for (const w of l.split(' ')) if (w && !this.rank.has(w)) { this.rank.set(w, k); const s = `${w[0]}${w.length}`; (this.by.get(s) ?? this.by.set(s, []).get(s)!).push(w); } });
-    this.own = new Map(Object.entries(f.own)); this.ends = [...f.ends].sort((a, b) => b.length - a.length); this.loose = new Set(f.loose); this.bent = f.bent;
+    this.own = new Map(Object.entries(f.own)); this.ends = [...f.ends].sort((a, b) => b.length - a.length); this.loose = new Set(f.loose); this.bent = f.bent; this.keep = new Set(f.keep); this.twice = new Set(f.twice);
   }
 
   /** An English word that came out a letter off, as the only common word it can be. Names and new words stay as they were heard. */
@@ -28,10 +30,17 @@ export class English {
 
   /** One word with its ending. */
   word(t: string): string {
-    const m = /^([a-z]+)(.*)$/.exec(t); if (m) return this.mend(m[1]) + m[2];
+    const m = /^([a-z]+)(.*)$/is.exec(t);
+    if (m) { const low = m[1].toLowerCase(), x = m[1] === low || low.length > 7 ? this.mend(low) : low; // "Modi" is a name, not "mode" a letter off
+      return (x === low ? m[1] : m[1][0] === low[0] ? x : x[0].toUpperCase() + x.slice(1)) + m[2]; }
     const whole = this.own.get(t); if (whole) return whole;
-    for (const e of this.ends) if (t.length - e.length >= 3 && t.endsWith(e)) { const x = this.own.get(t.slice(0, -e.length)); if (x) return x + e; }
+    if (this.keep.has(t)) return t;
+    // "ಯ" under another letter is part of a word (ಕಾರ್ಯ, work), never an ending of "car".
+    for (const e of this.ends) if (t.length - e.length >= 3 && t.endsWith(e) && !(e[0] === 'ಯ' && t[t.length - e.length - 1] === '್')) { const x = this.own.get(t.slice(0, -e.length)); if (x) return x + e; }
     for (const [e, as] of this.bent) if (t.length - e.length >= 3 && t.endsWith(e)) { const x = this.own.get(t.slice(0, -e.length) + '್'); if (x) return x + as; }
+    for (const [e, as] of this.bent) if (t.endsWith(e)) {
+      const m = /^(.*(.)್)\2$/su.exec(t.slice(0, -e.length)), x = m && (m[1].length >= 6 || this.twice.has(m[1])) && this.own.get(m[1]); if (x) return x + as;
+    }
     return t;
   }
 
@@ -40,7 +49,7 @@ export class English {
     const out: Word[] = [];
     for (const w of ws) {
       const l = out[out.length - 1];
-      if (l && this.loose.has(w.text) && /^[a-z]+$/.test(l.text)) out[out.length - 1] = { ...l, text: l.text + w.text, end: w.end, p: Math.min(l.p ?? 1, w.p ?? 1) };
+      if (l && this.loose.has(w.text) && /^[a-z]+$/i.test(l.text)) out[out.length - 1] = { ...l, text: l.text + w.text, end: w.end, p: Math.min(l.p ?? 1, w.p ?? 1) };
       else out.push({ ...w, text: this.word(w.text) });
     }
     return out;
