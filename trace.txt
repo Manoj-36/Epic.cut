@@ -1,0 +1,7 @@
+16.2 eval 4286 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+21.1 eval 10231 ms slow "((x) => T.imp(...x))(...[[\"track-face.mp4\"]])"
+69.7 eval 2454 ms slow "(() => T.flush())(...[])"
+72.3 fingers 1520 ms slow [{"pts":[[61.5000057220459,515.266695022583]],"wait":50},{}]
+75.5 eval 4615 ms slow "(async () => { const d = await T.pixels(1, 180, 320); let s = 0; for (let i = 0; i < 180 * 40 * 4; i += 4) s += d[i + 1]; const now = epic.get().proj
+80.4 eval 2207 ms slow "(async () => { const d = await T.pixels(1, 180, 320); let s = 0; for (let i = 0; i < 180 * 40 * 4; i += 4) s += d[i + 1]; return s / 7200; })(...[])"
+87.0 eval 3893 ms slow "(async () => {\n      const go = async (u, want) => { const ways = { blob: (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionSt
