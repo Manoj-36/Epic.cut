@@ -1,0 +1,12 @@
+11.1 eval 3689 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+15.1 eval 1802 ms slow "((x) => T.imp(...x))(...[[\"hd.mp4\"]])"
+16.9 picture 2515 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+28.7 eval 4944 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+35.2 eval 1805 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[2.2])"
+39.2 eval 3312 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[3])"
+54.3 eval 3488 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+57.8 eval 2298 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+62.6 eval 56168 ms FAILED the page on the phone went away "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+118.8 picture 30069 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-newLooks.png"
