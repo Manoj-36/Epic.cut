@@ -126,7 +126,15 @@ export const FRESH_10 = [
   ['colorsmoke', 'fog', 'two colours of smoke with a lit and a dark side'], ['pixelsort', 'drip', 'pieces of many columns put in order from light to dark'], ['timeslice', 'timetrail', 'upright strips, each a little later than the one before'],
   ['blockcity', 'bricks', 'blocks of different height seen at a slant, with a swell'], ['zoom3d', 'slowzoom', 'the person comes closer while the ground falls back and blurs'], ['disintegrate', 'smoulder', 'one side of the person breaks into grains that fly off'],
 ];
+/** The second round of that day. */
+export const FRESH_11 = [
+  ['spiralart', 'engrave', 'one single line winds out from the middle and draws the picture by its thickness'], ['photomosaic', 'wall', 'hundreds of tiny copies, toned so that together they make the picture'], ['blackhole', 'swirl', 'a dark ball with a ring of glowing dust that bends the picture round itself'],
+  ['feathers', 'petals', 'white feathers rock down, some close and soft'], ['melting', 'drip', 'the picture itself runs down in soft drops with lit sides, then draws back'], ['inkdrop', 'icefreeze', 'ink opens in water over paper and the picture lies in the ink'],
+  ['firebody', 'smoulder', 'tall flames stand on the outline of the person'], ['portal', 'aura', 'a ring of flying sparks behind the person with another sky inside'], ['synthsun', 'greenback', 'a striped sun and a running grid behind the person'], ['galaxysky', 'nightfigure', 'a turning galaxy behind the person; the other one fills the person with stars'],
+];
 /** Drawn again on that day, under the ids they always had. */
+export const FRESH_AGAIN_2 = 'lights kaleido trimirror frost chrome rainbowecho code'.split(' '), FRESH_AGAIN_BODY = 'smoulder lightwings spraywall edgefire rainbow'.split(' ');
+
 export const FRESH_AGAIN = 'datamosh tear bits letters poster digicam dust sparkle snow lightning undersea confetti hearts glow oil glasspanes leds'.split(' ');
 /** Filters of that day. */
 export const FILTERS_10 = 'oldmoney darkacademia sunkissed bluehour cherrycola honey kyoto dreamcore'.split(' ');

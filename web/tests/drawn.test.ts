@@ -15,7 +15,7 @@ describe('drawings, lights, masks and party effects', () => {
     for (const [id, near] of DRAWN_5) { if (WAITING.has(id)) continue; const e = EFFECTS.find((x) => x.id === id)!; expect(e.name.length, id).toBeLessThanOrEqual(19); expect(ALSO.effect[id], id).toBeTruthy(); expect(FX[near], near).toBeTruthy(); if (/u_c1/.test(FX[id])) expect(OWN_TONES[id], id).toBeTruthy(); }
     for (const id of Object.keys(PARTY)) expect(needOf(id), id).toBeUndefined();
   });
-  it('brings the helpers a body mentions, once', () => { for (const id of Object.keys(both)) { const s = fxSource(id); for (const f of ['seg', 'star5', 'hart', 'doodle', 'eyes', 'over', 'rim', 'noise']) if (new RegExp(`\\b${f}\\(`).test(both[id])) expect(s.match(new RegExp(`(float|vec2|void) ${f}\\(`, 'g'))?.length, `${id} ${f}`).toBe(1); } });
+  it('brings the helpers a body mentions, once', () => { for (const id of Object.keys(both)) { const s = fxSource(id); for (const f of ['seg', 'star5', 'hart', 'doodle', 'eyes', 'over', 'rim', 'noise']) if (new RegExp(`\\b${f}\\(`).test(FX[id])) expect(s.match(new RegExp(`(float|vec2|void) ${f}\\(`, 'g'))?.length, `${id} ${f}`).toBe(1); } });
   it('has nothing old Safari compilers refuse', () => { for (const [id, b] of Object.entries(both)) { expect(b, id).not.toMatch(/\bwhile\b|random|gl_FragDepth|\bdo\b/); for (const m of b.matchAll(/for\((.*?);(.*?);/g)) expect(m[2], id).toMatch(/^\w+(<|<=|>=|>)-?\d+$/); expect(b.split('{').length, id).toBe(b.split('}').length); expect(b.split('(').length, id).toBe(b.split(')').length); } });
   it('a look can bring its own edges, and none are left without strength', () => {
     const f = FILTERS.filter((x) => x.look.frame); expect(new Set(f.map((x) => x.look.frame)).size).toBe(Object.keys(FRAMES).length);

@@ -12,7 +12,7 @@ export const STAGE_FX = L('plainground measured closeupbox whitefigure halfworld
 /** Drawings, lights and masks round somebody, engine/shaders.drawn.ts. */
 export const DRAWN_CUT = L('crayonline dotline stickeredge pulselines runlight heartback spraywall doodles scribbled negaworld paperstars lightwings dashtrail'), DRAWN_FACE = L('stormeyes pixelshades partymask catdoodle'), DRAWN_HAND = L('handorbs');
 /** What happens only behind somebody, engine/shaders.known.ts. */
-export const FRESH_CUT = L('zoom3d disintegrate');
+export const FRESH_CUT = L('zoom3d disintegrate firebody portal synthsun galaxysky');
 export const BEHIND_FX = L('bodyblur bodydream bodycomic bodyglitch bodytrippy bodyspot');
 /** What is done with somebody, or with whatever was cut out, once it is picked: engine/shaders.picked.ts. */
 export const PICKED_CUT = L('motiontail bodybox autozoom keepcentre colormask greenback greenbody heatbody toonbody highlight censor'), PICKED_FACE = L('bobblehead faceblur');
