@@ -4,6 +4,7 @@ import { detailsOf, pairsOf, withWide } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, PICKED_TRAIL, STAGE_FX, TRAIL, type Worn, bodyAt, facesAt, fileAt, lies, needOf, reachOf, sparks, wornAt } from '../core/wear.ts';
 import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, inOrder, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
+import { HDR, rawHdr } from './hdr.ts';
 import { bendOf, calmAt } from '../core/steady.ts';
 import { LIGHTS, mends, onFace } from '../core/relight.ts';
 import { MEND } from './shaders.mend.ts';
@@ -306,13 +307,24 @@ export class Compositor {
     t.used = this.frame;
     if (t.key !== key && img) {
       this.bind(0, t.t);
-      if (t.w === w && t.h === h && this.partly(t.t, img, w, h)) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
+      const hdr = rawHdr(img); if (hdr) this.calm(t, img as VideoFrame, w, h, hdr);
+      else if (t.w === w && t.h === h && this.partly(t.t, img, w, h)) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
       else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
       const grown = t.w * t.h !== w * h;
       t.w = w; t.h = h; t.key = key;
       if (grown) this.tidy();
     }
     return t;
+  }
+  /** An HDR frame as Safari hands it over, brought to the colours of an ordinary screen. May be asked for in the middle of drawing, so all is put back. */
+  private calm(t: Tex, img: VideoFrame, w: number, h: number, kind: number) {
+    const gl = this.gl, was = [gl.getParameter(gl.FRAMEBUFFER_BINDING), gl.getParameter(gl.CURRENT_PROGRAM)], view = gl.getParameter(gl.VIEWPORT) as Int32Array, blend = gl.isEnabled(gl.BLEND), cut = gl.isEnabled(gl.SCISSOR_TEST), up = this.up;
+    let raw = this.texs.get('hdr:raw'); if (!raw) { raw = { t: gl.createTexture()!, w: 0, h: 0, key: '', used: 0 }; this.texs.set('hdr:raw', raw); this.bind(0, raw.t); this.params(gl.NEAREST); }
+    this.bind(0, raw.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); raw.w = w; raw.h = h; raw.used = this.frame;
+    if (t.w !== w || t.h !== h) { this.bind(0, t.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
+    const p = this.prog('hdr', HDR), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.t, 0);
+    gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.useProgram(p.p); this.up = 1; this.bind(0, raw.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_kind, kind); this.draw(p, FULL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, was[0]); gl.deleteFramebuffer(f); gl.useProgram(was[1]); gl.viewport(view[0], view[1], view[2], view[3]); this.up = up; if (blend) gl.enable(gl.BLEND); if (cut) gl.enable(gl.SCISSOR_TEST); this.bind(0, t.t);
   }
   private sizes = new Map<string, { w: number; h: number; key: string }>();
   /** Playing on a device that falls behind. */
