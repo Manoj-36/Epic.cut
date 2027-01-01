@@ -23,8 +23,6 @@ export const watchPicking = () => {
     // An iPhone copies the video while its gallery still lies over the page, and nothing can be shown there. So the page says it before, beside the phone's
     // small menu, and the same box is what one comes back to. Inside an app the page is told nothing at all: not that the gallery opened, nor that it closed.
     if (onIphone()) {
-      // With pictures allowed too, Safari hands over the video as it is and shows a bar of its own meanwhile ("Preparing").
-      if (/video/.test(i.accept) && !/image\/\*/.test(i.accept)) i.accept += ',image/*';
       if (/video/.test(i.accept) && !i.hasAttribute('capture')) set({ picking: 'open' }); setTimeout(() => { if (mine === turn && !here && get().picking === 'open') set({ picking: 'wait' }); }, 9000);
     }
     // Before the field's own handler, which empties it.
@@ -44,7 +42,7 @@ export const ImportCard = () => {
   const done = rows.filter((r) => r.done).length, now = rows.find((r) => !r.done), on = !!picking || !!now, a = at.current; if (now && a.row !== now) { a.row = now; a.t = performance.now(); a.size = now.size; } a.done = done; a.n = rows.length;
   useEffect(() => { setLong(false); setDue(false); at.current.top = 0; if (!on) return; const h = setTimeout(() => setLong(true), 4000), k = setTimeout(() => setDue(true), get().picking && get().picking !== 'got' ? 0 : 400); return () => { clearTimeout(h); clearTimeout(k); }; }, [on]);
   const phone = onIphone(), say = now && rows.length > 1 ? `Importing ${done + 1} of ${rows.length}` : now || picking === 'got' ? 'Importing' : phone ? (picking === 'open' ? 'Pick your video, then tap the tick' : 'Importing your video') : 'Preparing your clips', name = now?.name, busy = !!now;
-  const note = name ?? (phone && picking !== 'got' ? 'Your iPhone copies it first, in about the time the video runs. The gallery stays open until then, so wait there. Then it opens here by itself.' : long && picking === 'wait' ? `${matchMedia('(pointer: coarse)').matches ? 'Your phone' : 'This device'} is getting them ready. Long videos take a moment.` : 'This takes a moment.');
+  const note = name ?? (phone && picking !== 'got' ? 'Your iPhone copies it first, and the gallery stays open until then. The small circle on the video shows how far it is. Then it opens here by itself.' : long && picking === 'wait' ? `${matchMedia('(pointer: coarse)').matches ? 'Your phone' : 'This device'} is getting them ready. Long videos take a moment.` : 'This takes a moment.');
   useEffect(() => {
     if (!on || !due || document.querySelector('.fx-work, .pod-work')) { endWork('import'); return; }
     showWork({ id: 'import', say, note, at: busy ? 0 : null, live: busy ? () => { const q = at.current; return (q.top = Math.max(q.top, batch(q.done, q.n, performance.now() - q.t, q.size))); } : undefined, stop: busy ? undefined : calm, hide: true });
