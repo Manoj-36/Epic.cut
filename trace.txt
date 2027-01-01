@@ -1,0 +1,15 @@
+11.3 eval 2787 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+14.5 eval 6707 ms slow "((x) => T.imp(...x))(...[[\"hd.mp4\"]])"
+25.9 eval 1524 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+27.5 eval 2380 ms slow "((x) => T.imp(...x))(...[[\"track-face.mp4\"]])"
+30.9 eval 3862 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+40.3 eval 2601 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[3])"
+46.9 eval 1536 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+54.2 eval 2256 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+56.5 eval 1819 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+70.8 eval 1571 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+72.4 eval 1622 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+75.2 eval 1611 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+91.5 eval 1544 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+110.6 eval 1922 ms slow "(async () => Array.from((await T.pixels(2.1, 90, 160)).filter((_, i) => i % 4 < 3)))(...[])"
+131.9 eval 1987 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(1.3, 360, 640); let s = 0, n = 0; for (let i = 0; i < d.length; i += 404) { s += d[i]
