@@ -3,6 +3,7 @@
 import { ALL_FORMATS, AdtsOutputFormat, AudioSampleSink, BlobSource, BufferTarget, EncodedAudioPacketSource, EncodedPacketSink, Input, Mp3OutputFormat, Mp4OutputFormat, Output, type AudioCodec, type EncodedPacket, type InputAudioTrack, type InputVideoTrack } from 'mediabunny';
 import { type Asset, uid } from '../core/model.ts';
 import { LIMITS, type Limits } from './device.ts';
+import { hdrKind, marked, plain } from './hdr.ts';
 import { stereo } from './sound.ts';
 import { type Moving, loadMoving } from './moving.ts';
 import { drifts, still } from './still.ts';
@@ -31,7 +32,7 @@ export const shrink = (src: VideoFrame | ImageBitmap, max: number): ImageBitmap 
   const w = Math.max(1, Math.round(w0 * s)), h = Math.max(1, Math.round(h0 * s));
   if (!pad || !pen) { pad = new OffscreenCanvas(w, h); pen = pad.getContext('2d', { alpha: false })!; }
   if (pad.width !== w || pad.height !== h) { pad.width = w; pad.height = h; }
-  pen.drawImage(src, 0, 0, w, h);
+  pen.drawImage(src instanceof ImageBitmap ? src : plain(src, Math.min(w0, w * 2), Math.min(h0, h * 2)), 0, 0, w, h);
   return pad.transferToImageBitmap();
 };
 
@@ -359,7 +360,7 @@ export class FrameSource implements Source {
   private letGo() { const d = this.dec; this.dec = null; if (d && d.state !== 'closed') d.close(); }
   private open() {
     const dec: VideoDecoder = new VideoDecoder({
-      output: (f) => { if (dec !== this.dec || this.closed) f.close(); else this.out(f); },
+      output: (f) => { if (dec !== this.dec || this.closed) f.close(); else this.out(marked(f, hdrKind(this.m.config?.colorSpace))); },
       error: (e) => { if (dec === this.dec) this.fail(e); },
     });
     dec.ondequeue = () => this.pump();

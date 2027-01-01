@@ -4,8 +4,13 @@ import type { Img } from './compositor.ts';
 
 /** Only Safari's engine, on whatever it runs. */
 const SAFARI = typeof navigator !== 'undefined' && /AppleWebKit/.test(navigator.userAgent) && !/Chrom|Android|Edg/.test(navigator.userAgent);
-/** 1: HLG, as iPhones record. 2: PQ. 0: an ordinary frame, or a browser that has turned it already. */
-export const rawHdr = (img: Img | null): number => { if (!SAFARI || typeof VideoFrame === 'undefined' || !(img instanceof VideoFrame)) return 0; const t = img.colorSpace?.transfer as string | null; return t === 'hlg' ? 1 : t === 'pq' ? 2 : 0; };
+/** 1: HLG, as iPhones record. 2: PQ. 0: an ordinary video. */
+export const hdrKind = (c?: { transfer?: unknown } | null): number => (c?.transfer === 'hlg' ? 1 : c?.transfer === 'pq' ? 2 : 0);
+/** A decoder's own frames do not always say what they are, the file does. */
+const known = new WeakMap<object, number>();
+export const marked = (f: VideoFrame, kind: number): VideoFrame => { if (kind && SAFARI) known.set(f, kind); return f; };
+/** What has to be turned here: 0 for an ordinary frame, or in a browser that has done it already. */
+export const rawHdr = (img: Img | null): number => (!SAFARI || typeof VideoFrame === 'undefined' || !(img instanceof VideoFrame) ? 0 : (known.get(img) ?? hdrKind(img.colorSpace)));
 
 /** White on paper (203 nits) comes out at about 90%, as in the phone's own ordinary videos. What is brighter is pressed together above it. */
 export const HDR = `#version 300 es
@@ -22,3 +27,19 @@ void main(){
   float m=max(max(l.r,l.g),max(l.b,1e-5)), k=.5, t=m<k?m:k+(1.-k)*(1.-exp((k-m)/(1.-k))); l*=t/m;
   o=vec4(mix(l*12.92,1.055*pow(max(l,1e-6),vec3(1./2.4))-.055,step(.0031308,l)),1.);
 }`;
+
+let pen: { gl: WebGL2RenderingContext; kind: WebGLUniformLocation | null } | null | undefined;
+/** The same for whoever draws a frame on a flat canvas. There Safari does turn the colours, but makes them much darker than the picture on the screen. Gives the frame itself where nothing is to be done. */
+export const plain = (f: VideoFrame, w = f.displayWidth, h = f.displayHeight): CanvasImageSource => {
+  const kind = rawHdr(f); if (!kind || pen === null) return f;
+  try {
+    if (!pen) {
+      const gl = new OffscreenCanvas(2, 2).getContext('webgl2', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true }); if (!gl) { pen = null; return f; }
+      const p = gl.createProgram()!; for (const [t, src] of [[gl.VERTEX_SHADER, '#version 300 es\nout vec2 uv; void main(){ uv=vec2(gl_VertexID&1,gl_VertexID>>1); gl_Position=vec4(uv*2.-1.,0.,1.); }'], [gl.FRAGMENT_SHADER, HDR.replace('texelFetch(u_tex,ivec2(gl_FragCoord.xy),0)', 'texture(u_tex,vec2(uv.x,1.-uv.y))')]] as const) { const s = gl.createShader(t)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { pen = null; return f; } gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); pen = { gl, kind: gl.getUniformLocation(p, 'u_kind') };
+    }
+    const { gl } = pen, c = gl.canvas; if (gl.isContextLost()) { pen = undefined; return f; } if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); gl.viewport(0, 0, w, h); gl.uniform1f(pen.kind, kind); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return c as OffscreenCanvas;
+  } catch { return f; }
+};

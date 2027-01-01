@@ -4,6 +4,7 @@
 import { BufferTarget, Mp4OutputFormat, Output, StreamTarget, type StreamTargetChunk, VideoSample, VideoSampleSource, canEncodeVideo } from 'mediabunny';
 import type { Device } from './device.ts';
 import { FrameSource, Media, tune } from './media.ts';
+import { plain } from './hdr.ts';
 import { shrinks } from './shrinks.ts';
 
 export const PROXY_DIR = 'light';
@@ -97,7 +98,7 @@ export class Proxies {
         for await (const { f, ts } of src.all(Math.max(0, last))) {
           if (quit()) return;
           if (ts <= last + 0.001) continue;
-          x.drawImage(f, 0, 0, w, h);
+          x.drawImage(plain(f, w, h), 0, 0, w, h);
           const o = new VideoSample(cv, { timestamp: ts, duration: 1 / (m.info.fps || 30) });
           await enc.add(o); o.close();
           last = ts;
