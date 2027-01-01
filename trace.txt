@@ -1,0 +1,15 @@
+22.1 go 10454 ms slow "http://127.0.0.1:5290/__blank"
+33.6 go 7969 ms slow "http://127.0.0.1:5290/"
+45.5 eval 2363 ms slow "(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); })(...[])"
+48.2 eval 5933 ms slow "((x) => T.imp(...x))(...[[\"track-face.mp4\"]])"
+61.7 eval 1809 ms slow "((src, flags, sel, n) => {\n    const name = (e) => { const l=e.getAttribute('aria-labelledby'),lab=e.labels&&e.labels[0];return (e.getAttribute('ari
+63.5 eval 1504 ms slow "((x, y) => { const e = document.elementFromPoint(x, y), o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 5, 
+70.6 eval 4656 ms slow "(() => !document.querySelector('.tk-job, .wk, .wk-chip'))(...[])"
+84.4 go 1985 ms slow "http://127.0.0.1:5290/__blank"
+89.0 eval 2463 ms slow "(async () => {\n      const go = async (u, want) => { const ways = { blob: (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionSt
+93.2 go 1635 ms slow "http://127.0.0.1:5290/"
+106.5 eval 3692 ms slow "(() => T.flush())(...[])"
+110.3 eval 2001 ms slow "(() => !document.querySelector('.tk-job, .wk, .wk-chip'))(...[])"
+129.4 eval 1651 ms slow "(() => !document.querySelector('.tk-job, .wk, .wk-chip'))(...[])"
+133.5 eval 3256 ms slow "(() => !document.querySelector('.tk-job, .wk, .wk-chip'))(...[])"
+137.7 eval 1567 ms slow "(() => !document.querySelector('.tk-job, .wk, .wk-chip'))(...[])"
