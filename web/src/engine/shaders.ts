@@ -221,6 +221,12 @@ void main(){ vec4 s=texture(u_tex,uv+vec2(-u_px.x*2.,0))+texture(u_tex,uv+vec2(u
 // Each one is a short GLSL body. A body becomes its own small program the first time it is needed
 // (see fxSource and transSource), so a phone never compiles, or branches through, the ones it does not use.
 
+/**
+ * A power of something below zero is left open by the language: some chips, and Chrome and Edge on a PC, give no number at all, which then shows as white or
+ * black points. Squares are so common in these bodies that every power goes through `pw`, which squares a 2 and takes anything else from zero up.
+ */
+export const safe = (code: string) => (/\bpow\(/.test(code) ? code.replace(/\bpow\(/g, 'pw(').replace(/precision \w+ float;/, (m) => `${m}\n${['float', 'vec2', 'vec3'].map((t) => `${t} pw(${t} a,${t} b){ return b==${t}(2.)?a*a:pow(max(a,${t}(0.)),b); }`).join('\n')}\n`) : code);
+
 /** Helper functions, added to a program only when its body mentions them. Later ones may use earlier ones. */
 const LIB: [string, string][] = [
   ['hash', 'float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }'],
@@ -380,18 +386,20 @@ export const FX: Record<string, string> = {
 };
 
 const helpers = (id: string, body: string) => (DRAWN[id] ? '' : OVER) + (/\b(seg|star5|hart|doodle)\(/.test(body) ? DRAWN_HEAD : '') + (body.includes('eyes(') ? EYE_HEAD : '') + (body.includes('doodle(') ? DOODLE_HEAD : '');
+/** Frames, grids, mirrors and lights that belong to the picture one sees: they are laid out on the part of the clip the canvas shows. A wide clip that fills a tall canvas used to lose the sides of a frame and half the tiles of a grid. */
+export const AS_SEEN = new Set('printframe viewfinder tiles wall duo tri nested torn corridor planet quadmirror mirror kaleido trimirror droste water loupe tiltshift focusring spotlight eyelids riser bars focuslines beams flare leak rays fisheye crt digicam slip facets aurora spinblur zoomblur swirl'.split(' '));
+const inSeen = (body: string) => body.replace(/\bu_res\b/g, '(u_res*u_seen.zw)');
 const fxHead = (id: string, body: string) => `uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz,u_opt,u_left; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
-vec4 T(vec2 p){ return texture(u_tex,p); }
-vec4 B(vec2 p){ return texture(u_blur,p); }
+${AS_SEEN.has(id) ? 'uniform vec4 u_seen;\nvec4 T(vec2 p){ return texture(u_tex,u_seen.xy+p*u_seen.zw); }\nvec4 B(vec2 p){ return texture(u_blur,u_seen.xy+p*u_seen.zw); }' : 'vec4 T(vec2 p){ return texture(u_tex,p); }\nvec4 B(vec2 p){ return texture(u_blur,p); }'}
 ${DITHER}
 ${KNOWN[id] ? KNOWN_HEAD + (body.includes('say(') ? SAY_HEAD : '') + (body.includes('seven(') ? SEVEN_HEAD : '') : ''}${WORN[id] || DRAWN[id] || ROTO[id] || BEHIND[id] || FRESH_BODY[id] ? WORN_HEAD : PICKED[id] ? WORN_HEAD + PICKED_HEAD : LENS_HEAD[id] ?? LIGHT_HEAD[id] ?? ''}${DRAWN[id] || PARTY[id] ? helpers(id, body) : ''}${libFor(body + (ROTO[id] ? ROTO_HEAD : '') + (FRESH_HEAD[id] ?? ''))}${FRESH_HEAD[id] ?? ''}${body.includes('hand(') ? SPRAY_HEAD : ''}${ROTO[id] ? ROTO_HEAD : ''}`;
 /** `way`, for the staged ones (stage.ts): 'far' where nobody can be, 'near' where somebody may be, both without reading a picture that will be covered. */
 export const fxSource = (id: string, way: '' | 'far' | 'near' = '') => {
-  const body = FX[id];
+  const seen = AS_SEEN.has(id), body = seen ? inSeen(FX[id]) : FX[id];
   return `#version 300 es
 ${way ? `#define ${way.toUpperCase()}\n` : ''}precision highp float; in vec2 uv; out vec4 res;
 ${fxHead(id, body)}
-void main(){ vec2 p=uv,c=p-.5; float asp=u_res.x/u_res.y; vec4 s=${way && id !== 'halfworld' ? 'vec4(0)' : 'T(p)'};
+void main(){ vec2 p=${seen ? '(uv-u_seen.xy)/u_seen.zw' : 'uv'},c=p-.5; float asp=${seen ? 'u_res.x*u_seen.z/(u_res.y*u_seen.w)' : 'u_res.x/u_res.y'}; vec4 s=${way && id !== 'halfworld' ? 'vec4(0)' : 'T(p)'};
 ${body}
 s.rgb=clamp(s.rgb+dith(gl_FragCoord.xy)/255.*s.a,0.,1.);
 res=s; }`;
