@@ -26,9 +26,9 @@ export const voiced = (db: ArrayLike<number>, flat: ArrayLike<number>, from: num
   // The room's own noise is what is heard one tenth of the time or more. Talk without a pause hides it, so it is never put close under the voice.
   const near: number[] = []; for (let i = Math.max(0, from - history); i < to; i += 3) near.push(db[i]);
   near.sort((a, b) => a - b);
-  const top = near[Math.floor(near.length * 0.95)], floor = Math.max(-75, Math.min(near[Math.floor(near.length * 0.1)], top - 24));
-  if (top < -58) return [];
-  const on = (i: number, by: number) => db[i] > Math.max(-62, floor + by) && (flat[i] < 0.42 || (flat[i] < 0.62 && db[i] > floor + 24 && db[i] > top - 12));
+  const top = near[Math.floor(near.length * 0.95)], floor = Math.max(-92, Math.min(near[Math.floor(near.length * 0.1)], top - 24));
+  if (top < -76) return []; // a voice recorded far too quietly is still a voice; hum and hiss go by their flatness
+  const on = (i: number, by: number) => db[i] > Math.max(-80, floor + by) && (flat[i] < 0.42 || (flat[i] < 0.62 && db[i] > floor + 24 && db[i] > top - 12));
   const runs: [number, number][] = [];
   let st = -1, off = 0;
   for (let i = from; i <= to; i++) {
