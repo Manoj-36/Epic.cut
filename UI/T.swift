@@ -14,10 +14,11 @@ final class T: XCTestCase {
     try? "\(name): \(Date().timeIntervalSince(t0)) \(got.exists ? got.label : "never")".write(toFile: "/tmp/shots/\(name)-time.txt", atomically: true, encoding: .utf8); shot("\(name)-z")
   }
   func video(_ app: XCUIApplication, _ k: Int) -> XCUIElement { app.images.matching(NSPredicate(format: "label BEGINSWITH[c] 'Video'")).element(boundBy: k) }
-  func test1Options() { let a = XCUIApplication(); a.launch(); opened(a); tap(video(a, 0)); sleep(1)
-    let dots = a.buttons["Sort and Filter"].firstMatch; try? a.debugDescription.write(toFile: "/tmp/shots/o-tree0.txt", atomically: true, encoding: .utf8); if dots.exists { dots.tap() }; sleep(2); shot("o-1dots"); try? a.debugDescription.write(toFile: "/tmp/shots/o-tree1.txt", atomically: true, encoding: .utf8)
-    for n in ["Options", "Options…", "Photos Options", "Format"] { let x = a.buttons[n].firstMatch; if x.exists { x.tap(); break } }; sleep(2); shot("o-2options"); try? a.debugDescription.write(toFile: "/tmp/shots/o-tree2.txt", atomically: true, encoding: .utf8)
-    for n in ["Current", "Most Compatible"] { for q in [a.buttons, a.staticTexts, a.cells] { let x = q[n].firstMatch; if x.exists { shot("o-3has-\(n)") } } } }
-  func test2First() { let a = XCUIApplication(); a.launch(); opened(a); tap(video(a, 0)); sleep(1); finish(a, "v0") }
-  func test3Second() { let a = XCUIApplication(); a.launch(); opened(a); tap(video(a, 1)); sleep(1); finish(a, "v1") }
+  func options(_ a: XCUIApplication, _ n: String, _ k: Int) {
+    opened(a); tap(video(a, k)); sleep(1); a.buttons["Sort and Filter"].firstMatch.tap(); sleep(2)
+    a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Options'")).firstMatch.tap(); sleep(3); shot("\(n)-1options"); try? a.debugDescription.write(toFile: "/tmp/shots/\(n)-tree.txt", atomically: true, encoding: .utf8)
+    for w in ["Current", "Keep Original", "Original"] { var hit = false; for q in [a.buttons, a.staticTexts, a.cells] { let x = q[w].firstMatch; if x.exists { x.tap(); hit = true; break } }; if hit { break } }; sleep(1); shot("\(n)-2chosen")
+    for w in ["Done", "Close", "Back"] { let x = a.navigationBars.buttons[w].firstMatch; if x.exists { x.tap(); break } }; sleep(2); shot("\(n)-3back")
+  }
+  func test1Current() { let a = XCUIApplication(); a.launch(); options(a, "c1", 1); finish(a, "c1") }
 }
