@@ -1,0 +1,9 @@
+17.0 go 4715 ms slow "http://127.0.0.1:5290/__blank"
+22.5 go 3284 ms slow "http://127.0.0.1:5290/"
+28.4 eval 1771 ms slow "(() => epic.set({ sel: [], panel: 'captions', sheet: 'captions' }))(...[])"
+42.7 eval 5625 ms slow "(() => !document.querySelector('.px-live') && !document.querySelector('.wk-box, .wk-chip') && epic.get().project.tracks.some((x) => x.clips.some((c) 
+75.9 eval 1526 ms slow "(() => epic.get().project.tracks.some((x) => x.clips.some((c) => c.spot)))(...[])"
+284.9 eval 2069 ms slow "(() => !document.querySelector('.px-live') && !document.querySelector('.wk-box, .wk-chip') && epic.get().project.tracks.some((x) => x.clips.some((c) 
+362.2 eval 1664 ms slow "((q) => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).every((c) => c.spot?.set === q))(...[\"cinema\"])"
+364.1 eval 1871 ms slow "((q) => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).every((c) => c.spot?.set === q))(...[\"cinema\"])"
+470.9 eval 6347 ms slow "(async (at) => { const b = await epic.player.remote.call('snapshot', [at, 480]), i = await createImageBitmap(b), c = new OffscreenCanvas(i.width, i.h
