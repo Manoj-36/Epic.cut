@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p /tmp/shots; brew install -q xcodegen >/dev/null 2>&1; xcodegen; (cd web && nohup python3 -m http.server 8123 >/tmp/srv.log 2>&1 &)
-          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone 17')];print(l[-1]['udid'])"); xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null; sleep 20; xcrun simctl addmedia $U web/clip.mov; sleep 10
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone 17')];print(l[-1]['udid'])"); xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null; sleep 20; xcrun simctl addmedia $U web/clip.mov; sleep 5; xcrun simctl addmedia $U web/h264.mp4; sleep 8
           xcodebuild test -project Pick.xcodeproj -scheme Pick -destination "id=$U" -derivedDataPath /tmp/dd 2>&1 | tail -60 | tee /tmp/shots/log.txt; for f in /tmp/shots/*.png; do sips -Z 700 "$f" >/dev/null; done; cat /tmp/srv.log >> /tmp/shots/log.txt
       - if: always()
         run: |
