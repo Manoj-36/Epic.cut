@@ -9,7 +9,7 @@ const PACKS = {
   north: [['Baloo 2', 'baloo-2', 800, 'devanagari'], ['Kalam', 'kalam', 700, 'devanagari'], ['Tiro Devanagari Hindi', 'tiro-devanagari-hindi', 400, 'devanagari'], ['Rozha One', 'rozha-one', 400, 'devanagari'],
     ['Baloo Thambi 2', 'baloo-thambi-2', 800, 'tamil'], ['Kavivanar', 'kavivanar', 400, 'tamil'], ['Noto Serif Tamil', 'noto-serif-tamil', 700, 'tamil'], ['Coiny', 'coiny', 400, 'tamil'], ['Catamaran', 'catamaran', 800, 'tamil']],
   south: [['Baloo Tammudu 2', 'baloo-tammudu-2', 800, 'telugu'], ['Ravi Prakash', 'ravi-prakash', 400, 'telugu'], ['Noto Serif Telugu', 'noto-serif-telugu', 700, 'telugu'], ['Ramabhadra', 'ramabhadra', 400, 'telugu'],
-    ['Baloo Chettan 2', 'baloo-chettan-2', 800, 'malayalam'], ['Chilanka', 'chilanka', 400, 'malayalam'], ['Noto Serif Malayalam', 'noto-serif-malayalam', 700, 'malayalam'], ['Gayathri', 'gayathri', 700, 'malayalam']],
+    ['Baloo Chettan 2', 'baloo-chettan-2', 800, 'malayalam'], ['Chilanka', 'chilanka', 400, 'malayalam'], ['Noto Serif Malayalam', 'noto-serif-malayalam', 700, 'malayalam'], ['Gayathri', 'gayathri', 700, 'malayalam'], ['Tenali Ramakrishna', 'tenali-ramakrishna', 400, 'telugu']],
 };
 fs.mkdirSync('src/fonts/packs', { recursive: true }); const list = [];
 for (const [pack, fonts] of Object.entries(PACKS)) {

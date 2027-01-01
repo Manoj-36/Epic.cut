@@ -127,10 +127,11 @@ export interface TextStyle {
   plate?: { id: string; line?: string; wide?: number }; // a shape in place of the box (engine/plates.ts), with the colour and width of its line
   bend?: number; // on an arc: 1 nearly a full circle with the letters outside, -1 the same hanging down
   upright?: boolean; // letters under each other
+  worn?: number; // rubbed off in spots and scratches, as an old print: 0 to 1
   small?: { size: number; first?: boolean; font?: string; weight?: number; italic?: boolean; color?: string; spacing?: number; upper?: boolean }; // another look for all paragraphs but the first (or for the first): size is a share of the text's
 }
 /** What a new look clears before it is put on, so that nothing of the last one stays. */
-export const LOOK_KEYS = ['fill', 'bevel', 'glow', 'line2', 'cast', 'depth', 'bgOpacity', 'bgW', 'bgH', 'plate', 'small'] as const satisfies readonly (keyof TextStyle)[];
+export const LOOK_KEYS = ['fill', 'bevel', 'glow', 'line2', 'cast', 'depth', 'bgOpacity', 'bgW', 'bgH', 'plate', 'small', 'worn'] as const satisfies readonly (keyof TextStyle)[];
 export const bareLook = (t: TextStyle, more: readonly (keyof TextStyle)[] = []) => { for (const k of [...LOOK_KEYS, ...more]) delete t[k]; };
 
 /** A place a template left open. Clips with the same number show the same file. */
@@ -187,6 +188,7 @@ export interface Clip {
   read?: { of: string; id: string; text?: string; font?: string; trans?: string }; // what a study read (of: which study, id: the clip it was made for), so that a correction can be told from it
   caption?: boolean; // made in the captions panel, so all captions can be styled together
   words?: Word[]; // when each word of the text is spoken, in seconds from the clip's start; read them with wordsOf()
+  behind?: boolean; // a text that the people of the main video stand in front of
   spot?: Spot; // a piece of a caption that stands somewhere of its own (core/spots.ts)
   sticker?: string; // emoji, or "shape:<name>:<colour>"
   // Left out when not used, so big projects stay small.

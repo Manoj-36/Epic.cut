@@ -136,10 +136,10 @@ export const setWord = (c: Clip, i: number, to: string) => {
 
 /** Puts lines that were taken apart into one place again, in the look `id`. */
 export const oneplace = (p: Project, id = CAP_STYLES[0].id) => {
-  const cs = capsOf(p).filter((c) => c.spot), gone = new Set(cs.map((c) => c.id)); if (!cs.length) return;
+  const cs = capsOf(p).filter((c) => c.spot), gone = new Set(cs.map((c) => c.id)); if (!cs.length) return; const behind = cs.some((c) => c.behind);
   const lines: Line[] = gathered(cs).map((c) => ({ start: c.start, end: clipEnd(c), text: c.text!.text, words: shiftWords(c.words ?? [], c.start) }));
   for (const t of p.tracks) t.clips = t.clips.filter((c) => !gone.has(c.id)); p.tracks = p.tracks.filter((t) => t.clips.length || t.kind !== 'text');
-  const keep = firstLook; firstLook = id; addCaps(p, lines); firstLook = keep;
+  const keep = firstLook; firstLook = id; addCaps(p, lines); firstLook = keep; if (behind) for (const c of capsOf(p)) c.behind = true;
 };
 export type { Measure, Piece }; export { putPieces };
 

@@ -258,6 +258,7 @@ export const drawText = (main: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p:
     f(); if (!thin) return; const from = ctx; ctx = main; now = null; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = st.cast!.opacity; ctx.drawImage(from.canvas, 0, 0, cw, ch, 0, 0, cw, ch); ctx.restore();
   };
   const done = () => {
+    if (st.worn) rub(ctx, L, em, st.worn, way);
     if (seeing < 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = `rgba(0,0,0,${seeing})`; ctx.fillRect(0, 0, cw, ch); ctx.restore(); if (st.bgOn) under(ctx, cw, ch, way, () => back(), (c) => { ctx = c; }); }
   };
   if (!moves && !L.put) {
@@ -390,6 +391,23 @@ const under = (main: Ctx, w: number, h: number, way: Way, f: () => void, on: (c:
   const c = sheet(w, h); c.setTransform(...way); on(c); f(); on(main); main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = 1; main.globalCompositeOperation = 'destination-over'; main.drawImage(c.canvas, 0, 0, w, h, 0, 0, w, h); main.restore();
 };
 let drawn: { key: string; c: OffscreenCanvasRenderingContext2D } | null = null;
+/** What an old print has lost: specks, blots and a few scratches, drawn once. What is black here is taken out of the letters. */
+let print: { side: number; c: Ctx['canvas'] } | null = null;
+const printed = () => {
+  if (print) return print; const side = 512, c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(side, side) : Object.assign(document.createElement('canvas'), { width: side, height: side }), x = c.getContext('2d')! as Ctx; let n = 7; const r = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+  // Everything near an edge is drawn once more on the other side, so that the sheet goes on without a seam.
+  const all = (X: number, Y: number, f: () => void) => { for (const dx of [-side, 0, side]) for (const dy of [-side, 0, side]) { if (X + dx < -60 || X + dx > side + 60 || Y + dy < -60 || Y + dy > side + 60) continue; x.save(); x.translate(X + dx, Y + dy); f(); x.restore(); } };
+  for (let i = 0; i < 1500; i++) { const X = r() * side, Y = r() * side, q = 0.4 + r() ** 3 * 3.4, a = 0.35 + r() * 0.65, t = r() * 3; all(X, Y, () => { x.globalAlpha = a; x.beginPath(); x.ellipse(0, 0, q, q * 0.6, t, 0, 7); x.fill(); }); }
+  for (let i = 0; i < 26; i++) { const X = r() * side, Y = r() * side, pts = Array.from({ length: 9 }, (_, k) => [Math.cos(k * 0.7) * (3 + r() * 7), Math.sin(k * 0.7) * (2 + r() * 5)]); all(X, Y, () => { x.globalAlpha = 0.8; x.beginPath(); for (const [u, v] of pts) x.lineTo(u, v); x.closePath(); x.fill(); }); }
+  for (let i = 0; i < 34; i++) { const X = r() * side, Y = r() * side, t = -0.5 + r(), l = 14 + r() * 60, b = (r() - 0.5) * 14, w = 0.5 + r() * 1.3; all(X, Y, () => { x.globalAlpha = 0.75; x.rotate(t); x.lineWidth = w; x.beginPath(); x.moveTo(-l / 2, 0); x.quadraticCurveTo(0, b, l / 2, 0); x.stroke(); }); }
+  return (print = { side, c });
+};
+/** Rubs spots off what was drawn. The same spot always goes, however large the text is drawn and wherever it is. */
+const rub = (ctx: Ctx, L: TextLayout, em: number, much: number, way: Way) => {
+  const { side, c } = printed(), k = (em * 3.4) / side, s = side * k; ctx.save(); ctx.setTransform(...way); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = clamp(much * 1.6, 0, 1); ctx.imageSmoothingQuality = 'high';
+  for (let y = -L.pad; y < L.h + L.pad; y += s) for (let x = -L.pad; x < L.w + L.pad; x += s) ctx.drawImage(c, x, y, s, s);
+  ctx.restore();
+};
 /** The shape behind the words. It cuts holes in itself, so it always has a sheet of its own. */
 const drawPlate = (to: Ctx, L: TextLayout, st: TextStyle, alpha: number, way: Way) => {
   const w = to.canvas.width, h = to.canvas.height, see = st.bgOpacity ?? 1, key = `${way}|${w}x${h}|${L.w}x${L.h}|${L.em}|${JSON.stringify(st.plate)}${st.bg}${see > 0}`;

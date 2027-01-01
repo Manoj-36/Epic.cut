@@ -2,14 +2,14 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { type Clip, type Project, clipEnd, findClip, fmtTime } from '../../core/model.ts';
 import { parseSrt, remove } from '../../core/ops.ts';
-import { Btn, Chips, Empty, Section, Slider } from '../kit.tsx';
+import { Btn, Chips, Empty, Section, Slider, Toggle } from '../kit.tsx';
 import { edit, editClip, get, listen, player, select, set, settle, toast, usePlaying, useStore, useTime } from '../store.ts';
 import { FilePick } from './inspect/FilePick.tsx';
 import { openWrite } from '../type/WritePage.tsx';
 import { GBtn, Hint } from './inspect/shared.tsx';
 import { CapLooks } from './inspect/CapLooks.tsx';
-import { PlaceChips, SpotRow } from './inspect/SpotRow.tsx';
-import { type SpotLook, keepSpots, lastSpots, redress, reroll, scatter } from './inspect/spots.ts';
+import { PlaceChips, SpotRow, whereOf } from './inspect/SpotRow.tsx';
+import { type SpotLook, keepSpots, lastSpots, redress, reroll, scatter, isReady } from './inspect/spots.ts';
 import { type Line, addCaps, capsOf, mergeCap, oneplace, setEdge, spotsFirst, spotsOf, splitCap, srtOf, styleCaps, txtOf, vttOf } from './inspect/captions.ts';
 import { CapWords } from './inspect/CapWords.tsx';
 import { SpeechMaker, lastLang } from './inspect/SpeechMaker.tsx';
@@ -154,13 +154,14 @@ const Styles = ({ caps }: { caps: Clip[] }) => {
   const where = near(-0.36) ? 'top' : near(0) ? 'middle' : near(0.3) ? 'low' : near(0.4) ? 'bottom' : '';
   return (
     <>
-      <PlaceChips on={!!spots} onChange={(on) => { if (busy || on === !!spots) return; if (on) { const v = lastSpots(); keep(v); void run(() => scatter(v)); } else { keep(null); edit((p) => oneplace(p)); settle(); } }} />
+      <PlaceChips value={whereOf(spots)} onChange={(w) => { if (busy || w === whereOf(spots)) return; if (w !== 'one') { const v = lastSpots(w === 'ready'); keep(v); void run(() => scatter(v)); } else { keep(null); edit((p) => oneplace(p)); settle(); } }} />
       {spots && <>
-        <SpotRow value={spots} lang={lastLang()} onChange={(v) => { if (!v || busy) return; keep(v); void run(() => redress(v)); }} />
+        <SpotRow value={spots} lang={lastLang()} onChange={(v) => { if (busy) return; keep(v); void run(() => (isReady(v.set) && v.set !== spots.set ? scatter(v) : redress(v))); }} />
         <div className="row px-gap"><Btn icon="toss" disabled={busy} onClick={() => void run(() => scatter(spots))}>Shuffle places</Btn></div>
         <Hint>Drag any word on the video to where you want it. Its font, size and colour are changed like those of any text.</Hint>
-        <Section title="One look for all">{null}</Section>
       </>}
+      <Toggle label="People in front of the words" hint="Finds the people by itself. Slower to play on a small phone." value={!!caps.length && caps.every((q) => q.behind)} onChange={(v) => all((q) => { if (v) q.behind = true; else delete q.behind; })} />
+      {spots && <Section title="One look for all">{null}</Section>}
       <CapLooks onPick={(id) => { edit((p) => styleCaps(p, id)); settle(); }} />
       {!spots && <><div className="px-wrap px-gap"><Chips items={[{ id: 'top', name: 'Top' }, { id: 'middle', name: 'Middle' }, { id: 'low', name: 'Low' }, { id: 'bottom', name: 'Bottom' }]} value={where} onChange={(v) => all((q) => { q.y = { top: -0.36, middle: 0, low: 0.3, bottom: 0.4 }[v as 'top']; delete q.kf.y; })} /></div>
       <Slider label="Height on the picture" value={-c.y} min={-0.48} max={0.48} reset={-0.3} onChange={(v) => all((q) => { q.y = -v; delete q.kf.y; }, 'capy')} /></>}

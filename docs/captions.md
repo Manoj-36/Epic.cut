@@ -99,6 +99,22 @@ Instead of one place for every line, the words can land all over the picture, a 
 - Changing fonts or colours leaves the places, also those set by hand. "Shuffle places" throws again, the small button on a caption throws for that one only, "One place" puts the lines together again with all their words and times. SRT and TXT files always hold whole lines.
 - Fonts are chosen per writing, so a Kannada word with an English one beside it gets two that go together ([fonts.md](fonts.md)).
 
+When bars lie above and below the film, words stay on the film. They rather go to a plain part of it: the light in the same pictures is measured in squares, and a place where light and dark mix costs more.
+
+### Ready styles
+
+`core/readystyles.ts`, chosen in the same row ("Ready styles"). Each sample in the panel moves and is laid out by the same code as the video.
+
+| Style | What it does |
+|---|---|
+| Handwritten and bold | a few words at a time in one tight block: thin written lines, and under or between them one heavy, worn word about a third wider, now and then only an outline. Words come as they are spoken. Black or white writing, by how light the film is there |
+| Scattered | single words in one colour step across the picture, up or down, and stay until the group is done. Latin letters in a narrow or a fat serif, others in a plain font |
+| Cinema | small, wide-set white lines typed as they are spoken, low in the middle and now and then high up; single words in amber; the first words as a large title, the last ones in red between two thin bars |
+
+Each has colours of its own. A change of colour leaves words and places; another style lays everything out again. The pieces are ordinary captions, so font, size, colour and place can be changed by hand.
+
+Two things came with them and can be used on any text: **Worn print** (Stroke section; spots and scratches rubbed off the letters, `worn` in `TextStyle`) and **People in front of the words** (Style tab of the captions, `behind` on the clip): the people of the main video are drawn once more over the words. It uses what was cut out of the clip, or else finds people by itself, which costs time on a small phone, so it is off at first.
+
 Tests: `tests/spots.test.ts`, `tests/e2e/scenarios/46-spots.mjs`.
 
 ## Kannada

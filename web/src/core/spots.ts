@@ -7,17 +7,17 @@ import { type Word, linesOf, shiftWords, spread, tokens, wordsOf } from './words
 /** What was chosen: which letters, and which colours. */
 export interface SpotLook { set: string; tones: string }
 /** On a caption clip: the line it was taken from, so that the line can be put together again, and the look it was given. */
-export interface Spot extends SpotLook { of: string }
+export interface Spot extends SpotLook { of: string; /** What it is in a ready style: the thin line, the heavy word and so on. */ part?: string }
 
 /** Numbers from 0 to 1 that only look random. */
 export const dice = (seed: number) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-type Dice = () => number;
-const pick = <T,>(r: Dice, l: readonly T[]) => l[Math.min(l.length - 1, Math.floor(r() * l.length))];
+export type Dice = () => number;
+export const pick = <T,>(r: Dice, l: readonly T[]) => l[Math.min(l.length - 1, Math.floor(r() * l.length))];
 
 // ---------- letters ----------
 
 /** font, weight, size beside the others, and what else: u capitals, i slanted. */
-type Face = [font: string, weight: number, size: number, more?: string];
+export type Face = [font: string, weight: number, size: number, more?: string];
 type Kind = 'clean' | 'slant' | 'heavy' | 'poster' | 'hand' | 'serif';
 /** Every kind in every writing. A font is only named where it has the letters, and it has Latin ones besides, so a line that mixes both stays one. */
 const FACES: Record<string, Record<Kind, Face[]>> = {
@@ -27,7 +27,7 @@ const FACES: Record<string, Record<Kind, Face[]>> = {
     hand: [['Permanent Marker', 400, 1, 'u'], ['Caveat Brush', 400, 1.24], ['Rock Salt', 400, 0.8, 'u']], serif: [['Cinzel', 700, 1, 'u'], ['Playfair Display', 700, 1.08, 'i'], ['Abril Fatface', 400, 1.04]],
   },
   kannada: {
-    clean: [['Noto Sans Kannada', 600, 0.86], ['Anek Kannada', 700, 0.98]], slant: [['Anek Kannada', 800, 1, 'i']], heavy: [['Baloo Tamma 2', 800, 1.14]], poster: [['Padyakke Expanded One', 400, 0.84], ['Anek Kannada Wide', 800, 0.86]],
+    clean: [['Noto Sans Kannada', 600, 0.86], ['Anek Kannada', 700, 0.98]], slant: [['Anek Kannada', 800, 1, 'i']], heavy: [['Baloo Tamma 2', 800, 1.14]], poster: [['Anek Kannada Wide', 800, 0.86]],
     hand: [['Akaya Kanadaka', 400, 1.14]], serif: [['Noto Serif Kannada', 700, 0.86], ['Tiro Kannada', 400, 1.06]],
   },
   hindi: { clean: [['Poppins', 600, 0.92]], slant: [['Poppins', 800, 0.92, 'i']], heavy: [['Baloo 2', 800, 1.1]], poster: [['Rozha One', 400, 1.1]], hand: [['Kalam', 700, 1.02]], serif: [['Tiro Devanagari Hindi', 400, 1.06]] },
@@ -64,7 +64,7 @@ const styleOf = (text: string, kind: Kind, tone: Tone, r: Dice, size: number): T
 
 /** Words that stand together: one, two or three short ones, and how long they are spoken. */
 export interface Phrase { of: string; start: number; end: number; words: Word[] }
-const STOP = /[.?!…।॥][”"')\]]*$/;
+export const STOP = /[.?!…।॥][”"')\]]*$/;
 /** The words of the lines, a few at a time. Times are on the timeline. */
 export const phrasesOf = (lines: { of: string; words: Word[] }[]): Phrase[] => lines.flatMap(({ of, words }) =>
   linesOf(words, { chars: 12, min: 0.35, max: 1.5, pause: 0.35 }).map((l) => ({ of, words: l.words!, start: l.words![0].start, end: l.words!.at(-1)!.end })));
@@ -93,16 +93,22 @@ export const scenesOf = (ps: Phrase[], r: Dice): Scene[] => {
 /** Shares of the picture, from its upper left corner. */
 export type Box = [x0: number, y0: number, x1: number, y1: number];
 export const meet = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-const area = (b: Box) => (b[2] - b[0]) * (b[3] - b[1]);
+export const area = (b: Box) => (b[2] - b[0]) * (b[3] - b[1]);
 /** Where words may stand. On a tall picture the apps it is shown in lay their own buttons and words over the foot. */
-export const roomOf = (W: number, H: number): Box => (H > W * 1.2 ? [0.05, 0.075, 0.95, 0.84] : [0.05, 0.06, 0.95, 0.92]);
+export const roomOf = (W: number, H: number, film?: Box | null): Box => {
+  const r: Box = H > W * 1.2 ? [0.05, 0.075, 0.95, 0.84] : [0.05, 0.06, 0.95, 0.92]; if (!film) return r;
+  // Bars round the film stay empty, as long as the film leaves enough to stand on.
+  const w = film[2] - film[0], h = film[3] - film[1], q: Box = [Math.max(r[0], film[0] + w * 0.05), Math.max(r[1], film[1] + h * 0.06), Math.min(r[2], film[2] - w * 0.05), Math.min(Math.max(r[3], 0.9), film[3] - h * 0.07)]; return q[2] - q[0] > 0.45 && q[3] - q[1] > 0.2 ? q : r;
+};
+/** What words are laid out on. film: where the film lies, when it does not fill the picture. zoom: larger letters, for a small sample. */
+export interface Sheet { width: number; height: number; film?: Box | null; zoom?: number }
 /** A face with a little air. */
 export const faceRoom = ([a, b, c, d]: Box): Box => { const w = c - a, h = d - b; return [a - w * 0.03, b - h * 0.03, c + w * 0.03, d + h * 0.03]; };
 /** The hair above and beside it: better left free too, but words may lie on it when a face fills the picture. */
-const hairOf = ([a, b, c, d]: Box): Box => { const w = c - a, h = d - b; return [a - w * 0.1, b - h * 0.28, c + w * 0.1, d]; };
+export const hairOf = ([a, b, c, d]: Box): Box => { const w = c - a, h = d - b; return [a - w * 0.1, b - h * 0.28, c + w * 0.1, d]; };
 
 /** Width and height of each part, as shares of the picture, to the middle of each part. Among many throws the one that covers no face and least repeats the place before wins. */
-export const placeScene = (sizes: [number, number][], faces: Box[], room: Box, before: [number, number] | null, r: Dice): { at: [number, number][]; cost: number } => {
+export const placeScene = (sizes: [number, number][], faces: Box[], room: Box, before: [number, number] | null, r: Dice, busy?: (b: Box) => number): { at: [number, number][]; cost: number } => {
   let best: { at: [number, number][]; cost: number } = { at: sizes.map(() => [0.5, 0.5]), cost: Infinity }; const sum = sizes.reduce((n, s) => n + s[0], 0), wide = room[2] - room[0];
   for (let k = 0; k < 90; k++) {
     const boxes: Box[] = [], gap = 0.008 + r() * 0.014, side = r() < 0.72 ? 1 : -1, row = sizes.length === 2 && sum + 0.03 < wide && r() < 0.3, y = room[1] + r() * (room[3] - room[1]);
@@ -117,7 +123,8 @@ export const placeScene = (sizes: [number, number][], faces: Box[], room: Box, b
     for (const b of boxes) { b[1] += dy; b[3] += dy; cost += Math.max(0, b[3] - room[3]) * 20; for (const q of faces) cost += (meet(b, q) / Math.min(area(b), area(q))) * 14 + (meet(b, q) ? 1 : 0) + (meet(b, hairOf(q)) / area(b)) * 0.7; for (const q of boxes) if (q !== b) cost += (meet(b, q) / area(b)) * 6; }
     const mx = boxes.reduce((n, b) => n + (b[0] + b[2]) / 2, 0) / boxes.length, my = boxes.reduce((n, b) => n + (b[1] + b[3]) / 2, 0) / boxes.length;
     if (before) cost += Math.max(0, 0.52 - Math.hypot(mx - before[0], (my - before[1]) * 0.9)) * 3.6;
-    if (my > 0.38 && my < 0.58) cost += 0.5; // the middle is where whatever is filmed mostly is
+    const deep = (my - room[1]) / (room[3] - room[1]); if (deep > 0.4 && deep < 0.66) cost += 0.5; // the middle is where whatever is filmed mostly is
+    if (busy && cost < best.cost) for (const b of boxes) cost += (busy(b) / boxes.length) * 1.6; // rather on a plain part of the film
     cost += r() * 0.35;
     if (cost < best.cost) best = { at: boxes.map((b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]), cost };
   }
@@ -128,24 +135,24 @@ export const placeScene = (sizes: [number, number][], faces: Box[], room: Box, b
 
 /** Width and height of a text on a picture of this width, in its pixels, and whether it stays in one line. */
 export type Measure = (st: TextStyle, W: number) => { w: number; h: number; lines: number };
-export interface Piece { phrase: Phrase; end: number; style: TextStyle; x: number; y: number; move: number; row: number }
+export interface Piece { phrase: Phrase; end: number; style: TextStyle; x: number; y: number; move: number; row: number; /** How it comes, when not typed; what it is in a ready style. */ come?: string; part?: string }
 
-const fit = (st: TextStyle, W: number, H: number, room: Box, measure: Measure): [number, number] => {
+export const fit = (st: TextStyle, W: number, H: number, room: Box, measure: Measure): [number, number] => {
   const most = (room[2] - room[0]) * W; let m = measure(st, W);
   for (let i = 0; i < 4 && (m.w > most || m.lines > 1); i++) { st.size *= Math.min(0.9, (most / Math.max(1, m.w)) * 0.98); m = measure(st, W); }
   st.size = Math.round(st.size); return [m.w / W, m.h / H];
 };
 /** Lays everything out. `faces`: what is known of the picture between two moments. */
-export const layOut = (lines: { of: string; words: Word[] }[], look: SpotLook, seed: number, p: Pick<Project, 'width' | 'height'>, measure: Measure, faces: (a: number, b: number) => Box[] = () => []): Piece[] => {
-  const { width: W, height: H } = p, room = roomOf(W, H), base = (Math.min(W, H) / 1080) * (H > W * 1.2 ? 106 : 92), kinds = (SPOT_SETS.find((s) => s.id === look.set) ?? SPOT_SETS[0]).kinds, tones = (SPOT_TONES.find((t) => t.id === look.tones) ?? SPOT_TONES[0]).tones, out: Piece[] = [];
+export const layOut = (lines: { of: string; words: Word[] }[], look: SpotLook, seed: number, p: Sheet, measure: Measure, faces: (a: number, b: number) => Box[] = () => [], busy?: (a: number, b: number, at: Box) => number): Piece[] => {
+  const { width: W, height: H } = p, room = roomOf(W, H, p.film), base = (p.zoom ?? 1) * (Math.min(W, H) / 1080) * (H > W * 1.2 ? 106 : 92), kinds = (SPOT_SETS.find((s) => s.id === look.set) ?? SPOT_SETS[0]).kinds, tones = (SPOT_TONES.find((t) => t.id === look.tones) ?? SPOT_TONES[0]).tones, out: Piece[] = [];
   const r = dice(seed), at = dice(seed ^ 0x5bd1e995) /* places have their own, so that letters can be known before anything is measured */; let kind: Kind | null = null, tone: Tone | null = null, before: [number, number] | null = null;
   const other = <T,>(l: T[], not: T | null, same: (a: T, b: T) => boolean) => { const q = l.filter((x) => not === null || !same(x, not)); return pick(r, q.length ? q : l); };
   for (const s of scenesOf(phrasesOf(lines), r)) {
-    const big = r() < 0.55 ? Math.floor(r() * s.parts.length) : -1, seen = faces(s.parts[0].start, s.end).map(faceRoom);
+    const big = r() < 0.55 ? Math.floor(r() * s.parts.length) : -1, seen = faces(s.parts[0].start, s.end).map(faceRoom), plain = busy && ((b: Box) => busy(s.parts[0].start, s.end, b));
     const styles = s.parts.map((q, i) => { kind = other(kinds, kind, (a, b) => a === b); tone = other(tones, tone, (a, b) => a[0] === b[0]); return styleOf(q.words.map((w) => w.text).join(' '), kind, tone, r, base * (i === big ? 1.36 : 0.92 + r() * 0.2)); });
-    let sizes = styles.map((st) => fit(st, W, H, room, measure)), got = placeScene(sizes, seen, room, before, at);
+    let sizes = styles.map((st) => fit(st, W, H, room, measure)), got = placeScene(sizes, seen, room, before, at, plain);
     // A face that fills the picture leaves little room: smaller letters then find a place beside it.
-    for (let i = 0; i < 2 && got.cost > 2 && seen.length; i++) { for (const st of styles) st.size = Math.round(st.size * 0.9); sizes = styles.map((st) => fit(st, W, H, room, measure)); const next = placeScene(sizes, seen, room, before, at); if (next.cost < got.cost) got = next; }
+    for (let i = 0; i < 2 && got.cost > 2 && seen.length; i++) { for (const st of styles) st.size = Math.round(st.size * 0.9); sizes = styles.map((st) => fit(st, W, H, room, measure)); const next = placeScene(sizes, seen, room, before, at, plain); if (next.cost < got.cost) got = next; }
     before = [got.at.reduce((n, a) => n + a[0], 0) / got.at.length, got.at.reduce((n, a) => n + a[1], 0) / got.at.length];
     s.parts.forEach((q, i) => out.push({ phrase: q, end: s.end, style: styles[i], x: got.at[i][0] - 0.5, y: got.at[i][1] - 0.5, move: clamp(q.words.at(-1)!.start + Math.min(0.3, q.words.at(-1)!.end - q.words.at(-1)!.start) - q.start, 0.15, Math.max(0.15, (s.end - q.start) * 0.6)), row: i }));
   }
@@ -172,11 +179,11 @@ const textTrack = (p: Project, a: number, b: number, from: number) => {
 };
 /** Puts the pieces on the timeline in place of the captions `gone`. Returns the new ones. */
 export const putPieces = (p: Project, pieces: Piece[], look: SpotLook, gone: Set<string>): string[] => {
-  const was = p.tracks.filter((t) => t.clips.some((c) => gone.has(c.id))); for (const t of was) t.clips = t.clips.filter((c) => !gone.has(c.id));
+  const was = p.tracks.filter((t) => t.clips.some((c) => gone.has(c.id))), behind = was.some((t) => t.clips.some((c) => gone.has(c.id) && c.behind)); for (const t of was) t.clips = t.clips.filter((c) => !gone.has(c.id));
   const first = was.find((t) => !t.locked); const ids: string[] = [];
   for (const q of pieces) {
-    const a = q.phrase.start, c = newClip('text', { caption: true, x: q.x, y: q.y, text: structuredClone(q.style), spot: { of: q.phrase.of, ...look }, animIn: 'type', animInDur: q.move, animOut: 'fade', animOutDur: Math.min(0.2, (q.end - a) / 4) });
-    c.start = a; c.dur = Math.max(0.1, q.end - a); c.words = shiftWords(q.phrase.words, -a);
+    const a = q.phrase.start, c = newClip('text', { caption: true, x: q.x, y: q.y, text: structuredClone(q.style), spot: { of: q.phrase.of, ...look, ...(q.part ? { part: q.part } : {}) }, animIn: q.come ?? 'type', animInDur: q.move, animOut: 'fade', animOutDur: Math.min(0.2, (q.end - a) / 4) });
+    c.start = a; c.dur = Math.max(0.1, q.end - a); c.words = shiftWords(q.phrase.words, -a); if (behind) c.behind = true;
     const t = first && !first.clips.length ? first : textTrack(p, a, a + c.dur, q.row); t.clips.push(c); t.clips.sort((x, y) => x.start - y.start); ids.push(c.id);
   }
   p.tracks = p.tracks.filter((t) => t.clips.length || t.kind !== 'text' || !was.includes(t)); return ids;

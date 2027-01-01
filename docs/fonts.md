@@ -75,7 +75,7 @@ The same packages and rules, Latin letters only, 22 files.
 |---|---|---|
 | Anek Kannada | The Anek Project Authors (https://github.com/EkType/Anek) | 100 to 800 |
 | Anek Kannada Wide | The Anek Project Authors (https://github.com/EkType/Anek); our cut of it at its widest, 125% | 100 to 800, the nearest to a heavy wide Kannada display font |
-| Padyakke Expanded One | The Padyakke Project Authors (https://github.com/DunwichType/Padyakke_Libre) | heavy, wide |
+| Padyakke Expanded One | The Padyakke Project Authors (https://github.com/DunwichType/Padyakke_Libre) | hair-thin, wide |
 | Akaya Kanadaka | The Akaya Kanadaka Project Authors (https://github.com/vaishnavimurthy/Akaya-Kanadaka) | brush |
 | Hubballi | The Hubballi Project Authors (https://github.com/erinmclaughlin/Hubballi) | thin, round |
 | Benne | The Benne Project Authors (https://github.com/googlefonts/Benne) | book |
@@ -86,7 +86,7 @@ The joined letters ಕ್ಷ, ಸ್ತ್ರೀ, ಕ್ಕೆ, ಜ್ಞ and �
 
 ## Added on 1 January 2027
 
-For captions in random places, which need several fonts that go together in every language. From the `@fontsource` packages, unchanged, SIL OFL 1.1. They lie in two packed files, `src/fonts/packs/fonts-north.bin` and `fonts-south.bin` (1.1 MB together, made by `tools/fontpack.mjs`, index in `src/engine/fontpacks.ts`); a font is cut out of its pack when it is first wanted, and nothing is fetched before.
+For captions in random places, which need several fonts that go together in every language. From the `@fontsource` packages, unchanged, SIL OFL 1.1. They lie in two packed files, `src/fonts/packs/fonts-north.bin` and `fonts-south.bin` (1.3 MB together, made by `tools/fontpack.mjs`, index in `src/engine/fontpacks.ts`); a font is cut out of its pack when it is first wanted, and nothing is fetched before.
 
 | Font | Writing | Maker | Kind |
 |---|---|---|---|
@@ -103,6 +103,7 @@ For captions in random places, which need several fonts that go together in ever
 | Ravi Prakash | Telugu | Silicon Andhra (fonts.siliconandhra.org). Copyright (c) 2012, Eduardo Tunni (http://www.tipo.net.ar), with Reserved Font Name 'Joti' | brush |
 | Noto Serif Telugu | Telugu | The Noto Project Authors (https://github.com/notofonts/telugu) | book |
 | Ramabhadra | Telugu | Andhra Pradesh Society for Knowledge Networks (fonts.siliconandhra.org). Digitized data copyright (c) 2010-2012 Google Corporation | poster |
+| Tenali Ramakrishna | Telugu | Andhra Pradesh Society for Knowledge Networks (fonts.siliconandhra.org) | thin handwriting |
 | Baloo Chettan 2 | Malayalam | The Baloo 2 Project Authors (https://github.com/EkType/Baloo2) | round, heavy |
 | Chilanka | Malayalam | The Chilanka Project Authors (https://gitlab.com/smc/fonts/chilanka/) | handwriting |
 | Noto Serif Malayalam | Malayalam | The Noto Project Authors (https://github.com/notofonts/malayalam) | book |
@@ -110,7 +111,7 @@ For captions in random places, which need several fonts that go together in ever
 
 ## Left out
 
-**Fit and Fit Kannada** (DJR): a font that is sold. Anek Kannada Wide at weight 800 and Padyakke Expanded One come nearest.
+**Fit and Fit Kannada** (DJR): a font that is sold. Anek Kannada Wide at weight 800 comes nearest.
 
 From the awwwards collection:
 
