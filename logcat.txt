@@ -1,0 +1,1495 @@
+01-01 20:51:05.745     0     0 D BpfLoader: prog /sys/fs/bpf/prog_bpfMemEventsTest_skfilter_direct_reclaim_begin id 46
+01-01 20:51:05.745     0     0 D BpfLoader: prog /sys/fs/bpf/prog_bpfMemEventsTest_skfilter_direct_reclaim_end id 47
+01-01 20:51:05.750     0     0 D BpfLoader: prog /sys/fs/bpf/prog_bpfMemEvents_tracepoint_vmscan_mm_vmscan_direct_reclaim_begin_lmkd id 52
+01-01 20:51:05.751     0     0 D BpfLoader: prog /sys/fs/bpf/prog_bpfMemEvents_tracepoint_vmscan_mm_vmscan_direct_reclaim_end_lmkd id 53
+01-01 20:51:05.855     0     0 I init    : starting service 'android-hardware-media-c2-goldfish-hal-1-0'...
+01-01 20:51:05.857     0     0 I init    : ... started service 'android-hardware-media-c2-goldfish-hal-1-0' has pid 403
+01-01 20:51:06.418   527   527 I CodecServiceRegistrant: Creating software Codec2 service...
+01-01 20:51:06.424   527   527 I CodecServiceRegistrant: Preferred Codec2 HIDL store is set to "default".
+01-01 20:51:06.451   527   527 I CodecServiceRegistrant: Software Codec2 service created and registered.
+01-01 20:51:06.998   384   384 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 20:51:07.970   384   384 D nativeloader: InitDefaultPublicLibraries for_preload=0: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libclang_rt.hwasan-aarch64-android.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 20:51:08.028   384   384 D nativeloader: Load libwebviewchromium_loader.so using system ns (caller=/system/framework/framework.jar!classes4.dex): ok
+01-01 20:51:13.155   166   166 I lowmemorykiller: lmkd data connection established
+01-01 20:51:18.534   515   544 D MediaCodecList: Allowing only non-surface-encoder OMX codecs
+01-01 20:51:18.539   515   544 D MediaCodecList: ignored failed builder
+01-01 20:51:18.541   515   544 I Codec2Client: Available Codec2 services: "default" "software"
+01-01 20:51:18.541   403   403 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:51:18.564   403   403 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+01-01 20:51:18.566   403   403 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+01-01 20:51:18.572   403   403 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+01-01 20:51:18.658   515   544 D MediaCodecsXmlParser: parsing /apex/com.android.media.swcodec/etc/media_codecs.xml...
+01-01 20:51:18.658   515   544 D MediaCodecsXmlParser: disabling c2.android.gsm.decoder
+01-01 20:51:18.658   515   544 D MediaCodecsXmlParser: disabling c2.android.mpeg2.decoder
+01-01 20:51:18.658   515   544 D MediaCodecsXmlParser: disabling c2.android.av1.encoder
+01-01 20:51:18.658   515   544 I MediaCodecsXmlParser: codec c2.android.av1.encoder enabled, device sdk 36 >= required 34
+01-01 20:51:18.658   515   544 I MediaCodecsXmlParser: Did not find media_codecs_performance.xml in search path
+01-01 20:51:18.658   515   544 I MediaCodecsXmlParser: Did not find media_codecs_c2.xml in search path
+01-01 20:51:18.658   515   544 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance_c2.xml...
+01-01 20:51:18.659   515   544 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs.xml...
+01-01 20:51:18.659   515   544 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 85 of /vendor/etc/media_codecs.xml
+01-01 20:51:18.659   515   544 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 88 of /vendor/etc/media_codecs.xml
+01-01 20:51:18.659   515   544 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 91 of /vendor/etc/media_codecs.xml
+01-01 20:51:18.660   515   544 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 95 of /vendor/etc/media_codecs.xml
+01-01 20:51:18.660   515   544 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 98 of /vendor/etc/media_codecs.xml
+01-01 20:51:18.660   515   544 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 101 of /vendor/etc/media_codecs.xml
+01-01 20:51:18.660   515   544 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 104 of /vendor/etc/media_codecs.xml
+01-01 20:51:18.660   515   544 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_tv.xml...
+01-01 20:51:18.660   515   544 D MediaCodecsXmlParser: unable to open media codecs configuration xml file: /vendor/etc/media_codecs_google_tv.xml
+01-01 20:51:18.660   515   544 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_audio.xml...
+01-01 20:51:18.660   515   544 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_telephony.xml...
+01-01 20:51:18.660   515   544 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_video.xml...
+01-01 20:51:18.661   515   544 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance.xml...
+01-01 20:51:18.661   515   544 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+01-01 20:51:18.661   515   544 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+01-01 20:51:18.661   403   403 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:51:18.662   515   544 I Codec2InfoBuilder: adding type 'video/avc'
+01-01 20:51:18.662   403   403 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+01-01 20:51:18.662   515   544 I Codec2InfoBuilder: adding type 'video/hevc'
+01-01 20:51:18.664   403   449 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+01-01 20:51:18.665   515   544 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+01-01 20:51:18.665   403   450 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+01-01 20:51:18.666   515   544 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+01-01 20:51:18.667   515   544 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+01-01 20:51:18.668   515   544 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+01-01 20:51:18.668   515   544 I Codec2InfoBuilder: adding type 'audio/3gpp'
+01-01 20:51:18.669   515   544 I Codec2InfoBuilder: adding type 'audio/3gpp'
+01-01 20:51:18.669   515   544 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+01-01 20:51:18.670   515   544 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+01-01 20:51:18.671   515   544 I Codec2InfoBuilder: adding type 'video/av01'
+01-01 20:51:18.671   515   544 I Codec2InfoBuilder: adding type 'video/av01'
+01-01 20:51:18.672   515   544 I Codec2InfoBuilder: adding type 'video/av01'
+01-01 20:51:18.673   515   544 I Codec2InfoBuilder: adding type 'video/avc'
+01-01 20:51:18.674   515   544 I Codec2InfoBuilder: adding type 'video/avc'
+01-01 20:51:18.675   515   544 I Codec2InfoBuilder: adding type 'audio/flac'
+01-01 20:51:18.675   515   544 I Codec2InfoBuilder: adding type 'audio/flac'
+01-01 20:51:18.676   515   544 I Codec2InfoBuilder: adding type 'audio/g711-alaw'
+01-01 20:51:18.678   515   544 I Codec2InfoBuilder: adding type 'audio/g711-mlaw'
+01-01 20:51:18.679   515   544 D Codec2InfoBuilder: codec entry for 'c2.android.gsm.decoder' is disabled
+01-01 20:51:18.679   515   544 I Codec2InfoBuilder: adding type 'video/3gpp'
+01-01 20:51:18.680   515   544 I Codec2InfoBuilder: adding type 'video/3gpp'
+01-01 20:51:18.681   515   544 I Codec2InfoBuilder: adding type 'video/hevc'
+01-01 20:51:18.682   515   544 I Codec2InfoBuilder: adding type 'video/hevc'
+01-01 20:51:18.682   515   544 I Codec2InfoBuilder: adding type 'audio/mpeg'
+01-01 20:51:18.683   515   544 D Codec2InfoBuilder: codec entry for 'c2.android.mpeg2.decoder' is disabled
+01-01 20:51:18.684   515   544 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+01-01 20:51:18.684   515   544 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+01-01 20:51:18.685   515   544 I Codec2InfoBuilder: adding type 'audio/opus'
+01-01 20:51:18.686   515   544 I Codec2InfoBuilder: adding type 'audio/opus'
+01-01 20:51:18.686   515   544 I Codec2InfoBuilder: adding type 'audio/raw'
+01-01 20:51:18.687   515   544 I Codec2InfoBuilder: adding type 'audio/vorbis'
+01-01 20:51:18.687   515   544 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+01-01 20:51:18.688   515   544 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+01-01 20:51:18.689   515   544 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+01-01 20:51:18.691   515   544 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+01-01 20:51:18.691   581   969 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:18.691   581   970 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:18.697   581   980 I Codec2Client: Available Codec2 services: "default" "software"
+01-01 20:51:18.709   581   980 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:18.709   581   977 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:18.710   581   980 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:18.710   581   980 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:18.710   527  1011 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:18.713   581   977 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:18.713   581   977 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:18.714   527  1011 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:18.735   581   980 D CCodecBufferChannel: [c2.android.vorbis.decoder#331] MediaCodec discarded an unknown buffer
+01-01 20:51:18.739   581   969 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:18.753   581   596 I ActivityManager: Process WebViewLoader-x86_64 (pid 1002) has died: psvc PER 
+01-01 20:51:18.754   581   970 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:18.762   581  1038 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:18.762   581  1051 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:18.763   581  1051 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:18.763   581  1051 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:18.764   527   542 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:18.764   581  1038 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:18.764   581  1038 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:18.767   527   542 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:18.793   581  1038 D CCodecBufferChannel: [c2.android.vorbis.decoder#937] MediaCodec discarded an unknown buffer
+01-01 20:51:18.793   581  1038 D CCodecBufferChannel: [c2.android.vorbis.decoder#937] MediaCodec discarded an unknown buffer
+01-01 20:51:18.793   581  1038 D CCodecBufferChannel: [c2.android.vorbis.decoder#937] MediaCodec discarded an unknown buffer
+01-01 20:51:18.793   581   970 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:18.797   581   969 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:18.800   581  1064 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:18.800   581  1064 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:18.800   581  1064 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:18.801   527  1003 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:18.809   581  1068 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:18.810   581  1068 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:18.810   581  1068 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:18.812   527   543 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:18.868   581  1068 D CCodecBufferChannel: [c2.android.vorbis.decoder#814] MediaCodec discarded an unknown buffer
+01-01 20:51:18.868   581  1068 D CCodecBufferChannel: [c2.android.vorbis.decoder#814] MediaCodec discarded an unknown buffer
+01-01 20:51:18.869   581  1064 D CCodecBufferChannel: [c2.android.vorbis.decoder#661] MediaCodec discarded an unknown buffer
+01-01 20:51:18.869   581  1064 D CCodecBufferChannel: [c2.android.vorbis.decoder#661] MediaCodec discarded an unknown buffer
+01-01 20:51:20.190   968  1361 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:20.196   968  1360 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:20.196   968  1362 I Codec2Client: Available Codec2 services: "default" "software"
+01-01 20:51:20.210   968  1362 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:20.211   968  1362 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:20.211   968  1362 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:20.216   527   995 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:20.221   968  1366 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:20.229   968  1366 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:20.230   968  1366 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:20.231   527   542 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:20.251   968  1362 D CCodecBufferChannel: [c2.android.vorbis.decoder#726] MediaCodec discarded an unknown buffer
+01-01 20:51:20.251   968  1362 D CCodecBufferChannel: [c2.android.vorbis.decoder#726] MediaCodec discarded an unknown buffer
+01-01 20:51:20.251   968  1362 D CCodecBufferChannel: [c2.android.vorbis.decoder#726] MediaCodec discarded an unknown buffer
+01-01 20:51:20.256   968  1361 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:20.259   968  1366 D CCodecBufferChannel: [c2.android.vorbis.decoder#372] MediaCodec discarded an unknown buffer
+01-01 20:51:20.259   968  1366 D CCodecBufferChannel: [c2.android.vorbis.decoder#372] MediaCodec discarded an unknown buffer
+01-01 20:51:20.259   968  1366 D CCodecBufferChannel: [c2.android.vorbis.decoder#372] MediaCodec discarded an unknown buffer
+01-01 20:51:20.268   968  1381 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:20.269   968  1381 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:20.269   968  1381 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:20.270   527   542 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:20.278   968  1381 D CCodecBufferChannel: [c2.android.vorbis.decoder#918] MediaCodec discarded an unknown buffer
+01-01 20:51:20.612   166   166 I lowmemorykiller: lmkd data connection established
+01-01 20:51:20.627   166   166 I lowmemorykiller: Using memevents for direct reclaim and kswapd detection
+01-01 20:51:20.627   166   166 I lowmemorykiller: lmkd data connection dropped
+01-01 20:51:20.627   166   166 I lowmemorykiller: closing lmkd data connection
+01-01 20:51:21.367  1490  1490 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:21.367  1490  1490 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+01-01 20:51:21.382  1490  1614 D CCodec  : allocate(c2.goldfish.hevc.decoder)
+01-01 20:51:21.390  1490  1614 I Codec2Client: Available Codec2 services: "default" "software"
+01-01 20:51:21.393   403   403 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+01-01 20:51:21.394  1490  1614 I CCodec  : Created component [c2.goldfish.hevc.decoder]
+01-01 20:51:21.415  1490  1614 D CCodec  : [c2.goldfish.hevc.decoder] buffers are bound to CCodec for this session
+01-01 20:51:21.415  1490  1614 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:22.794  1399  1934 W chromium: [0101/205122.794045:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 20:51:24.700  1293  2348 W chromium: [0101/205124.699677:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 20:51:24.788  1293  1845 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+01-01 20:51:26.684  2446  2604 W chromium: [0101/205126.681418:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 20:51:27.669  1613  2721 W chromium: [0101/205127.669722:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 20:51:27.703  1613  2722 W chromium: [0101/205127.703136:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-01 20:51:27.703  1613  2722 W chromium: 
+01-01 20:51:28.113  1613  1793 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~9OW6btM9uZ8OSy3C212g-w==/com.google.android.webview-fyc-8pGDjOML4O9KyC-Vyw==/WebViewGoogle.apk): ok
+01-01 20:51:28.153  1613  2769 I chromium: [0101/205128.150471:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 20:51:28.155  1613  2769 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 20:51:28.264   581   615 I ActivityManager: Start proc 2778:com.google.android.webview:webview_service/u0a152 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+01-01 20:51:28.488   581   615 I ActivityManager: Start proc 2820:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 20:51:28.706  2820  2820 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-01 20:51:29.322   581   615 I ActivityManager: Start proc 2929:com.google.android.webview:webview_apk/u0a152 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+01-01 20:51:29.728   581   914 W JobServiceContext: Sending onNetworkChanged for a job that isn't started. JobStatus{f30204 #u0a152/110 com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService u=0 s=10152 NET READY}
+01-01 20:51:29.952  2929  2964 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:56)
+01-01 20:51:32.669  3235  3278 D nativeloader: Load /data/app/~~SZ9uwcj3KCbaxd42NNXKew==/com.android.chrome-O3zrF5DlHvfRFfpqz645kw==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~SZ9uwcj3KCbaxd42NNXKew==/com.android.chrome-O3zrF5DlHvfRFfpqz645kw==/Chrome.apk): ok
+01-01 20:51:33.230  1613  3300 W chromium: [0101/205133.230517:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-01 20:51:33.230  1613  3300 W chromium: 
+01-01 20:51:35.844   581   917 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10145, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch}}}
+01-01 20:51:35.844   581   917 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10145, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino}}}
+01-01 20:51:35.844   581   917 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10145, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider}}}
+01-01 20:51:36.443   968  1065 V WindowManagerShell: Transition requested (#14): android.os.BinderProxy@f5792b3 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=http://127.0.0.1:5290/... flg=0x10000000 cmp=com.android.chrome/com.google.android.apps.chrome.Main } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=39982 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6e3070} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{84cefe9 com.google.android.apps.chrome.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1612 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 14 }
+01-01 20:51:36.866   581   601 V WindowManager: Sent Transition (#14) createdAt=01-01 20:51:36.429 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=http://127.0.0.1:5290/... flg=0x10000000 cmp=com.android.chrome/com.google.android.apps.chrome.Main } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=39982 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{d183e2e Task{cab3110 #8 type=standard A=10145:com.android.chrome}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{bd8adcf com.google.android.apps.chrome.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1612 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 14 }
+01-01 20:51:37.149  3474  3503 D nativeloader: Load /data/app/~~SZ9uwcj3KCbaxd42NNXKew==/com.android.chrome-O3zrF5DlHvfRFfpqz645kw==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~SZ9uwcj3KCbaxd42NNXKew==/com.android.chrome-O3zrF5DlHvfRFfpqz645kw==/Chrome.apk): ok
+01-01 20:51:37.274  3474  3474 I cr_MultiInstance: New Instance - unused Id allocated: 0. Task data during instance allocation: Task with id: 8 has base activity: org.chromium.chrome.browser.ChromeTabbedActivity.
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:32)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at i74.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:68)
+01-01 20:51:37.422  3474  3498 E GoogleCertificates: 	at g74.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:3)
+01-01 20:51:37.470  3474  3474 I cr_MultiInstance: Returning new selector for org.chromium.chrome.browser.ChromeTabbedActivity@51232d1 with index: Pair{0 r04@c12b5f2}
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at qh1.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:140)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at i74.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:68)
+01-01 20:51:37.557  3474  3498 E GoogleCertificates: 	at g74.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:3)
+01-01 20:51:37.588  3474  3498 E cr_AccountManager: org.chromium.components.signin.AccountManagerDelegateException: Can't use Google Play Services
+01-01 20:51:37.588  3474  3498 E cr_AccountManager: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:80)
+01-01 20:51:37.588  3474  3498 E cr_AccountManager: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:37.588  3474  3498 E cr_AccountManager: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:37.588  3474  3498 E cr_AccountManager: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:37.588  3474  3498 E cr_AccountManager: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:37.588  3474  3498 E cr_AccountManager: 	at i74.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:68)
+01-01 20:51:37.588  3474  3498 E cr_AccountManager: 	at g74.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:3)
+01-01 20:51:37.648  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:51:37.648  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:51:37.648  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:51:37.648  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:51:37.648  3474  3510 W GoogleApiAvailability: 	at Vg1.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+01-01 20:51:37.648  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1067)
+01-01 20:51:37.648  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:51:37.872  3527  3527 D nativeloader: Load /data/app/~~SZ9uwcj3KCbaxd42NNXKew==/com.android.chrome-O3zrF5DlHvfRFfpqz645kw==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~SZ9uwcj3KCbaxd42NNXKew==/com.android.chrome-O3zrF5DlHvfRFfpqz645kw==/Chrome.apk): ok
+01-01 20:51:37.943   581  1802 I ActivityManager: Start proc 3542:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 20:51:38.035  3542  3542 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+01-01 20:51:39.156  3474  3474 I chromium: [INFO:chrome_browser_cloud_management_controller.cc(273)] Deferring CBCM Controller Initialization until it is unblocked.
+01-01 20:51:39.265   581   615 I ActivityManager: Start proc 3616:com.android.chrome:privileged_process0/u0a145 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+01-01 20:51:39.399  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:51:39.399  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:51:39.399  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:51:39.399  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:51:39.399  3474  3510 W GoogleApiAvailability: 	at Vg1.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+01-01 20:51:39.399  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1067)
+01-01 20:51:39.399  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:51:39.640  3616  3633 D nativeloader: Load /data/app/~~SZ9uwcj3KCbaxd42NNXKew==/com.android.chrome-O3zrF5DlHvfRFfpqz645kw==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~SZ9uwcj3KCbaxd42NNXKew==/com.android.chrome-O3zrF5DlHvfRFfpqz645kw==/Chrome.apk): ok
+01-01 20:51:39.640  3616  3633 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x729482718000 was not free to use
+01-01 20:51:39.650  3474  3501 E PhenotypeFlagCommitter: 	at l74.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:55)
+01-01 20:51:39.650  3474  3501 E PhenotypeFlagCommitter: 	at NO2.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:64)
+01-01 20:51:39.650  3474  3501 E PhenotypeFlagCommitter: 	at BO2.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:28)
+01-01 20:51:39.650  3474  3501 E PhenotypeFlagCommitter: 	at Un0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:15)
+01-01 20:51:39.650  3474  3501 E PhenotypeFlagCommitter: 	at DG2.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:41)
+01-01 20:51:39.650  3474  3501 E PhenotypeFlagCommitter: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:39.650  3474  3501 E PhenotypeFlagCommitter: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:39.650  3474  3501 E PhenotypeFlagCommitter: 	at i74.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:68)
+01-01 20:51:39.650  3474  3501 E PhenotypeFlagCommitter: 	at g74.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:3)
+01-01 20:51:39.661  3616  3633 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+01-01 20:51:39.661  3616  3633 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at lg1.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:18)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at org.chromium.components.media_router.BrowserMediaRouter.create(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:21)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at ya2.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:22)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at Zb2.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:78)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at Yb2.D0(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:3)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at org.chromium.chrome.browser.tab.TabImpl.j0(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:22)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at org.chromium.chrome.browser.tab.TabImpl.g0(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:166)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at cV3.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:259)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at gV.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:748)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at gV.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:37)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at org.chromium.chrome.browser.ChromeTabbedActivity.m3(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:406)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at org.chromium.chrome.browser.ChromeTabbedActivity.s3(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:598)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at org.chromium.chrome.browser.ChromeTabbedActivity.p3(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:535)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at org.chromium.chrome.browser.ChromeTabbedActivity.R(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:187)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at hS.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:28)
+01-01 20:51:39.893  3474  3474 W GoogleApiAvailability: 	at ON.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:52)
+01-01 20:51:40.009  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:51:40.009  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:51:40.009  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:51:40.009  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:51:40.009  3474  3510 W GoogleApiAvailability: 	at Vg1.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+01-01 20:51:40.009  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1067)
+01-01 20:51:40.009  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:51:40.105  3542  3554 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 20:51:40.268  3474  3595 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:32)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at HQ1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:273)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at org.chromium.chrome.browser.omnibox.f.K(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:22)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at oJ3.l0(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:7)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at aJ3.D(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:145)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at GO1.r(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:74)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at HO1.r(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:16)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at hR.G2(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:222)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at org.chromium.chrome.browser.ChromeTabbedActivity.k3(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:21)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:666)
+01-01 20:51:40.500  3474  3474 E GoogleCertificates: 	at HK.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at qh1.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:140)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at HQ1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:273)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at org.chromium.chrome.browser.omnibox.f.K(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:22)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at oJ3.l0(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:7)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at aJ3.D(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:145)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at GO1.r(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:74)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at HO1.r(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:16)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at hR.G2(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:222)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at org.chromium.chrome.browser.ChromeTabbedActivity.k3(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:21)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:666)
+01-01 20:51:40.502  3474  3474 E GoogleCertificates: 	at HK.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:40.965  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:51:40.965  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:51:40.965  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:51:40.965  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:51:40.965  3474  3510 W GoogleApiAvailability: 	at Vg1.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+01-01 20:51:40.965  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1067)
+01-01 20:51:40.965  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:51:41.106  3474  3596 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:41.106  3474  3596 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:41.106  3474  3596 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:32)
+01-01 20:51:41.106  3474  3596 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:41.106  3474  3596 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:41.106  3474  3596 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:41.106  3474  3596 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:41.106  3474  3596 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:41.106  3474  3596 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at qh1.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:140)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:41.109  3474  3596 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:41.114  3474  3596 E cr_AccountManager: org.chromium.components.signin.AccountManagerDelegateException: Can't use Google Play Services
+01-01 20:51:41.114  3474  3596 E cr_AccountManager: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:80)
+01-01 20:51:41.114  3474  3596 E cr_AccountManager: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:41.114  3474  3596 E cr_AccountManager: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:41.114  3474  3596 E cr_AccountManager: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:41.114  3474  3596 E cr_AccountManager: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:41.431  3474  3595 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+01-01 20:51:41.878  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:51:41.878  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:51:41.878  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:51:41.878  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:51:41.878  3474  3510 W GoogleApiAvailability: 	at Vg1.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+01-01 20:51:41.878  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1067)
+01-01 20:51:41.878  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:51:42.142  3474  3594 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:42.142  3474  3594 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:42.142  3474  3594 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:32)
+01-01 20:51:42.142  3474  3594 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:42.142  3474  3594 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:42.142  3474  3594 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:42.142  3474  3594 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:42.142  3474  3594 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:42.142  3474  3594 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at qh1.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:140)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:42.221  3474  3594 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:42.223  3474  3594 E cr_AccountManager: org.chromium.components.signin.AccountManagerDelegateException: Can't use Google Play Services
+01-01 20:51:42.223  3474  3594 E cr_AccountManager: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:80)
+01-01 20:51:42.223  3474  3594 E cr_AccountManager: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:42.223  3474  3594 E cr_AccountManager: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:42.223  3474  3594 E cr_AccountManager: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:42.223  3474  3594 E cr_AccountManager: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:42.892  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:51:42.892  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:51:42.892  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:51:42.892  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:51:42.892  3474  3510 W GoogleApiAvailability: 	at Vg1.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+01-01 20:51:42.892  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1067)
+01-01 20:51:42.892  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:51:43.031  3542  3554 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+01-01 20:51:43.095  3542  3554 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 20:51:43.318  3474  3594 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:43.318  3474  3594 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:43.318  3474  3594 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:32)
+01-01 20:51:43.318  3474  3594 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:43.318  3474  3594 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:43.318  3474  3594 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:43.318  3474  3594 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:43.318  3474  3594 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:43.318  3474  3594 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at qh1.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:140)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:43.319  3474  3594 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:43.323  3474  3594 E cr_AccountManager: org.chromium.components.signin.AccountManagerDelegateException: Can't use Google Play Services
+01-01 20:51:43.323  3474  3594 E cr_AccountManager: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:80)
+01-01 20:51:43.323  3474  3594 E cr_AccountManager: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:43.323  3474  3594 E cr_AccountManager: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:43.323  3474  3594 E cr_AccountManager: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:43.323  3474  3594 E cr_AccountManager: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:44.175  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:51:44.175  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:51:44.175  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:51:44.175  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:51:44.175  3474  3510 W GoogleApiAvailability: 	at Vg1.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+01-01 20:51:44.175  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1067)
+01-01 20:51:44.175  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:51:44.325  3474  3602 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:44.325  3474  3602 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:44.325  3474  3602 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:32)
+01-01 20:51:44.325  3474  3602 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:44.325  3474  3602 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:44.325  3474  3602 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:44.325  3474  3602 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:44.325  3474  3602 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:44.325  3474  3602 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at qh1.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:140)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:44.326  3474  3602 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:44.326  3474  3602 E cr_AccountManager: org.chromium.components.signin.AccountManagerDelegateException: Can't use Google Play Services
+01-01 20:51:44.326  3474  3602 E cr_AccountManager: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:80)
+01-01 20:51:44.326  3474  3602 E cr_AccountManager: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:44.326  3474  3602 E cr_AccountManager: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:44.326  3474  3602 E cr_AccountManager: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:44.326  3474  3602 E cr_AccountManager: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:32)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at hI0.j(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:370)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at qh1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:19)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at qh1.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at si1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:140)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at QU0.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:29)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:12)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:45.331  3474  3594 E GoogleCertificates: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:45.331  3474  3594 E cr_AccountManager: org.chromium.components.signin.AccountManagerDelegateException: Can't use Google Play Services
+01-01 20:51:45.331  3474  3594 E cr_AccountManager: 	at Nf1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:80)
+01-01 20:51:45.331  3474  3594 E cr_AccountManager: 	at s3.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:5)
+01-01 20:51:45.331  3474  3594 E cr_AccountManager: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+01-01 20:51:45.331  3474  3594 E cr_AccountManager: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+01-01 20:51:45.331  3474  3594 E cr_AccountManager: 	at os3.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:8)
+01-01 20:51:45.459   515  3766 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:45.459   515  3766 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:45.459   515  3765 D MediaCodec: keep callback message for reclaim
+01-01 20:51:45.462   515  3766 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:45.462   515  3766 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:45.471   527   543 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:45.784  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:45.785   581   660 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:45.927   515  3784 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:45.927   515  3784 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:45.927   515  3783 D MediaCodec: keep callback message for reclaim
+01-01 20:51:45.927   515  3784 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:45.927   515  3784 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:45.928   527  1003 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:46.599  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:46.621   581  1062 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:46.830   515  3803 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:46.830   515  3803 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:46.830   515  3802 D MediaCodec: keep callback message for reclaim
+01-01 20:51:46.830   515  3803 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:46.830   515  3803 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:46.835   527   543 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:47.644   515  3819 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:47.644   515  3819 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:47.644   515  3818 D MediaCodec: keep callback message for reclaim
+01-01 20:51:47.644   515  3819 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:47.644   515  3819 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:47.646   527   543 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:49.385  3474  3594 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+01-01 20:51:49.610  3474  3474 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:5398
+01-01 20:51:49.610  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.610   581   597 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.645   581   660 I ActivityManager: Start proc 3830:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+01-01 20:51:49.666  3830  3830 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+01-01 20:51:49.674  3474  3474 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:265059
+01-01 20:51:49.674  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.675   581   597 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.690   581   615 I ActivityManager: Start proc 3840:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+01-01 20:51:49.715  3474  3474 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:5225
+01-01 20:51:49.715  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.715   581   597 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.718  3840  3840 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+01-01 20:51:49.762   581   660 I ActivityManager: Start proc 3858:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+01-01 20:51:49.803  3830  3849 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:51:49.818  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=3830)
+01-01 20:51:49.823  3840  3857 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:51:49.826   581   597 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1
+01-01 20:51:49.826   581   598 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 3830) has died: vis BTOP
+01-01 20:51:49.845  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=3840)
+01-01 20:51:49.868   581   660 I ActivityManager: Killing 3840:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a145i-8998 (adj 0): isolated not needed
+01-01 20:51:49.868  3474  3474 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:5112
+01-01 20:51:49.868  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.872   581  1802 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.879  3858  3858 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+01-01 20:51:49.880  3474  3474 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:5154
+01-01 20:51:49.880  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.884   581   660 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:49.953   581  1601 I ActivityManager: Start proc 3875:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+01-01 20:51:49.986   581   615 I ActivityManager: Start proc 3886:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+01-01 20:51:50.000  3875  3875 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+01-01 20:51:50.042  3886  3886 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+01-01 20:51:50.080  3474  3474 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:45147
+01-01 20:51:50.081  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:50.084   581   598 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:50.115  3875  3897 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:51:50.121   581   597 I ActivityManager: Killing 3875:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a145i-8996 (adj 0): isolated not needed
+01-01 20:51:50.123   581   615 I ActivityManager: Start proc 3911:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+01-01 20:51:50.135  3886  3905 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:51:50.136   581   660 I ActivityManager: Killing 3886:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a145i-8995 (adj 0): isolated not needed
+01-01 20:51:50.141  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=3875)
+01-01 20:51:50.150  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=3886)
+01-01 20:51:50.161  3858  3876 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:51:50.163   581  1792 I ActivityManager: Killing 3858:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a145i-8997 (adj 0): isolated not needed
+01-01 20:51:50.182  3911  3911 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolated=true
+01-01 20:51:50.214  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=3858)
+01-01 20:51:50.276  3911  3934 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:51:50.278   581  1726 I ActivityManager: Killing 3911:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a145i-8994 (adj 0): isolated not needed
+01-01 20:51:50.311  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=3911)
+01-01 20:51:50.511  3474  3474 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:609005
+01-01 20:51:50.512  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:50.512   581  1726 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:50.558   581   615 I ActivityManager: Start proc 3941:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai7 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7}
+01-01 20:51:50.595  3941  3941 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 isIsolated=true
+01-01 20:51:50.635  3474  3474 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:24028
+01-01 20:51:50.635  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:50.635   581  1792 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:50.668   581  1792 I ActivityManager: Start proc 3959:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai8 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8}
+01-01 20:51:50.766  3941  3950 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:51:50.785   581  1726 I ActivityManager: Killing 3941:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0a145i-8993 (adj 0): isolated not needed
+01-01 20:51:50.796  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=3941)
+01-01 20:51:50.803  3959  3959 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 isIsolated=true
+01-01 20:51:50.818  3474  3474 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:2200227
+01-01 20:51:50.819  3474  3474 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:50.820   581  1601 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+01-01 20:51:50.839   515  3971 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:50.839   515  3971 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:50.839   515  3970 D MediaCodec: keep callback message for reclaim
+01-01 20:51:50.839   515  3971 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:50.839   515  3971 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:50.840   527  1003 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:50.884  3959  3973 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:51:50.884   581   597 I ActivityManager: Killing 3959:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0a145i-8992 (adj 0): isolated not needed
+01-01 20:51:50.898  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=3959)
+01-01 20:51:50.902   581   615 I ActivityManager: Start proc 3980:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0ai9 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9}
+01-01 20:51:50.924  3980  3980 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 isIsolated=true
+01-01 20:51:50.973  3980  3990 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:51:50.974   581   597 I ActivityManager: Killing 3980:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0a145i-8991 (adj 0): isolated not needed
+01-01 20:51:50.993  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=3980)
+01-01 20:51:51.887   515  4017 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:51.887   515  4017 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:51.887   515  4016 D MediaCodec: keep callback message for reclaim
+01-01 20:51:51.887   515  4017 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:51.887   515  4017 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:51.888   527   543 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:52.915   515  4040 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:52.915   515  4040 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:52.915   515  4039 D MediaCodec: keep callback message for reclaim
+01-01 20:51:52.917   515  4040 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:52.917   515  4040 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:52.918   527   995 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:54.608  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:51:54.610  3616  4057 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:51:54.610  3616  4057 I Codec2Client: Available Codec2 services: "default" "software"
+01-01 20:51:54.616   403   403 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:51:54.630  3616  4057 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:51:54.634  3616  4056 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:54.635  3616  4056 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702785
+01-01 20:51:54.637  3616  4057 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:51:54.638  3616  4057 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:54.638  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:51:54.640  3616  4057 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:54.640  3616  4057 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:54.640  3616  4057 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:51:54.640  3616  4057 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:51:54.641  3616  4057 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+01-01 20:51:54.641  3616  4057 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:51:54.642  3616  4057 I CCodecBufferChannel: [c2.goldfish.h264.decoder#654] Created output block pool with allocatorID 18 => poolID 17 - OK
+01-01 20:51:54.642  3616  4057 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] Configured output block pool ids 17 => OK
+01-01 20:51:54.642  3616  4057 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:51:54.642  3616  4057 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:51:54.642  3616  4057 D Codec2Client: setOutputSurface -- generation=3702785 consumer usage=0x900
+01-01 20:51:54.770     0     0 I servicemanager: Caller(pid=403,uid=1013,sid=u:r:mediacodec:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+01-01 20:51:54.681  3616  4057 D Codec2Client: Surface configure completed
+01-01 20:51:54.691  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:51:54.692  3616  4064 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:51:54.693  3616  4064 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:51:54.695  3616  4063 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:54.696  3616  4063 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702786
+01-01 20:51:54.696  3616  4064 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:51:54.696  3616  4064 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:54.701  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:51:54.704  3616  4064 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:54.704  3616  4064 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:54.704  3616  4064 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:51:54.704  3616  4064 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:51:54.704  3616  4064 D CCodecBufferChannel: [c2.goldfish.h264.decoder#726] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+01-01 20:51:54.704  3616  4064 D CCodecBufferChannel: [c2.goldfish.h264.decoder#726] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:51:54.704  3616  4064 I CCodecBufferChannel: [c2.goldfish.h264.decoder#726] Created output block pool with allocatorID 18 => poolID 18 - OK
+01-01 20:51:54.705  3616  4064 D CCodecBufferChannel: [c2.goldfish.h264.decoder#726] Configured output block pool ids 18 => OK
+01-01 20:51:54.705  3616  4064 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:51:54.705  3616  4064 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:51:54.705  3616  4064 D Codec2Client: setOutputSurface -- generation=3702786 consumer usage=0x900
+01-01 20:51:54.878  3616  4064 D Codec2Client: Surface configure completed
+01-01 20:51:54.883  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:51:54.949  3616  4068 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:51:54.951  3616  4068 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:51:54.957  3616  4067 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:54.958  3616  4067 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702787
+01-01 20:51:54.958  3616  4068 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:51:54.959  3616  4068 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:54.959  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:51:54.959  3616  4068 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:54.959  3616  4068 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:54.959  3616  4068 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:51:54.959  3616  4068 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:51:54.960  3616  4068 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] Created input block pool with allocatorID 16 => poolID 19 - OK (0)
+01-01 20:51:54.960  3616  4068 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:51:54.960  3616  4068 I CCodecBufferChannel: [c2.goldfish.h264.decoder#393] Created output block pool with allocatorID 18 => poolID 19 - OK
+01-01 20:51:54.960  3616  4068 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] Configured output block pool ids 19 => OK
+01-01 20:51:54.960  3616  4068 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:51:54.960  3616  4068 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:51:54.960  3616  4068 D Codec2Client: setOutputSurface -- generation=3702787 consumer usage=0x900
+01-01 20:51:54.961  3616  4068 D Codec2Client: Surface configure completed
+01-01 20:51:54.970  3616  4061 D CCodecBufferChannel: [c2.goldfish.h264.decoder#726] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+01-01 20:51:55.201  3616  4061 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+01-01 20:51:57.414  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:51:57.426  3616  4056 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702788
+01-01 20:51:57.426  3616  4056 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:51:57.426  3616  4056 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:51:57.426  3616  4056 D Codec2Client: setOutputSurface -- generation=3702788 consumer usage=0x900
+01-01 20:51:57.485  3616  4056 D Codec2Client: Surface configure completed
+01-01 20:51:57.500  3616  4056 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+01-01 20:51:57.506  3616  4056 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+01-01 20:51:57.506  3616  4056 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+01-01 20:51:57.506  3616  4056 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+01-01 20:51:57.506  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:51:57.597  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:51:57.598  3616  4063 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702789
+01-01 20:51:57.598  3616  4063 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:51:57.601  3616  4063 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:51:57.601  3616  4063 D Codec2Client: setOutputSurface -- generation=3702789 consumer usage=0x900
+01-01 20:51:57.607  3616  4063 D Codec2Client: Surface configure completed
+01-01 20:51:57.614  3616  4063 D CCodecBufferChannel: [c2.goldfish.h264.decoder#726] MediaCodec discarded an unknown buffer
+01-01 20:51:57.643  3616  4063 D CCodecBufferChannel: [c2.goldfish.h264.decoder#726] MediaCodec discarded an unknown buffer
+01-01 20:51:57.643  3616  4063 D CCodecBufferChannel: [c2.goldfish.h264.decoder#726] MediaCodec discarded an unknown buffer
+01-01 20:51:57.643  3616  4063 D CCodecBufferChannel: [c2.goldfish.h264.decoder#726] MediaCodec discarded an unknown buffer
+01-01 20:51:57.644  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:51:57.863   515  4092 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:57.863   515  4092 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:57.863   515  4091 D MediaCodec: keep callback message for reclaim
+01-01 20:51:57.864   515  4092 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:57.864   515  4092 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:57.865   527   995 E Codec2-ComponentInterface: We have a failed config
+01-01 20:51:58.705  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:51:58.711  3616  4097 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:51:58.713  3616  4097 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:51:58.722  3616  4096 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:58.722  3616  4096 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702790
+01-01 20:51:58.722  3616  4097 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:51:58.723  3616  4097 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:58.723  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:51:58.724  3616  4097 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:58.724  3616  4097 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:58.724  3616  4097 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:51:58.724  3616  4097 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:51:58.724  3616  4097 D CCodecBufferChannel: [c2.goldfish.h264.decoder#580] Created input block pool with allocatorID 16 => poolID 20 - OK (0)
+01-01 20:51:58.725  3616  4097 D CCodecBufferChannel: [c2.goldfish.h264.decoder#580] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:51:58.725  3616  4097 I CCodecBufferChannel: [c2.goldfish.h264.decoder#580] Created output block pool with allocatorID 18 => poolID 20 - OK
+01-01 20:51:58.725  3616  4097 D CCodecBufferChannel: [c2.goldfish.h264.decoder#580] Configured output block pool ids 20 => OK
+01-01 20:51:58.725  3616  4097 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:51:58.725  3616  4097 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:51:58.725  3616  4097 D Codec2Client: setOutputSurface -- generation=3702790 consumer usage=0x900
+01-01 20:51:58.728  3616  4097 D Codec2Client: Surface configure completed
+01-01 20:51:59.334  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:51:59.335  3616  4102 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:51:59.337  3616  4102 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:51:59.349  3616  4101 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:51:59.349  3616  4101 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702791
+01-01 20:51:59.349  3616  4102 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:51:59.351  3616  4102 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:51:59.351  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:51:59.353  3616  4102 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:51:59.353  3616  4102 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:51:59.353  3616  4102 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:51:59.353  3616  4102 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:51:59.353  3616  4102 D CCodecBufferChannel: [c2.goldfish.h264.decoder#627] Created input block pool with allocatorID 16 => poolID 21 - OK (0)
+01-01 20:51:59.354  3616  4102 D CCodecBufferChannel: [c2.goldfish.h264.decoder#627] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:51:59.354  3616  4102 I CCodecBufferChannel: [c2.goldfish.h264.decoder#627] Created output block pool with allocatorID 18 => poolID 21 - OK
+01-01 20:51:59.355  3616  4102 D CCodecBufferChannel: [c2.goldfish.h264.decoder#627] Configured output block pool ids 21 => OK
+01-01 20:51:59.355  3616  4102 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:51:59.355  3616  4102 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:51:59.355  3616  4102 D Codec2Client: setOutputSurface -- generation=3702791 consumer usage=0x900
+01-01 20:51:59.356  3616  4102 D Codec2Client: Surface configure completed
+01-01 20:51:59.377  3616  4061 D CCodecBufferChannel: [c2.goldfish.h264.decoder#627] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+01-01 20:52:01.941   515  4125 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:01.942   515  4125 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:01.943   515  4124 D MediaCodec: keep callback message for reclaim
+01-01 20:52:01.943   515  4125 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:01.943   515  4125 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:01.947   527  1015 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:02.031  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:02.031  3616  4101 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702792
+01-01 20:52:02.040  3616  4101 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:02.040  3616  4101 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:02.040  3616  4101 D Codec2Client: setOutputSurface -- generation=3702792 consumer usage=0x900
+01-01 20:52:02.052  3616  4101 D Codec2Client: Surface configure completed
+01-01 20:52:02.058  3616  4101 D CCodecBufferChannel: [c2.goldfish.h264.decoder#627] MediaCodec discarded an unknown buffer
+01-01 20:52:02.058  3616  4101 D CCodecBufferChannel: [c2.goldfish.h264.decoder#627] MediaCodec discarded an unknown buffer
+01-01 20:52:02.058  3616  4101 D CCodecBufferChannel: [c2.goldfish.h264.decoder#627] MediaCodec discarded an unknown buffer
+01-01 20:52:02.058  3616  4101 D CCodecBufferChannel: [c2.goldfish.h264.decoder#627] MediaCodec discarded an unknown buffer
+01-01 20:52:02.066  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:02.113  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:02.125  3616  4130 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:02.135  3616  4130 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:02.141  3616  4129 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:02.141  3616  4129 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702793
+01-01 20:52:02.141  3616  4130 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:02.144  3616  4130 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:02.145  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:02.146  3616  4130 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:02.146  3616  4130 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:02.146  3616  4130 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:02.146  3616  4130 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:02.146  3616  4130 D CCodecBufferChannel: [c2.goldfish.h264.decoder#465] Created input block pool with allocatorID 16 => poolID 22 - OK (0)
+01-01 20:52:02.146  3616  4130 D CCodecBufferChannel: [c2.goldfish.h264.decoder#465] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:02.146  3616  4130 I CCodecBufferChannel: [c2.goldfish.h264.decoder#465] Created output block pool with allocatorID 18 => poolID 22 - OK
+01-01 20:52:02.146  3616  4130 D CCodecBufferChannel: [c2.goldfish.h264.decoder#465] Configured output block pool ids 22 => OK
+01-01 20:52:02.146  3616  4130 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:02.146  3616  4130 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:02.146  3616  4130 D Codec2Client: setOutputSurface -- generation=3702793 consumer usage=0x900
+01-01 20:52:02.168  3616  4130 D Codec2Client: Surface configure completed
+01-01 20:52:03.642   515  4140 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:03.642   515  4140 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:03.643   515  4139 D MediaCodec: keep callback message for reclaim
+01-01 20:52:03.644   515  4140 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:03.644   515  4140 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:03.655   527  1015 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:08.256  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:08.257  3616  4096 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702794
+01-01 20:52:08.258  3616  4096 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:08.258  3616  4096 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:08.258  3616  4096 D Codec2Client: setOutputSurface -- generation=3702794 consumer usage=0x900
+01-01 20:52:08.270  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.270  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.270  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.271  3616  4096 D Codec2Client: Surface configure completed
+01-01 20:52:08.274  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:08.277  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.277  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.277  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.281  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.281  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.282  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.305  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.305  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.305  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.331  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.331  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.331  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.336  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.336  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.336  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.360  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.360  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.360  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.392  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.392  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.392  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.396  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.396  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.396  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.422  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.422  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.422  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.426  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.426  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.426  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.430  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.430  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.430  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.433  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.433  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.433  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.437  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.437  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.437  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.822  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:08.822  3616  4129 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702795
+01-01 20:52:08.823  3616  4129 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:08.823  3616  4129 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:08.823  3616  4129 D Codec2Client: setOutputSurface -- generation=3702795 consumer usage=0x900
+01-01 20:52:08.832  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.832  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.832  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.837  3616  4061 W Codec2-OutputBufferQueue: receiving stale buffer: generation 3702795 , diff 2 : slot 0
+01-01 20:52:08.857  3616  4129 D Codec2Client: Surface configure completed
+01-01 20:52:08.865  3616  4129 D CCodecBufferChannel: [c2.goldfish.h264.decoder#465] MediaCodec discarded an unknown buffer
+01-01 20:52:08.869  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:08.875  3616  4129 D CCodecBufferChannel: [c2.goldfish.h264.decoder#465] MediaCodec discarded an unknown buffer
+01-01 20:52:08.875  3616  4129 D CCodecBufferChannel: [c2.goldfish.h264.decoder#465] MediaCodec discarded an unknown buffer
+01-01 20:52:08.880  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.881  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.881  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.974  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.974  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.974  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:08.988  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:08.989  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:08.989  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:09.017  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:09.018  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:09.018  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:09.032  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:09.032  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:09.032  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:09.060  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:09.061  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:09.061  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:09.082  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:09.082  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:09.082  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:09.424  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:09.425  3616  4172 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:09.427  3616  4172 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:09.432  3616  4171 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:09.432  3616  4171 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702796
+01-01 20:52:09.433  3616  4172 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:09.433  3616  4172 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:09.434  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:09.435  3616  4172 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:09.435  3616  4172 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:09.435  3616  4172 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:09.435  3616  4172 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:09.435  3616  4172 D CCodecBufferChannel: [c2.goldfish.h264.decoder#446] Created input block pool with allocatorID 16 => poolID 23 - OK (0)
+01-01 20:52:09.436  3616  4172 D CCodecBufferChannel: [c2.goldfish.h264.decoder#446] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:09.436  3616  4172 I CCodecBufferChannel: [c2.goldfish.h264.decoder#446] Created output block pool with allocatorID 18 => poolID 23 - OK
+01-01 20:52:09.436  3616  4172 D CCodecBufferChannel: [c2.goldfish.h264.decoder#446] Configured output block pool ids 23 => OK
+01-01 20:52:09.436  3616  4172 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:09.436  3616  4172 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:09.436  3616  4172 D Codec2Client: setOutputSurface -- generation=3702796 consumer usage=0x900
+01-01 20:52:09.445  3616  4172 D Codec2Client: Surface configure completed
+01-01 20:52:09.457  3616  4061 D CCodecBufferChannel: [c2.goldfish.h264.decoder#446] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+01-01 20:52:11.350   515  4189 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:11.350   515  4189 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:11.350   515  4188 D MediaCodec: keep callback message for reclaim
+01-01 20:52:11.351   515  4189 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:11.351   515  4189 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:11.356   527  1003 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:12.258   515  4210 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:12.259   515  4210 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:12.259   515  4209 D MediaCodec: keep callback message for reclaim
+01-01 20:52:12.259   515  4210 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:12.259   515  4210 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:12.261   527   543 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:13.334   515  4221 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:13.334   515  4221 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:13.334   515  4220 D MediaCodec: keep callback message for reclaim
+01-01 20:52:13.334   515  4221 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:13.334   515  4221 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:13.335   527  1003 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:18.439  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:18.440  3616  4171 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702797
+01-01 20:52:18.440  3616  4171 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:18.440  3616  4171 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:18.440  3616  4171 D Codec2Client: setOutputSurface -- generation=3702797 consumer usage=0x900
+01-01 20:52:18.450  3616  4171 D Codec2Client: Surface configure completed
+01-01 20:52:18.451  3616  4171 D CCodecBufferChannel: [c2.goldfish.h264.decoder#446] MediaCodec discarded an unknown buffer
+01-01 20:52:18.452  3616  4171 D CCodecBufferChannel: [c2.goldfish.h264.decoder#446] MediaCodec discarded an unknown buffer
+01-01 20:52:18.453  3616  4171 D CCodecBufferChannel: [c2.goldfish.h264.decoder#446] MediaCodec discarded an unknown buffer
+01-01 20:52:18.454  3616  4171 D CCodecBufferChannel: [c2.goldfish.h264.decoder#446] MediaCodec discarded an unknown buffer
+01-01 20:52:18.458  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:18.458  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:18.460  3616  4246 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:18.463  3616  4246 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:18.467  3616  4245 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:18.467  3616  4245 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702798
+01-01 20:52:18.468  3616  4246 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:18.468  3616  4246 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:18.468  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:18.468  3616  4246 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:18.468  3616  4246 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:18.468  3616  4246 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:18.469  3616  4246 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:18.469  3616  4246 D CCodecBufferChannel: [c2.goldfish.h264.decoder#173] Created input block pool with allocatorID 16 => poolID 24 - OK (0)
+01-01 20:52:18.473  3616  4246 D CCodecBufferChannel: [c2.goldfish.h264.decoder#173] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:18.473  3616  4246 I CCodecBufferChannel: [c2.goldfish.h264.decoder#173] Created output block pool with allocatorID 18 => poolID 24 - OK
+01-01 20:52:18.474  3616  4246 D CCodecBufferChannel: [c2.goldfish.h264.decoder#173] Configured output block pool ids 24 => OK
+01-01 20:52:18.474  3616  4246 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:18.474  3616  4246 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:18.474  3616  4246 D Codec2Client: setOutputSurface -- generation=3702798 consumer usage=0x900
+01-01 20:52:18.486  3616  4246 D Codec2Client: Surface configure completed
+01-01 20:52:19.398  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:19.398  3616  4245 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702799
+01-01 20:52:19.398  3616  4245 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:19.398  3616  4245 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:19.398  3616  4245 D Codec2Client: setOutputSurface -- generation=3702799 consumer usage=0x900
+01-01 20:52:19.400  3616  4245 D Codec2Client: Surface configure completed
+01-01 20:52:19.400  3616  4245 D CCodecBufferChannel: [c2.goldfish.h264.decoder#173] MediaCodec discarded an unknown buffer
+01-01 20:52:19.400  3616  4245 D CCodecBufferChannel: [c2.goldfish.h264.decoder#173] MediaCodec discarded an unknown buffer
+01-01 20:52:19.400  3616  4245 D CCodecBufferChannel: [c2.goldfish.h264.decoder#173] MediaCodec discarded an unknown buffer
+01-01 20:52:19.400  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:22.812  3474  3594 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+01-01 20:52:24.657  3616  3682 D MediaCodec: keep callback message for reclaim
+01-01 20:52:24.659  3616  4068 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] flushed work; ignored.
+01-01 20:52:24.659  3616  4068 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] Discard frames from previous generation.
+01-01 20:52:24.663  3616  4067 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:24.663  3616  4067 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:24.664  3616  4067 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:24.673  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:24.673  3616  4067 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702800
+01-01 20:52:24.674  3616  4067 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:24.674  3616  4067 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:24.674  3616  4067 D Codec2Client: setOutputSurface -- generation=3702800 consumer usage=0x900
+01-01 20:52:24.677  3616  4067 D Codec2Client: Surface configure completed
+01-01 20:52:24.684  3616  4067 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] MediaCodec discarded an unknown buffer
+01-01 20:52:24.685  3616  4067 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] MediaCodec discarded an unknown buffer
+01-01 20:52:24.685  3616  4067 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] MediaCodec discarded an unknown buffer
+01-01 20:52:24.685  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:24.685  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:24.685  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:24.686  3616  4067 D CCodecBufferChannel: [c2.goldfish.h264.decoder#393] MediaCodec discarded an unknown buffer
+01-01 20:52:24.687  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:24.687  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:24.688  3616  3669 D MediaCodec: MediaCodec::reclaim(0x7295ef9c7fe0) c2.goldfish.h264.decoder
+01-01 20:52:24.688  3616  4067 E MediaCodec: Released by resource manager
+01-01 20:52:24.697  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:24.697  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:24.697  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:24.698  3616  4271 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:24.701   403   991 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:52:24.704  3616  4271 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:24.707  3616  4270 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:24.707  3616  4270 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702801
+01-01 20:52:24.708  3616  4271 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:24.708  3616  4271 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:24.708  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:24.709  3616  4271 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:24.709  3616  4271 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:24.709  3616  4271 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:24.709  3616  4271 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:24.709  3616  4271 D CCodecBufferChannel: [c2.goldfish.h264.decoder#703] Created input block pool with allocatorID 16 => poolID 25 - OK (0)
+01-01 20:52:24.709  3616  4271 D CCodecBufferChannel: [c2.goldfish.h264.decoder#703] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:24.709  3616  4271 I CCodecBufferChannel: [c2.goldfish.h264.decoder#703] Created output block pool with allocatorID 18 => poolID 25 - OK
+01-01 20:52:24.709  3616  4271 D CCodecBufferChannel: [c2.goldfish.h264.decoder#703] Configured output block pool ids 25 => OK
+01-01 20:52:24.709  3616  4271 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:24.709  3616  4271 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:24.709  3616  4271 D Codec2Client: setOutputSurface -- generation=3702801 consumer usage=0x900
+01-01 20:52:24.713  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:24.713  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:24.713  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:24.713  3616  4271 D Codec2Client: Surface configure completed
+01-01 20:52:24.725  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:24.725  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:24.725  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x87805585f00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:24.729  3616  4061 D CCodecBufferChannel: [c2.goldfish.h264.decoder#703] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+01-01 20:52:26.166  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:26.168  3616  4270 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702802
+01-01 20:52:26.169  3616  4270 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:26.170  3616  4270 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:26.170  3616  4270 D Codec2Client: setOutputSurface -- generation=3702802 consumer usage=0x900
+01-01 20:52:26.173  3616  4270 D Codec2Client: Surface configure completed
+01-01 20:52:26.175  3616  4270 D CCodecBufferChannel: [c2.goldfish.h264.decoder#703] MediaCodec discarded an unknown buffer
+01-01 20:52:26.175  3616  4270 D CCodecBufferChannel: [c2.goldfish.h264.decoder#703] MediaCodec discarded an unknown buffer
+01-01 20:52:26.175  3616  4270 D CCodecBufferChannel: [c2.goldfish.h264.decoder#703] MediaCodec discarded an unknown buffer
+01-01 20:52:26.175  3616  4270 D CCodecBufferChannel: [c2.goldfish.h264.decoder#703] MediaCodec discarded an unknown buffer
+01-01 20:52:26.175  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:26.175  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:26.175  3616  3669 D MediaCodec: MediaCodec::reclaim(0x7295ef9c2c70) c2.goldfish.h264.decoder
+01-01 20:52:26.177  3616  3669 D MediaCodec: MediaCodec looper is gone, skip reclaim
+01-01 20:52:26.178  3616  4277 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:26.179   403   987 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:52:26.180  3616  4277 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:26.183  3616  4275 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:26.184  3616  4275 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702803
+01-01 20:52:26.184  3616  4277 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:26.185  3616  4277 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:26.185  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:26.186  3616  4277 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:26.186  3616  4277 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:26.186  3616  4277 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:26.186  3616  4277 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:26.187  3616  4277 D CCodecBufferChannel: [c2.goldfish.h264.decoder#807] Created input block pool with allocatorID 16 => poolID 26 - OK (0)
+01-01 20:52:26.187  3616  4277 D CCodecBufferChannel: [c2.goldfish.h264.decoder#807] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:26.187  3616  4277 I CCodecBufferChannel: [c2.goldfish.h264.decoder#807] Created output block pool with allocatorID 18 => poolID 26 - OK
+01-01 20:52:26.187  3616  4277 D CCodecBufferChannel: [c2.goldfish.h264.decoder#807] Configured output block pool ids 26 => OK
+01-01 20:52:26.187  3616  4277 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:26.187  3616  4277 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:26.187  3616  4277 D Codec2Client: setOutputSurface -- generation=3702803 consumer usage=0x900
+01-01 20:52:26.192  3616  4277 D Codec2Client: Surface configure completed
+01-01 20:52:27.807  3542  3554 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+01-01 20:52:27.834  3542  3554 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 20:52:28.094  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:52:28.094  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:52:28.094  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:52:28.094  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:52:28.094  3474  3510 W GoogleApiAvailability: 	at Yg1.e(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:34)
+01-01 20:52:28.094  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:792)
+01-01 20:52:28.094  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:52:28.110  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:52:28.110  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:52:28.110  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:52:28.110  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:52:28.110  3474  3510 W GoogleApiAvailability: 	at Vg1.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+01-01 20:52:28.110  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1067)
+01-01 20:52:28.110  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:52:28.225  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:28.226  3616  4275 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702804
+01-01 20:52:28.226  3616  4275 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:28.226  3616  4275 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:28.226  3616  4275 D Codec2Client: setOutputSurface -- generation=3702804 consumer usage=0x900
+01-01 20:52:28.229  3616  4275 D Codec2Client: Surface configure completed
+01-01 20:52:28.239  3616  4275 D CCodecBufferChannel: [c2.goldfish.h264.decoder#807] MediaCodec discarded an unknown buffer
+01-01 20:52:28.239  3616  4275 D CCodecBufferChannel: [c2.goldfish.h264.decoder#807] MediaCodec discarded an unknown buffer
+01-01 20:52:28.239  3616  4275 D CCodecBufferChannel: [c2.goldfish.h264.decoder#807] MediaCodec discarded an unknown buffer
+01-01 20:52:28.239  3616  4275 D CCodecBufferChannel: [c2.goldfish.h264.decoder#807] MediaCodec discarded an unknown buffer
+01-01 20:52:28.240  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:28.782  3542  3554 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+01-01 20:52:28.945   515  4304 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:28.946   515  4304 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:28.946   515  4303 D MediaCodec: keep callback message for reclaim
+01-01 20:52:28.946   515  4304 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:28.946   515  4304 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:28.952   527  1001 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:29.027  3542  3554 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 20:52:29.579  3474  3510 W GoogleApiAvailability: 	at lg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:11)
+01-01 20:52:29.579  3474  3510 W GoogleApiAvailability: 	at Yg1.g(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:111)
+01-01 20:52:29.579  3474  3510 W GoogleApiAvailability: 	at Vg1.k(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:148)
+01-01 20:52:29.579  3474  3510 W GoogleApiAvailability: 	at Vg1.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+01-01 20:52:29.579  3474  3510 W GoogleApiAvailability: 	at Vg1.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+01-01 20:52:29.579  3474  3510 W GoogleApiAvailability: 	at Yg1.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1067)
+01-01 20:52:29.579  3474  3510 W GoogleApiAvailability: 	at Aj4.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+01-01 20:52:30.359   515  4319 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:30.361   515  4319 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:30.361   515  4318 D MediaCodec: keep callback message for reclaim
+01-01 20:52:30.361   515  4319 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:30.361   515  4319 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:30.362   527   543 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:31.946  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:31.950  3616  4332 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:31.952   403   988 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:52:31.953  3616  4332 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:31.956  3616  4331 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:31.957  3616  4331 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702805
+01-01 20:52:31.957  3616  4332 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:31.957  3616  4332 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:31.958  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:31.959  3616  4332 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:31.959  3616  4332 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:31.959  3616  4332 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:31.959  3616  4332 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:31.959  3616  4332 D CCodecBufferChannel: [c2.goldfish.h264.decoder#201] Created input block pool with allocatorID 16 => poolID 27 - OK (0)
+01-01 20:52:31.959  3616  4332 D CCodecBufferChannel: [c2.goldfish.h264.decoder#201] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:31.959  3616  4332 I CCodecBufferChannel: [c2.goldfish.h264.decoder#201] Created output block pool with allocatorID 18 => poolID 27 - OK
+01-01 20:52:31.959  3616  4332 D CCodecBufferChannel: [c2.goldfish.h264.decoder#201] Configured output block pool ids 27 => OK
+01-01 20:52:31.959  3616  4332 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:31.959  3616  4332 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:31.959  3616  4332 D Codec2Client: setOutputSurface -- generation=3702805 consumer usage=0x900
+01-01 20:52:31.965  3616  4332 D Codec2Client: Surface configure completed
+01-01 20:52:31.968  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:31.974  3616  4335 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:31.976  3616  4335 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:31.982  3616  4061 D CCodecBufferChannel: [c2.goldfish.h264.decoder#201] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+01-01 20:52:31.990  3616  4334 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:31.993  3616  4334 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702806
+01-01 20:52:31.994  3616  4335 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:31.995  3616  4335 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:31.995  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:31.995  3616  4335 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:31.995  3616  4335 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:31.995  3616  4335 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:31.995  3616  4335 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:31.996  3616  4335 D CCodecBufferChannel: [c2.goldfish.h264.decoder#846] Created input block pool with allocatorID 16 => poolID 28 - OK (0)
+01-01 20:52:31.996  3616  4335 D CCodecBufferChannel: [c2.goldfish.h264.decoder#846] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:31.996  3616  4335 I CCodecBufferChannel: [c2.goldfish.h264.decoder#846] Created output block pool with allocatorID 18 => poolID 28 - OK
+01-01 20:52:31.996  3616  4335 D CCodecBufferChannel: [c2.goldfish.h264.decoder#846] Configured output block pool ids 28 => OK
+01-01 20:52:31.996  3616  4335 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:31.996  3616  4335 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:31.996  3616  4335 D Codec2Client: setOutputSurface -- generation=3702806 consumer usage=0x900
+01-01 20:52:32.089  3616  4335 D Codec2Client: Surface configure completed
+01-01 20:52:33.193  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:33.193  3616  4331 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702807
+01-01 20:52:33.194  3616  4331 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:33.194  3616  4331 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:33.194  3616  4331 D Codec2Client: setOutputSurface -- generation=3702807 consumer usage=0x900
+01-01 20:52:33.206  3616  4331 D Codec2Client: Surface configure completed
+01-01 20:52:33.207  3616  4331 D CCodecBufferChannel: [c2.goldfish.h264.decoder#201] MediaCodec discarded an unknown buffer
+01-01 20:52:33.207  3616  4331 D CCodecBufferChannel: [c2.goldfish.h264.decoder#201] MediaCodec discarded an unknown buffer
+01-01 20:52:33.207  3616  4331 D CCodecBufferChannel: [c2.goldfish.h264.decoder#201] MediaCodec discarded an unknown buffer
+01-01 20:52:33.207  3616  4331 D CCodecBufferChannel: [c2.goldfish.h264.decoder#201] MediaCodec discarded an unknown buffer
+01-01 20:52:33.208  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:34.996  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:34.997  3616  4350 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:34.999  3616  4350 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:35.002  3616  4349 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:35.002  3616  4349 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702808
+01-01 20:52:35.002  3616  4350 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:35.003  3616  4350 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:35.003  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:35.007  3616  4350 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:35.007  3616  4350 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:35.007  3616  4350 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:35.007  3616  4350 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:35.008  3616  4350 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] Created input block pool with allocatorID 16 => poolID 29 - OK (0)
+01-01 20:52:35.010  3616  4350 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:35.010  3616  4350 I CCodecBufferChannel: [c2.goldfish.h264.decoder#4] Created output block pool with allocatorID 18 => poolID 29 - OK
+01-01 20:52:35.010  3616  4350 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] Configured output block pool ids 29 => OK
+01-01 20:52:35.010  3616  4350 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:35.010  3616  4350 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:35.010  3616  4350 D Codec2Client: setOutputSurface -- generation=3702808 consumer usage=0x900
+01-01 20:52:35.012  3616  4350 D Codec2Client: Surface configure completed
+01-01 20:52:36.155  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:36.156  3616  4358 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:36.158  3616  4358 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:36.161  3616  4357 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:36.162  3616  4357 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702809
+01-01 20:52:36.162  3616  4358 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:36.162  3616  4358 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:36.163  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:36.164  3616  4358 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:36.164  3616  4358 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:36.164  3616  4358 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:36.164  3616  4358 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:36.164  3616  4358 D CCodecBufferChannel: [c2.goldfish.h264.decoder#215] Created input block pool with allocatorID 16 => poolID 30 - OK (0)
+01-01 20:52:36.164  3616  4358 D CCodecBufferChannel: [c2.goldfish.h264.decoder#215] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:36.164  3616  4358 I CCodecBufferChannel: [c2.goldfish.h264.decoder#215] Created output block pool with allocatorID 18 => poolID 30 - OK
+01-01 20:52:36.164  3616  4358 D CCodecBufferChannel: [c2.goldfish.h264.decoder#215] Configured output block pool ids 30 => OK
+01-01 20:52:36.164  3616  4358 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:36.165  3616  4358 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:36.165  3616  4358 D Codec2Client: setOutputSurface -- generation=3702809 consumer usage=0x900
+01-01 20:52:36.166  3616  4358 D Codec2Client: Surface configure completed
+01-01 20:52:36.702  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:36.702  3616  4349 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702810
+01-01 20:52:36.703  3616  4349 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:36.703  3616  4349 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:36.703  3616  4349 D Codec2Client: setOutputSurface -- generation=3702810 consumer usage=0x900
+01-01 20:52:36.748  3616  4349 D Codec2Client: Surface configure completed
+01-01 20:52:36.750  3616  4349 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] MediaCodec discarded an unknown buffer
+01-01 20:52:36.801  3616  4349 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] MediaCodec discarded an unknown buffer
+01-01 20:52:36.801  3616  4349 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] MediaCodec discarded an unknown buffer
+01-01 20:52:36.803  3616  4349 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] MediaCodec discarded an unknown buffer
+01-01 20:52:36.809  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:37.515  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:37.515  3616  4357 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702811
+01-01 20:52:37.516  3616  4357 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:37.516  3616  4357 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:37.516  3616  4357 D Codec2Client: setOutputSurface -- generation=3702811 consumer usage=0x900
+01-01 20:52:37.518  3616  4357 D Codec2Client: Surface configure completed
+01-01 20:52:37.519  3616  4357 D CCodecBufferChannel: [c2.goldfish.h264.decoder#215] MediaCodec discarded an unknown buffer
+01-01 20:52:37.519  3616  4357 D CCodecBufferChannel: [c2.goldfish.h264.decoder#215] MediaCodec discarded an unknown buffer
+01-01 20:52:37.519  3616  4357 D CCodecBufferChannel: [c2.goldfish.h264.decoder#215] MediaCodec discarded an unknown buffer
+01-01 20:52:37.519  3616  4357 D CCodecBufferChannel: [c2.goldfish.h264.decoder#215] MediaCodec discarded an unknown buffer
+01-01 20:52:37.520  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:37.520  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:37.520  3616  4334 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702812
+01-01 20:52:37.521  3616  4334 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:37.521  3616  4334 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:37.521  3616  4334 D Codec2Client: setOutputSurface -- generation=3702812 consumer usage=0x900
+01-01 20:52:37.525  3616  4334 D Codec2Client: Surface configure completed
+01-01 20:52:37.526  3616  4334 D CCodecBufferChannel: [c2.goldfish.h264.decoder#846] MediaCodec discarded an unknown buffer
+01-01 20:52:37.526  3616  4334 D CCodecBufferChannel: [c2.goldfish.h264.decoder#846] MediaCodec discarded an unknown buffer
+01-01 20:52:37.526  3616  4334 D CCodecBufferChannel: [c2.goldfish.h264.decoder#846] MediaCodec discarded an unknown buffer
+01-01 20:52:37.526  3616  4334 D CCodecBufferChannel: [c2.goldfish.h264.decoder#846] MediaCodec discarded an unknown buffer
+01-01 20:52:37.527  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:37.527  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:37.529  3616  4373 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:37.530   403   449 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:52:37.531  3616  4373 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:37.533  3616  4372 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:37.534  3616  4372 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702813
+01-01 20:52:37.534  3616  4373 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:37.534  3616  4373 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:37.535  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:37.535  3616  4373 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:37.535  3616  4373 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:37.535  3616  4373 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:37.535  3616  4373 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:37.535  3616  4373 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] Created input block pool with allocatorID 16 => poolID 31 - OK (0)
+01-01 20:52:37.535  3616  4373 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:37.535  3616  4373 I CCodecBufferChannel: [c2.goldfish.h264.decoder#254] Created output block pool with allocatorID 18 => poolID 31 - OK
+01-01 20:52:37.535  3616  4373 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] Configured output block pool ids 31 => OK
+01-01 20:52:37.535  3616  4373 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:37.535  3616  4373 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:37.535  3616  4373 D Codec2Client: setOutputSurface -- generation=3702813 consumer usage=0x900
+01-01 20:52:37.539  3616  4373 D Codec2Client: Surface configure completed
+01-01 20:52:37.541  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:37.542  3616  4376 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:37.544  3616  4376 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:37.548  3616  4375 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:37.548  3616  4375 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702814
+01-01 20:52:37.548  3616  4376 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:37.549  3616  4376 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:37.549  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:37.550  3616  4376 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:37.550  3616  4376 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:37.550  3616  4376 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:37.550  3616  4376 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:37.550  3616  4376 D CCodecBufferChannel: [c2.goldfish.h264.decoder#872] Created input block pool with allocatorID 16 => poolID 32 - OK (0)
+01-01 20:52:37.550  3616  4376 D CCodecBufferChannel: [c2.goldfish.h264.decoder#872] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:37.550  3616  4376 I CCodecBufferChannel: [c2.goldfish.h264.decoder#872] Created output block pool with allocatorID 18 => poolID 32 - OK
+01-01 20:52:37.550  3616  4376 D CCodecBufferChannel: [c2.goldfish.h264.decoder#872] Configured output block pool ids 32 => OK
+01-01 20:52:37.550  3616  4376 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:37.550  3616  4376 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:37.550  3616  4376 D Codec2Client: setOutputSurface -- generation=3702814 consumer usage=0x900
+01-01 20:52:37.556  3616  4376 D Codec2Client: Surface configure completed
+01-01 20:52:39.078   515  4397 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:39.079   515  4397 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:39.079   515  4396 D MediaCodec: keep callback message for reclaim
+01-01 20:52:39.079   515  4397 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:39.079   515  4397 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:39.118   527  1001 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:39.551  3474  3594 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+01-01 20:52:39.670  3474  3600 E cr_media: 	at org.chromium.media.MediaDrmBridge.create(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:104)
+01-01 20:52:39.917  3474  3600 E cr_media: 	at org.chromium.media.MediaDrmBridge.create(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:104)
+01-01 20:52:40.351   515  4447 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:40.353   515  4447 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:40.353   515  4446 D MediaCodec: keep callback message for reclaim
+01-01 20:52:40.358   515  4447 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:40.358   515  4447 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:40.359   527  1011 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:40.781  3474  3594 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+01-01 20:52:41.054   581   615 I ActivityManager: Start proc 4450:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0ai10 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:10}
+01-01 20:52:41.094  4450  4450 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10 isIsolated=true
+01-01 20:52:41.138  4450  4460 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:41.150  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4450)
+01-01 20:52:41.154   581  1792 I ActivityManager: Killing 4450:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0a145i-8990 (adj 0): isolated not needed
+01-01 20:52:42.491   581  1601 I ActivityManager: Start proc 4474:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0ai11 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:11}
+01-01 20:52:42.508  4474  4474 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11 isIsolated=true
+01-01 20:52:42.555  4474  4485 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:42.557   581  1601 I ActivityManager: Killing 4474:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0a145i-8989 (adj 0): isolated not needed
+01-01 20:52:42.566  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4474)
+01-01 20:52:44.114   581   597 I ActivityManager: Start proc 4498:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0ai12 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:12}
+01-01 20:52:44.206  4498  4498 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12 isIsolated=true
+01-01 20:52:44.260  4498  4508 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:44.267   581   597 I ActivityManager: Killing 4498:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0a145i-8988 (adj 0): isolated not needed
+01-01 20:52:44.285  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4498)
+01-01 20:52:46.080   581  1601 I ActivityManager: Start proc 4523:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13/u0ai13 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:13}
+01-01 20:52:46.094  4523  4523 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13 isIsolated=true
+01-01 20:52:46.127  4523  4534 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:46.130   581  1726 I ActivityManager: Killing 4523:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13/u0a145i-8987 (adj 0): isolated not needed
+01-01 20:52:46.145  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4523)
+01-01 20:52:46.314  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:46.314  3616  4372 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702815
+01-01 20:52:46.315  3616  4372 D Codec2-OutputBufferQueue: remote graphic buffer migration 4/4
+01-01 20:52:46.317  3616  4372 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:46.317  3616  4372 D Codec2Client: setOutputSurface -- generation=3702815 consumer usage=0x900
+01-01 20:52:46.322  3616  4372 D Codec2Client: Surface configure completed
+01-01 20:52:46.325  3616  4372 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] MediaCodec discarded an unknown buffer
+01-01 20:52:46.326  3616  4372 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] MediaCodec discarded an unknown buffer
+01-01 20:52:46.326  3616  4372 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] MediaCodec discarded an unknown buffer
+01-01 20:52:46.326  3616  4372 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] MediaCodec discarded an unknown buffer
+01-01 20:52:46.326  3616  4372 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] MediaCodec discarded an unknown buffer
+01-01 20:52:46.326  3616  4372 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] MediaCodec discarded an unknown buffer
+01-01 20:52:46.327  3616  4372 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] MediaCodec discarded an unknown buffer
+01-01 20:52:46.328  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:46.328  3616  4372 D CCodecBufferChannel: [c2.goldfish.h264.decoder#254] MediaCodec discarded an unknown buffer
+01-01 20:52:46.434  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:52:46.435  3616  4375 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702816
+01-01 20:52:46.435  3616  4375 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:46.435  3616  4375 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:46.435  3616  4375 D Codec2Client: setOutputSurface -- generation=3702816 consumer usage=0x900
+01-01 20:52:46.441  3616  4375 D Codec2Client: Surface configure completed
+01-01 20:52:46.445  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:52:46.448  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.448  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.448  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.453  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.453  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.453  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.464  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.464  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.464  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.468  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.468  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.468  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.478  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.478  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.478  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.483  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.483  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.483  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.492  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.492  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.492  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.497  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.497  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.497  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.501  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.501  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.502  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.506  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.506  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.506  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.516  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.516  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.516  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.520  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.520  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.520  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.535  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.535  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.535  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.539  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.539  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.539  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.543  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.543  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.543  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.546  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.546  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.546  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.550  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.550  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.550  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:46.554  3616  3633 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+01-01 20:52:46.554  3616  3633 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+01-01 20:52:46.554  3616  3633 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0x8780054cd00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+01-01 20:52:47.551  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:52:47.557  3616  4553 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:52:47.559   403   988 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:52:47.559  3616  4553 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:52:47.563  3616  4552 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:47.563  3616  4552 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702817
+01-01 20:52:47.565  3616  4553 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:52:47.565  3616  4553 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:47.568  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:52:47.568  3616  4553 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:47.568  3616  4553 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:47.568  3616  4553 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:52:47.568  3616  4553 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:52:47.569  3616  4553 D CCodecBufferChannel: [c2.goldfish.h264.decoder#867] Created input block pool with allocatorID 16 => poolID 33 - OK (0)
+01-01 20:52:47.569  3616  4553 D CCodecBufferChannel: [c2.goldfish.h264.decoder#867] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:52:47.569  3616  4553 I CCodecBufferChannel: [c2.goldfish.h264.decoder#867] Created output block pool with allocatorID 18 => poolID 33 - OK
+01-01 20:52:47.569  3616  4553 D CCodecBufferChannel: [c2.goldfish.h264.decoder#867] Configured output block pool ids 33 => OK
+01-01 20:52:47.569  3616  4553 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:52:47.569  3616  4553 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:52:47.569  3616  4553 D Codec2Client: setOutputSurface -- generation=3702817 consumer usage=0x900
+01-01 20:52:47.579  3616  4553 D Codec2Client: Surface configure completed
+01-01 20:52:48.102   581  1726 I ActivityManager: Start proc 4555:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14/u0ai14 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:14}
+01-01 20:52:48.154  4555  4555 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14 isIsolated=true
+01-01 20:52:48.277  4555  4566 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:48.278   581  1792 I ActivityManager: Killing 4555:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14/u0a145i-8986 (adj 0): isolated not needed
+01-01 20:52:48.285  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4555)
+01-01 20:52:50.477   581  1726 I ActivityManager: Start proc 4581:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15/u0ai15 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:15}
+01-01 20:52:50.487  4581  4581 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15 isIsolated=true
+01-01 20:52:50.508  4581  4591 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:50.508   581  1795 I ActivityManager: Killing 4581:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15/u0a145i-8985 (adj 0): isolated not needed
+01-01 20:52:50.518  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4581)
+01-01 20:52:52.772   581  1726 I ActivityManager: Start proc 4604:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16/u0ai16 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:16}
+01-01 20:52:52.784  4604  4604 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16 isIsolated=true
+01-01 20:52:52.818  4604  4614 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:52.818   581  1726 I ActivityManager: Killing 4604:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16/u0a145i-8984 (adj 0): isolated not needed
+01-01 20:52:52.825  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4604)
+01-01 20:52:54.691   515  4637 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:52:54.692   515  4637 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:52:54.692   515  4636 D MediaCodec: keep callback message for reclaim
+01-01 20:52:54.692   515  4637 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:52:54.692   515  4637 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:52:54.693   527  1011 E Codec2-ComponentInterface: We have a failed config
+01-01 20:52:55.208   581  1795 I ActivityManager: Start proc 4640:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17/u0ai17 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:17}
+01-01 20:52:55.231  4640  4640 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17 isIsolated=true
+01-01 20:52:55.265  4640  4651 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:55.266   581  1792 I ActivityManager: Killing 4640:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17/u0a145i-8983 (adj 0): isolated not needed
+01-01 20:52:55.276  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4640)
+01-01 20:52:55.437   581  1795 I ActivityManager: Start proc 4658:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18/u0ai18 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:18}
+01-01 20:52:55.467  4658  4658 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18 isIsolated=true
+01-01 20:52:55.520  4658  4669 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:55.520   581  1792 I ActivityManager: Killing 4658:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18/u0a145i-8982 (adj 0): isolated not needed
+01-01 20:52:55.540  3474  3594 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+01-01 20:52:55.542  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4658)
+01-01 20:52:56.395   581  1795 I ActivityManager: Start proc 4682:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19/u0ai19 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:19}
+01-01 20:52:56.429  4682  4682 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19 isIsolated=true
+01-01 20:52:56.471  4682  4692 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:56.478   581  1601 I ActivityManager: Killing 4682:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19/u0a145i-8981 (adj 0): isolated not needed
+01-01 20:52:56.490  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4682)
+01-01 20:52:57.454   581  1792 I ActivityManager: Start proc 4700:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:20/u0ai20 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:20}
+01-01 20:52:57.467  4700  4700 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:20 isIsolated=true
+01-01 20:52:57.497  4700  4710 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:57.498   581  1792 I ActivityManager: Killing 4700:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:20/u0a145i-8980 (adj 0): isolated not needed
+01-01 20:52:57.503  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4700)
+01-01 20:52:58.554   581  1795 I ActivityManager: Start proc 4723:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:21/u0ai21 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:21}
+01-01 20:52:58.566  4723  4723 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:21 isIsolated=true
+01-01 20:52:58.591  4723  4733 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:58.594   581  1726 I ActivityManager: Killing 4723:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:21/u0a145i-8979 (adj 0): isolated not needed
+01-01 20:52:58.608  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4723)
+01-01 20:52:59.747   581  1726 I ActivityManager: Start proc 4740:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:22/u0ai22 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:22}
+01-01 20:52:59.757  4740  4740 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:22 isIsolated=true
+01-01 20:52:59.888  4740  4750 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:52:59.889   581  1795 I ActivityManager: Killing 4740:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:22/u0a145i-8978 (adj 0): isolated not needed
+01-01 20:52:59.901  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4740)
+01-01 20:53:01.209   581  1795 I ActivityManager: Start proc 4763:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:23/u0ai23 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:23}
+01-01 20:53:01.220  4763  4763 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:23 isIsolated=true
+01-01 20:53:01.272  4763  4773 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:53:01.291   581  1726 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:23 (pid 4763) has died: vis BTOP
+01-01 20:53:01.292  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4763)
+01-01 20:53:01.292   581  1726 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:23 in 1000ms for connection
+01-01 20:53:01.357   581  1792 I ActivityManager: Start proc 4780:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:24/u0ai24 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:24}
+01-01 20:53:01.373  4780  4780 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:24 isIsolated=true
+01-01 20:53:01.403  4780  4789 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+01-01 20:53:01.403   581  1726 I ActivityManager: Killing 4780:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:24/u0a145i-8976 (adj 0): isolated not needed
+01-01 20:53:01.410  3474  3474 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4780)
+01-01 20:53:03.364   515  4811 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:53:03.366   515  4811 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:53:03.366   515  4810 D MediaCodec: keep callback message for reclaim
+01-01 20:53:03.368   515  4811 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:53:03.368   515  4811 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:53:03.369   527  4306 E Codec2-ComponentInterface: We have a failed config
+01-01 20:53:09.416  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:53:09.416  3616  4552 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702818
+01-01 20:53:09.416  3616  4552 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:53:09.417  3616  4552 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:53:09.417  3616  4552 D Codec2Client: setOutputSurface -- generation=3702818 consumer usage=0x900
+01-01 20:53:09.421  3616  4552 D Codec2Client: Surface configure completed
+01-01 20:53:09.422  3616  4552 D CCodecBufferChannel: [c2.goldfish.h264.decoder#867] MediaCodec discarded an unknown buffer
+01-01 20:53:09.422  3616  4552 D CCodecBufferChannel: [c2.goldfish.h264.decoder#867] MediaCodec discarded an unknown buffer
+01-01 20:53:09.422  3616  4552 D CCodecBufferChannel: [c2.goldfish.h264.decoder#867] MediaCodec discarded an unknown buffer
+01-01 20:53:09.424  3616  4552 D CCodecBufferChannel: [c2.goldfish.h264.decoder#867] MediaCodec discarded an unknown buffer
+01-01 20:53:09.425  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:53:09.425  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:53:09.426  3616  4840 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:53:09.427   403   987 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:53:09.428  3616  4840 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:53:09.432  3616  4839 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:53:09.432  3616  4839 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702819
+01-01 20:53:09.432  3616  4840 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:53:09.433  3616  4840 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:53:09.433  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:53:09.433  3616  4840 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:53:09.433  3616  4840 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:53:09.433  3616  4840 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:53:09.434  3616  4840 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:53:09.434  3616  4840 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] Created input block pool with allocatorID 16 => poolID 34 - OK (0)
+01-01 20:53:09.434  3616  4840 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:53:09.434  3616  4840 I CCodecBufferChannel: [c2.goldfish.h264.decoder#4] Created output block pool with allocatorID 18 => poolID 34 - OK
+01-01 20:53:09.434  3616  4840 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] Configured output block pool ids 34 => OK
+01-01 20:53:09.434  3616  4840 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:53:09.434  3616  4840 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:53:09.434  3616  4840 D Codec2Client: setOutputSurface -- generation=3702819 consumer usage=0x900
+01-01 20:53:09.438  3616  4840 D Codec2Client: Surface configure completed
+01-01 20:53:11.418  3616  3669 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+01-01 20:53:11.418  3616  4839 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702820
+01-01 20:53:11.418  3616  4839 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:53:11.419  3616  4839 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:53:11.419  3616  4839 D Codec2Client: setOutputSurface -- generation=3702820 consumer usage=0x900
+01-01 20:53:11.422  3616  4839 D Codec2Client: Surface configure completed
+01-01 20:53:11.423  3616  4839 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] MediaCodec discarded an unknown buffer
+01-01 20:53:11.423  3616  4839 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] MediaCodec discarded an unknown buffer
+01-01 20:53:11.423  3616  4839 D CCodecBufferChannel: [c2.goldfish.h264.decoder#4] MediaCodec discarded an unknown buffer
+01-01 20:53:11.423  3616  3669 W cr_MediaCodecBridge: Codec released
+01-01 20:53:12.869   515  4871 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:53:12.869   515  4871 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:53:12.869   515  4870 D MediaCodec: keep callback message for reclaim
+01-01 20:53:12.880   515  4871 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:53:12.880   515  4871 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:53:12.883   527  4306 E Codec2-ComponentInterface: We have a failed config
+01-01 20:53:14.955  3616  3669 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc, decoder name c2.goldfish.h264.decoder
+01-01 20:53:14.956  3616  4883 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-01 20:53:14.957   403   988 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-01 20:53:14.958  3616  4883 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-01 20:53:14.965  3616  4882 I MediaCodec: MediaCodec will operate in async mode
+01-01 20:53:14.966  3616  4882 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3702821
+01-01 20:53:14.966  3616  4883 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-01 20:53:14.967  3616  4883 W Codec2Client: query -- param skipped: index = 1107298332.
+01-01 20:53:14.968  3616  3669 D MediaCodec: keep callback message for reclaim
+01-01 20:53:14.968  3616  4883 W Codec2Client: query -- param skipped: index = 1342179345.
+01-01 20:53:14.968  3616  4883 W Codec2Client: query -- param skipped: index = 2415921170.
+01-01 20:53:14.968  3616  4883 W Codec2Client: query -- param skipped: index = 1610614798.
+01-01 20:53:14.969  3616  4883 W Codec2Client: query -- param skipped: index = 2684356609.
+01-01 20:53:14.969  3616  4883 D CCodecBufferChannel: [c2.goldfish.h264.decoder#897] Created input block pool with allocatorID 16 => poolID 35 - OK (0)
+01-01 20:53:14.969  3616  4883 D CCodecBufferChannel: [c2.goldfish.h264.decoder#897] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-01 20:53:14.969  3616  4883 I CCodecBufferChannel: [c2.goldfish.h264.decoder#897] Created output block pool with allocatorID 18 => poolID 35 - OK
+01-01 20:53:14.969  3616  4883 D CCodecBufferChannel: [c2.goldfish.h264.decoder#897] Configured output block pool ids 35 => OK
+01-01 20:53:14.969  3616  4883 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-01 20:53:14.969  3616  4883 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-01 20:53:14.969  3616  4883 D Codec2Client: setOutputSurface -- generation=3702821 consumer usage=0x900
+01-01 20:53:14.970  3616  4883 D Codec2Client: Surface configure completed
