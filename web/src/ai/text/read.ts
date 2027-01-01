@@ -8,7 +8,6 @@ import { type Patch, inkBox } from './pixels.ts';
 import { type Script, scriptsOf } from './script.ts';
 import type { Lexicon } from './lexicon.ts';
 import { caps, plain, signsOf } from './words.ts';
-import { gunzip } from '../../core/unzip.ts';
 
 export interface Reading { text: string; conf: number; script: Script; at?: number[]; others?: string[]; shown?: string; spaces?: number[]; known: number; sure?: boolean; maybe?: string } // at: middle of each letter, 0..1 along the line; others: second opinions; shown: what the clean letters alone say; spaces, known, sure: see lexicon.ts
 type Ort = { InferenceSession: typeof InferenceSession; Tensor: typeof Tensor };
@@ -50,8 +49,9 @@ export class TessReader {
   async read(ink: Float32Array, w: number, h: number, script: Exclude<Script, 'latin'>): Promise<{ text: string; conf: number }> {
     const l = LANGS[script];
     if (this.lang !== l.code) {
-      const d = await fetchFile(this.base, l.file);
-      this.m.FS.writeFile(`/${l.code}.traineddata`, await gunzip(new Uint8Array(d)));
+      let d = await fetchFile(this.base, l.file);
+      if (new Uint8Array(d, 0, 2)[0] === 0x1f) d = await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); // some servers unpack .gz by themselves
+      this.m.FS.writeFile(`/${l.code}.traineddata`, new Uint8Array(d));
       this.api?.End(); this.api = new this.m.TessBaseAPI(); this.lang = l.code;
       if (this.api.Init('/', l.code, 1)) throw new Error(`The ${l.name} reader did not start.`);
       this.m.FS.unlink(`/${l.code}.traineddata`);

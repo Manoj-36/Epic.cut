@@ -1,4 +1,3 @@
-import { gunzip } from '../../core/unzip.ts';
 // Some places that serve the app only take text files beside its own. There a model part travels gzipped and spread
 // over plain 7 bit characters: every 7 bytes become 8 characters. The tool that makes such files: tools/speech-wrap.mjs.
 /** 8 characters of 7 bits back into 7 bytes. The last group may be shorter. */
@@ -14,5 +13,6 @@ export const narrow = (t: Uint8Array): Uint8Array<ArrayBuffer> => {
   return out;
 };
 export const unwrap = async (text: Blob): Promise<Blob> => {
-  return new Blob([await gunzip(narrow(new Uint8Array(await text.arrayBuffer()))) as Uint8Array<ArrayBuffer>]);
+  const packed = new Blob([narrow(new Uint8Array(await text.arrayBuffer()))]);
+  return new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
 };

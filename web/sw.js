@@ -52,11 +52,7 @@ self.addEventListener('fetch', (e) => {
     // Only the app's own folder, and only without anything added to the address.
     if (!url.href.startsWith(HOME) || url.search) return Response.error();
     const got = await fetch(url.href, { credentials: 'omit' });
-    if (!got.ok || !LATER.some((f) => url.href === HOME + f)) return got;
-    // Read once, answered twice: with a clone, Safari now and then hands over less than the whole of a large file.
-    const body = await got.blob(), head = { headers: got.headers }, want = got.headers.get('content-encoding') ? 0 : +(got.headers.get('content-length') ?? 0);
-    if (want && body.size !== want) return Response.error();
-    await cache.put(url.href, new Response(body, head)).catch(() => {});
-    return new Response(body, head);
+    if (got.ok && LATER.some((f) => url.href === HOME + f)) await cache.put(url.href, got.clone()).catch(() => {});
+    return got;
   })());
 });
