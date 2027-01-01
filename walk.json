@@ -1,0 +1,130 @@
+[
+ {
+  "id": "99-phone/study",
+  "device": "iphone-1-se-ta",
+  "checks": [
+   {
+    "name": "it was read",
+    "ok": true,
+    "detail": "\nOne long zoom through 8 pictures, each inside the next\nNatural colors\nBars along the edges\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\n\nUse it now\n\nSave for later\n\n"
+   },
+   {
+    "name": "about one place for each picture",
+    "ok": true,
+    "detail": 8
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 17 s of video here, not a phone's speed": 40489,
+   "found": [
+    "One long zoom through 8 pictures, each inside the next",
+    "Natural colors",
+    "Bars along the edges",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ],
+   "places": 8
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 59.659
+ },
+ {
+  "id": "99-phone/studyPile",
+  "device": "iphone-1-se-ta",
+  "checks": [
+   {
+    "name": "it was read",
+    "ok": true,
+    "detail": "\n6 pictures thrown on top of each other\nNatural colors\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\n\nUse it now\n\nSave for later\n\n"
+   },
+   {
+    "name": "about one place for each picture",
+    "ok": true,
+    "detail": 6
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 5.5 s of video here, not a phone's speed": 29040,
+   "found": [
+    "6 pictures thrown on top of each other",
+    "Natural colors",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ],
+   "places": 6
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 40.814
+ },
+ {
+  "id": "99-phone/studyBehind",
+  "device": "iphone-1-se-ta",
+  "checks": [
+   {
+    "name": "it was read",
+    "ok": true,
+    "detail": "\n5 shots in 00:04, 0.9 seconds each on average\n4 plain cuts\nNatural colors\nA blurred frame round the picture\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\n\nUse it now\n\nSave for later\n\n"
+   },
+   {
+    "name": "about one place for each picture",
+    "ok": true,
+    "detail": 5
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "how dark, how far blurred and how large it is, as on a computer",
+    "ok": true,
+    "detail": {
+     "type": "blur",
+     "color": "#000000",
+     "color2": "#30343c",
+     "dim": 0.81,
+     "soft": 4,
+     "zoom": 1.35
+    }
+   }
+  ],
+  "measures": {
+   "ms for 4.4 s of video here, not a phone's speed": 25674,
+   "found": [
+    "5 shots in 00:04, 0.9 seconds each on average",
+    "4 plain cuts",
+    "Natural colors",
+    "A blurred frame round the picture",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ],
+   "places": 5,
+   "what stands behind": {
+    "type": "blur",
+    "color": "#000000",
+    "color2": "#30343c",
+    "dim": 0.81,
+    "soft": 4,
+    "zoom": 1.35
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 36.42
+ }
+]
