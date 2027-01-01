@@ -324,7 +324,7 @@ export const FX: Record<string, string> = {
   quadmirror: 's=mix(s,T(.5-abs(c)),smoothstep(0.,.1,k));',
   tiles: 'float n=k>.66?4.:k>.33?3.:2.; s=T(fract(p*n));',
   wall: 'float n=k>.5?3.:2.; vec2 g=p*vec2(n),i=floor(g),f=fract(g); float o=mod(i.x+i.y,2.); f=(f-.5)*1.06+.5; float m=step(0.,f.x)*step(f.x,1.)*step(0.,f.y)*step(f.y,1.); vec4 z=T(clamp(o>.5?vec2(1.-f.x,f.y):f,0.,1.)); float l=luma(z.rgb); float w=hash(i+floor(t*1.5)); vec3 a=w>.72?l*vec3(1.25,.55,.45):w>.5?l*vec3(.5,.85,1.25):z.rgb; s=vec4(min(a,vec3(z.a)),z.a); s.rgb*=m;',
-  tri: 'vec4 o=s; if(u_opt<.5){ float i=floor(p.y*3.); s=T(mir(vec2(p.x+(i-1.)*.1*k*sin(t*2.),(fract(p.y*3.)+(asp<1.?.28:1.))/3.))); } else { float i=floor(p.x*3.); s=T(mir(vec2((fract(p.x*3.)+1.)/3.,p.y+(i-1.)*.1*k*sin(t*2.)))); } s=mix(o,s,smoothstep(0.,.1,k));',
+  tri: 'vec4 o=s; if(u_opt<.5){ float i=floor(p.y*3.); s=T(mir(vec2(p.x+(i-1.)*.1*k*sin(t*2.),(fract(p.y*3.)+(asp<1.?.28:.55))/3.))); } else { float i=floor(p.x*3.); s=T(mir(vec2((fract(p.x*3.)+1.)/3.,p.y+(i-1.)*.1*k*sin(t*2.)))); } s=mix(o,s,smoothstep(0.,.1,k));',
   duo: 'vec2 q=vec2(fract(p.x*2.)*.5+.25,p.y); vec4 z=T(q); float l=luma(z.rgb); vec3 a=p.x<.5?mix(vec3(.12,.02,.25),vec3(1.,.5,.42),l):mix(vec3(.01,.12,.25),vec3(.5,.95,.85),l); s=vec4(mix(z.rgb,a*z.a,k),z.a); s.rgb*=smoothstep(.0,.003,abs(c.x));',
   kaleido: 'vec2 q=c*vec2(asp,1.); float a=atan(q.y,q.x)+t*.25,r=length(q),n=floor(3.+k*7.),w=6.28318/n; a=abs(mod(a,w)-w*.5); s=T(mir(.5+vec2(cos(a),sin(a))*r*.9/vec2(asp,1.)));',
   nested: 'float z=1.+k*.55; vec4 a=s; for(int i=1;i<5;i++){ vec2 q=c*rot(sin(t*.8)*.05*k*float(i))*pow(z,float(i)*1.15)+.5; vec2 e=smoothstep(vec2(0),vec2(.004),q)*smoothstep(vec2(0),vec2(.004),1.-q); float m=e.x*e.y; a=mix(a,T(clamp(q,0.,1.)),m); } s=a;',
