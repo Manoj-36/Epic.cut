@@ -61,12 +61,16 @@ export class Cutout {
     const feats2 = thing?.marked.length ? await this.#recall(seen, thing) : await this.#fresh(seen);
     return this.#decode(seen, feats2, points.flat(), labels, prior, labels.filter((l) => l >= 0).length <= 1);
   }
-  async next(seen, thing) { return this.#decode(seen, await this.#recall(seen, thing), [0, 0], [-1], null, true); }
+  /** `aside`: 1 and up for the second thing and those after it, which another part may follow meanwhile. `busy`: how many are followed aside while this one is. */
+  async next(seen, thing, aside = 0, busy = 0) {
+    if (!aside || !this.own?.nextBy) return this.#decode(seen, await this.#recall(seen, thing, busy), [0, 0], [-1], null, true);
+    const side = this.side; return this.#answer(await this.own.nextBy(aside - 1, seen, this.#memory(thing), { points: { data: new Float32Array(2), dims: [1, 1, 1, 2] }, labels: { data: Int32Array.of(-1), dims: [1, 1, 1] }, prior: { data: new Float32Array(side * side), dims: [1, 1, side, side] }, use_prior: { data: new Float32Array(1), dims: [1] }, multi: { data: Float32Array.of(1), dims: [1] } }));
+  }
 
   /** Remember a picture. t = its number in the order of following; byHand = it was marked by a person. */
-  async keep(seen, thing, r, t, byHand = false) {
+  async keep(seen, thing, r, t, byHand = false, aside = false) { // aside: in another part, while this one does something else
     const g = this.side; let m;
-    if (this.own) m = { t, ...this.own.keep(seen.feats2.data, r.mask, byHand), pointer: r.pointer };
+    if (this.own) m = { t, ...(aside && this.own.keepBy ? await this.own.keepBy(seen.feats2.data, r.mask, byHand) : this.own.keep(seen.feats2.data, r.mask, byHand)), pointer: r.pointer };
     else {
       const feed = { feats2: seen.feats2, mask: this.#t(r.mask, [1, 1, g, g]), from_click: this.#t(Float32Array.of(byHand ? 1 : 0), [1]) };
       if (this.remember.inputNames.includes('score')) feed.score = this.#t(Float32Array.of(r.score), [1]); // SAM 2.1 only
@@ -81,7 +85,7 @@ export class Cutout {
     for (let c = 0; c < 256; c++) { const v = this.k.noMem[c]; for (let i = c * n; i < (c + 1) * n; i++) d[i] += v; }
     return this.#t(d, seen.feats2.dims);
   }
-  async #recall(seen, thing) {
+  #memory(thing) {
     const { tokens: S, tpos, ptrpos, places, none } = this.k, { marked, past } = thing, n = past.length;
     const pictures = marked.map((m) => [0, m]);
     for (let o = Math.min(this.memory - 1, n); o >= 1; o--) pictures.push([o, past[n - o]]);
@@ -95,7 +99,11 @@ export class Cutout {
       k += S;
     }
     for (const [o, m] of pointers) { mem.set(m.pointer, k * 64); for (let i = 0; i < 4; i++) pos.set(ptrpos[o], (k + i) * 64); k += 4; }
-    if (this.own) return this.#t(await this.own.recall(seen.feats2.data, mem, pos, at), [1, 256, this.size / 16, this.size / 16]);
+    return { M, mem, pos, at };
+  }
+  async #recall(seen, thing, busy = 0) {
+    const { M, mem, pos, at } = this.#memory(thing);
+    if (this.own) return this.#t(await this.own.recall(seen.feats2.data, mem, pos, at, busy), [1, 256, this.size / 16, this.size / 16]);
     const r = await this.attend.run({ feats2: seen.feats2, memory: this.#t(mem, [1, M, 64]), memory_pos: this.#t(pos, [1, M, 64]), memory_index: this.#t(at, [M], 'int32') });
     return r.conditioned;
   }
@@ -106,8 +114,12 @@ export class Cutout {
       prior: prior ? this.#t(prior, [1, 1, g, g]) : this.none, use_prior: this.#t(Float32Array.of(prior ? 1 : 0), [1]), multi: this.#t(Float32Array.of(several ? 1 : 0), [1]),
     });
     if (feats2 !== seen.feats2) feats2.dispose?.();
+    return this.#answer(r);
+  }
+  async #answer(r) {
+    const g = this.side, take = async (x) => (x.getData ? x.getData(true) : x.data);
     // mask: side x side scores, above 0 = object. score: above 0 = it is in the picture. sure: 0..1, how good the outline is by the model's own guess.
-    return { mask: await r.mask.getData(true), side: g, score: (await r.score.getData(true))[0], sure: (await r.iou.getData(true))[0], pointer: await r.pointer.getData(true) };
+    return { mask: await take(r.mask), side: g, score: (await take(r.score))[0], sure: (await take(r.iou))[0], pointer: await take(r.pointer) };
   }
 }
 

@@ -9,7 +9,7 @@ import { type Answer, Cutout, Thing } from './lib/cutout.js';
 
 export type Chip = 'webgpu' | 'wasm';
 type Read = (name: string) => Promise<Uint8Array>;
-const NOTE = 'epic-cutout-chip', page = (id: string) => new URL(`chip/${encodeURIComponent(id)}`, self.location.origin).href;
+const NOTE = 'epic-cutout-chip', page = (id: string) => new URL(`chip/2/${encodeURIComponent(id)}`, self.location.origin).href;
 /** What was found out before. Null: never tried. */
 export const noted = async (id: string): Promise<Chip | null> => { try { const r = await (await caches.open(NOTE)).match(page(id)); return r ? ((await r.text()) as Chip) : null; } catch { return null; } };
 export const note = async (id: string, chip: Chip) => { try { await (await caches.open(NOTE)).put(page(id), new Response(chip)); } catch { /* found out again next time */ } };
@@ -29,11 +29,13 @@ const round = async (k: Cutout, px: Uint8ClampedArray, most = Infinity) => {
   for (let i = 0; i < 2 && ms < most; i++) { t = performance.now(); const g = await k.see(px); n = await k.next(g, one); await k.keep(g, one, n, i + 1); k.free(g); ms = performance.now() - t; }
   k.free(f); return { first: r, then: n, ms };
 };
+/** The graphics chip has to be this much quicker: on the processor several parts work at the same time, and that is more than one round by itself shows. */
+const GAIN = 0.5;
 /** Compares both on a picture that has the object in its middle. The one that lost is closed. */
 export const settle = async (id: string, cpu: Cutout, make: () => Promise<Cutout>, px: Uint8ClampedArray): Promise<{ k: Cutout; chip: Chip; ms: [number, number] | null }> => {
   let gpu: Cutout | null = null;
   try {
-    const c = await round(cpu, px); gpu = await make(); const g = await round(gpu, px, 15000), like = Math.min(alike(g.first, c.first), alike(g.then, c.then)), good = like > 0.93 && g.ms < c.ms * 0.8; console.info(`cut-out: both chips agree to ${(like * 100).toFixed(1)}%`); void note(id, good ? 'webgpu' : 'wasm');
+    const c = await round(cpu, px); gpu = await make(); const g = await round(gpu, px, 15000), like = Math.min(alike(g.first, c.first), alike(g.then, c.then)), good = like > 0.93 && g.ms < c.ms * GAIN; console.info(`cut-out: both chips agree to ${(like * 100).toFixed(1)}%`); void note(id, good ? 'webgpu' : 'wasm');
     if (good) { void cpu.release(); return { k: gpu, chip: 'webgpu', ms: [g.ms, c.ms] }; }
     void gpu.release(); return { k: cpu, chip: 'wasm', ms: [g.ms, c.ms] };
   } catch (e) { console.info('cut-out stays on the processor:', String(e).slice(0, 200)); void gpu?.release(); void note(id, 'wasm'); return { k: cpu, chip: 'wasm', ms: null }; }

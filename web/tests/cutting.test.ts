@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TIGHT, type Bounds, type Grid, at, boundsOf, overlap, resample, roomIn, spread, trim, windowFor } from '../src/ai/track/crop.ts';
+import { TIGHT, type Bounds, type Grid, alike, at, boundsOf, overlap, resample, roomIn, spread, trim, windowFor } from '../src/ai/track/crop.ts';
 import { around, carry, flow, greyOf, steps } from '../src/ai/track/flow.ts';
 import { shares, tidy } from '../src/ai/track/tidy.ts';
 const N = 64, make = (f: (x: number, y: number) => number, n = N) => Float32Array.from({ length: n * n }, (_, i) => f(i % n, (i / n) | 0));
@@ -10,6 +10,10 @@ describe('where to look', () => {
       const [x, y, w, h] = windowFor(b, 1080, 1920, 0, TIGHT), long = Math.max(b[2] - b[0], b[3] - b[1]), tall = b[3] - b[1] > b[2] - b[0]; expect(Math.max(w, h)).toBeCloseTo(long * 1.4); expect(Math.max(w, h) / Math.min(w, h)).toBeLessThanOrEqual(2.001); if (w !== h) expect(h > w).toBe(tall);
       expect(Math.min(b[0] - x, b[1] - y, x + w - b[2], y + h - b[3])).toBeGreaterThan(long * 0.12); expect(roomIn([x, y, w, h], b, 1080, 1920, 0.1, 0, TIGHT.loose)).toBe(true);
     }
+  });
+  it('a window drawn in advance counts only where it is nearly the one drawn now', () => {
+    expect(alike([100, 100, 400, 400], [110, 92, 400, 400])).toBe(true); expect(alike([100, 100, 400, 400], [125, 100, 400, 400])).toBe(false);
+    expect(alike([100, 100, 440, 440], [100, 100, 400, 400])).toBe(false); // another size
   });
   it('a window around the object that jumps only when it must', () => {
     const r = windowFor([100, 200, 200, 600], 1080, 1920); expect(r).toEqual([0, 80, 640, 640]); expect(windowFor([200, 300, 500, 1100], 720, 1280)).toEqual([0, 0, 720, 1280]); expect(windowFor([0, 0, 20, 20], 720, 1280)).toEqual([0, 0, 128, 128]);

@@ -20,7 +20,7 @@ import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engi
 import { TIGHT, type Grid, type Rect, boundsOf, overlap, resample, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
 import { Cutter, type Line, type Marked, type Rest, doubts, join, line, opened } from './cut.ts';
-import { alone as one, shared } from './net/hands.ts';
+import { alone as one, shared, team } from './net/hands.ts';
 import { program } from './net/program.ts';
 import { Cutout } from './lib/cutout.js';
 import { lapsClear, lapsSay } from './laps.ts';
@@ -343,6 +343,7 @@ interface Knife { size: CutSize; k: Cutout; ran: Ran; id: string; chip: Chip | n
 type Files = { path: string; size: number; sha256: string }[];
 const shelfOf = () => new Shelf(base, 'epic-cutout-2', 'models/cutout');
 const NONE = /no available backend/; // the engine itself found no memory: nothing else will work in this worker
+const TEAM = ((n) => (n >= 16 ? 4 : n >= 12 ? 3 : n >= 6 ? 2 : n >= 4 ? 1 : 0))(navigator.hardwareConcurrency || 2); // parts that remember, besides this one
 const NOT_HERE = 'no-chip'; // the page then starts again without it
 /** Said by the page: a phone or tablet that closes pages at a fixed amount of memory. There the graphics chip is left alone: trying
  *  it means two engines and all models twice in memory at the same moment, which is where an iPhone closed the page. */
@@ -361,7 +362,9 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
     let chip = gpu ? await noted(key) : 'wasm', k: Cutout | null = null;
     if (chip === 'webgpu') try { k = await make(); } catch { chip = 'wasm'; void note(key, 'wasm'); }
     if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); const open = async (kind?: typeof shared) => Cutout.create(kind ? null : await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 4, kind && (async (load, n) => kind({ program: program(), eyes: await load('encoder.onnx'), mind: await load('memory-attention.onnx'), keep: await load('memory-encoder.onnx'), draw: await load('decoder.onnx'), size: n })));
-      if (two) try { k = await open(shared); } catch (e) { if (NONE.test(String(e))) throw e; two = false; console.info('cut-out: one part alone does the work:', String(e).slice(0, 160)); }
+      // A computer with four processors or more remembers in several parts and looks in one of its own. On a phone each part is memory it does not have.
+      const more = careful ? 0 : TEAM; if (two && more) try { k = await open(team(more)); } catch (e) { if (NONE.test(String(e))) throw e; console.info('cut-out: two parts do the work:', String(e).slice(0, 160)); }
+      if (two) try { k ??= await open(shared); } catch (e) { if (NONE.test(String(e))) throw e; two = false; console.info('cut-out: one part alone does the work:', String(e).slice(0, 160)); }
       if (!plain) try { k ??= await open(one); } catch (e) { if (NONE.test(String(e))) throw e; console.info('cut-out: the general program does the work:', String(e).slice(0, 160)); } k ??= await open(); } // four earlier pictures in mind instead of seven: a processor spends most of its time on them
     return { size, k, ran: { model: 'EdgeTAM', size, on: chip ?? 'wasm' }, id: key, chip, make };
   })();
@@ -372,7 +375,7 @@ let body: Figures | null = null;
 let work: { id: string; c: Cutter; n: Knife } | null = null;
 /** Reads and draws beside the cut-out, where two are at work. */
 let brush: Brush | null = null, brushes = true;
-const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || (careful ? 512 : 768), id); if (work?.id !== f.id || work.n !== n) { work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; work.c.close = TIGHT; work.c.again = true; }
+const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || (!careful && f.info.kind === 'image' ? 768 : 512), id); if (work?.id !== f.id || work.n !== n) { work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; work.c.close = TIGHT; work.c.again = true; }
   if (n.chip === 'wasm') { n.k.memory = 3; work.c.rests = 1; } // the processor remembers fewer pictures, and not each calm one
   if (fine) work.c.fine = fine; return { c: work.c, n, ran: n.ran }; };
 /** Found out once: how many pictures a second get an outline of their own, and in how many cells movement is looked for. */
@@ -463,13 +466,6 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, begin, null, undefined, whole), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
   const p0 = await picture(m.from, m.marks[0].t); most ||= c.pace(p0.v); most = 62; fine = c.fine; let r0: Marked | null = await c.mark(p0.v, p0.key, begin, null, undefined, whole); const b0 = boundsOf(r0.grid), close = () => p0.v.grab(b0 ? windowFor(b0, W, H) : [0, 0, W, H], n.k.size), used = n.k;
   await chooseChip(n, close, m.id);
-  if (!m.size && !m.back && !careful) {
-    // On the graphics chip there is time for the finest look, except on phones, where memory is short. A processor that would
-    // need more than a minute and a half gets by with the coarsest, which is nearly as good. All that follows a look takes about twice as long again.
-    if (n.k !== used) { const f = await n.k.see(close()), a = performance.now(); n.k.free(f); n.k.free(await n.k.see(close())); c.eye = performance.now() - a; }
-    const ms = c.eye * 2.7, phone = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
-    const other: CutSize = n.chip === 'webgpu' && !phone && ms < 160 ? 1024 : n.chip === 'wasm' && ms * SLOW * (m.b - m.a) > 90000 ? 512 : 768; if (other !== n.size) { ({ n } = await cutting(m.from, other, m.id)); await chooseChip(n, close, m.id); }
-  }
   if (n.k !== used) r0 = null;
   if (alone && m.proof) {
     // The first run on this graphics chip: it must see what the processor saw, and be worth it.
@@ -490,7 +486,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   // A processor looks equally often however quick it happens to be: on the 10 second clip more looks (6 to 10 a second) were no better, only slower.
   // Whoever took a foot away does not want it back: with such a point the shape of a person says nothing.
   c.left.clear(); body?.close(); body = m.marks.some((q) => q.taps.some((x) => !x[2])) ? null : await load('body-points-full.bin').then((f) => figures(f, two ? (careful ? 1 : 2) : 0)).catch(() => null); c.figure = body && body.see; c.known = (person) => { if (person) body?.more((to, port) => brush?.link(to, port)); else { body?.close(); body = null; } };
-  let begun = 0, done = 0, told = 0; c.looks = c.spent = c.hits = 0; lapsClear(); const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : n.chip === 'wasm' ? SLOW / (c.person && !c.lost ? 1.15 : 1) : Math.max(SLOW, Math.min(careful ? 15 : 60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
+  let begun = 0, done = 0, told = 0; c.looks = c.spent = c.hits = 0; lapsClear(); const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : n.chip === 'wasm' ? SLOW / (c.person && !c.lost ? 1.15 : 1) : Math.max(SLOW, Math.min(careful ? 15 : 10, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
   const tick = () => { const now = performance.now(); if (!begun) begun = now; done++; if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done: Math.min(done, total), total, ms: done > 8 ? (now - begun) / (done - 1) : undefined }); } };

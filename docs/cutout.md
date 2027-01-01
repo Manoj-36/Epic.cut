@@ -50,7 +50,7 @@ From points to an outline for every picture, and from that to a clean edge on th
 5. Clean-up: patches far from the thing go, unless they were tapped or were there a moment ago. Holes stay open unless they are tiny or the model nearly took them for inside. Small trembling is taken out against the outline that came along with the movement, so nothing trails.
 6. `weak` are moments with low certainty or a sudden change; `gone` counts pictures in which the thing was not seen.
 
-**Size and chip.** The worker chooses: 768, or 1024 on computers whose graphics chip is quick, or 512 where a processor would need more than about four minutes. With WebGPU one picture is cut on both chips, once per device. The graphics chip is used if the outlines agree to 93% and it is a fifth faster. Its answer is kept in the cache `epic-cutout-chip`; an error later goes back to the processor and does the work again. A graphics chip that the processor only imitates does not count.
+**Size and chip.** The worker chooses: 512 wherever the processor does the work, and 768 for pictures and for videos where the graphics chip is quick. With WebGPU one picture is cut on both chips, once per device. The graphics chip is used if the outlines agree to 93% and it is a fifth faster. Its answer is kept in the cache `epic-cutout-chip`; an error later goes back to the processor and does the work again. A graphics chip that the processor only imitates does not count.
 
 **The file ("ECM2").** For each picture its time, a rectangle in pixels that moves with the thing, and a grid of cells in 16 steps, each picture packed on its own with an arithmetic coder (about 100 lines, no library). Any moment opens at once, and only four pictures are ever unpacked. The older "ECM1" files still open.
 
