@@ -120,7 +120,7 @@ const KIND: Record<string, string> = {
 };
 const kindOf = new Map(Object.entries(KIND).flatMap(([k, v]) => v.split('|').map((f): [string, string] => [f, k])));
 export const fontKind = (id: string) => kindOf.get(id) ?? 'Indian';
-const HAS: [RegExp, (id: string) => boolean][] = [[/[\u0c80-\u0cff]/, (id) => HAS_KANNADA.test(id)], [/[\u0b80-\u0bff]/, (id) => id.includes('Tamil')], [/[\u0c00-\u0c7f]/, (id) => id.includes('Telugu')], [/[\u0d00-\u0d7f]/, (id) => id.includes('Malayalam')], [/[\u0900-\u097f]/, (id) => id === 'Poppins']];
+const HAS: [RegExp, (id: string) => boolean][] = [[/[\u0c80-\u0cff]/, (id) => HAS_KANNADA.test(id)], [/[\u0b80-\u0bff]/, (id) => /Tamil|Thambi|Kavivanar|Coiny|Catamaran/.test(id)], [/[\u0c00-\u0c7f]/, (id) => /Telugu|Tammudu|Ravi Prakash|Ramabhadra/.test(id)], [/[\u0d00-\u0d7f]/, (id) => /Malayalam|Chettan|Chilanka|Gayathri/.test(id)], [/[\u0900-\u097f]/, (id) => /^(Poppins|Baloo 2|Kalam|Tiro Devanagari Hindi|Rozha One)$/.test(id)]];
 /** The fonts in the order they are offered: those that have the letters of the text first. */
 export const fontsFor = (text: string) => { const own = HAS.find(([r]) => r.test(text))?.[1], f = FONTS.map((x) => ({ ...x, kind: fontKind(x.id) })); return own ? [...f.filter((x) => own(x.id)), ...f.filter((x) => !own(x.id))] : f; };
 

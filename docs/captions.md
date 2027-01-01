@@ -88,6 +88,19 @@ They pick a language, press Generate and get one bar from 0 to 100 % (`ui/panels
 
 A part that breaks off is asked for again three times before anything is said. Then the panel says what happened, keeps what has arrived, and the button reads "Try again". Space is checked before the start. When a better model for a language comes with a new version, the older one is removed after the new one is there, unless its spelling files show that another language uses it.
 
+## Words in random places
+
+Instead of one place for every line, the words can land all over the picture, a few at a time, each in its own letters and colour. "One place / Random places", the font style (Mixed, Bold, Clean, Handwritten, Elegant) and the colours (Colourful, Soft, White) stand above Generate and, for captions that exist, in the Style tab.
+
+- `core/spots.ts` does all of it without the page: lines fall into phrases of one to three words, phrases into scenes of one to three that show together and leave together. The second stands lower and to the side, like a stair, or goes on in the same line. Nothing flashes by: a word that is followed at once by others shows with them.
+- A place is the best of 90 throws: inside the picture (5 to 95 % across; 7.5 to 84 % down on a tall one, as the apps it is shown in cover the foot), off every face, off the other words, far from the last place, rather not in the middle. When a face fills the picture, the letters get a little smaller. The same number gives the same picture, so it can be tested.
+- Faces come from the same finder as tracking, in pictures drawn without any text (`ui/panels/inspect/spots.ts`, message `faces`, `bare` in the engine). If that fails or takes over 40 s, words only keep inside the picture.
+- Each phrase is an ordinary caption with `spot` on it (which line it belongs to, which style): it can be dragged, retyped and restyled like any text. Letters type on for as long as the words are spoken.
+- Changing fonts or colours leaves the places, also those set by hand. "Shuffle places" throws again, the small button on a caption throws for that one only, "One place" puts the lines together again with all their words and times. SRT and TXT files always hold whole lines.
+- Fonts are chosen per writing, so a Kannada word with an English one beside it gets two that go together ([fonts.md](fonts.md)).
+
+Tests: `tests/spots.test.ts`, `tests/e2e/scenarios/46-spots.mjs`.
+
 ## Kannada
 
 Measured on 24 and 25 December 2026 on clips nobody trained or tuned on. A word is right only when every letter and space agrees. Everything ran on a cloud computer; the app's own code was compared on 25 of the clips and gave the same results.

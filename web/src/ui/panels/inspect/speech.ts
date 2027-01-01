@@ -13,7 +13,9 @@ import { edit, get, player, settle } from '../../store.ts';
 import { endWork, showWork } from '../../work.tsx';
 import { langOf } from '../../../ai/speech/languages.ts';
 import { NEWER, askNewer } from '../../newer.ts';
-import { addCaps, capsOf } from './captions.ts';
+import { addCaps, capsOf, spotsFirst } from './captions.ts';
+import { putPieces } from '../../../core/spots.ts';
+import { prepare } from './spots.ts';
 import { timelineOf } from './timing.ts';
 import { Whole } from './whole.ts';
 
@@ -137,9 +139,11 @@ export const generate = async (o: { lang: string; scope: Scope; fit?: Fit; repla
   const st = stretches(now()), heard = st.map((x) => ({ asset: x.asset, words: [] as Word[] }));
   let finished = false, wrong: unknown = null, reached = 0;
   try { finished = await run(o.lang, st, false, null, (i, ws) => { heard[i].words.push(...ws); reached = i; return placeWords(now(), heard, o.fit); }); } catch (e) { wrong = e; }
-  const lines = placeWords(now(), heard, o.fit);
+  const lines = placeWords(now(), heard, o.fit), look = spotsFirst();
   let made = 0;
   if (lines.length) {
+    // Where each word goes is settled first, so that everything arrives as one step to undo.
+    const pieces = look ? await prepare(lines, look) : null;
     edit((p) => {
       if (o.replace) {
         // Only what was listened to is replaced, so stopping early does not wipe the rest.
@@ -147,7 +151,7 @@ export const generate = async (o: { lang: string; scope: Scope; fit?: Fit; repla
         const until = (c: Clip) => (finished || !(st[reached].asset === c.assetId && c.in + c.span > upTo) ? clipEnd(c) : timelineOf(c, clamp(upTo, c.in, c.in + c.span))!);
         remove(p, capsOf(p).filter((q) => seen.some((c) => q.start < until(c) - 0.05 && clipEnd(q) > c.start + 0.05)).map((q) => q.id));
       }
-      made = addCaps(p, lines).length;
+      made = pieces ? putPieces(p, pieces, look!, new Set()).length : addCaps(p, lines).length;
     });
     settle();
   }

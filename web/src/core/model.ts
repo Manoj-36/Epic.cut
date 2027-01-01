@@ -10,6 +10,7 @@ import type { Steady } from './steady.ts';
 import type { Worn } from './wear.ts';
 import type { Template } from './template.ts';
 import type { Word } from './words.ts';
+import type { Spot } from './spots.ts';
 import { type EaseId, type Handles, shape } from './ease.ts';
 
 export type AssetKind = 'video' | 'image' | 'audio';
@@ -186,6 +187,7 @@ export interface Clip {
   read?: { of: string; id: string; text?: string; font?: string; trans?: string }; // what a study read (of: which study, id: the clip it was made for), so that a correction can be told from it
   caption?: boolean; // made in the captions panel, so all captions can be styled together
   words?: Word[]; // when each word of the text is spoken, in seconds from the clip's start; read them with wordsOf()
+  spot?: Spot; // a piece of a caption that stands somewhere of its own (core/spots.ts)
   sticker?: string; // emoji, or "shape:<name>:<colour>"
   // Left out when not used, so big projects stay small.
   group?: string; // clips with the same mark are chosen, moved, trimmed and deleted together
