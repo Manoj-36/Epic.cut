@@ -1,0 +1,163 @@
+[
+ {
+  "id": "28-follow/face",
+  "device": "iphone-5-17-pro-max-hk",
+  "checks": [
+   {
+    "name": "the sunglasses stay on the eyes",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 2.2,
+     "on": [
+      225,
+      103
+     ]
+    }
+   },
+   {
+    "name": "as few ordinary keys",
+    "ok": true,
+    "detail": 57
+   },
+   {
+    "name": "they sit between the eyes",
+    "ok": true,
+    "detail": [
+     225,
+     103
+    ]
+   },
+   {
+    "name": "one undo takes them away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the spotlight darkens what is around",
+    "ok": true,
+    "detail": [
+     {
+      "top": 52.40958333333333,
+      "fx": {
+       "asset": "amydjnbc72jkio",
+       "what": "face",
+       "part": "face",
+       "size": true,
+       "turn": true,
+       "hide": true,
+       "off": [
+        0,
+        0,
+        1.7,
+        0
+       ],
+       "shape": [
+        0.9240558274293833,
+        1.0821856973532482
+       ]
+      }
+     },
+     120.41472222222222
+    ]
+   },
+   {
+    "name": "the clip itself gets keys",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 5 s of video, all in": 8200,
+   "sunglasses": {
+    "typical": 0.8,
+    "worst": 2.2,
+    "on": [
+     225,
+     103
+    ],
+    "keys": 57
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 37.63
+ },
+ {
+  "id": "28-follow/hands",
+  "device": "iphone-5-17-pro-max-hk",
+  "checks": [
+   {
+    "name": "it tells that the hand was away",
+    "ok": false,
+    "detail": "Make a sticker, a text or a blur stay on something that moves. Face Body Hands Object Custom point Tap the one to follow on the picture. Follow through the clip "
+   }
+  ],
+  "measures": {
+   "taps until it was picked": 1,
+   "said on the way": [
+    "Following0%This runs on your deviceStop",
+    "Following 0%You can go on editing.Minimize",
+    "info: track: body-points-full.bin came with 4697518 bytes, 6528641 of 4697518 inside, 4697518 said, begins 31 139 8 0",
+    "info: track: body-points-full.bin came with 4697518 bytes, 6528641 of 4697518 inside, 4697518 said, begins 31 139 8 0",
+    "warn: track Error: This tool arrived incomplete. Try again.",
+    "Make a sticker, a text or a blur stay on something that moves.",
+    "FaceBodyHandsObjectCustom point",
+    "Looking at this picture…",
+    "Follow through the clip",
+    "This tool arrived incomplete. Try again.",
+    "1",
+    "2"
+   ],
+   "files": {
+    "led": true,
+    "kept": [
+     "epic-cutout-2",
+     "epic-cutout-chip",
+     "epic-cut-ff9f2b483c48",
+     "epic-lists",
+     "epic-speech-1"
+    ],
+    "body-finder.onnx.gz": [
+     200,
+     "1459839",
+     1459839
+    ],
+    "body-points.onnx": [
+     200,
+     "2830304",
+     2830304
+    ],
+    "body-points-full.bin": [
+     200,
+     "4697518",
+     4697518
+    ],
+    "hand-finder.onnx": [
+     200,
+     "2333141",
+     2333141
+    ],
+    "hand-points.onnx.gz": [
+     200,
+     "3612320",
+     3612320
+    ]
+   }
+  },
+  "state": "FAIL",
+  "why": "no button named /^a star/i on this screen yet",
+  "console": [],
+  "seconds": 35.258
+ }
+]
