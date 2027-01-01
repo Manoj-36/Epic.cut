@@ -66,7 +66,7 @@ export default {
   },
   walk: Object.assign(async (t) => { only(t);
     await shot(t, 'home'); const over = await t.ev(() => document.documentElement.scrollWidth - innerWidth); t.check('the first screen is not wider than the phone', over <= 0, over);
-    const t0 = Date.now(); await choose(t, () => t.ui.press(/^New video$/), ['hd.mp4', 'track-face.mp4'], false); await shot(t, 'picker'); await t.ev(() => document.querySelector('.pk-add').click());
+    const t0 = Date.now(); await choose(t, () => t.ui.press(/^New video$/), ['hd.mp4', 'track-face.mp4'], false); await shot(t, 'picker'); await t.ev(() => document.querySelector('.pk-add')?.click());
     await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 2, 30000, 'both videos'); t.measure('ms to the editor with two videos', Date.now() - t0); const see = await shows(t); t.measure('ms until the preview shows after adding', see); t.check('the preview shows the video', see >= 0, see); await sleep(1500); await shot(t, 'editor');
     const thumbs = await t.ev(() => { const v = [...document.querySelectorAll('canvas')].map((x) => [x.className, x.clientWidth, x.clientHeight, x.width, x.height]); return v; }); t.measure('canvases', thumbs);
     const seen = await t.ev(() => T.look(1)); t.check('the picture shows', seen.sd > 5, seen);
