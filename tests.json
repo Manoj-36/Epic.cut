@@ -1,0 +1,331 @@
+[
+ {
+  "id": "39-known/knownSeen1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "dvcam 15.7, paper 18.7, waterring 19.0, soulout 21.0"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "swing 2.2, dizzy 1.8, xray 1.0, blink 0.7"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, first half: least change at the usual strength": "dvcam 15.7, paper 18.7, waterring 19.0, soulout 21.0",
+   "new, first half: most change at a strength of 0.4 percent": "swing 2.2, dizzy 1.8, xray 1.0, blink 0.7"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.845
+ },
+ {
+  "id": "39-known/knownSeen2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "camfocus 16.0, ripple 19.1, leaves 22.3, butterflies 22.8"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "diamondzoom 1.2, pullback 0.7, blurshake 0.6, electric 0.5"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, second half: least change at the usual strength": "camfocus 16.0, ripple 19.1, leaves 22.3, butterflies 22.8",
+   "new, second half: most change at a strength of 0.4 percent": "diamondzoom 1.2, pullback 0.7, blurshake 0.6, electric 0.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.317
+ },
+ {
+  "id": "39-known/knownAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "confetti 5.2, petals 7.7, fringe 10.3, bubbles 10.4"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "vertigo 1.0, leds 0.8, code 0.6, thermal 0.6"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawn again: least change at the usual strength": "confetti 5.2, petals 7.7, fringe 10.3, bubbles 10.4",
+   "drawn again: most change at a strength of 0.4 percent": "vertigo 1.0, leds 0.8, code 0.6, thermal 0.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.12
+ },
+ {
+  "id": "44-new-looks/newLooks1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "6 at 95 or more",
+    "ok": false,
+    "detail": [
+     [
+      "clay",
+      92.52349688728332
+     ]
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, first half: score": "clay 92.5, colorsmoke 98.4, timeslice 99.5, lowpoly 99.7, retroanime 100.0, goldcracks 100.0",
+   "new, first half: points lost": "lowpoly on astro.png: preview like export 96; clay on astro.png: no burnt white 47; clay on astro.png: can tell what it shows 26; colorsmoke on astro.png: can tell what it shows 89; clay on b_coffee.mp4: can tell what it shows 25; colorsmoke on b_coffee.mp4: can tell what it shows 85; timeslice on b_coffee.mp4: something new 86; lowpoly on b_cat.mp4: preview like export 94; colorsmoke on b_cat.mp4: can tell what it shows 82"
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 40.5,
+   "decode": 39
+  },
+  "console": [],
+  "seconds": 50.391
+ },
+ {
+  "id": "44-new-looks/newLooks2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "6 at 95 or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, second half: score": "icefreeze 100.0, papercut 100.0, inkwash 100.0, liquidglass 100.0, pixelsort 100.0, blockcity 100.0",
+   "new, second half: points lost": "none"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.8,
+   "decode": 85
+  },
+  "console": [],
+  "seconds": 38.753
+ },
+ {
+  "id": "44-new-looks/again1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "9 at 95 or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawn again, first half: score": "leds 98.3, datamosh 98.8, undersea 99.7, bits 99.8, poster 100.0, dust 100.0, snow 100.0, hearts 100.0, oil 100.0",
+   "drawn again, first half: points lost": "bits on astro.png: no burnt white 93; leds on astro.png: no burnt white 63; leds on astro.png: preview like export 94; datamosh on b_cat.mp4: can tell what it shows 72; undersea on b_cat.mp4: can tell what it shows 93"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41,
+   "decode": 86
+  },
+  "console": [],
+  "seconds": 49.772
+ },
+ {
+  "id": "44-new-looks/again2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "8 at 95 or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawn again, second half: score": "letters 97.9, lightning 98.5, tear 98.6, digicam 98.7, glasspanes 98.8, confetti 98.8, sparkle 100.0, glow 100.0",
+   "drawn again, second half: points lost": "tear on astro.png: can tell what it shows 87; letters on astro.png: no burnt white 49; digicam on astro.png: no burnt white 64; lightning on astro.png: no burnt white 72; confetti on astro.png: plain to see 88; glasspanes on astro.png: no burnt white 68; tear on b_coffee.mp4: can tell what it shows 87; letters on b_coffee.mp4: no flat veil 95; lightning on b_coffee.mp4: no burnt white 88; tear on b_cat.mp4: can tell what it shows 89; confetti on b_cat.mp4: plain to see 80"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.2,
+   "decode": 79
+  },
+  "console": [],
+  "seconds": 45.38
+ },
+ {
+  "id": "44-new-looks/newOnPeople",
+  "device": "high",
+  "checks": [
+   {
+    "name": "2 at 95 or more",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "on people: score": "disintegrate 96.4, zoom3d 100.0",
+   "on people: points lost": "disintegrate on figure.mp4: plain to see 72; disintegrate on figure.mp4: something new 96"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.2,
+   "decode": 81
+  },
+  "console": [],
+  "seconds": 9.232
+ }
+]
