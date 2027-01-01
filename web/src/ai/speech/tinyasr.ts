@@ -5,6 +5,7 @@
 // a long recording, short pieces never do.
 import type { Word } from '../../core/words.ts';
 import type { Piece } from './cutter.ts';
+import { RATE } from './dsp.ts';
 import type { English } from './english.ts';
 import type { Fetcher } from './graphs.ts';
 import type { TinyModel } from './manifest.ts';
@@ -28,6 +29,8 @@ export const relaxed = () => { try { return WebAssembly.validate(RELAXED); } cat
 const unzip = async (b: Uint8Array): Promise<Uint8Array> =>
   b[0] === 0x1f && b[1] === 0x8b ? new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : b;
 
+/** Letters a second below which a piece may have lost words (people say 9 to 15). */
+const FEW = 8;
 const TAIL = /^(.*?)([.,!?;:…"'”’)]*)$/su;
 
 export class TinyAsr implements Hearing {
@@ -54,15 +57,23 @@ export class TinyAsr implements Hearing {
 
   async hear(ps: Piece[], _lang: string, o: { stop?: () => boolean }): Promise<Heard[]> {
     const out: Heard[] = [];
-    for (const p of ps) { if (o.stop?.()) { out.push({ words: [] }); continue; } out.push({ words: this.tidy(this.one(p.x)) }); }
+    for (const p of ps) { if (o.stop?.()) { out.push({ words: [] }); continue; } out.push({ words: this.tidy(this.best(p)) }); }
     return out;
   }
 
+  /** Looking further ahead hears clear speech better, but in hurried talk it likes to leave words out. So a piece that came
+   *  out with few letters for its length is heard once more the plain way, and that one counts when it holds clearly more. */
+  private best(p: Piece): Said[] {
+    const far = this.one(p.x, this.beam), size = (w: Said[]) => w.reduce((n, v) => n + v.text.trim().length, 0);
+    if (this.beam < 2 || size(far) >= FEW * p.x.length / RATE) return far;
+    const plain = this.one(p.x, 1); return size(far) >= 0.9 * size(plain) ? far : plain;
+  }
+
   /** The words of one piece of sound, timed from its start. */
-  private one(pcm: Float32Array): Said[] {
+  private one(pcm: Float32Array, beam: number): Said[] {
     const x = this.x, l = put(x, new TextEncoder().encode(`${this.lang}\0`)), err = x.tinyasr_alloc(512);
     new Uint8Array(x.memory.buffer)[err] = 0;
-    const f = x.tinyasr_file_new(this.models, l[0], this.beam, err, 512), why = text(x, err);
+    const f = x.tinyasr_file_new(this.models, l[0], beam, err, 512), why = text(x, err);
     x.tinyasr_dealloc(l[0], l[1]); x.tinyasr_dealloc(err, 512);
     if (!f) throw new Error(`Captions could not start: ${why}`);
     const words: Said[] = [], drain = () => { for (let r; (r = x.tinyasr_file_next(f));) words.push(...(JSON.parse(text(x, r)) as Said[])); };
