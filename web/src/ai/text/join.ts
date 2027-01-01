@@ -35,8 +35,8 @@ const explain = (s: Seen, live: Thread[], names: Map<Thread, string>, spell: (s:
   if (!took.length) return wordsOf(s, spell);
   took.sort((a, b) => a.a - b.a);
   const wide = (i: number) => (i <= 0 ? 0 : i >= chars.length ? 1 : (chars[i - 1].u + chars[i].u) / 2);
-  // A word keeps the place it had, unless the line has grown or shrunk: then it is where its letters are now.
-  const out: Word[] = took.map(({ a, z, g }) => { const o = g.s[g.s.length - 1], on = { ...o, t: s.t, text: names.get(g)!, conf: s.conf }; if (Math.abs(Math.log(s.h / o.h)) < 0.08) return on; const u0 = a ? wide(a) : 0.16 * s.h / s.w, u1 = z < chars.length ? wide(z) : 1 - 0.16 * s.h / s.w, m = ((u0 + u1) / 2 - 0.5) * s.w, w = (u1 - u0) * s.w; if (Math.abs(Math.log(w / o.w) - Math.log(s.h / o.h)) > 0.3) return on; return { ...on, x: s.x + m * c, y: s.y + m * q, w, h: s.h, a: s.a }; });
+  // A word keeps the place it had, unless the line has clearly grown or shrunk: then it is where its letters are now. The height of a line that stands still is read up to a fifth differently each time, and its words must not move for that.
+  const out: Word[] = took.map(({ a, z, g }) => { const o = g.s[g.s.length - 1], on = { ...o, t: s.t, text: names.get(g)!, conf: s.conf }; if (Math.abs(Math.log(s.h / o.h)) < 0.25) return on; const u0 = a ? wide(a) : 0.16 * s.h / s.w, u1 = z < chars.length ? wide(z) : 1 - 0.16 * s.h / s.w, m = ((u0 + u1) / 2 - 0.5) * s.w, w = (u1 - u0) * s.w; if (Math.abs(Math.log(w / o.w) - Math.log(s.h / o.h)) > 0.3) return on; return { ...on, x: s.x + m * c, y: s.y + m * q, w, h: s.h, a: s.a }; });
   for (let a = 0, k = 0; k <= took.length; k++) { const z = k < took.length ? took[k].a : chars.length; if (z > a) { const u0 = wide(a), u1 = wide(z), i0 = chars[a].i, i1 = chars[z - 1].i + 1, m = ((u0 + u1) / 2 - 0.5) * s.w, w = (u1 - u0) * s.w; out.push(...wordsOf({ ...s, x: s.x + m * c, y: s.y + m * q, w, text: s.text.slice(i0, i1), at: s.at.slice(i0, i1).map((u) => (u - u0) / (u1 - u0)), each: s.each.slice(i0, i1) }, spell)); } a = k < took.length ? took[k].z : a; }
   return out;
 };

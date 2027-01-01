@@ -27,6 +27,10 @@ describe('pieces of words', () => {
   it('counts what was read of a word that is still coming as that word', () => {
     expect(join([see(0.3, 'gured', 0.55, 0.3), see(0.4, 'gured', 0.55, 0.3), ...times.slice(5, 11).map((t) => see(t, 'figured', 0.5, 0.4))], times)).toEqual([['figured', 0.2, 1.1]]);
   });
+  it('leaves the words of a line that stands still where they are, however its height is read', () => {
+    const line = (k: number) => times.slice(0, 13).map((t, i) => ({ ...see(t, i < 5 ? 'figured' : 'figured out', i < 5 ? 0.35 : 0.45, (i < 5 ? 0.35 : 0.55) * (i === 9 ? k : 1)), h: i === 9 ? 0.1 * k : 0.1 })), at = (k: number) => joinWords(line(k), times, (s) => { const r = lex.spell(signsOf(s.text, s.at, s.each, null)); return { text: lex.polish(r.text), spaces: r.spaces }; }, (s) => lex.known(s), [], (s, left) => lex.whole(s, left)).flatMap((g) => g.sights.map((q) => [+q.x.toFixed(4), +q.w.toFixed(4)]));
+    expect(at(1.18)).toEqual(at(1)); expect(at(1.4)).not.toEqual(at(1));
+  });
   it('takes a line that jumps to the side for a new one', () => {
     const out = join(times.slice(0, 13).map((t) => (t < 0.65 ? see(t, 'doing', 0.3, 0.3) : see(t, 'doing', 0.42, 0.3))), times); expect(out.map((q) => q[0])).toEqual(['doing', 'doing']);
   });
