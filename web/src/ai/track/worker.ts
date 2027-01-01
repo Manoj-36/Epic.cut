@@ -38,13 +38,15 @@ declare const self: DedicatedWorkerGlobalScope;
 const post = (m: FromTrack) => self.postMessage(m);
 const SIZE: Record<string, number> = { 'face-finder.onnx': 131289, 'face-points.onnx': 2551406, 'body-finder.onnx': 3224386, 'body-points.onnx': 2830304, 'object-box.onnx': 227041, 'hand-finder.onnx': 2333141, 'hand-points.onnx': 5478604, 'body-points-full.bin': 4697518, 'dots.bin': 7191916 };
 const NEEDS = { face: ['face-finder.onnx', 'face-points.onnx'], body: ['body-finder.onnx', 'body-points.onnx'], hands: ['hand-finder.onnx', 'hand-points.onnx'], object: ['object-box.onnx'] } as const;
+/** Files that get much smaller when packed. Sizes above are those of the unpacked ones. */
+const PACKED = new Set(['body-finder.onnx', 'hand-points.onnx']);
 let base = '';
 
 const load = async (name: string) => {
   let r: Response;
-  try { r = await fetch(new URL(`models/tracking/${name}`, base), { credentials: 'same-origin' }); } catch { throw new Error('This tool could not be loaded. Check the connection and try again.'); }
+  try { r = await fetch(new URL(`models/tracking/${name}${PACKED.has(name) ? '.gz' : ''}`, base), { credentials: 'same-origin' }); } catch { throw new Error('This tool could not be loaded. Check the connection and try again.'); }
   if (!r.ok) throw new Error('This tool could not be loaded. Check the connection and try again.');
-  const b = new Uint8Array(await r.arrayBuffer()); if (b.length !== SIZE[name]) throw new Error('This tool arrived incomplete. Try again.');
+  let b = new Uint8Array(await r.arrayBuffer()); if (b[0] === 0x1f && b[1] === 0x8b) /* some servers unpack it on the way */ b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); if (b.length !== SIZE[name]) throw new Error('This tool arrived incomplete. Try again.');
   return unpack(b);
 };
 let runtime: Promise<Ort> | null = null;

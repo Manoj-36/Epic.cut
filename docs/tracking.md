@@ -31,7 +31,7 @@ On a video: choose Face, Body, Hands or Object, tap or draw on the picture, pres
 - **Weak phones** look at every second picture of a 480 pixel copy. The gaps are filled in.
 - Results are remembered until the page closes; the keys stay in the project (`clip.follow` says what they came from).
 
-Models: `web/public/models/tracking` (30 MB, in git), fetched on first use of each tool, then kept by the service worker (`LATER` in `vite.config.ts`).
+Models: `web/public/models/tracking` (30 MB, in git), two of them packed with gzip, fetched on first use of each tool, then kept by the service worker (`LATER` in `vite.config.ts`).
 
 Cutting out a person or thing: [cutout.md](cutout.md).
 
