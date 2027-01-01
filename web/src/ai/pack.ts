@@ -1,5 +1,7 @@
 // Network files travel small: weights as whole numbers of a step for each channel, all of it zipped (tools/pack-models.py).
 // Here the file is put together again as it was. Anything that is no such pack goes through as it came.
+import { gunzip } from '../core/unzip.ts';
+
 const F = new Float32Array(1), U = new Uint32Array(F.buffer);
 /** The nearest 16 bit number. */
 export const half = (v: number) => {
@@ -7,10 +9,9 @@ export const half = (v: number) => {
   if (e >= 113) { const h = ((e - 112) << 10) | (m >> 13), r = m & 0x1fff; return s | (r > 0x1000 || (r === 0x1000 && h & 1) ? h + 1 : h); }
   m |= 0x800000; const k = 126 - e, h = m >> k, r = m & ((1 << k) - 1), mid = 1 << (k - 1); return s | (r > mid || (r === mid && h & 1) ? h + 1 : h);
 };
-const unzip = async (b: Uint8Array) => new Uint8Array(await new Response(new Blob([b as Uint8Array<ArrayBuffer>]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 
 export const unpack = async (file: Uint8Array): Promise<Uint8Array> => {
-  const b = file[0] === 0x1f && file[1] === 0x8b ? await unzip(file) : file; if (!(b[0] === 69 && b[1] === 80 && b[2] === 75 && b[3] === 49)) return b;
+  const b = await gunzip(file); if (!(b[0] === 69 && b[1] === 80 && b[2] === 75 && b[3] === 49)) return b;
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength), n = view.getUint32(4, true), { size, parts } = JSON.parse(new TextDecoder().decode(b.subarray(8, 8 + n))) as { size: number; parts: [number, number, number, number, number, number][] };
   const out = new Uint8Array(size), to = new DataView(out.buffer); let s = 8 + n, k = s + 4 * parts.reduce((q, p) => q + p[3], 0), r = k + parts.reduce((q, p) => q + p[1] * p[5], 0), at = 0;
   for (const [o, count, wide, channels, after, bytes] of parts) {

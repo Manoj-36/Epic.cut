@@ -10,6 +10,7 @@ import type { English } from './english.ts';
 import type { Fetcher } from './graphs.ts';
 import type { TinyModel } from './manifest.ts';
 import type { Heard, Hearing } from './whisper.ts';
+import { gunzip as unzip } from '../../core/unzip.ts';
 
 interface Engine {
   memory: WebAssembly.Memory;
@@ -26,8 +27,6 @@ interface Said { text: string; start: number; end: number }
 const RELAXED = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 15, 1, 13, 0, 65, 1, 253, 15, 65, 2, 253, 15, 253, 128, 2, 11]);
 export const relaxed = () => { try { return WebAssembly.validate(RELAXED); } catch { return false; } };
 
-const unzip = async (b: Uint8Array): Promise<Uint8Array> =>
-  b[0] === 0x1f && b[1] === 0x8b ? new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : b;
 
 /** Letters a second below which a piece may have lost words (people say 9 to 15). */
 const FEW = 8;
