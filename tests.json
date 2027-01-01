@@ -1,0 +1,2363 @@
+[
+ {
+  "id": "43-fonts/latin1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "9 fonts are drawn with their own letters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "off": 0.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.692
+ },
+ {
+  "id": "43-fonts/latin2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "9 fonts are drawn with their own letters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "off": 0.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.963
+ },
+ {
+  "id": "43-fonts/latin3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "14 fonts are drawn with their own letters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "off": 0.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.374
+ },
+ {
+  "id": "43-fonts/latin4",
+  "device": "high",
+  "checks": [
+   {
+    "name": "35 fonts are drawn with their own letters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "off": 0.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.078
+ },
+ {
+  "id": "43-fonts/kannada",
+  "device": "high",
+  "checks": [
+   {
+    "name": "8 fonts are drawn with their own letters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "off": 0.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.399
+ },
+ {
+  "id": "43-fonts/wanted",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every folder of fonts is in the list",
+    "ok": true,
+    "detail": [
+     75,
+     75
+    ]
+   },
+   {
+    "name": "nothing is fetched before it is wanted",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.023
+ },
+ {
+  "id": "43-fonts/joined",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Kannada is the same in pieces, in every font",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 67.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 57.877
+ },
+ {
+  "id": "43-fonts/file",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the file has the same letters",
+    "ok": true,
+    "detail": [
+     2.1,
+     0.9,
+     1.7,
+     0.8,
+     1.7,
+     1,
+     1.6,
+     1
+    ]
+   }
+  ],
+  "measures": {
+   "off": [
+    2.1,
+    0.9,
+    1.7,
+    0.8,
+    1.7,
+    1,
+    1.6,
+    1
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.994
+ },
+ {
+  "id": "44-text-looks/art",
+  "device": "high",
+  "checks": [
+   {
+    "name": "37 effects, 22 styles and 21 bubbles show, in Latin and Kannada",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.328
+ },
+ {
+  "id": "44-text-looks/templates",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every template shows and stays inside the picture",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.601
+ },
+ {
+  "id": "44-text-looks/curve",
+  "device": "high",
+  "checks": [
+   {
+    "name": "letters sit on the curve, within 1.5% of their size",
+    "ok": true,
+    "detail": [
+     [
+      7,
+      0.44
+     ],
+     [
+      7,
+      0.21
+     ],
+     [
+      7,
+      0.31
+     ],
+     [
+      7,
+      0.09
+     ]
+    ]
+   }
+  ],
+  "measures": {
+   "off by, % of the size": [
+    0.44,
+    0.21,
+    0.31,
+    0.09
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.118
+ },
+ {
+  "id": "44-text-looks/bubblesLatin",
+  "device": "high",
+  "checks": [
+   {
+    "name": "33 bubbles hold their words",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.267
+ },
+ {
+  "id": "44-text-looks/bubblesKannada",
+  "device": "high",
+  "checks": [
+   {
+    "name": "33 bubbles hold their words",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.182
+ },
+ {
+  "id": "44-text-looks/file",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the file has the same letters",
+    "ok": true,
+    "detail": [
+     0.46,
+     0.16,
+     0.3,
+     0.62,
+     0.29,
+     0.12
+    ]
+   }
+  ],
+  "measures": {
+   "off, of 255": [
+    0.46,
+    0.16,
+    0.3,
+    0.62,
+    0.29,
+    0.12
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.947
+ },
+ {
+  "id": "44-text-looks/use",
+  "device": "high",
+  "checks": [
+   {
+    "name": "six tabs in their order",
+    "ok": true,
+    "detail": [
+     "Templates",
+     "Fonts",
+     "Styles",
+     "Effects",
+     "Animations",
+     "Bubbles"
+    ]
+   },
+   {
+    "name": "a template keeps the words that were typed",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#fbf3e2",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0,
+     "bg": "#000000",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.6,
+      "blur": 0.25,
+      "far": 0.14,
+      "angle": 60
+     }
+    }
+   },
+   {
+    "name": "an effect keeps the font",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffffff",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#4e2a05",
+     "stroke": 0.045,
+     "bg": "#000000",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.55,
+      "blur": 0.16,
+      "far": 0.22,
+      "angle": 62
+     },
+     "fill": [
+      [
+       0,
+       "#fff8d2"
+      ],
+      [
+       0.3,
+       "#f8d25f"
+      ],
+      [
+       0.5,
+       "#c58317"
+      ],
+      [
+       0.53,
+       "#ffeaa0"
+      ],
+      [
+       0.78,
+       "#e2a62d"
+      ],
+      [
+       1,
+       "#8b5310"
+      ]
+     ],
+     "bevel": [
+      "#fffbe6",
+      "#7a4508"
+     ]
+    }
+   },
+   {
+    "name": "a bubble",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#111111",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#4e2a05",
+     "stroke": 0.045,
+     "bg": "#ffffff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.55,
+      "blur": 0.16,
+      "far": 0.22,
+      "angle": 62
+     },
+     "plate": {
+      "id": "speech",
+      "line": "#111111",
+      "wide": 0.045
+     }
+    }
+   },
+   {
+    "name": "None takes the bubble off",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#111111",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#4e2a05",
+     "stroke": 0.045,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.55,
+      "blur": 0.16,
+      "far": 0.22,
+      "angle": 62
+     }
+    }
+   },
+   {
+    "name": "a ready style takes the effect off",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     }
+    }
+   },
+   {
+    "name": "Glow",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     }
+    }
+   },
+   {
+    "name": "Stroke",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     }
+    }
+   },
+   {
+    "name": "Background",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     }
+    }
+   },
+   {
+    "name": "Shadow",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     }
+    }
+   },
+   {
+    "name": "Bold italic",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true
+    }
+   },
+   {
+    "name": "Case",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": true,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true
+    }
+   },
+   {
+    "name": "Text",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ff3b30",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": true,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true
+    }
+   },
+   {
+    "name": "the curve",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ff3b30",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": true,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true,
+     "bend": 0.5
+    }
+   },
+   {
+    "name": "sliders have their diamonds for keys",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a font by its name",
+    "ok": true,
+    "detail": "Lobster"
+   },
+   {
+    "name": "an animation",
+    "ok": true,
+    "detail": "type"
+   },
+   {
+    "name": "a loop and its speed",
+    "ok": true,
+    "detail": [
+     "wave",
+     2
+    ]
+   },
+   {
+    "name": "the words are still the same",
+    "ok": true,
+    "detail": "My own words"
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 18.179
+ },
+ {
+  "id": "44-text-looks/bar",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.225
+ },
+ {
+  "id": "44-text-looks/allCaptions",
+  "device": "high",
+  "checks": [
+   {
+    "name": "goes to all captions, not to other texts",
+    "ok": true,
+    "detail": [
+     {
+      "text": "first caption",
+      "font": "Geist",
+      "size": 88,
+      "weight": 700,
+      "color": "#ffffff",
+      "align": "center",
+      "lineHeight": 1.15,
+      "spacing": 0,
+      "strokeColor": "#5a0d02",
+      "stroke": 0.05,
+      "bg": "#000000",
+      "bgOn": false,
+      "bgRadius": 0.25,
+      "shadow": 0,
+      "shadowColor": "#000000",
+      "gradient": "",
+      "highlight": "#ffd23f",
+      "upper": false,
+      "italic": false,
+      "fill": [
+       [
+        0,
+        "#fffbd0"
+       ],
+       [
+        0.28,
+        "#ffd937"
+       ],
+       [
+        0.62,
+        "#ff7a12"
+       ],
+       [
+        1,
+        "#d3180a"
+       ]
+      ],
+      "glow": {
+       "color": "#ff5a0a",
+       "power": 0.75,
+       "range": 0.6
+      }
+     },
+     {
+      "text": "second caption",
+      "font": "Geist",
+      "size": 88,
+      "weight": 700,
+      "color": "#ffffff",
+      "align": "center",
+      "lineHeight": 1.15,
+      "spacing": 0,
+      "strokeColor": "#5a0d02",
+      "stroke": 0.05,
+      "bg": "#000000",
+      "bgOn": false,
+      "bgRadius": 0.25,
+      "shadow": 0,
+      "shadowColor": "#000000",
+      "gradient": "",
+      "highlight": "#ffd23f",
+      "upper": false,
+      "italic": false,
+      "fill": [
+       [
+        0,
+        "#fffbd0"
+       ],
+       [
+        0.28,
+        "#ffd937"
+       ],
+       [
+        0.62,
+        "#ff7a12"
+       ],
+       [
+        1,
+        "#d3180a"
+       ]
+      ],
+      "glow": {
+       "color": "#ff5a0a",
+       "power": 0.75,
+       "range": 0.6
+      }
+     },
+     {
+      "text": "a title",
+      "font": "Geist",
+      "size": 88,
+      "weight": 700,
+      "color": "#ffffff",
+      "align": "center",
+      "lineHeight": 1.15,
+      "spacing": 0,
+      "strokeColor": "#000000",
+      "stroke": 0,
+      "bg": "#000000",
+      "bgOn": false,
+      "bgRadius": 0.25,
+      "shadow": 0,
+      "shadowColor": "#000000",
+      "gradient": "",
+      "highlight": "#ffd23f",
+      "upper": false,
+      "italic": false
+     }
+    ]
+   },
+   {
+    "name": "switched off, only to this one",
+    "ok": true,
+    "detail": [
+     [
+      [
+       0,
+       "#ffffff"
+      ],
+      [
+       0.4,
+       "#d3f3ff"
+      ],
+      [
+       0.55,
+       "#7fd0f7"
+      ],
+      [
+       0.6,
+       "#e6faff"
+      ],
+      [
+       1,
+       "#4aa7e8"
+      ]
+     ],
+     [
+      [
+       0,
+       "#fffbd0"
+      ],
+      [
+       0.28,
+       "#ffd937"
+      ],
+      [
+       0.62,
+       "#ff7a12"
+      ],
+      [
+       1,
+       "#d3180a"
+      ]
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.346
+ },
+ {
+  "id": "44-text-looks/widths",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.067
+ },
+ {
+  "id": "45-captions/withoutModel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing for captions is loaded before they are opened",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "Kannada comes first, then its neighbours, Hindi and English",
+    "ok": true,
+    "detail": [
+     "kn",
+     "ta",
+     "te",
+     "ml",
+     "hi",
+     "en"
+    ]
+   },
+   {
+    "name": "says plainly that it cannot and offers no button",
+    "ok": true,
+    "detail": {
+     "langs": [
+      "kn",
+      "ta",
+      "te",
+      "ml",
+      "hi",
+      "en"
+     ],
+     "note": "Epic Cut cannot write Kannada captions by itself yet. You can type along below, or open a subtitle file.",
+     "go": false
+    }
+   },
+   {
+    "name": "the runtime stays away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.135
+ },
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "high",
+  "checks": [
+   {
+    "name": "writes what was said",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmydeglxl9lgn1",
+      "start": 0.51,
+      "dur": 2.84,
+      "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+      "words": [
+       {
+        "text": "ನಮಸ್ಕಾರ",
+        "at": 0.51,
+        "p": 0.999999999328697
+       },
+       {
+        "text": "ಮೈಸೂರು",
+        "at": 1.51,
+        "p": 0.9999999991092304
+       },
+       {
+        "text": "ನೀರು",
+        "at": 2.51,
+        "p": 0.9999999991174988
+       }
+      ]
+     },
+     {
+      "id": "cmydeglxlbb3dc",
+      "start": 4.21,
+      "dur": 1.1400000000000006,
+      "text": "ಕನ್ನಡ",
+      "words": [
+       {
+        "text": "ಕನ್ನಡ",
+        "at": 4.21,
+        "p": 0.9999999991139686
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "each word at its moment",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಮೈಸೂರು",
+      "at": 1.51,
+      "p": 0.9999999991092304
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991174988
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a tapped word is corrected and keeps its time",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಬೆಂಗಳೂರು",
+      "at": 1.51
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991174988
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "and the next word is open",
+    "ok": true,
+    "detail": "<input class=\"px-word\" dir=\"auto\" size=\"5\" aria-label=\"Correct the word ನೀರು\" enterkeyhint=\"next\" autocapitalize=\"off\" value=\"ನೀರು\">"
+   },
+   {
+    "name": "undo brings the word back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo once more takes all captions away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "works again without downloading anything",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds": 0.796
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 28
+  },
+  "console": [],
+  "seconds": 7.344
+ },
+ {
+  "id": "45-captions/offlineBuilt",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "only in the built app (vite preview)",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.146
+ },
+ {
+  "id": "45-captions/speedAndCuts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "only what is left of the video is written, where it plays now",
+    "ok": true,
+    "detail": {
+     "c": [
+      {
+       "id": "cmydegy6bau2a3",
+       "start": 0.81,
+       "dur": 1.14,
+       "text": "ಕನ್ನಡ",
+       "words": [
+        {
+         "text": "ಕನ್ನಡ",
+         "at": 0.81,
+         "p": 0.9999999991139686
+        }
+       ]
+      }
+     ],
+     "start": 3.4
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 30
+  },
+  "console": [],
+  "seconds": 5.904
+ },
+ {
+  "id": "45-captions/oneBar",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing about files before",
+    "ok": true,
+    "detail": "Captions from speechಕನ್ನಡKannadaதமிழ்Tamil · Not yetతెలుగుTelugu · Not yetമലയാളംMalayalam · Not yetहिन्दीHindi · Not yetEnglishNot yetOne placeRandom placesReady stylesFew wordsTwo linesLong linesGenerate captionsRead every line before you export."
+   },
+   {
+    "name": "starts at the left end",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "never goes back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "keeps moving",
+    "ok": true,
+    "detail": 55.90000000002328
+   },
+   {
+    "name": "it says that it prepares, and moves meanwhile",
+    "ok": true,
+    "detail": 321
+   },
+   {
+    "name": "nothing about files on the way",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and the captions are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second time brings nothing in",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the captions come in the end",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "steps": 341,
+   "longest without moving, ms": 56,
+   "where": {
+    "from": 10,
+    "to": 12,
+    "after": 5445,
+    "says": "Captions in KannadaCancelWriting Kannada captions10%You can "
+   },
+   "where the first part ends": 1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.451
+ },
+ {
+  "id": "45-captions/longAndStop",
+  "device": "high",
+  "checks": [
+   {
+    "name": "lines arrive while it listens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what was heard before Stop is kept",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "at": "Writing Kannada captions29%"
+    }
+   },
+   {
+    "name": "nothing is lost or doubled in two and a half minutes",
+    "ok": true,
+    "detail": {
+     "n": 96,
+     "off": -1
+    }
+   }
+  ],
+  "measures": {
+   "secondsFor144": 2.638,
+   "longestTaskMs": 0
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.263
+ },
+ {
+  "id": "45-captions/whisperKind",
+  "device": "high",
+  "checks": [
+   {
+    "name": "words with times from where it listened",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 0.48,
+      "p": 0.9999999790593063
+     },
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 1.33,
+      "p": 0.9999998765816264
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.09,
+      "p": 0.9999998750738335
+     },
+     {
+      "text": "ran",
+      "at": 2.33,
+      "p": 0.9999987229614559
+     },
+     {
+      "text": "the",
+      "at": 4.180000000000001,
+      "p": 0.999999960991233
+     },
+     {
+      "text": "big",
+      "at": 4.430000000000001,
+      "p": 0.9999999184082531
+     },
+     {
+      "text": "house",
+      "at": 4.790000000000001,
+      "p": 0.999999795657835
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.606
+ },
+ {
+  "id": "45-captions/oneLineAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the line is heard anew and stays where it was",
+    "ok": true,
+    "detail": {
+     "id": "cmydeho9p94jk5",
+     "start": 0.51,
+     "dur": 2.84,
+     "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+     "words": [
+      {
+       "text": "ನಮಸ್ಕಾರ",
+       "at": 0.51,
+       "p": 0.999999999328697
+      },
+      {
+       "text": "ಮೈಸೂರು",
+       "at": 1.5099999999999998,
+       "p": 0.9999999991092304
+      },
+      {
+       "text": "ನೀರು",
+       "at": 2.51,
+       "p": 0.9999999991174988
+      }
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.914
+ },
+ {
+  "id": "45-captions/badDownloads",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a damaged part is refused",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a cut connection is said plainly",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the next try works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [
+   "speech Error: Some files arrived damaged. Try again.\n    at Shelf.fetch (http://127.0.0.1:50624/src/ai/speech/shelf.ts:114:123)\n    at async start (http://127.0.0.1:50624/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:158:2)\n    at async begin (http://127.0.0.1:50624/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:248:3)\n    at async self.onmessage (http://127.0.0.1:50624/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:289:5)",
+   "Failed to load resource: net::ERR_EMPTY_RESPONSE",
+   "speech NoNetwork\n    at Shelf.bring (http://127.0.0.1:50624/src/ai/speech/shelf.ts:80:10)\n    at async Shelf.load (http://127.0.0.1:50624/src/ai/speech/shelf.ts:64:12)\n    at async Shelf.fetch (http://127.0.0.1:50624/src/ai/speech/shelf.ts:106:12)\n    at async start (http://127.0.0.1:50624/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:158:2)\n    at async begin (http://127.0.0.1:50624/src/ai/speech/worker.ts?worker_file=&type=module&entry=1:248:3)\n    at async self.onmessage (http://12"
+  ],
+  "seconds": 16.795
+ },
+ {
+  "id": "45-captions/realModel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "writes the sentence",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "downloadAndOpen": 0.952,
+   "hear": 1.216,
+   "longestTaskMs": 0,
+   "text": "Today we are going to visit the | palace in the middle of the city, after | lunch, we will walk to the market...",
+   "toasts": []
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.888
+ },
+ {
+  "id": "45-captions/realPeople",
+  "device": "high",
+  "checks": [
+   {
+    "name": "en: most words are right",
+    "ok": true,
+    "detail": "all nouns alongside the world's safe for you always begin with a capital letter even in the middle of a sentence the hospital has followed protocol for infection control including separating the patient from others to prevent possible infection of others"
+   },
+   {
+    "name": "en: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "All",
+      "at": 0.48,
+      "p": 1
+     },
+     {
+      "text": "nouns",
+      "at": 0.8,
+      "p": 1
+     },
+     {
+      "text": "alongside",
+      "at": 1.3599999999999999,
+      "p": 1
+     },
+     {
+      "text": "the",
+      "at": 2,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "en words right": 95.1,
+   "en ready, listening, s": [
+    1.292,
+    2.022
+   ],
+   "en text": "All nouns alongside the world's safe for | you always begin with a capital letter | even in the middle of a sentence. | The hospital has followed protocol for | infection control, including separating | the patient from others to prevent | possible infection of others."
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.3
+ },
+ {
+  "id": "45-captions/pictures",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.309
+ },
+ {
+  "id": "45-captions/people_kn",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.221
+ },
+ {
+  "id": "45-captions/people_ta",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.197
+ },
+ {
+  "id": "45-captions/people_te",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.098
+ },
+ {
+  "id": "45-captions/people_ml",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.056
+ },
+ {
+  "id": "45-captions/people_hi",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.106
+ },
+ {
+  "id": "45-captions/people_en",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "together in realPeople",
+  "tier": null,
+  "console": [],
+  "seconds": 2.066
+ },
+ {
+  "id": "46-spots/fromSpeech",
+  "device": "high",
+  "checks": [
+   {
+    "name": "font styles and colours are there before anything is made",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "en: every word is inside the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en: none lies on another",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en: each stays in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en: two show together, on two tracks",
+    "ok": true,
+    "detail": 12
+   },
+   {
+    "name": "en: several fonts and colours",
+    "ok": true,
+    "detail": [
+     "Lilita One",
+     "Unbounded",
+     "Poppins",
+     "Caveat Brush",
+     "Inter",
+     "Rock Salt",
+     "Baloo Tamma 2",
+     "Anton",
+     "Black Ops One",
+     "Cinzel"
+    ]
+   },
+   {
+    "name": "en: all over the picture",
+    "ok": true,
+    "detail": [
+     0.5947040991508573,
+     0.7097137436630825
+    ]
+   },
+   {
+    "name": "en: words type on as they are spoken",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "en: every word keeps its time",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "en s": 10.101,
+   "en": "25 pieces, 10 fonts",
+   "en shortest s": 0.48
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 93
+  },
+  "console": [],
+  "seconds": 14.536
+ },
+ {
+  "id": "46-spots/changeAfter",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one place: as always",
+    "ok": true,
+    "detail": {
+     "id": "cmydejc9e9n9bk",
+     "k": 1,
+     "start": 1.8399999999999999,
+     "end": 5.48,
+     "text": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ",
+     "font": "Noto Sans Kannada",
+     "color": "#ffffff",
+     "size": 62,
+     "x": 0,
+     "y": 0.3,
+     "in": "",
+     "move": 0.5,
+     "n": 7,
+     "w": 0.6756277171947339,
+     "h": 0.07685416666666667,
+     "lines": 2
+    }
+   },
+   {
+    "name": "after: every word is inside the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "after: none lies on another",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "after: each stays in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "after: two show together, on two tracks",
+    "ok": true,
+    "detail": 10
+   },
+   {
+    "name": "after: several fonts and colours",
+    "ok": true,
+    "detail": [
+     "Akaya Kanadaka",
+     "Anek Kannada Wide",
+     "Noto Sans Kannada",
+     "Baloo Tamma 2",
+     "Anek Kannada",
+     "Tiro Kannada",
+     "Noto Serif Kannada"
+    ]
+   },
+   {
+    "name": "after: all over the picture",
+    "ok": true,
+    "detail": [
+     0.6663625713407175,
+     0.6829350850277114
+    ]
+   },
+   {
+    "name": "after: words type on as they are spoken",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "after: every word keeps its time",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no word is lost",
+    "ok": true,
+    "detail": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ."
+   },
+   {
+    "name": "shuffled: every word is inside the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "shuffled: none lies on another",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "shuffled: each stays in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "shuffled: two show together, on two tracks",
+    "ok": true,
+    "detail": 12
+   },
+   {
+    "name": "shuffled: several fonts and colours",
+    "ok": true,
+    "detail": [
+     "Anek Kannada",
+     "Akaya Kanadaka",
+     "Anek Kannada Wide",
+     "Baloo Tamma 2",
+     "Noto Serif Kannada",
+     "Tiro Kannada",
+     "Noto Sans Kannada"
+    ]
+   },
+   {
+    "name": "shuffled: all over the picture",
+    "ok": true,
+    "detail": [
+     0.6877949070944535,
+     0.6931243124825415
+    ]
+   },
+   {
+    "name": "shuffled: words type on as they are spoken",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "shuffled: every word keeps its time",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "shuffling moves them",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "handwritten letters everywhere",
+    "ok": true,
+    "detail": [
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka"
+    ]
+   },
+   {
+    "name": "places stay, also one chosen by hand",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no word gets much wider",
+    "ok": true,
+    "detail": [
+     0.9024761929662403,
+     1.043956068271115,
+     0.7784778619702658,
+     0.9932599210187864,
+     0.8726228774729392,
+     0.9244470222688584,
+     0.8881570968411238,
+     1.032853756558492,
+     0.8126306470838158,
+     0.9223936577826004,
+     0.9544361212907452,
+     1.0416666832309074,
+     0.9559733067755444,
+     1.0450908094142821,
+     1.0478926027749027,
+     0.9826353216335683,
+     0.8472179864865568,
+     1.0042308093718113,
+     0.6947410629215434,
+     0.9540484961823437,
+     0.9889036365861752,
+     1.0000205063668053,
+     0.7690393917710547
+    ]
+   },
+   {
+    "name": "only that one moves",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "back in one place with every word",
+    "ok": true,
+    "detail": [
+     7,
+     7,
+     "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ."
+    ]
+   },
+   {
+    "name": "each line at its time",
+    "ok": true,
+    "detail": [
+     2.220446049250313e-16,
+     0,
+     0,
+     0,
+     3.552713678800501e-15,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "undo brings the places back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "after shortest s": 0.4399999999999995,
+   "shuffled shortest s": 0.6000000000000014
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.3,
+   "decode": 112
+  },
+  "console": [],
+  "seconds": 30.024
+ },
+ {
+  "id": "46-spots/ready",
+  "device": "high",
+  "checks": [
+   {
+    "name": "en stack: inside the picture, each in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en stack: no word is lost",
+    "ok": true,
+    "detail": "All nouns alongside the world's safe for you always begin with a capital letter even in the middle of a sentence. The ho"
+   },
+   {
+    "name": "en: thin lines and heavy words, stacked",
+    "ok": true,
+    "detail": [
+     "thin",
+     "block",
+     "hollow"
+    ]
+   },
+   {
+    "name": "en steps: inside the picture, each in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en steps: no word is lost",
+    "ok": true,
+    "detail": "All nouns alongside the world's safe for you always begin with a capital letter even in the middle of a sentence. The ho"
+   },
+   {
+    "name": "en: all in one colour, stepping across",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en cinema: inside the picture, each in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en cinema: no word is lost",
+    "ok": true,
+    "detail": "All nouns alongside the world's safe for you always begin with a capital letter even in the middle of a sentence. The ho"
+   },
+   {
+    "name": "en: small lines one at a time",
+    "ok": true,
+    "detail": [
+     "title",
+     "tiny",
+     "word",
+     "last"
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "en stack": "24 pieces",
+   "en steps": "37 pieces",
+   "en cinema": "16 pieces"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.4,
+   "decode": 132
+  },
+  "console": [],
+  "seconds": 22.72
+ },
+ {
+  "id": "46-spots/front",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all captions stand behind now",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the person hides the middle of the word",
+    "ok": true,
+    "detail": [
+     [
+      8845,
+      19245,
+      8314
+     ],
+     [
+      2759,
+      0,
+      3390
+     ]
+    ]
+   },
+   {
+    "name": "what is beside them stays",
+    "ok": true,
+    "detail": [
+     [
+      8845,
+      19245,
+      8314
+     ],
+     [
+      2759,
+      0,
+      3390
+     ]
+    ]
+   },
+   {
+    "name": "and off again",
+    "ok": true,
+    "detail": [
+     [
+      8845,
+      19245,
+      8314
+     ],
+     [
+      8845,
+      19245,
+      8314
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "red left, middle, right": [
+    [
+     8845,
+     19245,
+     8314
+    ],
+    [
+     2759,
+     0,
+     3390
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 124
+  },
+  "console": [],
+  "seconds": 24.153
+ }
+]
