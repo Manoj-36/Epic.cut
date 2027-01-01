@@ -1,0 +1,7 @@
+11.7 eval 3172 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+15.4 eval 7865 ms slow "((x) => T.imp(...x))(...[[\"track-face.mp4\"]])"
+58.7 eval 1757 ms slow "(async () => { const d = await T.pixels(1, 180, 320); let s = 0; for (let i = 0; i < 180 * 40 * 4; i += 4) s += d[i + 1]; const now = epic.get().proj
+60.9 eval 1858 ms slow "(async () => { const d = await T.pixels(1, 180, 320); let s = 0; for (let i = 0; i < 180 * 40 * 4; i += 4) s += d[i + 1]; return s / 7200; })(...[])"
+67.7 eval 1541 ms slow "((id) => { epic.select(id); epic.set({ sheet: 'effects', panel: 'effects', fxBody: true }); return T.flush(); })(...[\"cmydh6ihb5e2js\"])"
+90.9 picture 4869 ms FAILED The "path" argument must be of type string or an instance of Buffer or URL. Received undefined ""
+98.5 eval 3720 ms slow "(async () => {\n      const go = async (u, want) => { const ways = { blob: (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionSt
