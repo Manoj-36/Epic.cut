@@ -1,0 +1,13 @@
+13.3 go 3021 ms slow "http://127.0.0.1:5290/__blank"
+17.3 go 3061 ms slow "http://127.0.0.1:5290/"
+21.6 eval 2197 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+88.7 eval 2613 ms slow "(async () => { const d = await T.pixels(1, 180, 320); let s = 0; for (let i = 0; i < 180 * 40 * 4; i += 4) s += d[i + 1]; return s / 7200; })(...[])"
+93.0 go 3176 ms slow "http://127.0.0.1:5290/__blank"
+97.5 go 3026 ms slow "http://127.0.0.1:5290/"
+210.0 go 3016 ms slow "http://127.0.0.1:5290/__blank"
+214.1 go 3016 ms slow "http://127.0.0.1:5290/"
+332.9 go 3018 ms slow "http://127.0.0.1:5290/__blank"
+337.2 go 3014 ms slow "http://127.0.0.1:5290/"
+418.7 eval 2451 ms slow "(async (at) => { const b = await epic.player.remote.call('snapshot', [at, 480]), i = await createImageBitmap(b), c = new OffscreenCanvas(i.width, i.h
+422.8 eval 3518 ms slow "(async (at) => { const b = await epic.player.remote.call('snapshot', [at, 480]), i = await createImageBitmap(b), c = new OffscreenCanvas(i.width, i.h
+426.9 eval 1682 ms slow "(async (at) => { const b = await epic.player.remote.call('snapshot', [at, 480]), i = await createImageBitmap(b), c = new OffscreenCanvas(i.width, i.h
