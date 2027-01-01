@@ -1,0 +1,135 @@
+[
+ {
+  "id": "99-phone/walk",
+  "device": "iphone-3-16-id",
+  "checks": [
+   {
+    "name": "the first screen is not wider than the phone",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "the preview shows the video",
+    "ok": true,
+    "detail": 4607
+   },
+   {
+    "name": "the picture shows",
+    "ok": true,
+    "detail": {
+     "mean": 40.84056423611517,
+     "sd": 67.77390244762395,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      121,
+      116,
+      0,
+      120,
+      124,
+      122,
+      116,
+      133,
+      236,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Play plays",
+    "ok": true,
+    "detail": [
+     true,
+     10.467229166666668
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the editor with two videos": 11744,
+   "ms until the preview shows after adding": 4607,
+   "canvases": [
+    [
+     "view",
+     383,
+     215,
+     766,
+     431
+    ],
+    [
+     "",
+     753,
+     154,
+     1506,
+     308
+    ],
+    [
+     "tl-side",
+     52,
+     154,
+     104,
+     308
+    ]
+   ],
+   "ms until 0.4 s has played": 9383
+  },
+  "state": "FAIL",
+  "why": "no button named /^pause/i on this screen yet",
+  "console": [],
+  "seconds": 67.578
+ },
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "iphone-3-16-id",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 11006
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmycgz5704yz8p",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 11006,
+   "ms until every file is back after a reload": 16,
+   "remembered before closing": {
+    "open": "pmycgz5704yz8p",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": null,
+    "opening": null
+   },
+   "not checked": "this automated Safari forgets everything when it closes, like a private tab"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 40.806
+ }
+]
