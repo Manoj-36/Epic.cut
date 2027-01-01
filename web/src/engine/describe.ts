@@ -16,7 +16,7 @@ const hex = (c: number[]) => '#' + c.map((v) => Math.round(clamp(v, 0, 255)).toS
 
 interface Base { a: number; b: number; at: number; cut: Cut | null; solid?: string; lead?: number; anim?: string }
 /** A stretch explained as a whole: what lies on what, on a ground of one colour. `ground` null: on the picture that is there. */
-interface Whole { kind: 'zoom' | 'row' | 'pile'; a: number; b: number; ground: string | null; on: { start: number; end: number; box: StudyLayer['box']; keys?: StudyLayer['keys']; layer: number; e: number; rot?: number; hole?: { w: number; h: number }; solid?: string; fade?: number }[] }
+interface Whole { kind: 'zoom' | 'row' | 'pile'; a: number; b: number; ground: string | null; on: { start: number; end: number; box: StudyLayer['box']; keys?: StudyLayer['keys']; layer: number; e: number; rot?: number; solid?: string; fade?: number }[] }
 interface Skin { effect?: string; effectAmount?: number; tones?: [string, string]; look?: Grading; name: string }
 
 /** The look of a stretch, from the colours and the surface. */
@@ -36,9 +36,6 @@ const skinOf = (s: Seen, a: number, b: number, r: Rect, skip: { r: Rect; on: (k:
 const sameScene = (m: Move, far: number, sd: number, moves: boolean) => m.base < sd * 0.16 || (m.err < sd * 0.18 && far < 0.2 && Math.abs(m.x) + Math.abs(m.y) < 0.04) || (moves && m.err < sd * 0.28 && Math.abs(m.x) + Math.abs(m.y) < 0.6 && far < 0.55)
   // A camera that swings and pulls back at once: moved and scaled, most of the one picture is in the other.
   || (moves && m.err < m.base * 0.42 && m.base > 12 && Math.abs(m.x) + Math.abs(m.y) < 0.8 && far < 0.5);
-
-/** Whether the camera only swung or pulled back from `a` to `b`: every picture is the one before it, moved a little, and it did not travel a whole picture far, as a picture that pushes the other out does. */
-const swung = (f: Moment[], a: number, b: number, asp: number) => { let x = 0, y = 0, z = 1; for (let k = a; k < b; k++) { const m = align(f[k], f[k + 1], asp, true); if (m.err > (Math.min(f[k].sd, f[k + 1].sd) + 4) * 0.08) return false; x = x * m.z + m.x; y = y * m.z + m.y; z *= m.z; } return Math.max(Math.abs(x), Math.abs(y)) < 0.85 && Math.abs(x) + Math.abs(y) + Math.abs(Math.log(z)) > 0.15; };
 
 const times = (l: Layer) => ({ r: l.r, on: (k: number) => k >= l.a && k < l.b });
 
@@ -89,11 +86,10 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   }
   cuts = cuts.filter((c) => {
     if (c.lead || !/^(|slide.|wipe.|cover.|uncover.|whip.*)$/.test(c.id)) return true;
-    if (c.id && c.b - c.a > 2 && swung(f, Math.max(0, c.a - 1), Math.min(n - 1, c.b + 1), asp)) { trace?.('swung', c.at, c.id); return false; }
     const i = Math.max(0, c.a - 2), j = Math.min(n - 1, c.b + 2), m = align(f[i], f[j], asp, true), far = dist(f[i], f[j]); trace?.('scene', c.at, c.id, +m.err.toFixed(2), +m.base.toFixed(2), +far.toFixed(3), +m.x.toFixed(2), +m.y.toFixed(2), f[i].sd);
     return !sameScene(m, far, Math.min(f[i].sd, f[j].sd), !!c.id);
   });
-  const went = travels(f, z), st = findLayers(f, s.big, z, cuts.map((c) => ({ a: c.a, b: c.b, soft: c.b - c.a > 1 })), trace, (a, b) => bars.kind === 'blur' || went.some((t) => { const x = Math.max(a, t.a), y = Math.min(b, t.b); let l = 0; for (let i = x; i < y; i++) l += Math.log(t.steps[i - t.a].s); return y - x > (b - a) * 0.7 && Math.abs(l) > 0.04; }));
+  const went = travels(f, z), st = findLayers(f, s.big, z, cuts.map((c) => ({ a: c.a, b: c.b, soft: c.b - c.a > 1 })), trace, (a, b) => went.some((t) => { const x = Math.max(a, t.a), y = Math.min(b, t.b); let l = 0; for (let i = x; i < y; i++) l += Math.log(t.steps[i - t.a].s); return y - x > (b - a) * 0.7 && Math.abs(l) > 0.04; }));
   for (const { a, b } of st.joined) if (!cuts.some((c) => Math.abs(c.b - b) < 3)) cuts = [...cuts, { a, b, at: f[b].t, dur: 0, id: '' }].sort((p, q) => p.a - q.a); else for (const c of cuts) if (Math.abs(c.b - b) < 3) st.drop.delete(c.b);
   // Strips that follow each other within a blink and fill the frame in order are one wipe, not panels.
   for (const up of [true, false]) {
@@ -189,7 +185,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   const panels = layers.length;
   for (const q of nests) for (const l of q.on) {
     const skin = l.solid || l.rot !== undefined ? { name: '' } as Skin : skinOf(s, l.e, l.e + 1, whole, [], false);
-    layers.push({ start: l.start, dur: Math.min(s.duration, l.end) - l.start, box: l.box, ...(l.keys ? { keys: l.keys } : {}), ...(l.rot ? { rot: l.rot } : {}), ...(l.solid ? { solid: l.solid } : {}), ...(l.hole ? { hole: l.hole } : {}), ...(l.fade ? { shows: l.fade } : {}), layer: l.layer, round: 0, trans: '', transDur: 0, zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: 0, luma: 0, contrast: 0, sat: 0, warm: 0, tint: 0, id: id++, ...(skin.name && skin.effect !== 'blur' ? { effect: skin.effect, effectAmount: skin.effectAmount, tones: skin.tones, look: skin.look } : {}) });
+    layers.push({ start: l.start, dur: Math.min(s.duration, l.end) - l.start, box: l.box, ...(l.keys ? { keys: l.keys } : {}), ...(l.rot ? { rot: l.rot } : {}), ...(l.solid ? { solid: l.solid } : {}), ...(l.fade ? { animIn: 'fade', animInDur: l.fade } : {}), layer: l.layer, round: 0, trans: '', transDur: 0, zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: 0, luma: 0, contrast: 0, sat: 0, warm: 0, tint: 0, id: id++, ...(skin.name && skin.effect !== 'blur' ? { effect: skin.effect, effectAmount: skin.effectAmount, tones: skin.tones, look: skin.look } : {}) });
   }
   // Corners of one frame that keeps changing its picture are measured each time; the middle value is the best guess.
   for (const l of layers.slice(0, panels)) { const mates = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.box.y - l.box.y) < 0.04 && Math.abs(q.start - l.start) < 2.5 && q.round > 0); const v = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.start - l.start) < 2.5); l.round = mates.length > v.length / 2 ? median(mates.map((q) => q.round)) : 0; }

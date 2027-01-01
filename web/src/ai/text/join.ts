@@ -33,10 +33,8 @@ const explain = (s: Seen, live: Thread[], names: Map<Thread, string>, spell: (s:
     const l = Math.max(0, ...took.filter((k) => k.z <= pick).map((k) => k.z)), r = Math.min(P.length, ...took.filter((k) => k.a >= z).map((k) => k.a)); if (stray(l, pick) || stray(z, r)) continue; took.push({ a: pick, z, g });
   }
   if (!took.length) return wordsOf(s, spell);
-  took.sort((a, b) => a.a - b.a);
+  took.sort((a, b) => a.a - b.a); const out: Word[] = took.map(({ g }) => { const o = g.s[g.s.length - 1]; return { ...o, t: s.t, text: names.get(g)!, conf: s.conf }; });
   const wide = (i: number) => (i <= 0 ? 0 : i >= chars.length ? 1 : (chars[i - 1].u + chars[i].u) / 2);
-  // A word keeps the place it had, unless the line has grown or shrunk: then it is where its letters are now.
-  const out: Word[] = took.map(({ a, z, g }) => { const o = g.s[g.s.length - 1], on = { ...o, t: s.t, text: names.get(g)!, conf: s.conf }; if (Math.abs(Math.log(s.h / o.h)) < 0.08) return on; const u0 = a ? wide(a) : 0.16 * s.h / s.w, u1 = z < chars.length ? wide(z) : 1 - 0.16 * s.h / s.w, m = ((u0 + u1) / 2 - 0.5) * s.w, w = (u1 - u0) * s.w; if (Math.abs(Math.log(w / o.w) - Math.log(s.h / o.h)) > 0.3) return on; return { ...on, x: s.x + m * c, y: s.y + m * q, w, h: s.h, a: s.a }; });
   for (let a = 0, k = 0; k <= took.length; k++) { const z = k < took.length ? took[k].a : chars.length; if (z > a) { const u0 = wide(a), u1 = wide(z), i0 = chars[a].i, i1 = chars[z - 1].i + 1, m = ((u0 + u1) / 2 - 0.5) * s.w, w = (u1 - u0) * s.w; out.push(...wordsOf({ ...s, x: s.x + m * c, y: s.y + m * q, w, text: s.text.slice(i0, i1), at: s.at.slice(i0, i1).map((u) => (u - u0) / (u1 - u0)), each: s.each.slice(i0, i1) }, spell)); } a = k < took.length ? took[k].z : a; }
   return out;
 };
@@ -61,14 +59,9 @@ export const joinWords = (all: Seen[], times: number[], spell: (s: Seen) => Spel
         if (d > 0.01 && known(w.text) > 0.9 && known(name) > 0.9 && w.conf > 0.93 && o.conf > 0.9 && !twinsOnly(w.text, name)) continue;
         if (far > (d < 0.15 ? 1.3 : 0.5) || (dt > 0.2 && far > 0.5)) continue;
         // It stood still for a while and is somewhere else at once, by the length of a letter or more along the line: the line was set anew.
-        // It stood still, and in the next picture it is much smaller or larger in another place: these are the same words of another scene.
-        const p2 = g.s[g.s.length - 2]; if (p2 && dt < 0.15 && o.conf > 0.9 && w.conf > 0.9 && Math.hypot(o.x - p2.x, o.y - p2.y) < h * 0.15 && Math.abs(Math.log(o.h / p2.h)) < 0.12 && Math.hypot(w.x - o.x, w.y - o.y) > h * 0.9 && (Math.abs(w.w - o.w) > h * 0.6 || k > 0.3)) continue;
         const o2 = g.s[g.s.length - 2], o3 = g.s[g.s.length - 3]; if (o3 && h > 0.045 && o.conf > 0.5 && w.conf > 0.5 && dt < 0.25 && Math.abs(o.x - o2.x) + Math.abs(o2.x - o3.x) + Math.abs(o.y - o3.y) < h * 0.12 && Math.abs(w.x - o.x) > h * 0.4 && Math.abs(w.w - o.w) < h * 0.35) continue;
         pairs.push({ g, w, v: 2 - d * 2 - far * 0.6 - k });
       } }
-    // Three words or more stood still, and in the next picture not one of them is where it was, and what is left of them went its own way: everything was set anew, nothing goes on.
-    { const calm = live.filter((g) => { const o = g.s[g.s.length - 1], p = g.s[g.s.length - 2]; return p && t - o.t < 0.15 && o.conf > 0.8 && p.conf > 0.8 && Math.hypot(o.x - p.x, o.y - p.y) < o.h * 0.15; }).map((g) => g.s[g.s.length - 1]), stays = (o: Word) => now.some((w) => Math.hypot(w.x - o.x, w.y - o.y) < o.h * 0.4 && Math.abs(Math.log(w.h / o.h)) < 0.3 && dist(w.text, o.text) < 0.6);
-      if (calm.length > 2 && !calm.some(stays)) { const went = calm.flatMap((o) => { const w = now.find((w) => dist(w.text, o.text) < 0.3); return w ? [[w.x - o.x, w.y - o.y, o.h]] : []; }); if (went.length && went.length < calm.length * 0.9 && !(went.length > 1 && went.every((v) => Math.hypot(v[0] - went[0][0], v[1] - went[0][1]) < v[2] * 0.4))) { pairs.length = 0; done.push(...live.splice(0)); } } }
     const gs = new Set<Thread>(), ws = new Set<Word>(); for (const { g, w, of } of pairs.sort((a, b) => b.v - a.v)) if (!gs.has(g) && !ws.has(of ?? w)) { gs.add(g); ws.add(of ?? w); const o = g.s[g.s.length - 1], dt = Math.max(1e-3, t - o.t), m = Math.hypot(w.x - o.x, w.y - o.y) > w.h * 0.15 ? 0.7 : 0; g.vx = ((w.x - o.x) / dt) * m; g.vy = ((w.y - o.y) / dt) * m; g.s.push(w); }
     for (const w of now) if (!ws.has(w)) live.push({ s: [w], vx: 0, vy: 0 });
   }
@@ -90,7 +83,7 @@ export const joinWords = (all: Seen[], times: number[], spell: (s: Seen) => Spel
     if (k < 0.6 && !/\d/.test(text) && (conf < 0.88 || good.length < (conf > 0.95 && n > 5 ? 2 : 3))) return weak();
     return [out];
   });
-  return lines(stitched(once(absorb(all1, known, poor).filter((g) => !poor.has(g)), known), known), known);
+  return lines(absorb(all1, known, poor).filter((g) => !poor.has(g)), known);
 };
 /** How far `bit` is from the piece of `whole` that is most like it: 0 the same letters, 1 none of them. */
 export const inPart = (bit: string, whole: string) => { const p = plain(bit), q = plain(whole); if (!p || !q) return 1; let r = new Array<number>(q.length + 1).fill(0); for (let i = 1; i <= p.length; i++) { const n = [i]; for (let j = 1; j <= q.length; j++) n[j] = Math.min(r[j] + 1, n[j - 1] + 1, r[j - 1] + (p[i - 1] === q[j - 1] ? 0 : twins.has(p[i - 1] + q[j - 1]) ? 0.4 : 1)); r = n; } return Math.min(...r) / p.length; };
@@ -110,30 +103,9 @@ const absorb = (all: Glance[], known: (s: string) => number, poor: Set<Glance>):
   }
   return left;
 };
-/** The same word followed twice, because something drawn over it or the edge of the picture had it read in two ways. The way that was read letter by letter in more pictures stays. */
-const once = (all: Glance[], known: (s: string) => number): Glance[] => {
-  const said = (g: Glance) => g.sights.filter((q) => q.conf > 0.85 && plain(q.text) === plain(g.text)).length, left = [...all].sort((a, b) => said(b) - said(a) || known(b.text) - known(a.text) || b.conf - a.conf);
-  for (let i = 0; i < left.length; i++) for (let j = left.length - 1; j > i; j--) {
-    const a = left[i], b = left[j], lap = Math.min(a.to, b.to) - Math.max(a.from, b.from); if (plain(a.text).length < 4 || dist(a.text, b.text) > 0.34 || lap < Math.min(a.to - a.from, b.to - b.from) * 0.6) continue;
-    const mid = (Math.max(a.from, b.from) + Math.min(a.to, b.to)) / 2, at = (g: Glance) => g.sights.reduce((p, q) => (Math.abs(q.t - mid) < Math.abs(p.t - mid) ? q : p)), p = at(a), q = at(b); if (Math.abs(p.x - q.x) > Math.min(p.w, q.w) * 0.3 || Math.abs(p.y - q.y) > Math.min(p.h, q.h) * 0.45) continue;
-    a.sights = [...b.sights.filter((o) => o.t < a.sights[0].t - 1e-6), ...a.sights, ...b.sights.filter((o) => o.t > a.sights[a.sights.length - 1].t + 1e-6)]; a.from = Math.min(a.from, b.from); a.to = Math.max(a.to, b.to); left.splice(j, 1);
-  }
-  return left;
-};
-/** A line whose ends were never read in one picture, because something hid now the one and now the other: OLD HOU and HOUSE are OLD HOUSE. */
-const stitched = (all: Glance[], known: (s: string) => number): Glance[] => {
-  const left = [...all];
-  for (let i = 0; i < left.length; i++) for (let j = 0; j < left.length; j++) {
-    const a = left[i], b = left[j]; if (i === j || a.text.includes(' ') || b.text.includes(' ') || Math.min(a.to, b.to) - Math.max(a.from, b.from) < Math.max(a.to - a.from, b.to - b.from) * 0.7) continue; const p = plain(a.text), q = plain(b.text); let n = Math.min(p.length, q.length) - 1; while (n > 2 && !p.endsWith(q.slice(0, n))) n--; if (n < 3) continue;
-    const near = (t: number) => a.sights.reduce((u, v) => (Math.abs(v.t - t) < Math.abs(u.t - t) ? v : u)), s = b.best[0], o = near(s.t); if (Math.abs(s.y - o.y) > s.h * 0.35 || Math.abs(Math.log(s.h / o.h)) > 0.35 || o.x - o.w / 2 > s.x - s.w / 2 - s.h * 0.2 || Math.abs(s.a) > 0.1) continue;
-    const head = [...a.text].slice(0, p.length - n).join(''), wide = (v: Sight): Sight => { const u = near(v.t), l = Math.min(u.x - u.w / 2, v.x - v.w / 2), r = v.x + v.w / 2; return { ...v, x: (l + r) / 2, w: r - l }; };
-    left[j] = { ...b, text: known(b.text) > 0.9 ? `${head} ${b.text}` : head + b.text, conf: Math.min(a.conf, b.conf), from: Math.min(a.from, b.from), to: Math.max(a.to, b.to), sights: b.sights.map(wide), best: b.best.map(wide) }; left.splice(i, 1); i--; break;
-  }
-  return left;
-};
 const twinsOnly = (a: string, b: string) => { const p = plain(a), q = plain(b); return p.length === q.length && [...p].every((c, i) => c === q[i] || twins.has(c + q[i])); };
 /** What a thread says: every picture votes, surer ones and known words more. */
-const best = (g: Thread, known: (s: string) => number): string => { const v = new Map<string, { n: number; ways: Map<string, number> }>(); for (const q of g.s.length > 24 ? g.s.slice(-24) : g.s) { const k = plain(q.text), e = v.get(k) ?? { n: 0, ways: new Map<string, number>() }, p = q.conf ** 3 * (0.6 + 0.4 * known(q.text)); e.n += p; e.ways.set(q.text, (e.ways.get(q.text) ?? 0) + p); v.set(k, e); } const top = [...v.values()].sort((a, b) => b.n - a.n)[0]; return [...top.ways].sort((a, b) => b[1] - a[1] || 0)[0][0].replace(/(\p{L}{2})['’`](?!(?:s|t|d|m|re|ve|ll|em|er|all|clock|n)\b)(?=\p{L})/giu, '$1'); }; // a line drawn through a word is read as a mark between its letters
+const best = (g: Thread, known: (s: string) => number): string => { const v = new Map<string, { n: number; ways: Map<string, number> }>(); for (const q of g.s.length > 24 ? g.s.slice(-24) : g.s) { const k = plain(q.text), e = v.get(k) ?? { n: 0, ways: new Map<string, number>() }, p = q.conf ** 3 * (0.6 + 0.4 * known(q.text)); e.n += p; e.ways.set(q.text, (e.ways.get(q.text) ?? 0) + p); v.set(k, e); } const top = [...v.values()].sort((a, b) => b.n - a.n)[0]; return [...top.ways].sort((a, b) => b[1] - a[1])[0][0]; };
 
 /** Words of one line that come and go together become one text again. */
 const lines = (words: Glance[], known: (s: string) => number): Glance[] => {

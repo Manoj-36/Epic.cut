@@ -36,8 +36,6 @@ export const settle = <T extends Word>(texts: T[], f: Moment[], z: Size, cuts: n
     if (q.start > 0.05 && q.start < REACH && same(0, at(q.start + Math.min(0.1, (q.end - q.start) / 2)))) o.start = 0;
     if (q.end < duration - 0.05 && q.end > duration - REACH && same(f.length - 1, at(q.end - Math.min(0.1, (q.end - q.start) / 2)))) o.end = duration;
     if (o.start > 0.05) { const t = edge(q.start, -1); if (t !== null && t < q.end - 0.06) { const c = cutNear(t), s = c !== undefined && Math.abs(c - t) < 0.05 ? c : t; if (Math.abs(s - q.start) > 0.045 && !held(q.start, s)) { trace?.('settle start', q.start, s); o.start = s; } } }
-    // It ends a little after a change of shot, as it seems. Mostly it went with the shot, and light or a fade after it looked like the last of it.
-    const over = cuts.find((c) => q.start < c - 0.25 && q.end > c + 0.1 && q.end < c + 0.5); if (over !== undefined) { const t = edge(over, 1); if (t !== null && Math.abs(t - over) < 0.1) { trace?.('settle cut', q.end, over); return { ...o, end: over, animOut: '' }; } }
     if (o.end < duration - 0.05) { const t = edge(q.end, 1); if (t !== null && t > o.start + 0.06) { const c = cutNear(t), s = c !== undefined && Math.abs(c - t) < 0.05 ? c : t; if (Math.abs(s - q.end) > 0.045 && !held(q.end, s)) { trace?.('settle end', q.end, s); o.end = s; } } }
     return o;
   });

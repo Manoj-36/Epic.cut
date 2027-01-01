@@ -1,6 +1,6 @@
 // A template is the edit without the footage: slots with lengths, moves, looks and transitions, plus words and effects.
 import type { FoundText } from '../ai/text/types.ts';
-import { type Adjust, type Aim, type Asset, type Background, type Clip, type Mask, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, mainTrack, newClip, newTrack, projectDuration, retime, softFor, stretch, uid, RATIOS, ZERO_ADJUST } from './model.ts';
+import { type Adjust, type Aim, type Asset, type Background, type Clip, type Mask, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, mainTrack, newClip, newTrack, projectDuration, retime, stretch, uid, RATIOS, ZERO_ADJUST } from './model.ts';
 import { SPEED_CURVES, TEXT_PRESETS } from './catalog.ts';
 import { fitted } from './geometry.ts';
 import { clipFromAsset, normalize, place } from './ops.ts';
@@ -22,10 +22,10 @@ export interface StudyShot {
   read?: string; // the transition as it was seen, before any lesson was used
 }
 /** A picture on top of the main one: a panel of a split screen, or a picture in the picture. Keys count from its start. */
-export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; layer?: number; rot?: number; hole?: { w: number; h: number }; shows?: number; keys?: { t: number; box: Box; rot?: number }[] } // hole: the part of a plain colour that is cut out of it, a frame is left; shows: seconds until it shows fully, evenly
+export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; layer?: number; rot?: number; keys?: { t: number; box: Box }[] }
 export interface Study {
   duration: number; full?: number; width: number; height: number; shots: StudyShot[]; bpm: number; beats: number[];
-  bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string; dim?: number; spread?: number; zoom?: number };
+  bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string; dim?: number };
   words?: { start: number; end: number; x: number; y: number; w: number; h: number }[];
   texts?: FoundText[]; // read words; they take the place of `words`
   learned?: string[]; // which of the person's own corrections were used (core/learned.ts)
@@ -177,11 +177,8 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
     if (l.keys && l.keys.length > 1) {
       const key = (f: (b: Box) => number) => l.keys!.map((k) => ({ t: k.t, v: f(k.box), e: 'linear' as const })), moved = (ks: { v: number }[], d: number) => Math.max(...ks.map((k) => k.v)) - Math.min(...ks.map((k) => k.v)) > d;
       const x = key((b) => b.x - l.box.x), y = key((b) => b.y - l.box.y), z = key((b) => Math.sqrt((b.w * b.h) / (l.box.w * l.box.h)));
-      const r = l.keys.map((k) => ({ t: k.t, v: k.rot ?? l.rot ?? 0, e: 'linear' as const }));
-      o.kf = { ...(moved(r, 1) ? { rotation: r } : {}), ...(moved(x, 0.01) ? { x } : {}), ...(moved(y, 0.01) ? { y } : {}), ...(moved(z, 0.03) ? { scale: z } : {}) };
+      o.kf = { ...(moved(x, 0.01) ? { x } : {}), ...(moved(y, 0.01) ? { y } : {}), ...(moved(z, 0.03) ? { scale: z } : {}) };
     }
-    if (l.shows) o.kf = { ...o.kf, opacity: [{ t: 0, v: 0, e: 'linear' }, { t: Math.min(l.shows, dur), v: 1, e: 'linear' }] };
-    if (l.hole) o.mask = { shape: 'rect', x: 0, y: 0, ...l.hole, rotation: 0, feather: 0, invert: true };
     return o;
   });
   // The same picture seen twice is one place to fill.
@@ -198,7 +195,7 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
     }));
   let t: Template = {
     v: 1, id, name, ...(s.shots.some((q) => q.read !== undefined) || s.texts?.some((x) => x.read) ? { from: uid('s') } : {}), ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: 0, filterAmount: s.look?.amount ?? 0.85,
-    ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(s.strokes?.length ? { strokes: s.strokes.map((k) => ({ ...k, end: Math.min(duration, k.end) })).filter((k) => k.end > k.start + 0.05) } : {}), ...(fx.length ? { fx } : {}), ...(frame ? { frame, bg: { type: frame.color ? 'color' : 'blur', color: frame.color ?? '#000000', color2: '#30343c', ...(frame.color || !bars?.dim || bars.dim === 0.72 ? {} : { dim: bars.dim }), ...(frame.color || !bars?.spread ? {} : { soft: softFor(bars.spread) }), ...(frame.color || !bars?.zoom || bars.zoom === 1.1 ? {} : { zoom: bars.zoom }) } as Background } : {}),
+    ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(s.strokes?.length ? { strokes: s.strokes.map((k) => ({ ...k, end: Math.min(duration, k.end) })).filter((k) => k.end > k.start + 0.05) } : {}), ...(fx.length ? { fx } : {}), ...(frame ? { frame, bg: { type: frame.color ? 'color' : 'blur', color: frame.color ?? '#000000', color2: '#30343c', ...(frame.color || !bars?.dim || bars.dim === 0.72 ? {} : { dim: bars.dim }) } as Background } : {}),
     ...(locked ? { beats: s.beats.filter((b) => b < duration + 1) } : {}), ...(s.notes?.length ? { notes: s.notes } : {}), made: Date.now(),
   };
   t.clipCount = numberPlaces(t).count;

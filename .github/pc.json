@@ -1,45 +1,13 @@
 {
- "round": 42,
+ "round": 43,
  "parts": [
-  {
-   "browser": "chrome",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "chrome-tpl",
-   "filter": "^(85-template|86-texts|87-learned|88-copy)/"
-  },
-  {
-   "browser": "chrome",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "chrome-rest",
-   "filter": "^(05-keep|06-stays|46-importing|29-cutout/object|30-looks/(cutout|filters|masks)|20-edit)/?"
-  },
-  {
-   "browser": "edge",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "edge-tpl",
-   "filter": "^(85-template|86-texts|87-learned|88-copy)/"
-  },
-  {
-   "browser": "edge",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "edge-rest",
-   "filter": "^(05-keep|06-stays|46-importing|29-cutout/object|30-looks/(cutout|filters|masks)|20-edit)/?"
-  },
   {
    "browser": "safari",
    "serve": "built",
    "angle": "",
    "args": "",
-   "name": "safari-tpl",
-   "filter": "^(85-template|86-texts)/",
+   "name": "safari-told",
+   "filter": "^85-template/(fill|links)$",
    "on": "macos-15"
   }
  ]

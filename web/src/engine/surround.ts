@@ -93,7 +93,7 @@ export const settled = (b: Bars, ds: Fine[]): Bars => {
     }
     return got.length >= ds.length * 0.4 ? median(got) : r[key];
   };
-  const x0 = side('x0'), y0 = side('y0'), x1 = side('x1'), y1 = side('y1'); const out = made(b.kind, x0, y0, x1, y1, b.color); return b.kind === 'blur' ? { ...out, dim: dimOf(innerOf(out), ds), ...copyOf(innerOf(out), ds) } : out;
+  const x0 = side('x0'), y0 = side('y0'), x1 = side('x1'), y1 = side('y1'); const out = made(b.kind, x0, y0, x1, y1, b.color); return b.kind === 'blur' ? { ...out, dim: dimOf(innerOf(out), ds) } : out;
 };
 /** How bright the blurred copy round the picture is, compared with the same parts of the picture itself: 1, or darkened as our own is. */
 const dimOf = (r: { x0: number; y0: number; x1: number; y1: number }, ds: Fine[]): number => {
@@ -103,43 +103,4 @@ const dimOf = (r: { x0: number; y0: number; x1: number; y1: number }, ds: Fine[]
     const out = row ? mean(0, 0.01, 1, r.y0 - 0.01) + mean(0, r.y1 + 0.01, 1, 0.99) : mean(0.01, 0, r.x0 - 0.01, 1) + mean(r.x1 + 0.01, 0, 0.99, 1), inn = row ? mean(0.2, r.y0 + 0.01, 0.8, r.y0 + r.y0 * ky) + mean(0.2, r.y1 - (1 - r.y1) * ky, 0.8, r.y1 - 0.01) : mean(r.x0 + 0.01, 0.2, r.x0 + r.x0 * kx, 0.8) + mean(r.x1 - (1 - r.x1) * kx, 0.2, r.x1 - 0.01, 0.8);
     return inn > 24 ? out / inn : 0;
   }).filter((v) => v > 0), v = median(got); return !got.length ? 0.72 : v > 0.87 ? 1 : v > 0.6 ? 0.72 : 0.5;
-};
-/**
- * How the blurred copy round the picture was made: how far it smears, how large it is and how bright. The picture is blurred and laid out in
- * each of those ways, and what comes closest to what is really there wins. Below 1 the copy shows more than the picture does: a photo that was cut
- * to shape only in front. Then only the part that both show is compared.
- */
-const copyOf = (r: { x0: number; y0: number; x1: number; y1: number }, ds: Fine[]): { spread?: number; zoom?: number; dim?: number } => {
-  ds = ds.filter((_, i) => i % 2 === 0 || ds.length < 6); const gw = 72, looks = ds.map(({ d, w, h }) => {
-    const gh = Math.round((gw * h) / w), g = new Float32Array(gw * gh), n = new Float32Array(gw * gh);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, k = Math.floor((y * gh) / h) * gw + Math.floor((x * gw) / w); g[k] += d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1; n[k]++; }
-    for (let k = 0; k < g.length; k++) g[k] /= n[k]; return { g, gh };
-  });
-  const tries: { spread: number; zoom: number; fit: number[]; gain: number[] }[] = [];
-  for (const zoom of [0.5, 0.56, 0.62, 0.69, 0.76, 0.84, 0.92, 1, 1.1, 1.2, 1.35]) {
-    const laid = looks.map(({ g, gh }) => {
-      // The picture, cut to the shape of the screen and laid over all of it, on the coarse grid.
-      const pw = (r.x1 - r.x0) * gw, ph = (r.y1 - r.y0) * gh, k = Math.max(gw / pw, gh / ph) * zoom, mx = ((r.x0 + r.x1) / 2) * gw, my = ((r.y0 + r.y1) / 2) * gh, lo = [r.x0 * gw + 1, r.y0 * gh + 1], hi = [r.x1 * gw - 2, r.y1 * gh - 2], o = new Float32Array(gw * gh), known = new Uint8Array(gw * gh);
-      for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { known[y * gw + x] = Math.abs(x + 0.5 - gw / 2) / k < pw / 2 && Math.abs(y + 0.5 - gh / 2) / k < ph / 2 ? 1 : 0; const u = Math.min(hi[0], Math.max(lo[0], mx + (x + 0.5 - gw / 2) / k - 0.5)), v = Math.min(hi[1], Math.max(lo[1], my + (y + 0.5 - gh / 2) / k - 0.5)), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, i = b * gw + a; o[y * gw + x] = (g[i] * (1 - p) + g[i + 1] * p) * (1 - q) + (g[i + gw] * (1 - p) + g[i + gw + 1] * p) * q; }
-      return { o, gh, known };
-    });
-    for (const spread of [0.01, 0.014, 0.0176, 0.024, 0.0312, 0.04, 0.05, 0.0667, 0.085]) {
-      const s = spread * gw, R = Math.ceil(s * 2.5), ker = Array.from({ length: R + 1 }, (_, i) => Math.exp((-i * i) / (2 * s * s))), sum = ker.reduce((a, v, i) => a + (i ? 2 * v : v), 0), t = { spread, zoom, fit: [] as number[], gain: [] as number[] };
-      laid.forEach(({ o, gh, known }, n) => {
-        const a = new Float32Array(o.length), b = new Float32Array(o.length), in1 = (v: number, top: number) => Math.min(top, Math.max(0, v));
-        for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let v = 0; for (let i = -R; i <= R; i++) v += ker[Math.abs(i)] * o[y * gw + in1(x + i, gw - 1)]; a[y * gw + x] = v / sum; }
-        for (let y = 0; y < gh; y++) { if (y > r.y0 * gh + 1 && y < r.y1 * gh - 1 && r.x0 < 0.02) continue; for (let x = 0; x < gw; x++) { let v = 0; for (let i = -R; i <= R; i++) v += ker[Math.abs(i)] * a[in1(y + i, gh - 1) * gw + x]; b[y * gw + x] = v / sum; } }
-        // Only what lies round the picture is compared. The copy may be darker, so the best one factor is taken out first.
-        const g = looks[n].g, at: number[] = []; let ring = 0; for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) if (y < r.y0 * gh - 1.5 || y > r.y1 * gh + 0.5 || x < r.x0 * gw - 1.5 || x > r.x1 * gw + 0.5) { ring++; if (known[y * gw + x]) at.push(y * gw + x); }
-        if (at.length < ring * 0.25) { t.fit.push(0); t.gain.push(0); return; }
-        let ab = 0, bb = 0, m = 0; for (const i of at) { ab += g[i] * b[i]; bb += b[i] * b[i]; m += g[i] / at.length; } const gain = bb ? ab / bb : 1; let e = 0, all = 0; for (const i of at) { e += (g[i] - gain * b[i]) ** 2; all += (g[i] - m) ** 2; } t.fit.push(all > at.length * 9 ? 1 - e / all : 0); t.gain.push(gain);
-      });
-      tries.push(t);
-    }
-  }
-  // For each strength every look may have a size of its own; the looks that some way explains well decide.
-  const top = (n: number, ts: typeof tries) => ts.reduce((a, t) => (t.fit[n] > a.fit[n] ? t : a)), good = ds.flatMap((_, n) => (top(n, tries).fit[n] > 0.8 ? [n] : [])); if (!good.length) return {};
-  const spreads = [...new Set(tries.map((t) => t.spread))].map((v) => { const own = tries.filter((t) => t.spread === v), won = good.map((n) => top(n, own)); return { spread: v, mark: good.reduce((a, n, i) => a + won[i].fit[n], 0), zoom: median(won.map((t) => t.zoom)), gain: median(good.map((n, i) => won[i].gain[n])) }; });
-  const best = spreads.reduce((a, t) => (t.mark > a.mark ? t : a)), gain = best.gain;
-  return { spread: best.spread, zoom: Math.max(1, best.zoom), dim: gain > 0.94 ? 1 : gain > 0.66 && gain < 0.78 ? 0.72 : Math.round(Math.max(0.2, gain) * 100) / 100 };
 };
