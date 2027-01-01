@@ -403,7 +403,7 @@ const fromMark = async (f: Footage, mark: Taps, c: Cutter, t: number, id: number
 };
 const peek = async (m: Extract<ToTrack, { type: 'peek' }>) => {
   const { c, ran } = await cutting(m.from, m.size, m.id), other = m.prior?.marks?.[0], prior = m.prior?.matte ? await earlier(m.prior.matte, m.from, m.at.t) : other && Math.abs(other.t - m.at.t) > 1e-3 && !m.at.taps.some((q) => q[2] > 1) ? await fromMark(m.from, other, c, m.at.t, m.id) : null, p = await picture(m.from, m.at.t), meant = prior || other ? m.at.taps : await meaning(m.from, m.at.t, m.at.taps, m.id), r = await c.mark(p.v, p.key, meant, prior, undefined, stem(meant)), o = trim(r.grid); let n = 0; for (const v of o.cells) if (v > 127) n++;
-  return { w: o.w, h: o.h, rect: o.rect, cells: o.cells, share: n ? (n / o.cells.length) * ((o.rect[2] * o.rect[3]) / (m.from.info.width * m.from.info.height)) : 0, ran, meant };
+  return { w: o.w, h: o.h, rect: o.rect, cells: o.cells, share: n ? (n / o.cells.length) * ((o.rect[2] * o.rect[3]) / (m.from.info.width * m.from.info.height)) : 0, ran, meant, one: stem(meant) };
 };
 const framed = (b: Box): Tap[] => [[b[0], b[1], 2], [b[2], b[3], 3], [(b[0] + b[2]) / 2, b[1] * 0.55 + b[3] * 0.45, 1]];
 /** The body finder knows how tall somebody is, not how far the arms reach, and the model leaves out what lies outside a frame. So the first answer is asked for once more by points deep inside it, without a frame; if that is the same thing and only reaches further, its frame counts. */
@@ -459,9 +459,9 @@ const meaning = async (f: Footage, t: number, taps: Tap[], id: number): Promise<
 const stem = (taps: Tap[]) => (meant && meant.taps.length <= taps.length && meant.taps.every((q, i) => q.every((v, k) => v === taps[i][k])) ? meant.taps.length : 1);
 const SLOW = 5; // looks a second below which a swinging arm would be lost
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
-  let { c, n, ran } = await cutting(m.from, m.size || m.back?.size || 0, m.id); const { width: W, height: H } = m.from.info, begin = await meaning(m.from, m.from.info.kind === 'image' ? 0 : m.marks[0].t, m.marks[0].taps, m.id);
-  if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, begin, null, undefined, stem(begin)), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
-  const p0 = await picture(m.from, m.marks[0].t); most ||= c.pace(p0.v); most = 62; fine = c.fine; let r0: Marked | null = await c.mark(p0.v, p0.key, begin, null, undefined, stem(begin)); const b0 = boundsOf(r0.grid), close = () => p0.v.grab(b0 ? windowFor(b0, W, H) : [0, 0, W, H], n.k.size), used = n.k;
+  let { c, n, ran } = await cutting(m.from, m.size || m.back?.size || 0, m.id); const { width: W, height: H } = m.from.info, begin = await meaning(m.from, m.from.info.kind === 'image' ? 0 : m.marks[0].t, m.marks[0].taps, m.id), whole = m.one ?? stem(begin);
+  if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, begin, null, undefined, whole), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
+  const p0 = await picture(m.from, m.marks[0].t); most ||= c.pace(p0.v); most = 62; fine = c.fine; let r0: Marked | null = await c.mark(p0.v, p0.key, begin, null, undefined, whole); const b0 = boundsOf(r0.grid), close = () => p0.v.grab(b0 ? windowFor(b0, W, H) : [0, 0, W, H], n.k.size), used = n.k;
   await chooseChip(n, close, m.id);
   if (!m.size && !m.back && !careful) {
     // On the graphics chip there is time for the finest look, except on phones, where memory is short. A processor that would
@@ -518,7 +518,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     const old = order.length === 1 && !m.keepBefore ? m.back : undefined, rest = old?.rest as Rest | undefined; let r = null as Marked | null;
     const way = old?.way ?? 1; if (old && rest) {
       for (const [i, l] of old.lines as [number, Line][]) base.set(i, l); done = shown = base.size;
-      if (way === 1 && first > 0) { r = r0; if (!r) { const p = await picture(m.from, m.marks[0].t); r = await c.mark(p.v, p.key, begin, null, undefined, stem(begin)); } await r.learn(); marked.set(first, r); } c.forget(); c.resume(rest);
+      if (way === 1 && first > 0) { r = r0; if (!r) { const p = await picture(m.from, m.marks[0].t); r = await c.mark(p.v, p.key, begin, null, undefined, whole); } await r.learn(); marked.set(first, r); } c.forget(); c.resume(rest);
       await c.run(way === 1 ? src.forward(rest.i, N) : src.backward(0, rest.i, (n) => c.coming(n)), rest.last, t, way === 1 ? N : 0, step, put, tick, undefined, [], safe(way), rest);
     } else await go(first, N, begin, null, base, true, true, safe(1));
     if (first > 0 && way === 1) { c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, (n) => c.coming(n)), marked.get(first)!, t, 0, step, put, tick, mend(first), [...order].reverse(), safe(-1)); }
