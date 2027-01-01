@@ -1,0 +1,6 @@
+42.3 go 3519 ms slow "http://127.0.0.1:5290/__blank"
+48.4 go 2332 ms slow "http://127.0.0.1:5290/"
+53.7 eval 2393 ms slow "(async () => { const m = await (await fetch(new URL('models/speech/manifest.json', document.baseURI))).json(); return m.models.filter((x) => x.type =
+60.3 eval 474668 ms slow "(() => T.flush())(...[])"
+535.1 eval 170706 ms slow "(() => ({ live: !!document.querySelector('.px-live'), hears: /Writing/.test(document.querySelector('.px-from')?.textContent ?? ''), toasts: epic.get(
+705.9 eval 366987 ms FAILED fetch failed "(() => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).sort((a, b) => a.start - b.start).map((c) => ({ id: c.id, start: c.
