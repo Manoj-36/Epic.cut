@@ -20,6 +20,7 @@ export type ToTrack =
   | { type: 'find'; id: number; from: Footage; what: What; t: number; side: number; /** Bodies only: looks from near around this middle (x, y) at somebody this tall, in pixels of the file. */ near?: [number, number, number]; /** Bodies only: whoever is found is read once more by their joints, which says how tall they are and drops what is nobody. */ sure?: boolean }
   | { type: 'track'; id: number; from: Footage; what: What; a: number; b: number; cuts: number[]; marks: Mark[]; effort: Effort }
   | { type: 'suggest'; id: number; from: Footage; t: number }
+  | { type: 'faces'; id: number; pics: { data: Uint8ClampedArray; width: number; height: number }[] } // faces in pictures that are already drawn
   | { type: 'spot'; id: number; from: Footage; t: number; x: number; y: number }
   | { type: 'peek'; id: number; from: Footage; at: Taps; size: CutSize; prior?: Prior }
   // marks: the first says what the thing is, the others correct what was followed up to them. every: look at each n-th
@@ -30,6 +31,7 @@ export interface Shape { w: number; h: number; rect: [number, number, number, nu
 export type FromTrack =
   | { type: 'stage'; id: number; stage: 'fetch' | 'open' | 'track'; done: number; total: number; ms?: number; ran?: Ran } // ms: measured time per picture
   | { type: 'found'; id: number; boxes: [number, number, number, number][] }
+  | { type: 'faced'; id: number; faces: [number, number, number, number][][] }
   | { type: 'spotted'; id: number; grip: number; better: [number, number] | null } // grip: under 1 there is too little to hold on to
   | { type: 'done'; id: number; found: Found; ms: number }
   | { type: 'suggested'; id: number; box: [number, number, number, number] | null; taps: Tap[] }

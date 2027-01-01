@@ -15,7 +15,7 @@ const POLICY = [
 ].join('; ');
 
 /** Big files that only captions, the text reader and following need, and fonts for scripts beyond the app's own. Fetched when someone uses them, not in advance. */
-const LATER = /^previews\/loop-|^models\/speech\/(?!manifest\.json$)|^models\/cutout\/(?!manifest\.json$)|^models\/people\.bin$|^models\/tracking\/.*\.(onnx|bin)$|ort-wasm-.*\.bin$|tesseract-core-.*\.bin$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|finder5.*\.onnx$|voice.*\.onnx$|assets\/say.*\.bin$|ppocr_keys.*\.txt$|more-[^/]*\.woff2$|noto-sans-(?!kannada|tamil|telugu|malayalam)[a-z-]+-wght-normal.*\.woff2$/;
+const LATER = /^previews\/loop-|^models\/speech\/(?!manifest\.json$)|^models\/cutout\/(?!manifest\.json$)|^models\/people\.bin$|^models\/tracking\/.*\.(onnx|bin)$|ort-wasm-.*\.bin$|tesseract-core-.*\.bin$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|finder5.*\.onnx$|voice.*\.onnx$|assets\/say.*\.bin$|ppocr_keys.*\.txt$|more-[^/]*\.woff2$|fonts-(north|south).*\.bin$|noto-sans-(?!kannada|tamil|telugu|malayalam)[a-z-]+-wght-normal.*\.woff2$/;
 /** The script side of the runtime they share. The service worker keeps it from its first use on. */
 const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });

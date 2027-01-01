@@ -8,7 +8,9 @@ import { FilePick } from './inspect/FilePick.tsx';
 import { openWrite } from '../type/WritePage.tsx';
 import { GBtn, Hint } from './inspect/shared.tsx';
 import { CapLooks } from './inspect/CapLooks.tsx';
-import { type Line, addCaps, capsOf, mergeCap, setEdge, splitCap, srtOf, styleCaps, txtOf, vttOf } from './inspect/captions.ts';
+import { PlaceChips, SpotRow } from './inspect/SpotRow.tsx';
+import { type SpotLook, keepSpots, lastSpots, redress, reroll, scatter } from './inspect/spots.ts';
+import { type Line, addCaps, capsOf, mergeCap, oneplace, setEdge, spotsFirst, spotsOf, splitCap, srtOf, styleCaps, txtOf, vttOf } from './inspect/captions.ts';
 import { CapWords } from './inspect/CapWords.tsx';
 import { SpeechMaker, lastLang } from './inspect/SpeechMaker.tsx';
 import { again, lookUp, stopSpeech, talking, useSpeech } from './inspect/speech.ts';
@@ -64,6 +66,7 @@ const Row = memo(({ c, next, now, on, hear }: { c: Clip; next: string | null; no
         <GBtn n="clockin" title="Start at the playhead" onClick={() => { edit((p) => setEdge(p, c.id, 'start', player.now())); settle(); }} />
         <GBtn n="clockout" title="End at the playhead" onClick={() => { edit((p) => setEdge(p, c.id, 'end', player.now())); settle(); }} />
         {byWord && <GBtn n="pen" title="Edit the whole line" onClick={() => { setWhole(true); focusLine(c.id); }} />}
+        {c.spot && <Btn small icon="toss" title="Another place for this caption" onClick={() => void reroll(c.id)} />}
         {hear && <GBtn n="again" title="Listen to this caption again" disabled={hear === 'busy'} onClick={() => void hearAgain()} />}
         <span className="grow" />
         <Btn small icon="split" title="Split in two" onClick={() => cut(place())} />
@@ -72,11 +75,11 @@ const Row = memo(({ c, next, now, on, hear }: { c: Clip; next: string | null; no
       </div>}
     </div>
   );
-}, (a, b) => a.now === b.now && a.on === b.on && a.next === b.next && a.c.id === b.c.id && a.c.start === b.c.start && a.c.dur === b.c.dur && a.c.text!.text === b.c.text!.text && sameWords(a.c.words, b.c.words) && a.hear === b.hear);
+}, (a, b) => a.now === b.now && a.on === b.on && a.next === b.next && a.c.id === b.c.id && a.c.start === b.c.start && a.c.dur === b.c.dur && a.c.text!.text === b.c.text!.text && !a.c.spot === !b.c.spot && sameWords(a.c.words, b.c.words) && a.hear === b.hear);
 
 /** The caption under the playhead. Watches closely while playing but only redraws when it changes. */
 const useNow = (caps: Clip[]) => {
-  const playing = usePlaying(), t = useTime(), at = (x: number) => caps.find((c) => x >= c.start && x < clipEnd(c))?.id ?? '';
+  const playing = usePlaying(), t = useTime(), at = (x: number) => caps.findLast((c) => x >= c.start && x < clipEnd(c))?.id ?? '';
   const [live, setLive] = useState(''), list = useRef(at); list.current = at;
   useEffect(() => { if (!playing) return; let h = 0; const f = () => { setLive(list.current(player.now())); h = requestAnimationFrame(f); }; f(); return () => cancelAnimationFrame(h); }, [playing]);
   return playing ? live : at(t);
@@ -146,13 +149,22 @@ const Auto = ({ made }: { made: () => void }) => {
 const Styles = ({ caps }: { caps: Clip[] }) => {
   const c = caps[0], all = (f: (q: Clip) => void, merge = '') => { edit((p) => capsOf(p).forEach(f), merge); if (!merge) settle(); };
   const near = (a: number) => Math.abs(c.y - a) < 0.005;
+  const spots = spotsOf(get().project), [busy, setBusy] = useState(false), run = async (f: () => Promise<unknown>) => { setBusy(true); try { await f(); } catch (e) { toast((e as Error).message, { bad: true }); } setBusy(false); };
+  const keep = (v: SpotLook | null) => { spotsFirst(v); if (v) keepSpots(v); };
   const where = near(-0.36) ? 'top' : near(0) ? 'middle' : near(0.3) ? 'low' : near(0.4) ? 'bottom' : '';
   return (
     <>
+      <PlaceChips on={!!spots} onChange={(on) => { if (busy || on === !!spots) return; if (on) { const v = lastSpots(); keep(v); void run(() => scatter(v)); } else { keep(null); edit((p) => oneplace(p)); settle(); } }} />
+      {spots && <>
+        <SpotRow value={spots} lang={lastLang()} onChange={(v) => { if (!v || busy) return; keep(v); void run(() => redress(v)); }} />
+        <div className="row px-gap"><Btn icon="toss" disabled={busy} onClick={() => void run(() => scatter(spots))}>Shuffle places</Btn></div>
+        <Hint>Drag any word on the video to where you want it. Its font, size and colour are changed like those of any text.</Hint>
+        <Section title="One look for all">{null}</Section>
+      </>}
       <CapLooks onPick={(id) => { edit((p) => styleCaps(p, id)); settle(); }} />
-      <div className="px-wrap px-gap"><Chips items={[{ id: 'top', name: 'Top' }, { id: 'middle', name: 'Middle' }, { id: 'low', name: 'Low' }, { id: 'bottom', name: 'Bottom' }]} value={where} onChange={(v) => all((q) => { q.y = { top: -0.36, middle: 0, low: 0.3, bottom: 0.4 }[v as 'top']; delete q.kf.y; })} /></div>
-      <Slider label="Height on the picture" value={-c.y} min={-0.48} max={0.48} reset={-0.3} onChange={(v) => all((q) => { q.y = -v; delete q.kf.y; }, 'capy')} />
-      <Slider label="Size of all captions" value={c.text!.size} min={20} max={180} step={1} reset={62} fmt={(v) => String(Math.round(v))} parse={parseFloat} onChange={(v) => all((q) => { q.text!.size = v; }, 'capsize')} />
+      {!spots && <><div className="px-wrap px-gap"><Chips items={[{ id: 'top', name: 'Top' }, { id: 'middle', name: 'Middle' }, { id: 'low', name: 'Low' }, { id: 'bottom', name: 'Bottom' }]} value={where} onChange={(v) => all((q) => { q.y = { top: -0.36, middle: 0, low: 0.3, bottom: 0.4 }[v as 'top']; delete q.kf.y; })} /></div>
+      <Slider label="Height on the picture" value={-c.y} min={-0.48} max={0.48} reset={-0.3} onChange={(v) => all((q) => { q.y = -v; delete q.kf.y; }, 'capy')} /></>}
+      <Slider label="Size of all captions" value={c.text!.size} min={20} max={180} step={1} reset={62} fmt={(v) => String(Math.round(v))} parse={parseFloat} onChange={(v) => { const k = v / c.text!.size; all((q) => { q.text!.size = spots ? Math.max(8, Math.round(q.text!.size * k)) : v; }, 'capsize'); }} />
     </>
   );
 };
@@ -166,11 +178,12 @@ export const Captions = () => {
   const load = async (fs: File[]) => {
     const lines = parseSrt((await fs[0].text()).replace(/^\ufeff/, ''));
     if (!lines.length) { toast('No captions were found in that file. Choose an SRT or VTT file.', { bad: true }); return; }
-    let n = 0; edit((q) => { n = addCaps(q, lines).length; }); settle(); setView('lines');
+    let n = 0; edit((q) => { n = addCaps(q, lines).length; }); settle(); setView('lines'); void spread();
     toast(n === lines.length ? `Added ${n} captions` : `Added ${n} of ${lines.length} captions. The rest overlap ones already here.`);
   };
   /** Every line stands as long as it takes to say it. */
-  const write = (v: string) => { let t = player.now(); const l: Line[] = v.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).map((text) => { const d = Math.min(7, Math.max(1.1, 0.5 + text.split(/\s+/).length * 0.34)), start = t; t += d; return { start, end: t, text }; }); let n = 0; edit((q) => { n = addCaps(q, l).length; }); settle(); setView('lines'); toast(n === l.length ? `Added ${n} ${n === 1 ? 'caption' : 'captions'}` : `Added ${n} of ${l.length} captions. The rest overlap ones already here.`); };
+  const spread = async () => { const v = spotsFirst(); if (v) await scatter(v); };
+  const write = (v: string) => { let t = player.now(); const l: Line[] = v.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).map((text) => { const d = Math.min(7, Math.max(1.1, 0.5 + text.split(/\s+/).length * 0.34)), start = t; t += d; return { start, end: t, text }; }); let n = 0; edit((q) => { n = addCaps(q, l).length; }); settle(); setView('lines'); void spread(); toast(n === l.length ? `Added ${n} ${n === 1 ? 'caption' : 'captions'}` : `Added ${n} of ${l.length} captions. The rest overlap ones already here.`); };
   const save = (kind: 'srt' | 'vtt' | 'txt') => { const [make, type] = { srt: [srtOf, 'application/x-subrip'], vtt: [vttOf, 'text/vtt'], txt: [txtOf, 'text/plain'] }[kind] as [(p: Project) => string, string]; saveSmall(new Blob([make(get().project)], { type }), `${p.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'captions'}.${kind}`); };
   const add = () => { const t = player.now(); let id: string | undefined; edit((q) => { [id] = addCaps(q, [{ start: t, end: t + 2, text: '' }]); }); settle(); if (id) { select(id); setView('lines'); focusLine(id); } else toast('There is already a caption here.'); };
   return (

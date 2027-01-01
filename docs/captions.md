@@ -32,7 +32,7 @@ node tools/speech-pack.mjs tools/speech/tinyasr-hindi.json   --from=/path/to/epi
 node tools/speech-pack.mjs tools/speech/tinyasr-english.json --from=/path/to/epic-cut-models/captions/tinyasr
 ```
 
-Each brings its own WebAssembly engine (0.9 MB; `engine` with relaxed SIMD, `engine.simd` for browsers without it, Safari among them; both write the same words), so the ONNX runtime is not downloaded for captions. `first: true` makes the app take them before the measured models; take it out of a recipe to go back to the older model for those languages. On 31 December the owner chose it for all six languages: the app's list now names these three alone, and a device lets go of the older files by itself. The older recipes stay in `tools/speech` and their files in `epic-cut-models/captions`, so packing them again brings them back. `src/ai/speech/tinyasr.ts` hands the engine pieces of at most 20 s from `listen.ts`: its own long-file pass skipped 41 s in the middle of a 57 s video, short pieces never did. Beam 1 (greedy), as on TinyASR's own page: beam 4 was 2 points better on FLEURS and lost words in everyday talk.
+Each brings its own WebAssembly engine (0.9 MB; `engine` with relaxed SIMD, `engine.simd` for browsers without it, Safari among them; both write the same words), so the ONNX runtime is not downloaded for captions. `first: true` makes the app take them before the measured models; take it out of a recipe to go back to the older model for those languages. On 31 December the owner chose it for all six languages: the app's list now names these three alone, and a device lets go of the older files by itself. The older recipes stay in `tools/speech` and their files in `epic-cut-models/captions`, so packing them again brings them back. `src/ai/speech/tinyasr.ts` hands the engine pieces of at most 20 s from `listen.ts`: its own long-file pass skipped 41 s in the middle of a 57 s video, short pieces never did. Beam 4 since 1 January 2027, see below.
 
 | Download | Languages | Memory of the engine | Speed, one thread, cloud computer |
 | --- | --- | --- | --- |
@@ -54,6 +54,25 @@ Strict (every letter and space): TinyASR 81.0, 77.0, 70.0, 76.6, 37.5 against 80
 
 TinyASR writes most English words inside Kannada in Kannada letters. The English rule counts those right when the app's list knows the word, but people see Kannada letters. Counted only when the word is shown in English letters: his video 45.6 % against 55.6 % now, everyday talk 57.6 % against 57.1 %. `english.kn` gained 101 spellings learnt from how TinyASR wrote 26 hours of SPRING-INX training talk (13,566 clips with English words) next to its reference, never the test sets or his video. One goes in when it lines up with the same English word at least twice, half the time or more, sounds like that word (`tasr` learn step, consonants compared) and is no Kannada word in Aksharantar: `ಸೊ` so, `ಓಕೆ` okay, `ಕಂಪ್ಲೀಟ್` complete, `ಫೋಕಸ್` focus, `ರೆಕಾರ್ಡ್` record. That took his video from 30 to 46 % and changed no other score by more than a word. A second list was added after that: 358 common words about video, phones, apps and work (`web/tools/speech/tinyasr/words.txt`), each spelled in Kannada letters from the CMU Pronouncing Dictionary by fixed rules (`g2k.py`), about 3,800 spellings, none that is a Kannada word in Aksharantar or in the SPRING-INX talk. It changed no score on the test sets (no Kannada word turned English). On his video it took English words in English letters from 45.6 to 46.7 %. The list was written as general vocabulary, but 35 of its words are said in his video (camera, cinematic, settings ...), so the fair figure is the one without them: 45.6 %, no change. TinyASR spells English words too freely for a list to catch them: it wrote ಸಿನಿಮೆಟಿಕ್ where the rules give ಸಿನಮೆಟಿಕ್. What stays in Kannada letters on his video is camera words (cinematic, professional, settings) that phone talk seldom uses; matching every Kannada word to an English one by sound alone was tried and turned Kannada words into English ones (ಸಾಮರ್ಥ್ಯ smart), so it is not in.
 
+**1 January 2027: looking further ahead, quiet voices, more English spellings.** Four changes, none of them to the model file:
+
+- *Beam 4, with a second look.* Beam 4 (the engine's own quality setting, 9 % more time) is better on clear speech and leaves words out in hurried talk. So a piece that comes out with fewer than 8 letters a second is heard once more with beam 1, and that reading counts when the first has less than nine tenths of its letters (`best` in `tinyasr.ts`; about a quarter of the pieces are heard twice).
+- *Quiet voices.* Sound whose speech stayed under -58 dB gave no captions at all. `cutter.ts` now looks down to -76 dB, and a quiet piece is turned up before it is heard. Hiss, wind and a drum loop, loud or 48 and 60 dB down, still give nothing.
+- *Kannada words that became English.* An English word in Kannada letters may carry a Kannada ending, and the list took ಬಾರಿಗೆ (this time) for "bar" + ಗೆ, ಕಾರ್ಯ (work) for "car" + ಯ, ಬೇಸಿಗೆ (summer) for "base", ಸಾರಿಗೆ (transport) for "sir", ಕಾಲಿನ (of the leg) for "call". Found by running the list over the words of Kannada Wikipedia and of the SPRING-INX talk; about 75 such words now stay (`keep`), and ಯ under another letter is no ending. Endings read as people write them: "bankನಲ್ಲಿ", before "bankಇನಲ್ಲಿ". A doubled last letter is known too: ಬಸ್ಸಲ್ಲಿ is "busನಲ್ಲಿ".
+- *9,000 more spellings* of common English words (`web/tools/speech/tinyasr/wide.py`): every spelling the sounds of the CMU dictionary allow, kept when it is the plainest or when Kannada Wikipedia really writes it so.
+
+Measured on other clips than the table above, before and after, both here. "A reader gets the word" does not count spacing and spoken spelling (ನಾನ್ or ನಾನು, ಎಲ್ಲಾ or ಎಲ್ಲ), nor words at the ends that only the clip or only its text has: many clips of the talk set are cut beside their text, so its strict count says little about what people see (`fair.py` of the working files; words of other clips put beside each other give 1 %).
+
+| | Read, FLEURS test, 133 clips | Everyday talk, 300 clips |
+| --- | --- | --- |
+| Words right by the English rule | 82.3 -> **83.6** | 36.0 -> **36.9** |
+| English words shown in English letters | 73.9 -> **87.5** | 62.7 -> **65.7** |
+| A reader gets the word | 95.6 -> **96.2** | 77.2 -> **77.0** |
+
+Other languages, 30 clips of the FLEURS dev set each, words right: English 84.7 -> 93.5 (three very quiet clips had no captions), Hindi 88.1 -> 89.5, Tamil 79.7 -> 80.8, Malayalam 76.5 -> 78.3, Telugu 76.9 -> 77.9.
+
+So read speech is where it should be, and everyday talk is not: nothing outside the model moves it. TinyASR's makers put their float weights and their training program on Hugging Face on 1 January 2027; the Kannada letters of the model include the English ones, so it could be taught to write English words itself.
+
 **The other languages**, words right on the first 30 FLEURS test clips each (English: 60, of which 16 are so quiet that `cutter.ts` hears no speech in them, for every model; the score is over the 44 both heard):
 
 | | Tamil | Telugu | Malayalam | Hindi | English |
@@ -68,6 +87,19 @@ TinyASR writes most English words inside Kannada in Kannada letters. The English
 They pick a language, press Generate and get one bar from 0 to 100 % (`ui/panels/inspect/whole.ts`). Bringing in the files is its first part, opening them a small second one, listening the rest; when the files are there the bar is listening only. Shares go by the time each part is likely to take (the speed of listening is measured on the device and remembered). The bar never goes back and creeps on between two reports, so it never looks stuck. No screen of the captions names files or their size (the owner's wish, 24 December 2026); how much is kept, and the button to remove it, stand under "Files for captions" in About and licences.
 
 A part that breaks off is asked for again three times before anything is said. Then the panel says what happened, keeps what has arrived, and the button reads "Try again". Space is checked before the start. When a better model for a language comes with a new version, the older one is removed after the new one is there, unless its spelling files show that another language uses it.
+
+## Words in random places
+
+Instead of one place for every line, the words can land all over the picture, a few at a time, each in its own letters and colour. "One place / Random places", the font style (Mixed, Bold, Clean, Handwritten, Elegant) and the colours (Colourful, Soft, White) stand above Generate and, for captions that exist, in the Style tab.
+
+- `core/spots.ts` does all of it without the page: lines fall into phrases of one to three words, phrases into scenes of one to three that show together and leave together. The second stands lower and to the side, like a stair, or goes on in the same line. Nothing flashes by: a word that is followed at once by others shows with them.
+- A place is the best of 90 throws: inside the picture (5 to 95 % across; 7.5 to 84 % down on a tall one, as the apps it is shown in cover the foot), off every face, off the other words, far from the last place, rather not in the middle. When a face fills the picture, the letters get a little smaller. The same number gives the same picture, so it can be tested.
+- Faces come from the same finder as tracking, in pictures drawn without any text (`ui/panels/inspect/spots.ts`, message `faces`, `bare` in the engine). If that fails or takes over 40 s, words only keep inside the picture.
+- Each phrase is an ordinary caption with `spot` on it (which line it belongs to, which style): it can be dragged, retyped and restyled like any text. Letters type on for as long as the words are spoken.
+- Changing fonts or colours leaves the places, also those set by hand. "Shuffle places" throws again, the small button on a caption throws for that one only, "One place" puts the lines together again with all their words and times. SRT and TXT files always hold whole lines.
+- Fonts are chosen per writing, so a Kannada word with an English one beside it gets two that go together ([fonts.md](fonts.md)).
+
+Tests: `tests/spots.test.ts`, `tests/e2e/scenarios/46-spots.mjs`.
 
 ## Kannada
 

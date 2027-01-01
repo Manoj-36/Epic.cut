@@ -84,6 +84,30 @@ The same packages and rules, Latin letters only, 22 files.
 
 The joined letters ಕ್ಷ, ಸ್ತ್ರೀ, ಕ್ಕೆ, ಜ್ಞ and ರ್ಕ were shaped with HarfBuzz in every Kannada font: no missing sign, no dotted circle, all joined.
 
+## Added on 1 January 2027
+
+For captions in random places, which need several fonts that go together in every language. From the `@fontsource` packages, unchanged, SIL OFL 1.1. They lie in two packed files, `src/fonts/packs/fonts-north.bin` and `fonts-south.bin` (1.1 MB together, made by `tools/fontpack.mjs`, index in `src/engine/fontpacks.ts`); a font is cut out of its pack when it is first wanted, and nothing is fetched before.
+
+| Font | Writing | Maker | Kind |
+|---|---|---|---|
+| Baloo 2 | Hindi | The Baloo 2 Project Authors (https://github.com/EkType/Baloo2) | round, heavy |
+| Kalam | Hindi | Indian Type Foundry (info@indiantypefoundry.com) | handwriting |
+| Tiro Devanagari Hindi | Hindi | The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo) | book |
+| Rozha One | Hindi | Indian Type Foundry (info@indiantypefoundry.com) | fat serif |
+| Baloo Thambi 2 | Tamil | The Baloo 2 Project Authors (https://github.com/EkType/Baloo2) | round, heavy |
+| Kavivanar | Tamil | Tharique Azeez (http://thariqueazeez.com, zeezat@gmail.com) | slanted handwriting |
+| Noto Serif Tamil | Tamil | The Noto Project Authors (https://github.com/notofonts/tamil) | book |
+| Coiny | Tamil | Marcelo Magalhaes (marcelommp@gmail.com @marcelommp) | round poster |
+| Catamaran | Tamil | The Catamaran Authors (pria.ravichandran@gmail.com) | clean |
+| Baloo Tammudu 2 | Telugu | The Baloo 2 Project Authors (https://github.com/EkType/Baloo2) | round, heavy |
+| Ravi Prakash | Telugu | Silicon Andhra (fonts.siliconandhra.org). Copyright (c) 2012, Eduardo Tunni (http://www.tipo.net.ar), with Reserved Font Name 'Joti' | brush |
+| Noto Serif Telugu | Telugu | The Noto Project Authors (https://github.com/notofonts/telugu) | book |
+| Ramabhadra | Telugu | Andhra Pradesh Society for Knowledge Networks (fonts.siliconandhra.org). Digitized data copyright (c) 2010-2012 Google Corporation | poster |
+| Baloo Chettan 2 | Malayalam | The Baloo 2 Project Authors (https://github.com/EkType/Baloo2) | round, heavy |
+| Chilanka | Malayalam | The Chilanka Project Authors (https://gitlab.com/smc/fonts/chilanka/) | handwriting |
+| Noto Serif Malayalam | Malayalam | The Noto Project Authors (https://github.com/notofonts/malayalam) | book |
+| Gayathri | Malayalam | The Gayathri Project Authors (https://gitlab.com/smc/fonts/gayathri) | clean, round |
+
 ## Left out
 
 **Fit and Fit Kannada** (DJR): a font that is sold. Anek Kannada Wide at weight 800 and Padyakke Expanded One come nearest.
