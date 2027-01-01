@@ -1,0 +1,170 @@
+[
+ {
+  "id": "28-follow/hands",
+  "device": "android-3-cheap-hj",
+  "checks": [
+   {
+    "name": "it tells that the hand was away",
+    "ok": true,
+    "detail": "Hand followed Follow another Not seen from 4.2 s to 5.1 s. Tap a grey part to go there. Wrong or lost? Mark again Left hand Right hand Whole hand Between two fingers Thumb First finger Middle finger Ring finger Little finger Put on it A picture A text A star Hide or stress it Blur Pixels Spotlight O"
+   },
+   {
+    "name": "the star stays on the hand while the hands cross",
+    "ok": true,
+    "detail": {
+     "typical": 0.9,
+     "worst": 2.5,
+     "on": [
+      242,
+      213
+     ]
+    }
+   },
+   {
+    "name": "and is on it again after it was away",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 4.1,
+     "on": [
+      243,
+      212
+     ]
+    }
+   },
+   {
+    "name": "hidden while the hand is away",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 4.16667,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 5.06667,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "it stays on the fingertip",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 1,
+      "worst": 3.3,
+      "on": [
+       180,
+       112
+      ]
+     },
+     [
+      176,
+      112
+     ]
+    ]
+   },
+   {
+    "name": "the other hand needs no new run",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 3.3,
+     "on": [
+      270,
+      215
+     ]
+    }
+   },
+   {
+    "name": "a blur follows it too",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "taps until it was picked": 1,
+   "said on the way": [
+    "Following0%This runs on your deviceStop",
+    "Following 0%You can go on editing.Minimize",
+    "Hand followedFollow another",
+    "Not seen  from 4.2 s to 5.1 s. Tap a grey part to go there.",
+    "Wrong or lost? Mark again",
+    "Left handRight hand",
+    "Whole handBetween two fingersThumbFirst fingerMiddle fingerRing fingerLittle finger",
+    "Put on itA pictureA textA star",
+    "Hide or stress itBlurPixelsSpotlightOther effect",
+    "Move the picture itselfKeep in the middleShow only this"
+   ],
+   "star on the left hand, and when it is back": {
+    "d": {
+     "typical": 0.9,
+     "worst": 2.5,
+     "on": [
+      242,
+      213
+     ]
+    },
+    "e": {
+     "typical": 0.6,
+     "worst": 4.1,
+     "on": [
+      243,
+      212
+     ]
+    },
+    "keys": 42
+   },
+   "seen and not seen": [
+    [
+     0,
+     1
+    ],
+    [
+     4.17,
+     0
+    ],
+    [
+     5.07,
+     1
+    ]
+   ],
+   "star on the first finger": {
+    "typical": 1,
+    "worst": 3.3,
+    "on": [
+     180,
+     112
+    ]
+   },
+   "the other hand": {
+    "typical": 0.8,
+    "worst": 3.3,
+    "on": [
+     270,
+     215
+    ]
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 86.128
+ }
+]
