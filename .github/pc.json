@@ -1,30 +1,21 @@
 {
- "round": 44,
+ "round": 45,
  "parts": [
   {
    "browser": "chrome",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "chrome-looks",
-   "filter": "^(44-new-looks/|39-known/known(Again|Seen))"
+   "name": "chrome-fresh",
+   "filter": "^(44-new-looks/|38-frames/|30-looks/|39-known/)"
   },
   {
    "browser": "edge",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "edge-looks",
-   "filter": "^(44-new-looks/|39-known/known(Again|Seen))"
-  },
-  {
-   "browser": "safari",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "safari-looks",
-   "filter": "^(44-new-looks/|39-known/known(Again|Seen))",
-   "on": "macos-15"
+   "name": "edge-fresh",
+   "filter": "^(44-new-looks/|38-frames/|30-looks/|39-known/)"
   }
  ]
 }
