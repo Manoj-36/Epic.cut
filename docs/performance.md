@@ -277,7 +277,7 @@ Already good and left alone: dragging the timeline with 100 clips and 40 caption
 
 ## 5. Known limits
 
-- 10-bit HDR video is shown as the browser converts it; there is no tone mapping of our own.
+- 10-bit HDR video: Chrome turns the colours itself. Safari hands bare HLG or PQ numbers to WebGL, which looks pale, so `engine/hdr.ts` turns them by our own rule (test `99-phone/hdr`).
 - Before Safari 18.4 Bluetooth delay is unknown, so picture and sound can be apart.
 - iPhone stops an export when the app leaves the screen. The export window says so.
 - HEVC plays only where the browser has it. Desktop Firefox and some Linux builds do not.
