@@ -1,6 +1,7 @@
 // Captions in random places: what must hold whatever number the places come from.
 import { expect, test } from 'vitest';
 import { type Box, type Measure, SPOT_SETS, SPOT_TONES, faceRoom, gathered, layOut, meet, phrasesOf, placeScene, putPieces, roomOf, scenesOf, dice, writingOf } from '../src/core/spots.ts';
+import { READY, layAll, tintPieces } from '../src/core/readystyles.ts';
 import { FONTS, HAS_KANNADA } from '../src/core/catalog.ts';
 import { fontsFor } from '../src/core/textlooks.ts';
 import { clipEnd, newProject } from '../src/core/model.ts';
@@ -57,4 +58,27 @@ test('onto the timeline and back into one place', () => {
   const text = (s: string) => s.split('\n').filter((l) => l && !/^\d+$|-->/.test(l)).join(' '); expect(text(srtOf(p))).toBe(text(srt)); expect(srtOf(p).match(/-->/g)!.length).toBe(2); expect(gathered(now).length).toBe(2);
   const at = now.map((c) => [c.x, c.y, c.text!.size]); styleCaps(p, 'c-yellow'); expect(capsOf(p).map((c) => [c.x, c.y, c.text!.size])).toEqual(at);
   oneplace(p); const back = capsOf(p); expect(back.map((c) => c.text!.text)).toEqual(was.map((c) => c.text!.text)); expect(back.every((c) => !c.spot && c.y === 0.3)).toBe(true); back.forEach((c, i) => { expect(c.start).toBeCloseTo(was[i].start, 2); c.words!.forEach((w, k) => expect(w.start).toBeCloseTo(was[i].words![k].start, 2)); }); expect(p.tracks.filter((t) => t.kind === 'text').length).toBe(1);
+});
+
+test('ready styles: every word once and in order, inside the picture, off each other and off a face', () => {
+  const names = new Set(FONTS.map((f) => f.id)); let hit = 0, all = 0;
+  for (const look of READY) for (const p of [P, { width: 1920, height: 1080 }, { width: 1080, height: 1080 }, { width: 1080, height: 1920, film: [0, 0.34, 1, 0.66] as Box }]) for (let k = 0; k < 12; k++) for (const s of Object.values(SAY)) {
+    const face: Box = [0.38, 0.4, 0.62, 0.55], ps = layAll([line(s, 0.5), line(SAY.latin, 6.5, 'b')], { set: look.id, tones: look.tones[0].id }, k, p, wide, () => [face]), [a, b, c, d] = roomOf(p.width, p.height, (p as { film?: Box }).film);
+    expect([...ps].sort((x, y) => x.phrase.start - y.phrase.start).flatMap((q) => q.phrase.words.map((w) => w.text)).join(' ')).toBe(`${s} ${SAY.latin}`);
+    for (const q of ps) { const x = boxOf(q, p); expect(names.has(q.style.font)).toBe(true); expect(x[0]).toBeGreaterThan(a - 0.02); expect(x[2]).toBeLessThan(c + 0.02); expect(x[1]).toBeGreaterThan(b - 0.05); expect(x[3]).toBeLessThan(d + 0.07); expect(q.end - q.phrase.start).toBeGreaterThan(0.1); all++; if (meet(x, face) > 0.002) hit++; }
+    ps.forEach((q, i) => ps.slice(i + 1).filter((o) => o.phrase.start < q.end - 1e-3).forEach((o) => { expect(q.row).not.toBe(o.row); const A = boxOf(q, p), B = boxOf(o, p); expect(meet(A, B) / Math.min((A[2] - A[0]) * (A[3] - A[1]), (B[2] - B[0]) * (B[3] - B[1]))).toBeLessThan(look.id === 'stack' ? 0.5 : 0.22); }));
+  }
+  expect(hit / all).toBeLessThan(0.06);
+});
+test('ready styles: what makes each one what it is', () => {
+  const of = (set: string, k: number, p = P) => layAll([line(SAY.kannada, 0.5), line(SAY.latin, 6.5, 'b')], { set, tones: READY.find((x) => x.id === set)!.tones[0].id }, k, p, wide);
+  for (let k = 0; k < 20; k++) {
+    const st = of('stack', k), heavy = st.filter((q) => q.part !== 'thin'); expect(heavy.length).toBeGreaterThan(1); expect(heavy.some((q) => q.part === 'block')).toBe(true); expect(heavy.every((q) => q.part === 'hollow' || q.style.worn! > 0)).toBe(true);
+    const sp = of('steps', k); expect(new Set(sp.map((q) => q.style.color)).size).toBe(1); sp.forEach((q, i) => { const o = sp[i + 1]; if (o && o.end === q.end) expect(o.x).toBeGreaterThan(q.x - 0.05); });
+    const ci = of('cinema', k, { width: 1920, height: 1080 }); expect(ci[0].part).toBe('title'); expect(ci.at(-1)!.style.plate?.id).toBe('rails'); expect(ci.filter((q) => q.part === 'tiny').length).toBeGreaterThan(0); ci.forEach((q, i) => { if (ci[i + 1]) expect(q.end).toBeLessThanOrEqual(ci[i + 1].phrase.start + 1e-6); });
+  }
+});
+test('another colour of a ready style keeps words, places and letters', () => {
+  const p = newProject(); p.width = 1080; p.height = 1920; const look = { set: 'stack', tones: 'red' }; putPieces(p, layAll([line(SAY.kannada)], look, 4, p, wide), look, new Set()); const was = capsOf(p).map((c) => [c.x, c.y, c.text!.text, c.text!.font, c.text!.size]), red = capsOf(p).find((c) => c.spot!.part === 'block')!.text!.color;
+  tintPieces(capsOf(p), { set: 'stack', tones: 'blue' }, () => null); expect(capsOf(p).map((c) => [c.x, c.y, c.text!.text, c.text!.font, c.text!.size])).toEqual(was); expect(capsOf(p).find((c) => c.spot!.part === 'block')!.text!.color).not.toBe(red); expect(spotsOf(p)).toEqual({ set: 'stack', tones: 'blue' });
 });

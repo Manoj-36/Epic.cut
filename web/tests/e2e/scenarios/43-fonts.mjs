@@ -4,7 +4,7 @@ import { catalog, load as put_, model, project, text } from '../build.mjs';
 import { exportTo, sleep } from '../lib.mjs';
 import fs from 'node:fs';
 const load = async (t, p) => { await t.ev(() => epic.player.resize(120, 120)); await put_(t, p); };
-const dirs = fs.readdirSync(new URL('../../../src/fonts/', import.meta.url)), slug = (n) => n.toLowerCase().replaceAll(' ', '-');
+const dirs = fs.readdirSync(new URL('../../../src/fonts/', import.meta.url)).filter((x) => x !== 'packs'), slug = (n) => n.toLowerCase().replaceAll(' ', '-');
 const ALL = catalog.FONTS.map((f) => f.id).filter((n) => dirs.includes(slug(n))), KN = ALL.filter((n) => catalog.HAS_KANNADA.test(n)), JOINED = 'ಕ್ಷ ಸ್ತ್ರೀ ಕ್ಕೆ ಜ್ಞ ರ್ಕ';
 const scene = (font, words, more = {}, W = 640, H = 200) => { const p = project([], W, H); p.bg.color = '#204060'; const c = text(p, words, { dur: 3, ...more }, { font, size: 64, shadow: 0 }); return [p, c]; };
 const asked = (t) => t.ev(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /more-[^/]*woff2$/.test(n)).length);

@@ -70,6 +70,7 @@ export const Styles = ({ c }: { c: Clip }) => {
         {(t.stroke > 0 || c.kf['text.stroke']) && <KeySlider c={c} prop="text.stroke" label="Thickness" min={0} max={0.4} step={0.005} reset={0.08} fmt={(v) => String(Math.round(v * 250))} parse={(s) => parseFloat(s) / 250} />}
         <Tones label="Second stroke" value={t.line2?.color ?? ''} none={() => put('line2', line2, null)} onChange={(color, live) => put('line2', line2, { color }, live)} />
         {t.line2 && <Slider label="Second thickness" value={t.line2.wide} min={0.01} max={0.25} step={0.005} reset={0.05} fmt={(v) => String(Math.round(v * 400))} parse={(s) => parseFloat(s) / 400} onChange={(wide) => put('line2', line2, { wide }, true)} />}
+        <Slider label="Worn print" value={t.worn ?? 0} min={0} max={1} reset={0} fmt={pct} onChange={(v) => setText({ worn: v < 0.01 ? undefined : v }, 'worn')} />
       </>}
       {part === 'Glow' && <>
         <Tones label="Glow" value={t.glow?.color ?? ''} none={() => put('glow', glow, null)} onChange={(color, live) => put('glow', glow, { color }, live)} />

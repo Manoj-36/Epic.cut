@@ -592,7 +592,7 @@ export const FONTS = [
   { id: 'Baloo 2', name: 'Baloo हिन्दी' }, { id: 'Kalam', name: 'Kalam हिन्दी' }, { id: 'Tiro Devanagari Hindi', name: 'Tiro हिन्दी' }, { id: 'Rozha One', name: 'Rozha हिन्दी' },
   { id: 'Baloo Thambi 2', name: 'Baloo தமிழ்' }, { id: 'Kavivanar', name: 'Kavivanar தமிழ்' }, { id: 'Noto Serif Tamil', name: 'Noto Serif தமிழ்' }, { id: 'Coiny', name: 'Coiny தமிழ்' }, { id: 'Catamaran', name: 'Catamaran தமிழ்' },
   { id: 'Baloo Tammudu 2', name: 'Baloo తెలుగు' }, { id: 'Ravi Prakash', name: 'Ravi Prakash తెలుగు' }, { id: 'Noto Serif Telugu', name: 'Noto Serif తెలుగు' }, { id: 'Ramabhadra', name: 'Ramabhadra తెలుగు' },
-  { id: 'Baloo Chettan 2', name: 'Baloo മലയാളം' }, { id: 'Chilanka', name: 'Chilanka മലയാളം' }, { id: 'Noto Serif Malayalam', name: 'Noto Serif മലയാളം' }, { id: 'Gayathri', name: 'Gayathri മലയാളം' },
+  { id: 'Baloo Chettan 2', name: 'Baloo മലയാളം' }, { id: 'Chilanka', name: 'Chilanka മലയാളം' }, { id: 'Noto Serif Malayalam', name: 'Noto Serif മലയാളം' }, { id: 'Gayathri', name: 'Gayathri മലയാളം' }, { id: 'Tenali Ramakrishna', name: 'Tenali తెలుగు' },
 ];
 
 const X = (o: Partial<TextStyle>): Partial<TextStyle> => ({ ...DEFAULT_TEXT, ...o });

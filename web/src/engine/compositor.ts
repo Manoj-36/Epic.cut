@@ -11,7 +11,7 @@ import { MEND } from './shaders.mend.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
-import { type M3, type SceneFile, footOf, grown, inClip, sheetOf } from '../core/space.ts';
+import { type M3, type SceneFile, coverOf, footOf, grown, inClip, sheetOf } from '../core/space.ts';
 import { type Crop, STICKER_PX, type TextLayout, type Way as Onto, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
 import { strokeOf } from '../core/strokes.ts';
 import { Cutout, viewFor } from './cutout.ts';
@@ -1232,8 +1232,8 @@ export class Compositor {
         m = near ? sheetOf(p, file, c.space, near, t, pics(near, t)?.at, middle(c, t)) : null; if (!m) continue;
       }
       // The people come back first, lying as their footage lies: only then does the sheet of the next thing count.
-      const after = !!m && !!c.space!.behind && !(A && B); if (front && (!after || near !== front)) { this.person(front, t, W, H, k, pics, screen, bare); front = null; }
-      if (after && !front) { front = near!; bare = straight || last === near!.id; if (!bare) { const cp = this.prog('copy', COPY); this.into(this.fbo('under', W, H)); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); } }
+      const flat = m ? null : coverOf(p, c, t), under = near && m ? near : flat, after = ((!!m && !!c.space!.behind) || !!flat) && !(A && B); if (front && (!after || under !== front)) { this.person(front, t, W, H, k, pics, screen, bare); front = null; }
+      if (after && !front) { front = under!; bare = straight || last === under!.id; if (!bare) { const cp = this.prog('copy', COPY); this.into(this.fbo('under', W, H)); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); } }
       if (m) { this.tilt = inClip(m); this.big = grown(m, W / H); } last = c.id;
       this.target = screen;
       if (c.kind === 'text' || c.kind === 'sticker') this.textLayer(c, t, W, H, k, p);
@@ -1282,7 +1282,7 @@ export class Compositor {
   private mixed(p: Project, t: number) {
     let front: Clip | null = null, last = mainTrack(p).hidden ? undefined : mainTrack(p).clips.find((c) => t >= c.start && t < clipEnd(c) && !c.off)?.id;
     for (const c of inOrder(p)) {
-      if (t < c.start || t >= clipEnd(c) || c.off) continue; const near = c.space?.behind && this.scenes.has(c.space.scene) ? footOf(p, c.space.scene, t) : null;
+      if (t < c.start || t >= clipEnd(c) || c.off) continue; const near = c.space?.behind && this.scenes.has(c.space.scene) ? footOf(p, c.space.scene, t) : coverOf(p, c, t);
       if (near && near !== front && last !== near.id) return true; front = near; last = c.id;
     }
     return false;

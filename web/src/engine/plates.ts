@@ -96,6 +96,7 @@ export const PLATES: Record<string, Plate> = {
     if (o.fill) { const g = b ? b + o.em * 0.07 : 0; c.fillStyle = o.fill; c.beginPath(); c.moveTo(s + g, 0); c.lineTo(o.w, 0); c.lineTo(o.w - s, o.h); c.lineTo(g, o.h); c.closePath(); c.fill(); }
   } },
   dot: { name: 'Light', room: (_w, _h, em) => [em * 1.02, em * 0.18, em * 0.44, em * 0.18], draw: (c, o) => { if (o.fill) { c.fillStyle = o.fill; c.beginPath(); c.roundRect(0, 0, o.w, o.h, o.em * 0.22); c.fill(); } c.fillStyle = o.line ?? '#ffffff'; c.beginPath(); c.arc(o.em * 0.58, o.h / 2, o.em * 0.2, 0, 7); c.fill(); } },
+  rails: { name: 'Two bars', room: (_w, _h, em) => [em * 0.34, em * 0.06, em * 0.34, em * 0.06], draw: (c, o) => { const w = Math.max(1, o.wide); c.fillStyle = o.line ?? o.fill ?? '#ffffff'; for (const x of [0, o.w - w]) c.fillRect(x, o.em * 0.02, w, o.h - o.em * 0.04); } },
 };
 /** Shapes offered in the Bubbles tab; the others belong to templates. */
 export const BUBBLE_SHAPES = ['speech', 'box', 'oval', 'thought', 'cloud', 'burst', 'banner', 'tag', 'brush', 'note', 'ticket'];
