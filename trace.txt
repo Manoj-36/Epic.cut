@@ -1,0 +1,12 @@
+17.2 eval 4879 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+23.0 eval 10447 ms slow "((x) => T.imp(...x))(...[[\"track-face.mp4\"]])"
+83.3 fingers 1620 ms slow [{"pts":[[61.5,455]],"wait":50},{}]
+86.9 eval 3853 ms slow "(async () => { const d = await T.pixels(1, 180, 320); let s = 0; for (let i = 0; i < 180 * 40 * 4; i += 4) s += d[i + 1]; const now = epic.get().proj
+91.0 eval 2094 ms slow "(async () => { const d = await T.pixels(1, 180, 320); let s = 0; for (let i = 0; i < 180 * 40 * 4; i += 4) s += d[i + 1]; return s / 7200; })(...[])"
+102.4 fingers 1645 ms slow [{"pts":[[231.77734375,528.25]],"wait":50},{}]
+174.7 eval 6483 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+270.3 fingers 2734 ms slow [{"pts":[[64,647.8984375]],"wait":50},{}]
+338.0 eval 2390 ms slow "(async (at) => { const b = await epic.player.remote.call('snapshot', [at, 480]), i = await createImageBitmap(b), c = new OffscreenCanvas(i.width, i.h
+341.1 eval 1563 ms slow "(async (at) => { const b = await epic.player.remote.call('snapshot', [at, 480]), i = await createImageBitmap(b), c = new OffscreenCanvas(i.width, i.h
+344.0 eval 5491 ms slow "(async (at) => { const b = await epic.player.remote.call('snapshot', [at, 480]), i = await createImageBitmap(b), c = new OffscreenCanvas(i.width, i.h
+350.0 eval 1660 ms slow "(async (at) => { const b = await epic.player.remote.call('snapshot', [at, 480]), i = await createImageBitmap(b), c = new OffscreenCanvas(i.width, i.h
