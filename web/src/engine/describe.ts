@@ -37,6 +37,9 @@ const sameScene = (m: Move, far: number, sd: number, moves: boolean) => m.base <
   // A camera that swings and pulls back at once: moved and scaled, most of the one picture is in the other.
   || (moves && m.err < m.base * 0.42 && m.base > 12 && Math.abs(m.x) + Math.abs(m.y) < 0.8 && far < 0.5);
 
+/** Whether the camera only swung or pulled back from `a` to `b`: every picture is the one before it, moved a little, and it did not travel a whole picture far, as a picture that pushes the other out does. */
+const swung = (f: Moment[], a: number, b: number, asp: number) => { let x = 0, y = 0, z = 1; for (let k = a; k < b; k++) { const m = align(f[k], f[k + 1], asp, true); if (m.err > (Math.min(f[k].sd, f[k + 1].sd) + 4) * 0.08) return false; x = x * m.z + m.x; y = y * m.z + m.y; z *= m.z; } return Math.max(Math.abs(x), Math.abs(y)) < 0.85 && Math.abs(x) + Math.abs(y) + Math.abs(Math.log(z)) > 0.15; };
+
 const times = (l: Layer) => ({ r: l.r, on: (k: number) => k >= l.a && k < l.b });
 
 /** Average colour of the parts of the picture that no layer covers. */
@@ -86,6 +89,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   }
   cuts = cuts.filter((c) => {
     if (c.lead || !/^(|slide.|wipe.|cover.|uncover.|whip.*)$/.test(c.id)) return true;
+    if (c.id && c.b - c.a > 2 && swung(f, Math.max(0, c.a - 1), Math.min(n - 1, c.b + 1), asp)) { trace?.('swung', c.at, c.id); return false; }
     const i = Math.max(0, c.a - 2), j = Math.min(n - 1, c.b + 2), m = align(f[i], f[j], asp, true), far = dist(f[i], f[j]); trace?.('scene', c.at, c.id, +m.err.toFixed(2), +m.base.toFixed(2), +far.toFixed(3), +m.x.toFixed(2), +m.y.toFixed(2), f[i].sd);
     return !sameScene(m, far, Math.min(f[i].sd, f[j].sd), !!c.id);
   });

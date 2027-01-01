@@ -1,6 +1,6 @@
 # Score sheet
 
-The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 30 December 2026.
+The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 30 December 2026, templates of 1 January 2027.
 
 "His clip" is the 32 s hiking clip, "reel 1" the 22.5 s one, "reel 2" the 39 s one full of words. All three stay outside this repository. **Nothing here has been measured on a real phone.** Everything ran on the build computer in Chrome, partly dressed as an iPhone.
 
@@ -8,9 +8,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
-| Template from a video: prints on a pile, and a picture blurred behind itself | **86** and **87** (25 and 79 before) | six made-up videos each ([how](template-score.md#other-kinds-of-edits-31-december)) | Make a template from a video with photos thrown on one another |
-| Template from a video, reel 2, all parts | **84.3** without the comparison picture by picture (82.2 before, 59 on 23 December) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
-| Its text: timing 76, place 73, look 78, words 86 | **73 to 86** | reel 2; on [practice videos](practice-videos.md) it never learned from: 87, 88, 83, 93 | Open All texts and compare with the video |
+| Template from a video, reel 2, all parts | **84.7** without the comparison picture by picture (81.3 before on the same computer; another one had given 84.3) | reel 2, hand-checked list ([how](template-score.md#piles-blurred-copies-and-reel-2-again-1-january)). 14 of its texts are smeared, covered or one thin letter and are missing | Make a template from a clip with many quick words and count the missing ones |
+| Its text: timing 76, place 74, look 77, words 86 | **74 to 86** | reel 2; on [practice videos](practice-videos.md) it never learned from: 87, 88, 83, 93 | Open All texts and compare with the video |
 | Match edit | building alone, with a known recipe: **100** (34 made recipes: 99.9, lowest 95.8). Study and building together: **88 to 91** (91.0, 88.3 and 89.9 on three sets of videos it never learned from, 92.0 on the set it was tuned on; 89.8, 85.5, 87.8 and 89.1 the day before; words read once, not a whole run in the browser), because what the study misses cannot be built ([how](copy-an-edit.md)) | practice videos with a known recipe. Ran through on reel 1 too: 28 cuts, 3 transitions, 14 texts, not scored there | Match edit from a reel with a few clear texts, then look what is missing |
 | Its drawn circles, underlines, arrows and strokes | **66** on reel 2 in the whole app (48.5 before, 31 December; that day three real lines were found missing or half marked in the hand-made list and put right). The line finder run alone gives 61 to 82 on it, by which pictures it is shown. **84** on eleven practice videos it never learned from (82 before), width, time and way of the pen there **77** ([how](practice-videos.md#drawn-lines-25-december)) | reel 2 and practice videos with a known recipe | Look whether each drawn line comes back and draws itself the same way. Dark lines on dark film are the weakest |
 | Custom point on the ends of the stick | upper end **76**, lower end **0** (both 0 before), within 48 of 720 points | his clip, 33 checked moments, in the app | Use Object on the stick instead, then Upper end |
@@ -67,6 +66,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Export sheet (25 December) | **100**: 3 of 3 of its tests, and three exports checked picture by picture | the same | Export at 1080p and 4K |
 | Playing after a hold-up (25 December) | **30 of 30** pictures a second again (8 before); with a sheet open 25 (8 before) | the app dressed as an iPhone on the build computer | Open Effects while a clip plays |
 | Hands marked with Object | right hand, holding the stick, **96** (33 before), left hand **97** (91 before) | his clip, 27 and 35 checked moments, the whole clip in the app | Mark a hand with Object |
+| Template from a video: a picture blurred behind itself | **99.9**, other strengths 98.9 (87.6 and 94.7 before) | 14 made-up videos ([how](template-score.md#piles-blurred-copies-and-reel-2-again-1-january)) | |
+| Template from a video: prints on a pile | **95.7**, lowest 87.9 (90.1 before with the same scorer, 86 with the old one) | six made-up videos | |
 | Template from a video, reel 1, all parts | **90.1** | reel 1. It was also tuned on this reel, so a new one will do worse | |
 | Custom point, ten spots | **93**: 102 of 110 moments right: on the spot, or hidden while it was covered or out of the picture | his clip: two hill tops, neck, ear, three rocks, a stone, two plants; 11 moments of each looked at by eye. Moving limbs do worse: elbow 6 of 11, shoe and left hand seldom | Tap a corner of something, let it leave the picture and come back |
 | Captions, English | **89** | the same, 44 clips; 90 before, with a download twice as large | |

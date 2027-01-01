@@ -212,6 +212,8 @@ const rushAt = (f: Feat[], i: number, frames: (s: number) => number, lo: number,
   const x0 = f[i - 1].gx / top(a, i - 1, 'gx'), y0 = f[i - 1].gy / top(a, i - 1, 'gy'), x1 = f[i].gx / top(i, b, 'gx'), y1 = f[i].gy / top(i, b, 'gy'), rx = Math.max(x0, x1), ry = Math.max(y0, y1);
   trace?.('rush', f[i].t, x0, y0, x1, y1);
   if (Math.min(rx, ry) > 0.66 || Math.min((x0 + x1) / 2, (y0 + y1) / 2) > 0.58) return null;
+  // A rush moves most right beside the cut. A picture that rests there only looks softer than one that gets words later.
+  const go = Math.max(dist(f[i - 2], f[i - 1]), dist(f[i], f[i + 1])); trace?.('rest', f[i].t, go); if (go < 0.08) return null;
   // It must get steadily softer, not jump.
   const side = (k: 'gx' | 'gy') => { let up = 0, n = 0; for (let q = a; q < i - 1; q++) { n++; if (f[q + 1][k] <= f[q][k] * 1.04 + 0.1) up++; } for (let q = i; q < b; q++) { n++; if (f[q + 1][k] >= f[q][k] * 0.96 - 0.1) up++; } return up / n; };
   const flat = rx < ry * 0.8 ? 'x' : ry < rx * 0.8 ? 'y' : ''; if (side(flat === 'y' ? 'gy' : 'gx') < 0.75) return null;
