@@ -221,6 +221,12 @@ void main(){ vec4 s=texture(u_tex,uv+vec2(-u_px.x*2.,0))+texture(u_tex,uv+vec2(u
 // Each one is a short GLSL body. A body becomes its own small program the first time it is needed
 // (see fxSource and transSource), so a phone never compiles, or branches through, the ones it does not use.
 
+/**
+ * A power of something below zero is left open by the language: some chips, and Chrome and Edge on a PC, give no number at all, which then shows as white or
+ * black points. Squares are so common in these bodies that every power goes through `pw`, which squares a 2 and takes anything else from zero up.
+ */
+export const safe = (code: string) => (/\bpow\(/.test(code) ? code.replace(/\bpow\(/g, 'pw(').replace(/precision \w+ float;/, (m) => `${m}\n${['float', 'vec2', 'vec3'].map((t) => `${t} pw(${t} a,${t} b){ return b==${t}(2.)?a*a:pow(max(a,${t}(0.)),b); }`).join('\n')}\n`) : code);
+
 /** Helper functions, added to a program only when its body mentions them. Later ones may use earlier ones. */
 const LIB: [string, string][] = [
   ['hash', 'float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }'],
