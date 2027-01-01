@@ -1,0 +1,12 @@
+18.4 go 3046 ms slow "http://127.0.0.1:5290/__blank"
+22.2 eval 2011 ms slow "(() => Promise.race([new Promise((ok) => setTimeout(ok, 15000)), (async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['ep
+24.2 go 3190 ms slow "http://127.0.0.1:5290/"
+32.6 eval 3479 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+38.7 fingers 2117 ms slow [{"pts":[[138.82552337646484,101]],"wait":50},{}]
+40.8 eval 3622 ms slow "(() => T.flush())(...[])"
+51.2 eval 3772 ms slow "globalThis.__old??0"
+84.0 eval 3178 ms slow "globalThis.__old??0"
+109.0 eval 3146 ms slow "globalThis.__old??0"
+117.3 go 3045 ms slow "http://127.0.0.1:5290/__blank"
+121.6 go 3036 ms slow "http://127.0.0.1:5290/"
+125.2 eval 2129 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
