@@ -33,6 +33,7 @@ import { type Hand as Grip, type Hold, between, calm, filled, freeEnd, gripped, 
 import { type Bar, type Lane, type Look, type Pic, type Strip, lane, strip } from './bar.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
 import { HANDS, Ride, boneAt, boneOf, skin } from './ride.ts';
+import { gunzip } from '../../core/unzip.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 const post = (m: FromTrack) => self.postMessage(m);
@@ -46,7 +47,7 @@ const load = async (name: string) => {
   let r: Response;
   try { r = await fetch(new URL(`models/tracking/${name}${PACKED.has(name) ? '.gz' : ''}`, base), { credentials: 'same-origin' }); } catch { throw new Error('This tool could not be loaded. Check the connection and try again.'); }
   if (!r.ok) throw new Error('This tool could not be loaded. Check the connection and try again.');
-  let b = new Uint8Array(await r.arrayBuffer()); if (b[0] === 0x1f && b[1] === 0x8b) /* some servers unpack it on the way */ b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); if (b.length !== SIZE[name]) throw new Error('This tool arrived incomplete. Try again.');
+  const b = await gunzip(new Uint8Array(await r.arrayBuffer())); if (b.length !== SIZE[name]) throw new Error('This tool arrived incomplete. Try again.');
   return unpack(b);
 };
 let runtime: Promise<Ort> | null = null;

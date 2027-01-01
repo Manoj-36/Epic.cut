@@ -1,3 +1,4 @@
+import { inflate } from '../core/unzip.ts';
 // The outline of a cut-out object over time, small enough to live in a project. For each picture there is a rectangle,
 // which moves with the object, and in it a grid of cells from outside to inside in 16 steps. Outside the rectangle there
 // is nothing. Every picture is packed on its own, so any moment opens at once and only a few are ever unpacked.
@@ -96,7 +97,7 @@ export const readMatte = async (b: Blob): Promise<Matte> => {
 };
 const readFirst = async (b: Blob): Promise<Matte> => {
   const a = new Uint8Array(await b.arrayBuffer()), v = new DataView(a.buffer), side = v.getUint32(4, true), k = v.getUint32(8, true), n = (side * side) >> 1; if (!side || side > 512 || !k || 12 + 4 * k > a.length) throw bad();
-  const cells = new Uint8Array(await new Response(new Blob([a.slice(12 + 4 * k)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); if (cells.length !== n * k) throw bad();
+  const cells = await inflate(a.slice(12 + 4 * k), n * k); if (cells.length !== n * k) throw bad();
   for (let i = n; i < cells.length; i++) cells[i] ^= cells[i - n];
   return { t: Float32Array.from({ length: k }, (_, i) => v.getFloat32(12 + 4 * i, true)), rect: Float32Array.from({ length: 4 * k }, (_, i) => (i % 4 > 1 ? 1 : 0)), size: new Uint16Array(2 * k).fill(side), get: few((i) => { const o = new Uint8Array(2 * n); for (let q = 0; q < n; q++) { const c = cells[i * n + q]; o[2 * q] = (c & 15) * 17; o[2 * q + 1] = (c >> 4) * 17; } return o; }) };
 };

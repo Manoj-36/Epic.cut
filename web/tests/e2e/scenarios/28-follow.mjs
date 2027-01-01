@@ -89,6 +89,15 @@ export default {
     const d = await t.ev(async (q) => { const now = epic.get().project, out = []; for (const at of [0.4, 1.4, 2.3]) { const x = await T.pixels(at, 180, 320); T.load({ ...now, tracks: now.tracks.map((k) => ({ ...k, clips: k.clips.filter((c) => c.id !== q) })) }); const y = await T.pixels(at, 180, 320); T.load(now); let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 30) n++; out.push(+((n / 57600) * 100).toFixed(1)); } return out; }, q.id); t.measure('of the picture changed, per cent', d); t.check('only that part of the picture changes', d.every((v) => v > 1 && v < 35), d);
     t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },
+  /** Packed files, read over and over as a worker reads them: how often the browser hands over too little. */
+  async unpack(t) {
+    const r = await t.ev(async () => {
+      const go = async (u, want) => { const ways = { blob: (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then((x) => x.byteLength), own: async (b) => { const s = new DecompressionStream('gzip'), w = s.writable.getWriter(), d = s.readable.getReader(); let n = 0; const f = (async () => { for (let i = 0; i < b.length; i += 262144) await w.write(b.subarray(i, i + 262144)); await w.close(); })(); for (;;) { const q = await d.read(); if (q.done) break; n += q.value.length; } await f; return n; } }, out = { fetched: {}, blob: {}, own: {} }; const add = (k, v) => { out[k][v] = (out[k][v] ?? 0) + 1; }; await Promise.all([0, 1].map(async () => { for (let i = 0; i < 12; i++) { const b = new Uint8Array(await (await fetch(u)).arrayBuffer()); add('fetched', b.length); if (b[0] !== 0x1f) { add('own', b.length); continue; } /* this server unpacks it itself */ for (const k of ['blob', 'own']) add(k, await ways[k](b).catch((e) => String(e).slice(0, 80))); } })); return out; };
+      const u = new URL('models/tracking/hand-points.onnx.gz', document.baseURI).href, w = new Worker(URL.createObjectURL(new Blob([`onmessage = async (e) => postMessage(await (${go.toString()})(e.data))`], { type: 'text/javascript' }))), there = await new Promise((ok, no) => { w.onmessage = (e) => ok(e.data); w.onerror = (e) => no(new Error(e.message)); w.postMessage(u); }); w.terminate();
+      return { page: await go(u), worker: there };
+    });
+    t.measure('lengths and how often', r); t.check('read whole', ['page', 'worker'].every((k) => Object.keys(r[k].own).join() === '5478604'), r);
+  },
   /** Two hands that cross, one that leaves and comes back, a fingertip, and changing over to the other hand without a new run. */
   async hands(t) {
     const c = await film(t, 'track-hands.mp4', 0.5); await t.ui.press(/^hands$/i); await says(t, 'Tap the one to follow'); const [x, y] = hands.left(0.5), at = await spot(t, (0.5 + x) * W, (0.53 + y) * H); await shot(t, '11-hands');
