@@ -1,5 +1,5 @@
 {
- "round": 39,
+ "round": 40,
  "parts": [
   {
    "browser": "chrome",
@@ -7,7 +7,15 @@
    "angle": "",
    "args": "",
    "name": "chrome-imp",
-   "filter": "^(05-keep|06-stays|07-projects|46-importing|85-template)/"
+   "filter": "^(05-keep|06-stays|46-importing|85-template)/"
+  },
+  {
+   "browser": "chrome",
+   "serve": "dev",
+   "angle": "",
+   "args": "",
+   "name": "chrome-cut",
+   "filter": "^(29-cutout/(object|picture|closed)|30-looks/(cutout|filters|adjustments|masks)|31-cut-points/)"
   },
   {
    "browser": "edge",
@@ -15,7 +23,15 @@
    "angle": "",
    "args": "",
    "name": "edge-imp",
-   "filter": "^(05-keep|06-stays|07-projects|46-importing|85-template)/"
+   "filter": "^(05-keep|06-stays|46-importing|85-template)/"
+  },
+  {
+   "browser": "edge",
+   "serve": "dev",
+   "angle": "",
+   "args": "",
+   "name": "edge-cut",
+   "filter": "^(29-cutout/(object|picture|closed)|30-looks/(cutout|filters|adjustments|masks)|31-cut-points/)"
   }
  ]
 }
