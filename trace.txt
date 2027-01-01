@@ -1,0 +1,15 @@
+14.2 eval 3568 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+18.3 eval 5810 ms slow "((x) => T.imp(...x))(...[[\"hd.mp4\"]])"
+24.3 picture 2040 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+36.0 eval 2065 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+40.1 eval 5778 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+48.7 eval 1656 ms slow "((x) => T.imp(...x))(...[[\"b_astro.mp4\"]])"
+51.9 eval 3760 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[3])"
+57.7 eval 2275 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+63.4 eval 1920 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+70.8 eval 3175 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+74.0 eval 2315 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+78.6 eval 59492 ms FAILED the page on the phone went away "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+138.1 picture 30066 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-newLooks.png"
