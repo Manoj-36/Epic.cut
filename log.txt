@@ -1,0 +1,90 @@
+pass 43-fonts/latin1 (high, 3.2s)
+     {"off":0.1}
+     device: {"tier":"low","draw":29.6,"decode":0}
+pass 43-fonts/latin2 (high, 2.3s)
+     {"off":0.1}
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 43-fonts/latin3 (high, 2.6s)
+     {"off":0.1}
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 43-fonts/latin4 (high, 4.1s)
+     {"off":0.1}
+     device: {"tier":"low","draw":28.6,"decode":0}
+pass 43-fonts/kannada (high, 2.6s)
+     {"off":0.1}
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 43-fonts/wanted (high, 2.1s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 43-fonts/joined (high, 56.5s)
+     device: {"tier":"low","draw":29.4,"decode":0}
+pass 43-fonts/file (high, 3.6s)
+     {"off":[2.1,0.9,1.7,0.8,1.7,1,1.6,1]}
+     device: {"tier":"low","draw":28.5,"decode":0}
+pass 44-text-looks/art (high, 12.3s)
+     device: {"tier":"low","draw":28.5,"decode":0}
+pass 44-text-looks/templates (high, 6.8s)
+     device: {"tier":"low","draw":28.5,"decode":0}
+pass 44-text-looks/curve (high, 3.4s)
+     {"off by, % of the size":[0.44,0.21,0.31,0.09]}
+     device: {"tier":"low","draw":28,"decode":0}
+pass 44-text-looks/bubblesLatin (high, 16.5s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 44-text-looks/bubblesKannada (high, 16.5s)
+     device: {"tier":"low","draw":28.5,"decode":0}
+pass 44-text-looks/file (high, 3.9s)
+     {"off, of 255":[0.46,0.16,0.3,0.62,0.29,0.12]}
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 44-text-looks/use (high, 17.4s)
+     device: {"tier":"low","draw":28,"decode":0}
+skip 44-text-looks/bar (high, 1.6s) phones only
+pass 44-text-looks/allCaptions (high, 3.8s)
+     device: {"tier":"low","draw":27.8,"decode":0}
+skip 44-text-looks/widths (high, 1.6s) phones only
+pass 45-captions/withoutModel (high, 3.5s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 45-captions/makeAndCorrect (high, 6.5s)
+     {"seconds":0.743}
+     device: {"tier":"low","draw":28.3,"decode":48}
+skip 45-captions/offlineBuilt (high, 7.6s) only in the built app (vite preview)
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 45-captions/speedAndCuts (high, 5.0s)
+     device: {"tier":"low","draw":27.9,"decode":39}
+pass 45-captions/oneBar (high, 12.7s)
+     {"steps":335,"longest without moving, ms":49,"where":{"from":0,"to":0,"after":0,"says":"Captions in KannadaCancelPreparing Kannada captions0%You can"},"where the first part ends":2}
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 45-captions/longAndStop (high, 7.7s)
+     {"secondsFor144":2.056,"longestTaskMs":0}
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 45-captions/whisperKind (high, 4.8s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 45-captions/oneLineAgain (high, 5.2s)
+     device: {"tier":"low","draw":28.9,"decode":0}
+pass 45-captions/badDownloads (high, 16.0s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 45-captions/realModel (high, 5.8s)
+     {"downloadAndOpen":0.732,"hear":1.02,"longestTaskMs":0,"text":"Today we are going to visit the | palace in the middle of the city, after | lunch, we will walk to the market...","toasts":[]}
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 45-captions/realPeople (high, 6.1s)
+     {"en words right":95.1,"en ready, listening, s":[0.962,1.762],"en text":"All nouns alongside the world's safe for | you always begin with a capital letter | even in the middle of a sentence. | The hospital has followed protocol for | infection control, including separating | the patient from others to prevent | possible infection of others."}
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 45-captions/pictures (high, 1.6s)
+skip 45-captions/people_kn (high, 1.6s) together in realPeople
+skip 45-captions/people_ta (high, 1.5s) together in realPeople
+skip 45-captions/people_te (high, 1.5s) together in realPeople
+skip 45-captions/people_ml (high, 1.5s) together in realPeople
+skip 45-captions/people_hi (high, 1.5s) together in realPeople
+skip 45-captions/people_en (high, 1.5s) together in realPeople
+pass 46-spots/fromSpeech (high, 11.8s)
+     {"en s":8.081,"en":"25 pieces, 12 fonts","en shortest s":0.4400000000000004}
+     device: {"tier":"low","draw":28,"decode":123}
+pass 46-spots/changeAfter (high, 24.9s)
+     {"after shortest s":0.4399999999999995,"shuffled shortest s":0.4399999999999995}
+     device: {"tier":"low","draw":28.4,"decode":176}
+pass 46-spots/ready (high, 18.4s)
+     {"en stack":"26 pieces","en steps":"37 pieces","en cinema":"16 pieces"}
+     device: {"tier":"low","draw":28.1,"decode":183}
+pass 46-spots/front (high, 19.9s)
+     {"red left, middle, right":[[8845,19245,8314],[2759,0,3390]]}
+     device: {"tier":"low","draw":28.5,"decode":159}
+
+31 passed, 0 failed, 9 skipped on high
