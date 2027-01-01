@@ -1,0 +1,66 @@
+pass 05-keep/reload (high, 4.5s)
+     {"files after, ms":[1,[]]}
+     device: {"tier":"low","draw":26.6,"decode":0}
+pass 05-keep/quickChange (high, 8.8s)
+     device: {"tier":"low","draw":25.6,"decode":0}
+pass 05-keep/nothingIsSwept (high, 11.1s)
+     device: {"tier":"low","draw":26,"decode":0}
+pass 05-keep/chooseAgain (high, 12.5s)
+     device: {"tier":"low","draw":26,"decode":0}
+pass 05-keep/oneOfTwo (high, 9.7s)
+     device: {"tier":"low","draw":25.9,"decode":0}
+skip 05-keep/secondCopy (high, 1.5s) phones by Apple only
+pass 05-keep/listsComeBack (high, 8.1s)
+     device: {"tier":"low","draw":26.1,"decode":0}
+pass 05-keep/pictures (high, 18.2s)
+     device: {"tier":"low","draw":26,"decode":0}
+pass 05-keep/fromBefore (high, 16.0s)
+     device: {"tier":"low","draw":26.1,"decode":0}
+pass 05-keep/early (high, 17.3s)
+     device: {"tier":"low","draw":26.2,"decode":0}
+pass 06-stays/closedAtOnce (high, 15.9s)
+     {"ms until the clip is there, closed after 0 ms":521,"ms until the clip is there, closed after 60 ms":589,"ms until the clip is there, closed after 250 ms":517}
+     device: {"tier":"low","draw":27.4,"decode":0}
+pass 06-stays/boxToPicture (high, 3.5s)
+     {"ms to the box, to the picture":[192,72]}
+     device: {"tier":"low","draw":25.2,"decode":0}
+pass 06-stays/aMonthLater (high, 19.3s)
+     device: {"tier":"low","draw":25.8,"decode":0}
+pass 06-stays/handedOutLate (high, 19.6s)
+     device: {"tier":"low","draw":25.3,"decode":0}
+pass 20-edit/splitDeleteUndo (high, 1.5s)
+     device: {"tier":"mid","draw":0,"decode":59}
+pass 20-edit/moveDuplicateReorder (high, 1.3s)
+pass 20-edit/trims (high, 1.3s)
+pass 20-edit/failedSplitKeepsHistory (high, 1.3s)
+pass 20-edit/importSurvivesRedo (high, 1.3s)
+pass 20-edit/undoStepsPerGesture (high, 1.2s)
+pass 20-edit/playheadAfterShorter (high, 1.3s)
+pass 20-edit/deleteFileInUse (high, 2.9s)
+pass 20-edit/emptyProject (high, 1.7s)
+     device: {"tier":"low","draw":26.8,"decode":0}
+pass 20-edit/editCostOnBigProject (high, 1.8s)
+     {"msPerEdit":{"median":0.3,"worst":8.8}}
+     device: {"tier":"low","draw":26.6,"decode":0}
+pass 29-cutout/object (high, 31.8s)
+     {"ms to the first suggestion, tool included":522,"ms to the outline":1573,"ms for a frame as well":1,"ms for 1.2 s of video":15998,"file":{"bytes":24667,"pace":"{\"cut3\":438.3}"},"red kept, else kept (% of the car)":[[0.03,99,42],[0.1,100,45],[0.18,99,43],[0.3,96,40],[0.5,100,38],[0.75,99,44],[1.1,99,41]]}
+     device: {"tier":"low","draw":26.3,"decode":69}
+pass 30-looks/filters (high, 42.0s)
+     {"drawMs":{"median":229,"worst":594}}
+     device: {"tier":"low","draw":26.2,"decode":137}
+pass 30-looks/masks (high, 4.6s)
+     {"drawMs":{"median":222,"worst":229}}
+     device: {"tier":"low","draw":26.5,"decode":137}
+pass 30-looks/cutout (high, 2.2s)
+     {"backgroundShare":0.573,"firstMs":493}
+     device: {"tier":"low","draw":25.4,"decode":0}
+pass 46-importing/slowPhone (high, 8.9s)
+     {"ms until something shows once it closed":324,"ms from the answer to the timeline":54}
+     device: {"tier":"low","draw":25.1,"decode":0}
+skip 46-importing/silentPhone (high, 1.2s) iPhones only
+pass 46-importing/noStrayCard (high, 5.8s)
+     device: {"tier":"low","draw":25.7,"decode":0}
+pass 46-importing/fromDisk (high, 2.1s)
+     device: {"tier":"low","draw":25.1,"decode":0}
+
+30 passed, 0 failed, 2 skipped on high
