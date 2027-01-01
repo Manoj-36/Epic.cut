@@ -20,5 +20,6 @@ final class T: XCTestCase {
     for w in ["Current", "Keep Original", "Original"] { var hit = false; for q in [a.buttons, a.staticTexts, a.cells] { let x = q[w].firstMatch; if x.exists { x.tap(); hit = true; break } }; if hit { break } }; sleep(1); shot("\(n)-2chosen")
     for w in ["Done", "Close", "Back"] { let x = a.navigationBars.buttons[w].firstMatch; if x.exists { x.tap(); break } }; sleep(2); shot("\(n)-3back")
   }
-  func test1Current() { let a = XCUIApplication(); a.launch(); options(a, "c1", 1); finish(a, "c1") }
+  func look(_ a: XCUIApplication, _ n: String) { opened(a); tap(video(a, 1)); sleep(1); a.buttons["Sort and Filter"].firstMatch.tap(); sleep(2); a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Options'")).firstMatch.tap(); sleep(3); shot("\(n)-look") }
+  func test1Kept() { let a = XCUIApplication(); a.launch(); options(a, "k1", 1); finish(a, "k1"); a.terminate(); sleep(2); a.launch(); look(a, "k2"); a.terminate(); sleep(1); a.launch(); opened(a); tap(video(a, 1)); sleep(1); finish(a, "k3") }
 }
