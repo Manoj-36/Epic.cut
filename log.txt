@@ -1,0 +1,32 @@
+    ✗ says what was found: This video could not be studied
+
+The object is in an invalid state.
+FAIL 85-template/fromHome (high, 13.5s)
+     {"found":["This video could not be studied","The object is in an invalid state."]}
+     device: {"tier":"mid","draw":5,"decode":0}
+    ✗ says what was found: This video could not be studied
+
+The object is in an invalid state.
+FAIL 85-template/fill (high, 6.3s) no button named /^Use it now/ on this screen yet
+     {"found":["This video could not be studied","The object is in an invalid state."]}
+     device: {"tier":"mid","draw":2,"decode":0}
+FAIL 85-template/adjust (high, 473.1s) fetch failed
+     device: {"tier":"mid","draw":0,"decode":133}
+FAIL 85-template/stopAndErrors (high, 5.2s) no button named /^Stop$/ on this screen yet
+     device: {"tier":"low","draw":17,"decode":133}
+FAIL 85-template/ownVideoStays (high, 175.4s) waited 170 s for () => !!document.querySelector('.fx-found')
+    ✗ a link to a video file is read and studied: This video could not be studied
+
+The object is in an invalid state.
+FAIL 85-template/links (high, 4.9s) no button named /^Discard/ on this screen yet
+     device: {"tier":"mid","draw":6,"decode":0}
+pass 85-template/reloadWhileAway (high, 4.4s)
+     device: {"tier":"mid","draw":7,"decode":0}
+FAIL 85-template/shared (high, 172.8s) waited 170 s for () => !!document.querySelector('.fx-found')
+     device: {"tier":"mid","draw":5,"decode":0}
+FAIL 86-texts/change (high, 3.7s) TypeError: Importing a module script failed.
+FAIL 86-texts/addAndFree (high, 4.7s) TypeError: Importing a module script failed.
+     device: {"tier":"mid","draw":5,"decode":0}
+pass 86-texts/afterUse (high, 2.9s)
+
+2 passed, 9 failed, 0 skipped on high

@@ -1,0 +1,398 @@
+[
+ {
+  "id": "85-template/fromHome",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says what was found",
+    "ok": false,
+    "detail": "This video could not be studied\n\nThe object is in an invalid state."
+   },
+   {
+    "name": "nothing of the video is stored after the study",
+    "ok": true,
+    "detail": {
+     "before": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     },
+     "now": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     }
+    }
+   },
+   {
+    "name": "the project has no such file",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "found": [
+    "This video could not be studied",
+    "The object is in an invalid state."
+   ]
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "mid",
+   "draw": 5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.509
+ },
+ {
+  "id": "85-template/fill",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says what was found",
+    "ok": false,
+    "detail": "This video could not be studied\n\nThe object is in an invalid state."
+   },
+   {
+    "name": "nothing of the video is stored after the study",
+    "ok": true,
+    "detail": {
+     "before": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-cutout-2",
+       "epic-cutout-chip",
+       "epic-lists"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     },
+     "now": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-cutout-2",
+       "epic-cutout-chip",
+       "epic-lists"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     }
+    }
+   },
+   {
+    "name": "the project has no such file",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "found": [
+    "This video could not be studied",
+    "The object is in an invalid state."
+   ]
+  },
+  "state": "FAIL",
+  "why": "no button named /^Use it now/ on this screen yet",
+  "tier": {
+   "tier": "mid",
+   "draw": 2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.316
+ },
+ {
+  "id": "85-template/adjust",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the start can be moved",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "so can the framing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "starts later, as long as before",
+    "ok": true,
+    "detail": [
+     3,
+     2
+    ]
+   },
+   {
+    "name": "shows the left end",
+    "ok": true,
+    "detail": {
+     "l": 0,
+     "r": 0.68359375,
+     "t": 0,
+     "b": 0
+    }
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "fetch failed",
+  "tier": {
+   "tier": "mid",
+   "draw": 0,
+   "decode": 133
+  },
+  "console": [],
+  "seconds": 473.113
+ },
+ {
+  "id": "85-template/stopAndErrors",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no button named /^Stop$/ on this screen yet",
+  "tier": {
+   "tier": "low",
+   "draw": 17,
+   "decode": 133
+  },
+  "console": [],
+  "seconds": 5.157
+ },
+ {
+  "id": "85-template/ownVideoStays",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 170 s for () => !!document.querySelector('.fx-found')",
+  "tier": null,
+  "console": [],
+  "seconds": 175.433
+ },
+ {
+  "id": "85-template/links",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens the reel in its own app, without who shared it",
+    "ok": true,
+    "detail": {
+     "text": "Save the reel in Instagram first\nOpen the reel in Instagram.\nTap Share, then Download.\nCome back here and choose the saved video.\nOpen in Instagram\nChoose the saved video\nBack\n\nNo Download button? It shows only on public reels whose maker allows it. You can choose any other saved video instead.",
+     "href": "https://www.instagram.com/reel/abc123/",
+     "rel": "noopener noreferrer",
+     "tall": [
+      46,
+      46,
+      46
+     ]
+    }
+   },
+   {
+    "name": "asks the network for nothing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "other sites say to save it first",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a link to a video file is read and studied",
+    "ok": false,
+    "detail": "This video could not be studied\n\nThe object is in an invalid state."
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no button named /^Discard/ on this screen yet",
+  "tier": {
+   "tier": "mid",
+   "draw": 6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.93
+ },
+ {
+  "id": "85-template/reloadWhileAway",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the same screen is back, one tap from choosing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it does not come back again",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "mid",
+   "draw": 7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.417
+ },
+ {
+  "id": "85-template/shared",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the shared copy is gone as soon as the study starts",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 170 s for () => !!document.querySelector('.fx-found')",
+  "tier": {
+   "tier": "mid",
+   "draw": 5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 172.816
+ },
+ {
+  "id": "86-texts/change",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one row for each text, in order, the flicker as one",
+    "ok": true,
+    "detail": [
+     "OPENING",
+     "one two\nthree",
+     "small",
+     "line 1"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "TypeError: Importing a module script failed.",
+  "tier": null,
+  "console": [],
+  "seconds": 3.744
+ },
+ {
+  "id": "86-texts/addAndFree",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a new text at the playhead, not on top of another",
+    "ok": true,
+    "detail": {
+     "id": "cmyd082audaj1o",
+     "text": "New words",
+     "start": 3,
+     "x": 0,
+     "y": -0.10625000000000001
+    }
+   },
+   {
+    "name": "its field is ready to type in",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "TypeError: Importing a module script failed.",
+  "tier": {
+   "tier": "mid",
+   "draw": 5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.699
+ },
+ {
+  "id": "86-texts/afterUse",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the template offers its texts",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.878
+ }
+]
