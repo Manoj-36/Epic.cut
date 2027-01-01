@@ -9,7 +9,7 @@
 // part of the large one it would be lost after a few pictures. One outline holds them all.
 import type { Tap } from '../../core/model.ts';
 import { type Outline, packCells, unpackCells } from '../../engine/matte.ts';
-import { WIDE, type Bounds, type Close, type Grid, type Rect, boundsOf, overlap, resample, roomIn, spread, squareAround, trim, windowFor } from './crop.ts';
+import { WIDE, type Bounds, type Close, type Grid, type Rect, boundsOf, overlap, resample, alike, roomIn, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Grey, around, carry, flow, greyOf, steps } from './flow.ts';
 import { type Answer, type Cutout, type Memory, type Seen, Thing } from './lib/cutout.js';
 import { breath } from './breath.ts';
@@ -267,8 +267,8 @@ export class Cutter {
   async next(v: View, last: Look, crop: Rect, part = false, seen: Promise<Seen> | null = null, found?: (b: Bounds, crop: Rect) => void, shape: Promise<Grid | null> | null = null): Promise<Look> {
     const n = this.k.side, turn = ++this.turn; let tried = false, had: Rect | null = null; const drawn: { crop: Rect; g: Promise<Grey[]> }[] = [], grey = (crop: Rect) => { const l = drawn.find((d) => d.crop.every((x, i) => x === crop[i])); if (l) return l.g; const g = v.grey(crop, this.fine); g.catch(() => {}); drawn.push({ crop, g }); return g; }; const moved = last.seen ? v.moved(last.crop, this.fine, [last.grey], around([resample(last.grid, last.crop, this.fine).v], this.fine, 16)) : null; moved?.catch(() => {}); if (moved) { const g = moved.then((x) => x.grey); g.catch(() => {}); drawn.push({ crop: last.crop, g }); } // had: a window it was found in, though it reached the rim there
     for (let go = 0; ; go++) {
-      let a = performance.now(); if (seen && this.later.has(seen)) this.k.hurry(); const f = await (seen ?? this.k.see(v.eyes(crop, this.k.size))), all: Answer[] = []; a = lap('waiting for the look', a); seen = null; this.asked++; for (const t of this.things) all.push(await this.k.next(f, t)); await breath(); const [r] = all; a = lap('remembering and outline', a);
-      const keep = async (from?: Float32Array) => { for (const [i, t] of this.things.entries()) { const a = all[i]; if (from) for (let q = 0; q < n * n; q++) if (from[q] <= -11.9 && a.mask[q] > from[q]) a.mask[q] = from[q]; await this.k.keep(f, t, a, turn); } this.k.free(f); await breath(); };
+      let a = performance.now(); if (seen && this.later.has(seen)) this.k.hurry(); const f = await (seen ?? this.k.see(v.eyes(crop, this.k.size))), all: Answer[] = []; a = lap('waiting for the look', a); seen = null; this.asked++; if (this.things.length > 1 && this.k.own?.nextBy) { const rest = this.things.slice(1), by = Promise.all(rest.map((t, i) => this.k.next(f, t, i + 1))); by.catch(() => {}); all.push(await this.k.next(f, this.things[0], 0, rest.length), ...(await by)); } else for (const t of this.things) all.push(await this.k.next(f, t)); await breath(); const [r] = all; a = lap('remembering and outline', a);
+      const keep = async (from?: Float32Array) => { const aside = !!this.k.own?.keepBy, by: Promise<void>[] = []; for (const [i, t] of [...this.things.entries()].reverse()) { const a = all[i]; if (from) for (let q = 0; q < n * n; q++) if (from[q] <= -11.9 && a.mask[q] > from[q]) a.mask[q] = from[q]; const p = this.k.keep(f, t, a, turn, false, aside && i > 0); by.push(p); if (!aside) await p; } await Promise.all(by); this.k.free(f); await breath(); };
       if (r.score <= 0 && had) { crop = had; had = null; tried = true; go = 3; this.k.free(f); continue; } // something small is lost on a wider view: then the nearer one counts, rim or not
       if (r.score <= 0 && !part && last.seen && !tried && crop.some((x, i) => Math.abs(x - this.whole()[i]) > 0.5)) { tried = true; crop = this.whole(); this.k.free(f); continue; } // not where it should be: perhaps it went quickly, so the whole picture is looked at
       if (r.score <= 0) { this.k.free(f); /* nothing to keep in mind: a memory of empty pictures makes it harder to know the thing again */ return this.look(v, crop, r, new Float32Array(n * n).fill(-12), all.map((a) => a.mask)); }
@@ -373,10 +373,14 @@ export class Cutter {
         // The next picture is read now, and looked at from the moment the thing is found in this one, or sooner: while this one is tidied, remembered and carried over to the pictures between.
         const asked = this.asked, seenAt = this.person && this.things.length === 1 ? shape ?? (there && this.body(v, there)) : null; plan(one, crop, seenAt, b, far, asked + 1, 2); const after = one.after!, early = one.early;
         if (early) void early.then(async (ok) => { const o = ok && await after; if (o && o.shape) { const s = await seenAt, e = s && boundsOf(s); plan(o, o.guess!.crop, o.shape, e || null, o.v.i - v.i, asked + 2, 1); } }).catch(() => {});
+        // With a part that does nothing but look, the next picture's look need not wait until the thing is found in this one: the window mostly stays where it is.
+        if (this.k.own?.nextBy && !early && there) void after.then((d) => {
+          if (!d || d.guess) return; const e = later(last, far + d.v.i - v.i); if (!e) return; const was = this.long, c = this.towards(crop, e); this.long = was; const f = this.k.see(d.v.eyes(c, n)); f.catch(() => {}); d.guess = { crop: c, f };
+        }, () => {});
         const found = (e: Bounds, at: Rect) => void Promise.all([after, early]).then(([d, begun]) => {
-          if (!d || begun) return;
+          if (!d || begun) return; const had = d.guess;
           const more = d.v.i - v.i, go = b ? [(e[0] + e[2] - b[0] - b[2]) / 2 / far, (e[1] + e[3] - b[1] - b[3]) / 2 / far] : [0, 0], was = this.long, c = this.towards(at, [e[0] + go[0] * more, e[1] + go[1] * more, e[2] + go[0] * more, e[3] + go[1] * more]); this.long = was;
-          const f = this.k.see(d.v.eyes(c, n)); f.catch(() => {}); d.guess = { crop: c, f }; if (this.person) d.shape = this.body(d.v, [e[0] + go[0] * more, e[1] + go[1] * more, e[2] + go[0] * more, e[3] + go[1] * more]);
+          if (had && !alike(had.crop, c)) { this.drop(had.f); d.guess = null; } if (!d.guess) { const f = this.k.see(d.v.eyes(c, n)); f.catch(() => {}); d.guess = { crop: c, f }; } if (this.person) d.shape = this.body(d.v, [e[0] + go[0] * more, e[1] + go[1] * more, e[2] + go[0] * more, e[3] + go[1] * more]);
         }, () => {});
         const jobs: Promise<void>[] = []; let next: Due | null = null;
         try {

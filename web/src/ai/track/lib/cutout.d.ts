@@ -13,6 +13,6 @@ export class Cutout {
   hurry(): void;
   free(seen: Seen): void;
   tap(seen: Seen, points: [number, number][], labels: number[], prior?: Float32Array | null, thing?: Thing | null): Promise<Answer>;
-  next(seen: Seen, thing: Thing): Promise<Answer>;
-  keep(seen: Seen, thing: Thing, r: { mask: Float32Array; score: number; pointer: Float32Array }, t: number, byHand?: boolean): Promise<void>;
+  next(seen: Seen, thing: Thing, aside?: number, busy?: number): Promise<Answer>;
+  keep(seen: Seen, thing: Thing, r: { mask: Float32Array; score: number; pointer: Float32Array }, t: number, byHand?: boolean, aside?: boolean): Promise<void>;
 }
