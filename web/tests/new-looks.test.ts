@@ -24,3 +24,6 @@ test('has nothing old Safari compilers refuse, and no chance that is not tied to
 test('no power is taken of something below zero', () => {
   for (const id of Object.keys(FX)) { const c = safe(fxSource(id)); expect(c.match(/\bpow\(/g)?.length ?? 0, id).toBe(/\bpow\(/.test(fxSource(id)) ? 3 : 0); if (c.includes('pw(')) expect(c.indexOf('float pw('), id).toBeLessThan(c.indexOf('void main')); }
 });
+test('no effect reads a list of its own at a place it works out: that broke off the graphics of virtual Androids (ASCII, 8-Bit, DV Camera)', () => {
+  for (const id of Object.keys(FX)) expect(fxSource(id).match(/\b(u?int|float|[iu]?vec[234])\s*\[\d*\]\s*\(/g) ?? [], id).toEqual([]);
+});

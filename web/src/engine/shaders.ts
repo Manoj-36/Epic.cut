@@ -388,7 +388,7 @@ export const FX: Record<string, string> = {
 
 const helpers = (id: string, body: string) => (DRAWN[id] ? '' : OVER) + (/\b(seg|star5|hart|doodle)\(/.test(body) ? DRAWN_HEAD : '') + (body.includes('eyes(') ? EYE_HEAD : '') + (body.includes('doodle(') ? DOODLE_HEAD : '');
 /** Frames, grids, mirrors and lights that belong to the picture one sees: they are laid out on the part of the clip the canvas shows. A wide clip that fills a tall canvas used to lose the sides of a frame and half the tiles of a grid. */
-export const AS_SEEN = new Set('printframe viewfinder tiles wall duo tri nested torn corridor planet quadmirror mirror kaleido trimirror droste water loupe tiltshift focusring spotlight eyelids riser bars focuslines beams flare leak rays fisheye crt digicam slip facets aurora spinblur zoomblur swirl'.split(' '));
+export const AS_SEEN = new Set('printframe viewfinder tiles wall duo tri nested torn corridor planet quadmirror mirror kaleido trimirror droste water loupe tiltshift focusring spotlight eyelids riser bars focuslines beams flare leak rays fisheye crt digicam slip facets aurora spinblur zoomblur swirl blackhole inkdrop spiralart photomosaic rainbow rainbowecho'.split(' '));
 const inSeen = (body: string) => body.replace(/\bu_res\b/g, '(u_res*u_seen.zw)');
 const fxHead = (id: string, body: string) => `uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz,u_opt,u_left; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
 ${AS_SEEN.has(id) ? 'uniform vec4 u_seen;\nvec4 T(vec2 p){ return texture(u_tex,u_seen.xy+p*u_seen.zw); }\nvec4 B(vec2 p){ return texture(u_blur,u_seen.xy+p*u_seen.zw); }' : 'vec4 T(vec2 p){ return texture(u_tex,p); }\nvec4 B(vec2 p){ return texture(u_blur,p); }'}
