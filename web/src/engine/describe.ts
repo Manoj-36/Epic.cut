@@ -89,7 +89,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     const i = Math.max(0, c.a - 2), j = Math.min(n - 1, c.b + 2), m = align(f[i], f[j], asp, true), far = dist(f[i], f[j]); trace?.('scene', c.at, c.id, +m.err.toFixed(2), +m.base.toFixed(2), +far.toFixed(3), +m.x.toFixed(2), +m.y.toFixed(2), f[i].sd);
     return !sameScene(m, far, Math.min(f[i].sd, f[j].sd), !!c.id);
   });
-  const went = travels(f, z), st = findLayers(f, s.big, z, cuts.map((c) => ({ a: c.a, b: c.b, soft: c.b - c.a > 1 })), trace, (a, b) => went.some((t) => { const x = Math.max(a, t.a), y = Math.min(b, t.b); let l = 0; for (let i = x; i < y; i++) l += Math.log(t.steps[i - t.a].s); return y - x > (b - a) * 0.7 && Math.abs(l) > 0.04; }));
+  const went = travels(f, z), st = findLayers(f, s.big, z, cuts.map((c) => ({ a: c.a, b: c.b, soft: c.b - c.a > 1 })), trace, (a, b) => bars.kind === 'blur' || went.some((t) => { const x = Math.max(a, t.a), y = Math.min(b, t.b); let l = 0; for (let i = x; i < y; i++) l += Math.log(t.steps[i - t.a].s); return y - x > (b - a) * 0.7 && Math.abs(l) > 0.04; }));
   for (const { a, b } of st.joined) if (!cuts.some((c) => Math.abs(c.b - b) < 3)) cuts = [...cuts, { a, b, at: f[b].t, dur: 0, id: '' }].sort((p, q) => p.a - q.a); else for (const c of cuts) if (Math.abs(c.b - b) < 3) st.drop.delete(c.b);
   // Strips that follow each other within a blink and fill the frame in order are one wipe, not panels.
   for (const up of [true, false]) {

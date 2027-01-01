@@ -312,7 +312,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   const scan = (a: number, b: number) => {
     const next = steps.find((s) => s.i > a && s.kind === 'box' && s.i < b)?.i ?? b, end = Math.min(next, b, n - 1), bs = during(big, f[a].t, f[end].t);
     if (bs.length < 2 || f[end].t - f[a].t < 0.24) return; // too short to be sure that a line stands still
-    const one = asOne(a, end), ps = panels(f, z, bs, (a + end) >> 1, one ? 0.8 : 0); // the camera went closer to all of it at once: one picture, unless the seam is beyond doubt
+    const one = asOne(a, end), ps = panels(f, z, bs, (a + end) >> 1, one ? 0.8 : 0); // the camera went closer to all of it at once, or all of it lies blurred behind itself: one picture, unless the seam is beyond doubt
     trace?.('scan', f[a].t, f[end].t, bs.length, ps.length);
     if (ps.length > 1) { for (const r of ps) if (flatness(f[a], z, r).range >= 10 || flatness(f[(a + end) >> 1], z, r).range >= 10) start(r, a, null); return; }
     const p = one ? null : framed(z, bs); if (p && flatness(f[(a + end) >> 1], z, p).range >= 10) start(p, a, null);

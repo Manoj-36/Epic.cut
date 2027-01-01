@@ -2,7 +2,7 @@
 import { FEW } from './shaders.roto.ts';
 import { detailsOf, pairsOf, withWide } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, PICKED_TRAIL, STAGE_FX, TRAIL, type Worn, bodyAt, facesAt, fileAt, lies, needOf, reachOf, sparks, wornAt } from '../core/wear.ts';
-import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, inOrder, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, SPREAD, adjustOf, assetOf, backOf, clamp, clipEnd, inOrder, keyed, live, mainTrack, newClip, sourceTime, spreadAt } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { HDR, rawHdr } from './hdr.ts';
 import { bendOf, calmAt } from '../core/steady.ts';
@@ -398,12 +398,12 @@ export class Compositor {
    * the real size is, so a small preview, a big export and a weak phone all show the same blur. The largest steps
    * hardly change the look but cost the most, so they are left out as far as `blurMax` asks.
    */
-  private blur(src: WebGLTexture, w: number, h: number, amount: number, tag: string, rough = false): Fbo {
+  private blur(src: WebGLTexture, w: number, h: number, amount: number, tag: string, rough = false, tight = 1): Fbo {
     const gl = this.gl;
     const levels = clamp(Math.round(2 + amount * 4), 2, 6);
     const down = this.prog('down', DOWN), up = this.prog('up', UP);
     gl.disable(gl.BLEND);
-    const base = 720 / Math.max(w, h);
+    const base = (720 * tight) / Math.max(w, h); // tight: above 1 the steps are that much finer, so it blurs less
     let from = 1;
     while (720 / 2 ** from > Math.min(this.blurMax, Math.max(w, h)) && from < 3) from++;
     from = Math.min(from, levels - 2);
@@ -1193,13 +1193,13 @@ export class Compositor {
       if (!c || !pic) return;
       if (back && bg.type === 'blur') {
         const src = this.upload(c.id, pic.img, pic.key, pic.w, pic.h);
-        const small = this.fbo('bgsrc', W / 6, H / 6);
+        const s = Math.max(1 / 6, Math.min(1, 120 / W)), small = this.fbo('bgsrc', W * s, H * s); // never coarser than in a preview 720 wide, or the blur shows its squares
         this.into(small, [0, 0, 0, 1]); gl.disable(gl.BLEND);
         const turned = pic.rotation % 180 !== 0;
-        const cov: Clip = { ...c, fit: 'cover', effect: '', blend: 'normal', mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
+        const cov: Clip = { ...c, fit: 'cover', ...(c.place?.aspect ? { crop: { l: 0, t: 0, r: 0, b: 0 } } : {}), effect: '', blend: 'normal', mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
         const [w, h] = fitted(cov, turned ? pic.h : pic.w, turned ? pic.w : pic.h, small.w, small.h);
-        this.layer(src, cov, { cx: 0.5, cy: 0.5, sx: 1.1, sy: 1.1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, small.w, small.h, 0, { rotation: pic.rotation });
-        const b = this.blur(small.t, small.w, small.h, [0.25, 0.5, 0.7, 1][(bg.soft ?? 3) - 1] ?? 0.7, 'bg');
+        this.layer(src, cov, { cx: 0.5, cy: 0.5, sx: bg.zoom ?? 1.1, sy: bg.zoom ?? 1.1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, small.w, small.h, 0, { rotation: pic.rotation });
+        const [soft, tight] = softness(bg.soft), b = this.blur(small.t, small.w, small.h, soft, 'bg', false, tight);
         const cp = this.prog('copy', COPY);
         this.into(f); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, b.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, bg.dim ?? 0.72); this.draw(cp, FULL);
       }
@@ -1314,6 +1314,9 @@ const middle = (c: Clip, t: number): [number, number] | undefined => { if (!c.sp
 const OVER = new Set<Clip['blend']>(['normal', 'screen', 'add', 'multiply', 'lighten', 'darken']);
 /** The background behind a main clip cannot be seen. */
 const calmFill = (p: Project, c: Clip, t: number) => t >= c.start + (c.animIn ? c.animInDur : 0) && t < clipEnd(c) - (c.animOut ? c.animOutDur : 0) && fills(p, c);
+/** How the picture behind is blurred: 1 to 4 as in the panel, or anything between, as a study may find it. Between two steps the stronger one works on a picture that much larger. */
+const SOFT = [0.25, 0.5, 0.7, 1];
+const softness = (n = 3): [number, number] => { const q = Math.min(4, Math.max(1, n)), up = Math.ceil(q); return [SOFT[up - 1], up === q ? 1 : SPREAD[up - 1] / spreadAt(q)]; };
 const FLAT: Pose = { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null };
 const ZERO = { exposure: 0, contrast: 0, saturation: 0, temp: 0, tint: 0, highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0, bright: 0, whites: 0, blacks: 0, brilliance: 0, clarity: 0 };
 export { assetOf };
