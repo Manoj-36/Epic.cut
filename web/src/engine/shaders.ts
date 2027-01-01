@@ -4,7 +4,7 @@
 import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
 import { DRAG, LENS, LENS_HEAD } from './shaders.lens.ts';
 import { LIGHT_FX, LIGHT_HEAD } from './shaders.light.ts';
-import { AGAIN, CREATIVE, FRESH_BODY, FRESH_HEAD } from './shaders.fresh.ts';
+import { AGAIN, AGAIN_BODY, CREATIVE, FRESH_BODY, FRESH_HEAD } from './shaders.fresh.ts';
 import { BEHIND, KNOWN, KNOWN_HEAD, SAY_HEAD, SEVEN_HEAD } from './shaders.known.ts';
 import { LAYOUTS, LAYOUT_LIB } from './shaders.fxtext.ts';
 import { PICKED, PICKED_HEAD } from './shaders.picked.ts';
@@ -256,16 +256,16 @@ export const FX: Record<string, string> = {
   anamorphic: 'vec3 a=vec3(0); float j=hash(p*u_res); for(int i=0;i<14;i++){ float f=(float(i)+j)/7.-1.; a+=max(B(p+vec2(f*.34*u_sz,0)).rgb-.62,0.)*(1.-abs(f)); } a*=k*.62; s.rgb=1.-(1.-s.rgb)*(1.-min(luma(a)*vec3(.35,.7,1.6)+a*.25,vec3(1))*s.a);',
   blur: 's=mix(s,B(p),min(1.,k*6.));',
   glow: 'vec4 b=B(p); vec3 h=max(b.rgb-.28,0.)*1.7; s.rgb=1.-(1.-s.rgb)*(1.-clamp(h*k*1.3,0.,1.)); s.rgb=min(s.rgb,vec3(1)); s.a=max(s.a,luma(h)*k*b.a);',
-  tiltshift: 's=mix(s,B(p),smoothstep(.09,.3,abs(c.y+.02)/u_sz)*min(1.,k*3.)); s.rgb=clamp(mix(vec3(luma(s.rgb)),s.rgb,1.+.35*k),0.,s.a);',
-  focusring: 's=mix(s,B(p),smoothstep(.16,.42,length(c*vec2(asp,1.)/max(asp,.6)/u_sz))*min(1.,k*3.));',
-  zoomblur: 'vec4 a=vec4(0); float j=hash(p*u_res); for(int i=0;i<12;i++) a+=T(.5+c*(1.-k*.38*(float(i)+j)/12.)); s=a/12.;',
-  spinblur: 'vec4 a=vec4(0); float j=hash(p*u_res); vec2 q=c*vec2(asp,1.); for(int i=0;i<12;i++) a+=T(mir(.5+q*rot(k*.42*((float(i)+j)/12.-.5))/vec2(asp,1.))); s=a/12.;',
+  tiltshift: 's=mix(s,B(p),smoothstep(.09,.3,abs(c.y+.10)/u_sz)*min(1.,k*3.)); s.rgb=clamp(mix(vec3(luma(s.rgb)),s.rgb,1.+.35*k),0.,s.a);',
+  focusring: 's=mix(s,B(p),smoothstep(.16,.42,length((c+vec2(0,.12))*vec2(asp,1.)/max(asp,.6)/u_sz))*min(1.,k*3.));',
+  zoomblur: 'vec4 a=vec4(0); float j=hash(p*u_res); for(int i=0;i<12;i++) a+=T(vec2(.5,.39)+(c+vec2(0,.11))*(1.-k*.38*(float(i)+j)/12.)); s=a/12.;',
+  spinblur: 'vec4 a=vec4(0); float j=hash(p*u_res); vec2 q=(c+vec2(0,.11))*vec2(asp,1.); for(int i=0;i<12;i++) a+=T(mir(vec2(.5,.39)+q*rot(k*.42*((float(i)+j)/12.-.5))/vec2(asp,1.))); s=a/12.;',
   streak: 'vec4 a=vec4(0); float j=hash(p*u_res), w=k*.3*smoothstep(.02,.5,abs(c.y)+abs(c.x)*.6); for(int i=0;i<12;i++) a+=T(mir(p+(u_opt<.5?vec2(1,0):u_opt<1.5?vec2(0,1):vec2(.7,-.7))*w*((float(i)+j)/12.-.5))); s=a/12.;',
   bokeh: 'vec4 a=vec4(0); float w=0.,j=hash(p*u_res)*.9; for(int i=0;i<20;i++){ float f=float(i),r=sqrt((f+.5)/20.)*k*.04; vec4 z=T(p+vec2(cos(f*2.4+j),sin(f*2.4+j))*r/vec2(asp,1.)); float g=.12+pow(luma(z.rgb),5.)*5.; a+=z*g; w+=g; } s=mix(s,a/w,min(1.,k*5.));',
   fisheye: 'vec2 q=c*vec2(asp,1.); float r=length(q); s=T(mir(.5+c*(1.+k*1.6*r*r-k*.42)));',
   fringe: 'vec2 d=c*(.16+dot(c,c))*k*.17; vec3 z=vec3(0),w=vec3(0); for(int i=0;i<6;i++){ float f=float(i)/5.; vec3 m=clamp(vec3(1.5-3.*f,1.25-abs(f-.5)*3.,3.*f-1.5),0.,1.); z+=T(mir(p+d*(1.-2.*f))).rgb*m; w+=m; } s.rgb=min(z/w,vec3(s.a));',
   double: 'vec2 d=vec2(sin(t*1.7),cos(t*1.1)*.5)*.045*k; s=(T(mir(p+d))+T(mir(p-d)))*.5;',
-  loupe: 'vec2 o=vec2(sin(t*.8)*.24,cos(t*.6)*.2)*min(1.,k*2.); vec2 q=(c-o)*vec2(asp,1.); float r=length(q),R=.12+.12*k*min(1.,asp*1.4)*u_sz; float m=smoothstep(R,R-.004,r); vec4 z=T(p-(c-o)*k*.75*(1.-.3*r*r/(R*R))); s=mix(s,z,m); s.rgb+=s.a*k*(.5*smoothstep(.006,.0,abs(r-R))-.12*smoothstep(.03,0.,abs(r-R-.012)));',
+  loupe: 'vec2 o=vec2(sin(t*.8)*.20,-.13+cos(t*.6)*.10)*min(1.,k*2.); vec2 q=(c-o)*vec2(asp,1.); float r=length(q),R=.12+.12*k*min(1.,asp*1.4)*u_sz; float m=smoothstep(R,R-.004,r); vec4 z=T(p-(c-o)*k*.75*(1.-.3*r*r/(R*R))); s=mix(s,z,m); s.rgb+=s.a*k*(.5*smoothstep(.006,.0,abs(r-R))-.12*smoothstep(.03,0.,abs(r-R-.012)));',
 
   // Glitch
   letters: 'highp float n=mix(74.,34.,k)/u_sz; vec2 g=vec2(n*asp*1.35,n),i=floor(p*g),f=fract(p*g); vec4 z=T((i+.5)/g); float l=clamp(pow(luma(z.rgb),.8)*1.1,0.,1.); highp int m=int(l*7.99); highp uint b=m<1?0u:m<2?4194304u:m<3?131200u:m<4?14336u:m<5?145536u:m<6?18157905u:m<7?11512810u:15128494u; ivec2 x=ivec2(floor((f-.08)/.84*5.)); float on=x.x<0||x.y<0||x.x>4||x.y>4?0.:float((b>>uint(x.y*5+x.x))&1u); vec3 a=mix(z.rgb*.1+vec3(.01,.015,.02),mix(z.rgb*1.25+.12,vec3(1),.1),on); a=mix(a,mix(u_c1,u_c2,on),u_two); s.rgb=mix(s.rgb,min(a,vec3(1))*s.a,min(1.,k*3.));',
@@ -305,7 +305,7 @@ export const FX: Record<string, string> = {
   negflash: 's.rgb=mix(s.rgb,s.a-s.rgb,step(fract(t*2.),.16)*min(1.,k*1.5));',
   flicker: 'float f=floor(t*11.); s.rgb*=1.-min(1.,k*1.15)*step(.5,hash(vec2(f,3.)))*(.35+.6*hash(vec2(f,9.)));',
   eyelids: 'float q=fract(t*.33),o=smoothstep(0.,.13,q)*(1.-.8*exp(-pow((q-.2)*30.,2.)))*(1.-smoothstep(.965,1.,q)),h=.66*o*(1.-1.25*c.x*c.x); s=mix(s,B(p),(1.-o)*min(1.,k*2.)); s.rgb*=mix(1.,smoothstep(h,h-.03-.22*o,abs(c.y)),min(1.,k*1.7));',
-  focuslines: 'vec2 q=c*vec2(asp,1.)/max(1.,asp*.75); float a=(atan(q.y,q.x)/6.28318+.5)*110.,r=length(q),b=floor(t*9.),h=hash(vec2(floor(a),b)),x=(.26+.2*h)*u_sz,w=clamp((r-x)*2.6,0.,1.)*step(.4,hash(vec2(floor(a)+3.,b+5.))); s.rgb=mix(s.rgb,vec3(s.a),smoothstep(w,w-.25,abs(fract(a)-.5)*2.)*step(x,r)*min(1.,k*1.5));',
+  focuslines: 'vec2 q=(c+vec2(0,.07))*vec2(asp,1.)/max(1.,asp*.75); float a=(atan(q.y,q.x)/6.28318+.5)*110.,r=length(q),b=floor(t*9.),h=hash(vec2(floor(a),b)),x=(.26+.2*h)*u_sz,w=clamp((r-x)*2.6,0.,1.)*step(.4,hash(vec2(floor(a)+3.,b+5.))); s.rgb=mix(s.rgb,vec3(s.a),smoothstep(w,w-.25,abs(fract(a)-.5)*2.)*step(x,r)*min(1.,k*1.5));',
   shake: 'float a=k*.028; vec2 d=vec2(sin(t*37.)+sin(t*23.+1.),cos(t*31.)+sin(t*19.+2.))*.5*a; s=T(mir(.5+(c*rot(sin(t*27.)*k*.03))*(1.-a*2.)+d));',
   handheld: 'vec2 d=vec2(noise(vec2(t*1.1,2.))-.5,noise(vec2(t*.9,7.))-.5)*.05*k; float a=(noise(vec2(t*.7,4.))-.5)*.07*k; vec2 q=c*vec2(asp,1.)*rot(a)/vec2(asp,1.); s=T(mir(.5+q*(1.-k*.085)+d));',
   quake: 'float q=fract(t*1.25),e=exp(-q*5.); vec2 d=vec2(sin(t*71.),cos(t*59.))*.07*k*e; float r=sin(t*47.)*.07*k*e; vec2 v=c*vec2(asp,1.)*rot(r)/vec2(asp,1.)*(1.-k*.2*e)+.5+d,g=vec2(.026*k*e,0); vec4 z=T(mir(v)); s=vec4(T(mir(v+g)).r,z.g,T(mir(v-g)).b,z.a);',
@@ -324,7 +324,7 @@ export const FX: Record<string, string> = {
   quadmirror: 's=mix(s,T(.5-abs(c)),smoothstep(0.,.1,k));',
   tiles: 'float n=k>.66?4.:k>.33?3.:2.; s=T(fract(p*n));',
   wall: 'float n=k>.5?3.:2.; vec2 g=p*vec2(n),i=floor(g),f=fract(g); float o=mod(i.x+i.y,2.); f=(f-.5)*1.06+.5; float m=step(0.,f.x)*step(f.x,1.)*step(0.,f.y)*step(f.y,1.); vec4 z=T(clamp(o>.5?vec2(1.-f.x,f.y):f,0.,1.)); float l=luma(z.rgb); float w=hash(i+floor(t*1.5)); vec3 a=w>.72?l*vec3(1.25,.55,.45):w>.5?l*vec3(.5,.85,1.25):z.rgb; s=vec4(min(a,vec3(z.a)),z.a); s.rgb*=m;',
-  tri: 'if(u_opt<.5){ float i=floor(p.y*3.); s=T(mir(vec2(p.x+(i-1.)*.1*k*sin(t*2.),(fract(p.y*3.)+1.)/3.))); } else { float i=floor(p.x*3.); s=T(mir(vec2((fract(p.x*3.)+1.)/3.,p.y+(i-1.)*.1*k*sin(t*2.)))); }',
+  tri: 'vec4 o=s; if(u_opt<.5){ float i=floor(p.y*3.); s=T(mir(vec2(p.x+(i-1.)*.1*k*sin(t*2.),(fract(p.y*3.)+(asp<1.?.28:.55))/3.))); } else { float i=floor(p.x*3.); s=T(mir(vec2((fract(p.x*3.)+1.)/3.,p.y+(i-1.)*.1*k*sin(t*2.)))); } s=mix(o,s,smoothstep(0.,.1,k));',
   duo: 'vec2 q=vec2(fract(p.x*2.)*.5+.25,p.y); vec4 z=T(q); float l=luma(z.rgb); vec3 a=p.x<.5?mix(vec3(.12,.02,.25),vec3(1.,.5,.42),l):mix(vec3(.01,.12,.25),vec3(.5,.95,.85),l); s=vec4(mix(z.rgb,a*z.a,k),z.a); s.rgb*=smoothstep(.0,.003,abs(c.x));',
   kaleido: 'vec2 q=c*vec2(asp,1.); float a=atan(q.y,q.x)+t*.25,r=length(q),n=floor(3.+k*7.),w=6.28318/n; a=abs(mod(a,w)-w*.5); s=T(mir(.5+vec2(cos(a),sin(a))*r*.9/vec2(asp,1.)));',
   nested: 'float z=1.+k*.55; vec4 a=s; for(int i=1;i<5;i++){ vec2 q=c*rot(sin(t*.8)*.05*k*float(i))*pow(z,float(i)*1.15)+.5; vec2 e=smoothstep(vec2(0),vec2(.004),q)*smoothstep(vec2(0),vec2(.004),1.-q); float m=e.x*e.y; a=mix(a,T(clamp(q,0.,1.)),m); } s=a;',
@@ -332,7 +332,7 @@ export const FX: Record<string, string> = {
 
   // Light
   undersea: 's=T(mir(p+vec2(sin(p.y*13.+t*1.5),cos(p.x*10.+t*1.2))*.008*k)); vec2 q=p*vec2(asp,1.)*6./u_sz; for(int i=1;i<4;i++){ float f=float(i); q+=vec2(sin(q.y*1.25+t*.8+f*2.),cos(q.x*1.35-t*.7+f))*.7; } float a=pow(1.-abs(sin(q.x+q.y*.4)),5.)+pow(1.-abs(sin(q.y*1.1-q.x*.3)),5.); vec3 z=mix(vec3(luma(s.rgb)),s.rgb,.75)*vec3(.42,.92,1.05)*(1.08-.35*p.y)+vec3(0.,.055,.09)*s.a; s.rgb=min(mix(s.rgb,z,min(1.,k*1.25))+s.a*a*k*.3*vec3(.55,1.,.95)*(1.15-p.y),vec3(1));',
-  spotlight: 'vec2 o=vec2(sin(t*.9)*.22,sin(t*1.3+1.)*.13); float r=length((c-o)*vec2(asp,1.)/min(asp,1.)),R=.27*u_sz,m=smoothstep(R*1.12,R*.86,r); s.rgb=min(s.rgb*mix(1.-.86*min(1.,k*1.4),1.+.18*k,m)+s.a*m*k*vec3(.05,.045,.03),vec3(s.a));',
+  spotlight: 'vec2 o=vec2(sin(t*.9)*.17,-.11+sin(t*1.3+1.)*.08); float r=length((c-o)*vec2(asp,1.)/min(asp,1.)),R=.27*u_sz,m=smoothstep(R*1.12,R*.86,r); s.rgb=min(s.rgb*mix(1.-.86*min(1.,k*1.4),1.+.18*k,m)+s.a*m*k*vec3(.05,.045,.03),vec3(s.a));',
   disco: 'float h=t*1.7,x=cos(h),y=sin(h); vec3 z=s.rgb*x+cross(vec3(.57735),s.rgb)*y+dot(vec3(.33333),s.rgb)*(1.-x); s.rgb=mix(s.rgb,clamp(z,0.,s.a),min(1.,k*1.3));',
   rays: 'vec2 o=vec2(.5+.25*sin(t*.3),-.12); vec3 a=vec3(0); float j=.35+.3*hash(p*u_res); vec2 d=(o-p)/7.; for(int i=0;i<7;i++){ vec3 z=B(clamp(p+d*(float(i)+j)*.8,0.,1.)).rgb; a+=max(z-.35,0.)*(1.43-float(i)*.14); } float g=.55+.45*noise(vec2(atan(p.x-o.x,p.y-o.y)*14.,t*.4)); s.rgb=1.-(1.-s.rgb)*(1.-min(vec3(1),a*.34*k*g*vec3(1.,.9,.7)+k*g*.16*vec3(1.,.85,.6)*smoothstep(1.1,0.,p.y))*s.a);',
   sparkle: 'vec3 z=vec3(0); for(int i=0;i<3;i++){ float g=3.4+float(i)*2.6; vec2 q=p*vec2(asp,1.)*g/u_sz; vec2 id=floor(q),f=fract(q)-.5; float h=hash(id+float(i)*17.); f-=(vec2(hash(id+3.),hash(id+9.))-.5)*.6; float tw=pow(max(0.,sin(t*2.5+h*40.)),4.)*step(.4,h); float a=max(0.,.025/(abs(f.x)+.014)-.13)*max(0.,.3-abs(f.y)*1.4)+max(0.,.025/(abs(f.y)+.014)-.13)*max(0.,.3-abs(f.x)*1.4); z+=(a+.35*exp(-dot(f,f)*90.))*tw*vec3(1.,.95,.8); } s.rgb=min(s.rgb+s.a*z*k*2.8,vec3(1));',
@@ -383,6 +383,7 @@ export const FX: Record<string, string> = {
   ...AGAIN,
   ...CREATIVE,
   ...FRESH_BODY,
+  ...AGAIN_BODY,
 };
 
 const helpers = (id: string, body: string) => (DRAWN[id] ? '' : OVER) + (/\b(seg|star5|hart|doodle)\(/.test(body) ? DRAWN_HEAD : '') + (body.includes('eyes(') ? EYE_HEAD : '') + (body.includes('doodle(') ? DOODLE_HEAD : '');
