@@ -553,6 +553,11 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   },
   /** A still of any moment and size: PNG when large, JPEG when small. The picture on screen is not touched. */
   snapshot: (_id, t: number, height: number) => alone(() => stillAt(t, height)),
+  /** What is filmed at a moment, without the words over it. */
+  bare: (_id, t: number, side: number) => alone(async () => {
+    const q = eng.project!, p = { ...q, tracks: q.tracks.filter((x) => x.kind !== 'text') }, k = side / Math.max(p.width, p.height), w = Math.max(2, Math.round(p.width * k)), h = Math.max(2, Math.round(p.height * k));
+    await eng.exact(p, t, undefined, false, w, h); eng.comp.render(p, t, eng.pics, w, h, 0, 0); return { data: new Uint8ClampedArray(eng.comp.read(w, h)), width: w, height: h };
+  }),
   /** The cover as it will be, as large as asked. */
   coverAs: (_id, height: number) => alone(async () => { const p = eng.project!, own = coverOf(p) ?? { p, t: 0 }, [w, h] = frameSize(p.width, p.height, height); await eng.exact(own.p, own.t, undefined, false, w, h); eng.comp.render(own.p, own.t, eng.pics, w, h, 0, 0); const c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(eng.comp.read(w, h), w, h), 0, 0); return c.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.85 }); }),
   /** Small JPEG of the moment the playhead is at, for the project list. */

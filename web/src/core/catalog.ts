@@ -571,7 +571,7 @@ export const SPEED_CURVES: { id: string; name: string; pts: [number, number][] }
 ];
 
 /** Fonts that have Kannada letters, by name. */
-export const HAS_KANNADA = /Kannada|Baloo|Kanadaka|Padyakke|Hubballi|Benne/;
+export const HAS_KANNADA = /Kannada|Baloo Tamma 2|Kanadaka|Padyakke|Hubballi|Benne/;
 export const FONTS = [
   { id: 'Geist', name: 'Geist' }, { id: 'Poppins', name: 'Poppins' }, { id: 'Anton', name: 'Anton' }, { id: 'Bebas Neue', name: 'Bebas' },
   { id: 'Playfair Display', name: 'Playfair' }, { id: 'Pacifico', name: 'Pacifico' }, { id: 'Permanent Marker', name: 'Marker' },
@@ -589,6 +589,10 @@ export const FONTS = [
   { id: 'Lobster', name: 'Lobster' }, { id: 'Caveat Brush', name: 'Caveat Brush' }, { id: 'Satisfy', name: 'Satisfy' }, { id: 'Shadows Into Light Two', name: 'Shadows' }, { id: 'Abril Fatface', name: 'Abril' }, { id: 'Atomic Age', name: 'Atomic Age' },
   { id: 'Rubik Scribble', name: 'Scribble' }, { id: 'Emilys Candy', name: 'Candy' }, { id: 'Creepster', name: 'Creepster' }, { id: 'Frijole', name: 'Frijole' }, { id: 'Mystery Quest', name: 'Mystery' }, { id: 'Bungee Hairline', name: 'Hairline' }, { id: 'Zen Tokyo Zoo', name: 'Tokyo Zoo' },
   { id: 'Noto Sans Tamil', name: 'Noto தமிழ்' }, { id: 'Noto Sans Telugu', name: 'Noto తెలుగు' }, { id: 'Noto Sans Malayalam', name: 'Noto മലയാളം' },
+  { id: 'Baloo 2', name: 'Baloo हिन्दी' }, { id: 'Kalam', name: 'Kalam हिन्दी' }, { id: 'Tiro Devanagari Hindi', name: 'Tiro हिन्दी' }, { id: 'Rozha One', name: 'Rozha हिन्दी' },
+  { id: 'Baloo Thambi 2', name: 'Baloo தமிழ்' }, { id: 'Kavivanar', name: 'Kavivanar தமிழ்' }, { id: 'Noto Serif Tamil', name: 'Noto Serif தமிழ்' }, { id: 'Coiny', name: 'Coiny தமிழ்' }, { id: 'Catamaran', name: 'Catamaran தமிழ்' },
+  { id: 'Baloo Tammudu 2', name: 'Baloo తెలుగు' }, { id: 'Ravi Prakash', name: 'Ravi Prakash తెలుగు' }, { id: 'Noto Serif Telugu', name: 'Noto Serif తెలుగు' }, { id: 'Ramabhadra', name: 'Ramabhadra తెలుగు' },
+  { id: 'Baloo Chettan 2', name: 'Baloo മലയാളം' }, { id: 'Chilanka', name: 'Chilanka മലയാളം' }, { id: 'Noto Serif Malayalam', name: 'Noto Serif മലയാളം' }, { id: 'Gayathri', name: 'Gayathri മലയാളം' },
 ];
 
 const X = (o: Partial<TextStyle>): Partial<TextStyle> => ({ ...DEFAULT_TEXT, ...o });

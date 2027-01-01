@@ -2,6 +2,7 @@
 import { type Clip, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, findClip, newClip, newTrack } from '../../../core/model.ts';
 import { HAS_KANNADA, TEXT_PRESETS } from '../../../core/catalog.ts';
 import { toSrt } from '../../../core/ops.ts';
+import { type Measure, type Piece, type SpotLook, gathered, putPieces } from '../../../core/spots.ts';
 import { type Line, type Word, offsets, shiftWords, spread, tokens, wordsOf } from '../../../core/words.ts';
 
 export type { Line };
@@ -27,6 +28,12 @@ export const CAP_STYLES: { id: string; name: string; style: Partial<TextStyle>; 
 let firstLook = CAP_STYLES[0].id;
 export const lookFirst = (id?: string) => { if (id) firstLook = id; return firstLook; };
 
+/** What the words of new captions do: null, they stand in one place; else each finds a place and letters of its own. */
+let firstSpots: SpotLook | null = null;
+export const spotsFirst = (v?: SpotLook | null) => { if (v !== undefined) firstSpots = v; return firstSpots; };
+/** The look of captions in changing places, when the project has such. */
+export const spotsOf = (p: Project): SpotLook | null => { const s = capsOf(p).find((c) => c.spot)?.spot; return s ? { set: s.set, tones: s.tones } : null; };
+
 export const capsOf = (p: Project): Clip[] => p.tracks.flatMap((t) => (t.kind === 'text' ? t.clips.filter((c) => c.caption) : [])).sort((a, b) => a.start - b.start);
 
 const styled = (p: Project, like?: Clip): Clip => {
@@ -40,7 +47,7 @@ const suit = (t: TextStyle) => { if (/[\u0c80-\u0cff]/.test(t.text) && !HAS_KANN
 
 /** Adds captions on their own track, in the style of the ones already there. Lines never overlap. */
 export const addCaps = (p: Project, lines: Line[]): string[] => {
-  const have = capsOf(p), like = have[0], ids: string[] = [];
+  const have = capsOf(p), like = have.find((c) => !c.spot), ids: string[] = [];
   const t = p.tracks.find((x) => x.kind === 'text' && !x.locked && x.clips.some((c) => c.caption)) ?? (() => { const n = newTrack('text'); p.tracks.push(n); return n; })();
   const sorted = [...lines].sort((a, b) => a.start - b.start);
   sorted.forEach((l, i) => {
@@ -54,7 +61,7 @@ export const addCaps = (p: Project, lines: Line[]): string[] => {
     c.animInDur = Math.min(c.animInDur, c.dur / 2); c.animOutDur = Math.min(c.animOutDur, c.dur / 2);
     t.clips.push(c); ids.push(c.id);
   });
-  if (!like && firstLook !== CAP_STYLES[0].id) styleCaps(p, firstLook);
+  if (!like && firstLook !== CAP_STYLES[0].id) styleCaps(p, firstLook, new Set(ids));
   return ids;
 };
 
@@ -104,13 +111,15 @@ export const mergeCap = (p: Project, id: string): boolean => {
   return true;
 };
 
-export const styleCaps = (p: Project, id: string) => {
+/** Gives captions one look. Those in changing places keep their places and their sizes beside each other. */
+export const styleCaps = (p: Project, id: string, only?: Set<string>) => {
   const s = CAP_STYLES.find((x) => x.id === id), k = Math.min(p.width, p.height) / 1080;
   if (!s) return;
   for (const c of capsOf(p)) {
-    const text = c.text!.text;
-    c.text = { ...DEFAULT_TEXT, ...s.style, text, size: Math.round((s.style.size ?? 60) * k) };
-    suit(c.text);
+    if (only && !only.has(c.id)) continue;
+    const text = c.text!.text, was = c.text!.size;
+    c.text = { ...DEFAULT_TEXT, ...s.style, text, size: c.spot ? was : Math.round((s.style.size ?? 60) * k) };
+    suit(c.text); if (c.spot) continue;
     c.animIn = s.animIn ?? ''; c.animLoop = s.animLoop ?? ''; c.animInDur = Math.min(0.4, c.dur / 2);
   }
 };
@@ -125,7 +134,16 @@ export const setWord = (c: Clip, i: number, to: string) => {
   c.words = [...ws.slice(0, i), ...spread(ts, old.start, old.end), ...ws.slice(i + 1)];
 };
 
-const written = (p: Project) => capsOf(p).filter((c) => c.text!.text.trim());
+/** Puts lines that were taken apart into one place again, in the look `id`. */
+export const oneplace = (p: Project, id = CAP_STYLES[0].id) => {
+  const cs = capsOf(p).filter((c) => c.spot), gone = new Set(cs.map((c) => c.id)); if (!cs.length) return;
+  const lines: Line[] = gathered(cs).map((c) => ({ start: c.start, end: clipEnd(c), text: c.text!.text, words: shiftWords(c.words ?? [], c.start) }));
+  for (const t of p.tracks) t.clips = t.clips.filter((c) => !gone.has(c.id)); p.tracks = p.tracks.filter((t) => t.clips.length || t.kind !== 'text');
+  const keep = firstLook; firstLook = id; addCaps(p, lines); firstLook = keep;
+};
+export type { Measure, Piece }; export { putPieces };
+
+const written = (p: Project) => gathered(capsOf(p).filter((c) => c.text!.text.trim()));
 /** Only the captions with words in them, as a subtitle file. */
 export const srtOf = (p: Project) => toSrt({ ...p, tracks: [{ ...newTrack('text'), clips: written(p) }] });
 export const vttOf = (p: Project) => `WEBVTT\n\n${srtOf(p).replace(/(\d\d:\d\d:\d\d),(\d{3})/g, '$1.$2')}`;

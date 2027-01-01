@@ -543,6 +543,7 @@ self.onmessage = async (ev: MessageEvent<ToTrack>) => {
   };
   try {
     if (m.type === 'find') post({ type: 'found', id: m.id, boxes: await find(m) });
+    else if (m.type === 'faces') { const t = await tool('face', m.id), faces: Box[][] = []; for (const q of m.pics) faces.push((await t.find(q, { side: 640 })).map((f) => f.box)); post({ type: 'faced', id: m.id, faces }); }
     else if (m.type === 'spot') post({ type: 'spotted', id: m.id, ...(await spotAt(m)) });
     else if (m.type === 'peek') post({ type: 'peeked', id: m.id, ...(await safe(() => peek(m))) });
     else if (m.type === 'suggest') post({ type: 'suggested', id: m.id, ...(await safe(() => suggest(m))) });
