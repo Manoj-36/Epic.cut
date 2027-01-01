@@ -1,0 +1,5 @@
+11.6 eval 3424 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+16.2 fingers 1872 ms slow [{"pts":[[306,195]],"wait":50},{}]
+18.7 eval 1743 ms slow "(() => { globalThis.__choose = true; globalThis.__chooser = null; })(...[])"
+18.7 eval 1744 ms slow "(([q, f]) => { const e = [...document.querySelectorAll('.dock-row button')].find((x) => new RegExp(q, f).test(x.innerText.trim())); if (!e) return 0;
+82.1 eval 2482 ms slow "(() => Promise.race([new Promise((ok) => setTimeout(ok, 15000)), (async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['ep
