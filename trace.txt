@@ -1,0 +1,13 @@
+15.6 go 3141 ms slow "http://127.0.0.1:5290/__blank"
+19.2 go 3160 ms slow "http://127.0.0.1:5290/"
+24.9 eval 2505 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+129.4 picture 3300 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/tpl-448-5-one.png"
+132.7 go 3117 ms slow "http://127.0.0.1:5290/__blank"
+137.6 go 3031 ms slow "http://127.0.0.1:5290/"
+144.3 eval 8939 ms slow "(() => T.look(0.5, 90, 160))(...[])"
+153.8 eval 2117 ms slow "(() => T.look(0.5, 90, 160))(...[])"
+156.9 go 3028 ms slow "http://127.0.0.1:5290/__blank"
+161.2 go 3129 ms slow "http://127.0.0.1:5290/"
+165.3 eval 2874 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+170.9 eval 18 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/engine/text.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/engine/text.ts "(async (i) => { const { layoutText } = await import('/src/engine/text.ts'), id = document.querySelectorAll('.px-text textarea')[i].dataset.text, c = 
