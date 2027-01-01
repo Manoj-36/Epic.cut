@@ -187,8 +187,11 @@ export const Captions = () => {
   const write = (v: string) => { let t = player.now(); const l: Line[] = v.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).map((text) => { const d = Math.min(7, Math.max(1.1, 0.5 + text.split(/\s+/).length * 0.34)), start = t; t += d; return { start, end: t, text }; }); let n = 0; edit((q) => { n = addCaps(q, l).length; }); settle(); setView('lines'); void spread(); toast(n === l.length ? `Added ${n} ${n === 1 ? 'caption' : 'captions'}` : `Added ${n} of ${l.length} captions. The rest overlap ones already here.`); };
   const save = (kind: 'srt' | 'vtt' | 'txt') => { const [make, type] = { srt: [srtOf, 'application/x-subrip'], vtt: [vttOf, 'text/vtt'], txt: [txtOf, 'text/plain'] }[kind] as [(p: Project) => string, string]; saveSmall(new Blob([make(get().project)], { type }), `${p.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'captions'}.${kind}`); };
   const add = () => { const t = player.now(); let id: string | undefined; edit((q) => { [id] = addCaps(q, [{ start: t, end: t + 2, text: '' }]); }); settle(); if (id) { select(id); setView('lines'); focusLine(id); } else toast('There is already a caption here.'); };
+  // Another tab begins at its top, however far the last one was scrolled.
+  const box = useRef<HTMLDivElement>(null), first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } for (let e = box.current?.parentElement; e; e = e.parentElement) if (e.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(e).overflowY)) { e.scrollTop = 0; break; } }, [view]);
   return (
-    <div className="px">
+    <div className="px" ref={box}>
       <div className="px-top px-line">{caps.length ? <><Chips items={[{ id: 'make', name: 'Make' }, { id: 'lines', name: `Lines ${caps.length}` }, { id: 'style', name: 'Style' }]} value={view} onChange={(v) => setView(v as 'lines')} /><span className="grow" /><Btn small icon="plus" title="New caption at the playhead" onClick={add} /></> : <Btn icon="plus" onClick={add}>New caption here</Btn>}</div>
       {view === 'make' && <>
         <SpeechMaker made={() => setView('lines')} />
