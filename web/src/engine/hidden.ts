@@ -43,7 +43,7 @@ export const calm = (p: Project, t: number, top: Clip | null): Clip[] | null => 
       if (c === top) on = true;
       if (!on || t < c.start || t >= clipEnd(c) || c.off) continue;
       const l = t - c.start;
-      if (c.kind === 'fx' || c.cutout || c.space?.behind || (c.effect && c.effectAmount > 0) || c.animLoop) return null;
+      if (c.kind === 'fx' || c.cutout || c.space?.behind || c.behind || (c.effect && c.effectAmount > 0) || c.animLoop) return null;
       if ((c.animIn && l < c.animInDur) || (c.animOut && l > c.dur - c.animOutDur)) return null;
       for (const k in c.kf) if (k !== 'volume' && c.kf[k as keyof typeof c.kf]?.length) return null;
       if (c.kind === 'text' ? needsFrames(c, pose(c, t)) : lookOf(c.adjust, c.filter, c.filterAmount).grain) return null;

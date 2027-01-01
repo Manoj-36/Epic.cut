@@ -111,6 +111,7 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 | Quick background removal, people only | **31 December: 82.6 overlap, 84.7 edge** on 8 public clips (68.8 and 69.0 before); filmed upright 86.6 and 82.3 (83.2 and 76.5 before). Below 90 ([models.md](models.md)) | Use only when in a hurry |
 | Custom point, public clips | **31 December: 80.8%** shown and on the spot (67.3 before), 8.6% wrongly shown (12.2 before), 30 clips. Below 90 ([tracking.md](tracking.md)) | Point at anything, also at what is hidden for a while |
 | Captions in random places | against the owner's example **96** on a picture with an ordinary face, **92** where faces fill the picture (words a scene, spread, jumps, colours, time on show); every word inside the picture, none on another, in all six languages | Generate with "Random places" on your own video |
+| Ready caption styles | against the owner's three examples (rows, sizes, heights, spread, colours, time on show): in Kannada, as in them: handwritten and bold **93** over 40 throws (80 to 88 in the other languages, whose words are shorter or longer), scattered **90**, cinema **91** | Make captions in each style |
 | Playback and export | even on the test computer; speed on a phone unknown | Play a 1080p project with three layers |
 | Keyframes, speed curves, motion blur | tests pass | Move a text with an easing curve |
 | Effects, transitions, filters, text animations | every one draws and differs from the others | Tell which look cheap |

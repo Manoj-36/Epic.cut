@@ -9,7 +9,7 @@ import { Btn, Chips, Section, Toggle } from '../../kit.tsx';
 import { get, toast, undo, useStore } from '../../store.ts';
 import { CapLooks } from './CapLooks.tsx';
 import { capsOf, lookFirst, spotsFirst, spotsOf } from './captions.ts';
-import { PlaceChips, SpotRow } from './SpotRow.tsx';
+import { PlaceChips, SpotRow, whereOf } from './SpotRow.tsx';
 import { type SpotLook, keepSpots, lastSpots } from './spots.ts';
 import { Hint } from './shared.tsx';
 import { type Scope, generate, lookUp, stopSpeech, talking, useSpeech, wholeNow } from './speech.ts';
@@ -66,7 +66,7 @@ export const SpeechMaker = ({ made }: { made: () => void }) => {
           </button>
         ); })}
       </div>
-      <PlaceChips on={!!spots} onChange={(on) => place(on ? lastSpots() : null)} />
+      <PlaceChips value={whereOf(spots)} onChange={(v) => place(v === 'one' ? null : lastSpots(v === 'ready'))} />
       {spots ? <SpotRow value={spots} lang={lang} onChange={place} /> : !caps && <CapLooks row value={look} onPick={(id) => setLook(lookFirst(id))} />}
       {state && !state.model && <p className="px-note" role="status"><Icon n="info" s={18} /><span>{whyNot(state, L.name)} You can type along below, or open a subtitle file.</span></p>}
       {state?.model && <>

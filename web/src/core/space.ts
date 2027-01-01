@@ -76,7 +76,9 @@ export const footOf = (p: Project, scene: string, t: number): Clip | null => {
   for (const k of p.tracks) if (k.kind === 'overlay' && !k.hidden) { const c = k.clips.find(at); if (c) return c; } return null;
 };
 /** Whether people have to be told from the rest for this layer. */
-export const needsPeople = (c: Clip) => c.cutout || !!c.space?.behind;
+export const needsPeople = (c: Clip) => c.cutout || !!c.space?.behind || !!c.behind;
+/** The main footage whose people stand in front of a flat text. */
+export const coverOf = (p: Project, c: Clip, t: number): Clip | null => { if (!c.behind || c.space) return null; const m = mainTrack(p); return (!m.hidden && m.clips.find((q) => !q.off && t >= q.start - 1e-4 && t < clipEnd(q) && (q.kind === 'video' || q.kind === 'image'))) || null; };
 export type M3 = number[]; // nine numbers, columns
 export const mulM = (a: ArrayLike<number>, b: ArrayLike<number>): M3 => { const o: M3 = []; for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o.push(a[r] * b[c * 3] + a[r + 3] * b[c * 3 + 1] + a[r + 6] * b[c * 3 + 2]); return o; };
 export const mapM = (m: ArrayLike<number>, x: number, y: number): [number, number, number] => { const w = m[2] * x + m[5] * y + m[8]; return [(m[0] * x + m[3] * y + m[6]) / w, (m[1] * x + m[4] * y + m[7]) / w, w]; };

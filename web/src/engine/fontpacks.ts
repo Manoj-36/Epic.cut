@@ -24,4 +24,5 @@ export const PACKED: [name: string, pack: 'north' | 'south', parts: [letters: st
   ['Chilanka', 'south', [['malayalam', 383940, 103960], ['latin', 487900, 17200]]],
   ['Noto Serif Malayalam', 'south', [['malayalam', 505100, 21836], ['latin', 526936, 11724]]],
   ['Gayathri', 'south', [['malayalam', 538660, 48088], ['latin', 586748, 8796]]],
+  ['Tenali Ramakrishna', 'south', [['telugu', 595544, 150936], ['latin', 746480, 10296]]],
 ];
