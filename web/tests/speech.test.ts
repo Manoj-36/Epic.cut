@@ -63,6 +63,10 @@ describe('finding speech', () => {
   it('finds the edges of talk over quiet and over loud background noise', () => {
     for (const n of [0.0005, 0.02]) { const r = pieces(voice([[1, 2.5], [5, 6]], 8, n), 20).map((p) => [p.from - 5, p.to - 5]); expect(r.length).toBe(2); [1, 2.5, 5, 6].forEach((t, i) => expect(Math.abs(r[i >> 1][i % 2] - t)).toBeLessThan(0.12)); }
   });
+  it('finds a voice that was recorded far too quietly, and nothing in quiet hiss', () => {
+    const r = pieces(voice([[1, 2.5], [5, 6]], 8, 0.001).map((v) => v / 500), 20); expect(r.length).toBe(2); expect(Math.abs(r[0].from - 6)).toBeLessThan(0.12);
+    expect(pieces(voice([], 8, 0.5).map((v) => v / 500), 20)).toEqual([]);
+  });
   it('keeps short pauses inside a piece and never cuts inside a word when it can wait', () => {
     const on: [number, number][] = Array.from({ length: 30 }, (_, i) => [i * 2 + 0.5, i * 2 + 2.1]), ps = pieces(voice(on, 61), 14);
     expect(ps.length).toBeLessThan(7); for (const p of ps) { expect(p.open).toBe(false); expect(p.x.length / RATE).toBeLessThan(15); expect(on.some(([a, b]) => p.to - 5 > a + 0.1 && p.to - 5 < b - 0.1)).toBe(false); }

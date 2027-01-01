@@ -31,6 +31,13 @@ const unzip = async (b: Uint8Array): Promise<Uint8Array> =>
 
 /** Letters a second below which a piece may have lost words (people say 9 to 15). */
 const FEW = 8;
+/** How loud a voice usually is (root mean square); one recorded more quietly is turned up to it, louder ones stay as they are. */
+const LEVEL = 0.06;
+const louder = (p: Piece): Float32Array => {
+  let e = 0, n = 0, top = 0; for (const [a, b] of p.runs) for (let i = Math.round(a * RATE); i < Math.min(p.x.length, Math.round(b * RATE)); i++) { e += p.x[i] * p.x[i]; n++; }
+  for (const v of p.x) top = Math.max(top, Math.abs(v));
+  const g = Math.min(LEVEL / Math.sqrt(e / Math.max(1, n) + 1e-12), 0.95 / (top + 1e-6)); return g > 1.3 ? p.x.map((v) => v * g) : p.x;
+};
 const TAIL = /^(.*?)([.,!?;:…"'”’)]*)$/su;
 
 export class TinyAsr implements Hearing {
@@ -64,9 +71,9 @@ export class TinyAsr implements Hearing {
   /** Looking further ahead hears clear speech better, but in hurried talk it likes to leave words out. So a piece that came
    *  out with few letters for its length is heard once more the plain way, and that one counts when it holds clearly more. */
   private best(p: Piece): Said[] {
-    const far = this.one(p.x, this.beam), size = (w: Said[]) => w.reduce((n, v) => n + v.text.trim().length, 0);
+    const x = louder(p), far = this.one(x, this.beam), size = (w: Said[]) => w.reduce((n, v) => n + v.text.trim().length, 0);
     if (this.beam < 2 || size(far) >= FEW * p.x.length / RATE) return far;
-    const plain = this.one(p.x, 1); return size(far) >= 0.9 * size(plain) ? far : plain;
+    const plain = this.one(x, 1); return size(far) >= 0.9 * size(plain) ? far : plain;
   }
 
   /** The words of one piece of sound, timed from its start. */
