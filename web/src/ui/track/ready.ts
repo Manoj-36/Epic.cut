@@ -16,7 +16,7 @@ export const bringTool = (progress?: (v: number) => void): Promise<void> => {
   if (here) return Promise.resolve(); if (progress) { ears.add(progress); progress(at); }
   on ??= (async () => {
     const base = appBase(), shelf = new Shelf(base, 'epic-cutout-2', 'models/cutout'), r = await fetch(new URL('models/cutout/manifest.json', base), { credentials: 'same-origin' }); if (!r.ok) throw new NoNetwork();
-    const l = (await r.json()) as { shared: Files; sizes: Record<string, Files> }, chip = await chipHere(), want = [...l.shared.filter((p) => chip?.half || !p.path.endsWith('encoder-f16.bin')), ...l.sizes[512], ...(careful() ? [] : l.sizes[768]) /* for pictures, and for videos where the graphics chip is quick */].map((p) => ({ ...p })), total = want.reduce((n, p) => n + p.size, 0), had = total - (await shelf.missing(want)).reduce((n, p) => n + p.size, 0);
+    const l = (await r.json()) as { shared: Files; sizes: Record<string, Files> }, chip = await chipHere(), want = [...l.shared.filter((p) => chip?.half || !p.path.endsWith('encoder-f16.bin')), ...l.sizes[512], ...(!careful() && get().project.assets.some((a) => a.kind === 'image') ? l.sizes[768] : []) /* the finer size is for photos only */].map((p) => ({ ...p })), total = want.reduce((n, p) => n + p.size, 0), had = total - (await shelf.missing(want)).reduce((n, p) => n + p.size, 0);
     const tell = (v: number) => { at = Math.max(at, Math.min(0.99, v)); for (const f of ears) f(at); }; let last = 0;
     await shelf.fetch(want, (n) => { const now = performance.now(); if (now - last > 100) { last = now; tell((had + n) / total); } });
     await new Shelf(base).file(cpuFile, () => {}); if (chip) await shelf.file(gpuFile, () => {}); here = true; console.info('cut-out: its files are here');
