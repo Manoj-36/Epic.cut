@@ -1,0 +1,212 @@
+[
+ {
+  "id": "28-follow/face",
+  "device": "iphone-3-16-hg",
+  "checks": [
+   {
+    "name": "the sunglasses stay on the eyes",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 2.2,
+     "on": [
+      225,
+      103
+     ]
+    }
+   },
+   {
+    "name": "as few ordinary keys",
+    "ok": true,
+    "detail": 57
+   },
+   {
+    "name": "they sit between the eyes",
+    "ok": true,
+    "detail": [
+     225,
+     103
+    ]
+   },
+   {
+    "name": "one undo takes them away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the spotlight darkens what is around",
+    "ok": true,
+    "detail": [
+     {
+      "top": 52.40958333333333,
+      "fx": {
+       "asset": "amydhsvv022y3b",
+       "what": "face",
+       "part": "face",
+       "size": true,
+       "turn": true,
+       "hide": true,
+       "off": [
+        0,
+        0,
+        1.7,
+        0
+       ],
+       "shape": [
+        0.9240558274293834,
+        1.0821856973532482
+       ]
+      }
+     },
+     120.41472222222222
+    ]
+   },
+   {
+    "name": "the clip itself gets keys",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 5 s of video, all in": 9292,
+   "sunglasses": {
+    "typical": 0.8,
+    "worst": 2.2,
+    "on": [
+     225,
+     103
+    ],
+    "keys": 57
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 75.886
+ },
+ {
+  "id": "28-follow/hide",
+  "device": "iphone-3-16-hg",
+  "checks": [
+   {
+    "name": "nothing is changed yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a layer with the effect is there and chosen",
+    "ok": true,
+    "detail": [
+     "fx",
+     "blurobject"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "TypeError: Load failed",
+  "console": [],
+  "seconds": 61.048
+ },
+ {
+  "id": "28-follow/unpack",
+  "device": "iphone-3-16-hg",
+  "checks": [
+   {
+    "name": "read whole",
+    "ok": true,
+    "detail": {
+     "page": {
+      "fetched": {
+       "3612320": 24
+      },
+      "blob": {
+       "5478604": 24
+      },
+      "own": {
+       "5478604": 24
+      }
+     },
+     "worker": {
+      "fetched": {
+       "3612320": 24
+      },
+      "blob": {
+       "5478604": 24
+      },
+      "own": {
+       "5478604": 24
+      }
+     }
+    }
+   }
+  ],
+  "measures": {
+   "lengths and how often": {
+    "page": {
+     "fetched": {
+      "3612320": 24
+     },
+     "blob": {
+      "5478604": 24
+     },
+     "own": {
+      "5478604": 24
+     }
+    },
+    "worker": {
+     "fetched": {
+      "3612320": 24
+     },
+     "blob": {
+      "5478604": 24
+     },
+     "own": {
+      "5478604": 24
+     }
+    }
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 10.949
+ },
+ {
+  "id": "28-follow/hands",
+  "device": "iphone-3-16-hg",
+  "checks": [
+   {
+    "name": "it tells that the hand was away",
+    "ok": false,
+    "detail": "Make a sticker, a text or a blur stay on something that moves. Face Body Hands Object Custom point Tap the one to follow on the picture. Follow through the clip "
+   }
+  ],
+  "measures": {
+   "taps until it was picked": 1,
+   "said on the way": [
+    "Following0%This runs on your deviceStop",
+    "Following 0%You can go on editing.Minimize",
+    "Make a sticker, a text or a blur stay on something that moves.",
+    "FaceBodyHandsObjectCustom point",
+    "Looking at this picture…",
+    "Follow through the clip",
+    "This tool arrived incomplete. Try again.",
+    "1",
+    "2"
+   ]
+  },
+  "state": "FAIL",
+  "why": "no button named /^a star/i on this screen yet",
+  "console": [],
+  "seconds": 72.16
+ }
+]
