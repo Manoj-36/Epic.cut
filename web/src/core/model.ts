@@ -226,8 +226,12 @@ export interface Space { scene: string; shot: number; t: number; at: [number, nu
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
 export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
 
-export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string; soft?: number; dim?: number } // soft: how strong the blur is, 1 to 4, 3 when missing; dim: how bright it is, 0.72 when missing
+export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string; soft?: number; dim?: number; zoom?: number } // soft: how strong the blur is, 1 to 4, 3 when missing; dim: how bright it is, 0.72 when missing; zoom: 1 just covers the screen, 1.1 when missing
 /** What shows around a clip: its own background, or the one of the whole edit. */
+/** How far each strength of that blur smears, as a share of the picture's width (measured on an edge), and anything between. */
+export const SPREAD = [0.0124, 0.0176, 0.0312, 0.0667];
+export const spreadAt = (n: number): number => { const i = Math.min(2, Math.max(0, Math.floor(n) - 1)); return SPREAD[i] * (SPREAD[i + 1] / SPREAD[i]) ** (n - 1 - i); };
+export const softFor = (spread: number): number => { const s = Math.min(SPREAD[3], Math.max(SPREAD[0], spread)), i = s >= SPREAD[2] ? 2 : s >= SPREAD[1] ? 1 : 0, n = i + 1 + Math.log(s / SPREAD[i]) / Math.log(SPREAD[i + 1] / SPREAD[i]); return Math.abs(n - Math.round(n)) < 0.15 ? Math.round(n) : Math.round(n * 10) / 10; };
 export const backOf = (p: Pick<Project, 'bg'>, c?: Pick<Clip, 'bg'> | null): Background => c?.bg ?? p.bg;
 /** Every picture used as a background. */
 export const backPics = (p: Project): string[] => [...new Set([...(p.cover?.assetId ? [{ type: 'image' as const, assetId: p.cover.assetId }] : []), p.bg, ...mainTrack(p).clips.map((c) => c.bg)].flatMap((b) => (b?.type === 'image' && b.assetId ? [b.assetId] : [])))];

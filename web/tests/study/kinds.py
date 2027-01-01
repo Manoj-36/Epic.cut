@@ -23,7 +23,7 @@ class Pic:
         if w / h > asp: d = int(round(h * asp)); im = im[:, (w - d) // 2:(w - d) // 2 + d]
         else: d = int(round(w / asp)); im = im[(h - d) // 2:(h - d) // 2 + d]
         long = 1400; k = long / max(im.shape[:2]); im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
-        s.bare = im
+        s.bare = s.whole = im
         if border: b = int(min(im.shape[:2]) * border); im = cv2.copyMakeBorder(im, b, b * 1, b, b, cv2.BORDER_CONSTANT, value=(245, 245, 245))
         s.path, s.asp, s.lv = path.name, im.shape[1] / im.shape[0], [im]
         while max(s.lv[-1].shape[:2]) > 24: s.lv.append(cv2.resize(s.lv[-1], None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA))
@@ -50,8 +50,8 @@ class Edit:
     def photo(s, asp, border=0): p = Pic(s.files[s.at % len(s.files)], asp, border); s.at += 1; return p
     def add(s, p, a, b, place, clip=None): s.pics.append((p, a, b, place, clip))
     def photos(s, base):
-        """The pictures as they were put in, without a border the edit drew, for filling the template with the right ones."""
-        for i, q in enumerate(s.pics): cv2.imwrite(f'{base}-p{i}.jpg', q[0].bare, [cv2.IMWRITE_JPEG_QUALITY, 93])
+        """The pictures as they were put in, without a border the edit drew, for filling the template with the right ones. Where the edit shows more of a photo behind it, the whole photo."""
+        for i, q in enumerate(s.pics): cv2.imwrite(f'{base}-p{i}.jpg', q[0].whole, [cv2.IMWRITE_JPEG_QUALITY, 93])
     def write(s, dur):
         if 'photos' in opt: return s.photos(OUT / f'{SET}-{s.name}-{s.n}')
         n = round(dur * FPS); base = OUT / f'{SET}-{s.name}-{s.n}'; crf = s.r.choice(['23', '25', '27'])
@@ -141,8 +141,16 @@ def blurred(e):
     """A wide photo in the middle, the same photo blurred and large behind it, changing by cuts."""
     t = 0
     for _ in range(e.r.choice([5, 6, 7])):
-        d = e.r.choice([0.6, 0.8, 1.2]); p = e.photo(1.2); big = Pic(SRC / p.path, W / H); big.lv = [cv2.GaussianBlur(big.lv[0], (0, 0), 38) * 1]
+        d = e.r.choice([0.6, 0.8, 1.2]); p = e.photo(1.2); p.whole = cv2.imread(str(SRC / p.path)); big = Pic(SRC / p.path, W / H); big.lv = [cv2.GaussianBlur(big.lv[0], (0, 0), 38) * 1]
         e.add(big, t, t + d, lambda _: (W / 2, H / 2, W)); e.add(p, t, t + d, lambda _: (W / 2, H / 2, W)); t += d
+    e.write(t)
+
+def dimmed(e):
+    """The same with other strengths: how far it is blurred, how dark and how large the copy is."""
+    t = 0; far, dark, big_by, asp = e.r.choice([14, 24, 52]), e.r.choice([0.45, 0.6, 0.8, 1]), e.r.choice([1, 1.15, 1.3]), e.r.choice([1, 4 / 3, 16 / 9])
+    for _ in range(e.r.choice([5, 6, 7])):
+        d = e.r.choice([0.6, 0.8, 1.2]); p = e.photo(asp); big = Pic(SRC / p.path, asp); k = H / (W / asp) * big_by; big.lv = [cv2.GaussianBlur(big.lv[0], (0, 0), far / (W * k / big.lv[0].shape[1])) * dark]
+        e.add(big, t, t + d, lambda _, k=k: (W / 2, H / 2, W * k)); e.add(p, t, t + d, lambda _: (W / 2, H / 2, W)); t += d
     e.write(t)
 
 def grid(e):
@@ -171,7 +179,7 @@ def punch(e):
     e.write(t)
 
 KINDS = {'zoomout': lambda e: nest(e, False, False), 'zoomoutfull': lambda e: nest(e, False, True), 'zoomin': lambda e: nest(e, True, e.n % 2 == 1), 'window': lambda e: window(e, False), 'card': lambda e: window(e, True), 'slides': slides,
-         'scrollx': lambda e: strip(e, False), 'scrolly': lambda e: strip(e, True), 'stack': stack, 'blurred': blurred, 'grid': grid, 'popups': popups, 'punch': punch}
+         'scrollx': lambda e: strip(e, False), 'scrolly': lambda e: strip(e, True), 'stack': stack, 'blurred': blurred, 'dimmed': dimmed, 'grid': grid, 'popups': popups, 'punch': punch}
 for k, f in KINDS.items():
     if 'only' in opt and opt['only'] not in k: continue
     for n in range(int(opt.get('n', 2))): f(Edit(k, n))
