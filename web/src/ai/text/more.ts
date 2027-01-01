@@ -8,7 +8,7 @@ export const moreOf = (m: Media) => {
     await src.exact(t); const img = src.best(t)?.img; if (!img) return null;
     const w = Math.min(m.info.width, Math.round(width / 2) * 2), h = Math.max(2, Math.round((w * m.info.height) / m.info.width / 2) * 2), W = turned ? h : w, H = turned ? w : h;
     if (!x || x.canvas.width !== w || x.canvas.height !== h) x = new OffscreenCanvas(w, h).getContext('2d', { alpha: false, willReadFrequently: true })!;
-    x.setTransform(1, 0, 0, 1, w / 2, h / 2); x.rotate((r * Math.PI) / 180); x.drawImage(img, -W / 2, -H / 2, W, H);
+    x.imageSmoothingQuality = 'high'; x.setTransform(1, 0, 0, 1, w / 2, h / 2); x.rotate((r * Math.PI) / 180); x.drawImage(img, -W / 2, -H / 2, W, H);
     return x.canvas;
   };
   return Object.assign(more, { close: () => src.close() });

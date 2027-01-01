@@ -343,7 +343,8 @@ interface Knife { size: CutSize; k: Cutout; ran: Ran; id: string; chip: Chip | n
 type Files = { path: string; size: number; sha256: string }[];
 const shelfOf = () => new Shelf(base, 'epic-cutout-2', 'models/cutout');
 const NONE = /no available backend/; // the engine itself found no memory: nothing else will work in this worker
-const TEAM = ((n) => (n >= 16 ? 4 : n >= 12 ? 3 : n >= 6 ? 2 : n >= 4 ? 1 : 0))(navigator.hardwareConcurrency || 2); // parts that remember, besides this one
+const PHONE = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+const TEAM = ((n) => (PHONE ? 0 : n >= 16 ? 4 : n >= 12 ? 3 : n >= 6 ? 2 : n >= 4 ? 1 : 0))(navigator.hardwareConcurrency || 2); // parts that remember, besides this one
 const NOT_HERE = 'no-chip'; // the page then starts again without it
 /** Said by the page: a phone or tablet that closes pages at a fixed amount of memory. There the graphics chip is left alone: trying
  *  it means two engines and all models twice in memory at the same moment, which is where an iPhone closed the page. */

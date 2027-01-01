@@ -188,3 +188,34 @@ A third real video, pictures that zoom out into one another with words that lie 
 **The two reels:** studied again in the app with words, before and after. Every shot, layer and text is the same to the last digit, so their scores above stand. What differs: a few shots carry a camera move, and reel 2 no longer gets a colour filter that half of its pictures did not share.
 
 To run it: `python3 tests/study/kinds.py PHOTOS FOLDER --set=NAME` makes a set (a folder of free photos in, videos and answer sheets out; another name gives other edits), then `node tests/study/kinds.mjs FOLDER REGEX OUT.json --fast` (without words, in seconds) or without `--fast` (in the app, with words). `--sheet=FOLDER` writes a picture of video and template side by side. Look at it: a number alone hides what is wrong. Measured on a computer, not on a phone.
+
+## Piles, blurred copies and reel 2 again (1 January)
+
+**The scorer drew too hard.** It laid our template over the video with edges cut off at whole points, half a picture late, and counted a photo that was still fading in as not there. It now draws four times as large and averages, at the time of the picture, and follows turning and fading. All numbers below, before and after, were taken with the new one; that alone lifted piles from 86.3 to 90.1 and the blurred kind from 86.9 to 87.6 (its test videos now blur the whole photo, as editors do). A fourteenth kind was added, `dimmed`: a blurred copy behind, each time blurred, darkened and enlarged by another amount.
+
+| Kind of edit | Videos | Before | Now | Lowest now |
+| --- | --- | --- | --- | --- |
+| Same picture blurred behind | 6 | 87.6 | 99.9 | 99.8 |
+| The same, other strengths (`dimmed`) | 8 | 94.7 | 98.9 | 96.9 |
+| Turned prints thrown on a pile | 6 | 90.1 | 95.7 | 87.9 |
+| All 86 videos | 86 | 94.8 | 96.4 | 87.7 |
+
+The other eleven kinds are the same to a tenth of a point; each is 92 or more on average. Nine single videos are between 87.7 and 89.8. How it works: `surround.ts` tries out how far the copy is blurred, how dark and how large it is, against what is seen; `pile.ts` turns and moves each print by fractions of a point until it lies best, and follows how it lands.
+
+**Reel 2, in the app with words, both on the same computer:** the numbers of a run depend a little on the computer; the 84.3 above is from another one.
+
+| Part | Reel 1 | Reel 2 |
+| --- | --- | --- |
+| Cuts | 94.5 (same) | 93.8 → 100 |
+| Transitions | 96.4 (same) | 93.8 → 100 |
+| Layers | 100 (same) | 100 (same) |
+| Words | 94.1 (same) | 84.5 → 85.5 |
+| Text timing | 86.7 (same) | 75.5 → 76.0 |
+| Text place and size | 90.0 (same) | 72.4 → 74.0 |
+| Text look | 80.0 (same) | 76.0 → 76.9 |
+| Drawn lines | none in it | 54.7 → 65.5 |
+| **All, without the picture part** | **91.7 (same)** | **81.3 → 84.7** |
+
+What changed: a camera that swings or pulls back is no longer taken for a slide (every picture is the one before it, moved a little, and it goes less than a whole picture far; a real push goes exactly one). A word ends when another one of its colour takes its place. Thin and bold are told apart by what the whole video uses. A faded shade of a colour that is used often becomes that colour. Pieces of a paragraph read twice, and stems of letters taken for drawn lines, go.
+
+**It stays under 90.** 14 of its marked texts are missing, most of them smeared, covered or one thin letter, and they count nothing in timing, place and look as well. Left out as it did not help: shrinking the pictures more softly before reading them (reel 1 lost a word). Two entries of the hand-made list (the change of words at 32.5) look 0.17 s early in the pictures; the list was left as it is.

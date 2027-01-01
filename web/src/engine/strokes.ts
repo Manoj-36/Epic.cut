@@ -143,6 +143,13 @@ export const averaged = (d: ArrayLike<number>, W: number, H: number, w: number, 
   for (let y = 0, q = 0; y < h; y++) for (let x = 0; x < w; x++, q += 4) { let r = 0, g = 0, b = 0; for (let j = 0; j < Y.n; j++) { const v = Y.part[y * Y.n + j]; if (v < 1e-4) continue; const p = ((Y.from[y] + j) * w + x) * 3; r += row[p] * v; g += row[p + 1] * v; b += row[p + 2] * v; } o[q] = r; o[q + 1] = g; o[q + 2] = b; o[q + 3] = 255; }
   return o;
 };
+/** Without the pieces of letters: what lies all within a word, or right at its end in its own colour, is no larger than a letter and came with it. */
+export const noLetters = (l: StrokeSlot[], texts: { text?: string; start: number; end: number; x: number; y: number; w: number; h: number; style?: { color?: string } }[], asp: number) => l.filter((s) => !texts.some((q) => {
+  const n = q.text?.split('\n').length || 1, H = q.h / n, gap = Math.abs(s.box.x - q.x) - q.w / 2 - s.box.w / 2, c = q.style?.color ?? ''; if (n > 2 && s.box.w < q.w * 0.35 && Math.abs(s.box.x - q.x) + s.box.w / 2 < q.w / 2 + 0.01 && Math.abs(s.box.y - q.y) + s.box.h / 2 < q.h / 2 + H * 0.3 && s.start > q.start - 0.3 && s.start < q.end) return true; // in a paragraph
+  if (Math.abs(s.start - q.start) > 0.55 || s.box.h > H * 1.15 || s.box.w * asp > H * 1.3 || s.box.w > q.w * 0.4 && gap < 0) return false;
+  if (Math.abs(s.box.x - q.x) + s.box.w / 2 < q.w / 2 + 0.005 && Math.abs(s.box.y - q.y) + s.box.h / 2 < q.h / 2 + H * 0.12) return true;
+  const over = Math.min(s.box.y + s.box.h / 2, q.y + q.h / 2) - Math.max(s.box.y - s.box.h / 2, q.y - q.h / 2); return s.draw < 0.2 && Math.abs(s.start - q.start) < 0.16 && gap * asp < H * 0.5 && over > s.box.h * 0.6 && /^#[0-9a-f]{6}$/i.test(c) && [1, 3, 5].every((i) => Math.abs(parseInt(c.slice(i, i + 2), 16) - parseInt(s.color.slice(i, i + 2), 16)) < 90);
+}));
 /** What was found in small pictures, and what only larger ones show. */
 export const joinStrokes = (a: StrokeSlot[], b: StrokeSlot[]): StrokeSlot[] => {
   const over = (p: StrokeSlot, q: StrokeSlot) => { const w = Math.min(p.box.x + p.box.w / 2, q.box.x + q.box.w / 2) - Math.max(p.box.x - p.box.w / 2, q.box.x - q.box.w / 2) + 0.01, h = Math.min(p.box.y + p.box.h / 2, q.box.y + q.box.h / 2) - Math.max(p.box.y - p.box.h / 2, q.box.y - q.box.h / 2) + 0.01; return p.start < q.end && q.start < p.end && w > 0 && h > 0 ? (w * h) / Math.min((p.box.w + 0.01) * (p.box.h + 0.01), (q.box.w + 0.01) * (q.box.h + 0.01)) : 0; };
