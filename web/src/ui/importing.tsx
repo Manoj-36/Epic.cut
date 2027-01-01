@@ -12,6 +12,9 @@ const FOOTAGE = /video|image|audio/;
 const tellsCancel = typeof HTMLInputElement !== 'undefined' && 'oncancel' in HTMLInputElement.prototype;
 let turn = 0;
 export const onIphone = () => isApple() && matchMedia('(pointer: coarse)').matches;
+/** The gallery's own setting "Current" hands a video over as it is, in seconds instead of minutes, and the iPhone keeps that setting. The page is not told of it, but a
+ *  video that comes in the camera's own format was not turned into another one. Then the advice has done its work. */
+const AS_IS = 'epic.as-it-is', asItIs = () => { try { return localStorage.getItem(AS_IS) === '1'; } catch { return false; } };
 const calm = () => { turn++; if (get().picking) set({ picking: null }); };
 /** Watches every field for footage in the app, however it was opened. */
 export const watchPicking = () => {
@@ -39,10 +42,11 @@ export const batch = (done: number, n: number, ms: number, bytes: number) => (n 
 /** Says it in the box all long work has. A small file is in before the box is due. */
 export const ImportCard = () => {
   const picking = useStore((s) => s.picking), all = useStore((s) => s.importing), rows = all.filter((r) => !r.quiet), at = useRef({ row: null as unknown, t: 0, top: 0, done: 0, n: 0, size: 0 }), [long, setLong] = useState(false), [due, setDue] = useState(false);
+  const raw = useStore((s) => onIphone() && s.project.assets.some((x) => x.codec === 'hevc')); useEffect(() => { if (raw) try { localStorage.setItem(AS_IS, '1'); } catch { /* the advice stays */ } }, [raw]);
   const done = rows.filter((r) => r.done).length, now = rows.find((r) => !r.done), on = !!picking || !!now, a = at.current; if (now && a.row !== now) { a.row = now; a.t = performance.now(); a.size = now.size; } a.done = done; a.n = rows.length;
   useEffect(() => { setLong(false); setDue(false); at.current.top = 0; if (!on) return; const h = setTimeout(() => setLong(true), 4000), k = setTimeout(() => setDue(true), get().picking && get().picking !== 'got' ? 0 : 400); return () => { clearTimeout(h); clearTimeout(k); }; }, [on]);
   const phone = onIphone(), say = now && rows.length > 1 ? `Importing ${done + 1} of ${rows.length}` : now || picking === 'got' ? 'Importing' : phone ? (picking === 'open' ? 'Pick your video, then tap the tick' : 'Importing your video') : 'Preparing your clips', name = now?.name, busy = !!now;
-  const note = name ?? (phone && picking !== 'got' ? 'Your iPhone copies it first, and the gallery stays open until then. The small circle on the video shows how far it is. Then it opens here by itself.' : long && picking === 'wait' ? `${matchMedia('(pointer: coarse)').matches ? 'Your phone' : 'This device'} is getting them ready. Long videos take a moment.` : 'This takes a moment.');
+  const note = name ?? (phone && picking !== 'got' ? asItIs() ? 'It opens here by itself.' : picking === 'open' ? 'Your iPhone copies it first, which can take minutes. To skip that from now on, tap the three dots in the gallery, then Options, then Current. You only do this once.' : 'Your iPhone copies it first, and the gallery stays open until then. The small circle on the video shows how far it is. Then it opens here by itself.' : long && picking === 'wait' ? `${matchMedia('(pointer: coarse)').matches ? 'Your phone' : 'This device'} is getting them ready. Long videos take a moment.` : 'This takes a moment.');
   useEffect(() => {
     if (!on || !due || document.querySelector('.fx-work, .pod-work')) { endWork('import'); return; }
     showWork({ id: 'import', say, note, at: busy ? 0 : null, live: busy ? () => { const q = at.current; return (q.top = Math.max(q.top, batch(q.done, q.n, performance.now() - q.t, q.size))); } : undefined, stop: busy ? undefined : calm, hide: true });
