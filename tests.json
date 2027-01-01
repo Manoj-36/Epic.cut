@@ -1,0 +1,128 @@
+[
+ {
+  "id": "85-template/fill",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says what was found",
+    "ok": false,
+    "detail": "This video could not be studied\n\nThe object is in an invalid state."
+   },
+   {
+    "name": "nothing of the video is stored after the study",
+    "ok": false,
+    "detail": {
+     "before": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": []
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     },
+     "now": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     }
+    }
+   },
+   {
+    "name": "the project has no such file",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "found": [
+    "This video could not be studied",
+    "The object is in an invalid state."
+   ]
+  },
+  "state": "FAIL",
+  "why": "no button named /^Use it now/ on this screen yet",
+  "tier": {
+   "tier": "mid",
+   "draw": 8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 15.194
+ },
+ {
+  "id": "85-template/links",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens the reel in its own app, without who shared it",
+    "ok": true,
+    "detail": {
+     "text": "Save the reel in Instagram first\nOpen the reel in Instagram.\nTap Share, then Download.\nCome back here and choose the saved video.\nOpen in Instagram\nChoose the saved video\nBack\n\nNo Download button? It shows only on public reels whose maker allows it. You can choose any other saved video instead.",
+     "href": "https://www.instagram.com/reel/abc123/",
+     "rel": "noopener noreferrer",
+     "tall": [
+      46,
+      46,
+      46
+     ]
+    }
+   },
+   {
+    "name": "asks the network for nothing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "other sites say to save it first",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a link to a video file is read and studied",
+    "ok": false,
+    "detail": "This video could not be studied\n\nThe object is in an invalid state."
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no button named /^Discard/ on this screen yet",
+  "tier": {
+   "tier": "low",
+   "draw": 49,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.623
+ }
+]
