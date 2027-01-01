@@ -1,7 +1,7 @@
 // The list of all texts: read, jump, change, undo; words that flicker through looks are one row; longer words stay in their place.
 import path from 'node:path';
 import { imp, load, project, put, template, tool } from '../build.mjs';
-import { OUT, sleep } from '../lib.mjs';
+import { OUT, skip, sleep } from '../lib.mjs';
 import { mkdirSync } from 'node:fs';
 mkdirSync(OUT, { recursive: true });
 const words = (text, start, end, o = {}, style = {}) => ({ text, start, end, x: 0.5, y: 0.5, style: { size: 120, weight: 700, ...style }, ...o });
@@ -19,7 +19,7 @@ const type = async (t, i, s) => { await t.ev((i) => { const e = document.querySe
 const size = (t, i) => t.ev(async (i) => { const { layoutText } = await import('/src/engine/text.ts'), id = document.querySelectorAll('.px-text textarea')[i].dataset.text, c = epic.get().project.tracks.flatMap((k) => k.clips).find((q) => q.id === id), L = layoutText(c.text, 1080); return { w: Math.max(...L.lines.map((l) => l.w)), n: L.lines.length, em: L.em }; }, i);
 
 export default {
-  async change(t) {
+  async change(t) { if (process.env.EPIC_BUILT || process.env.EPIC_PHONE) skip('needs the source');
     await setUp(t); await list(t); const n0 = (await texts(t)).length;
     const rows = await t.ev(() => [...document.querySelectorAll('.px-text textarea')].map((e) => e.value)); t.check('one row for each text, in order, the flicker as one', rows.length === 21 && rows[0] === 'OPENING' && rows[1] === 'one two\nthree' && rows[2] === 'small', rows.slice(0, 4));
     const small = await t.ev(() => [...document.querySelectorAll('.px-text button, .px-text textarea, .px-top button')].map((e) => e.getBoundingClientRect()).filter((r) => r.height < 43.5 || r.width < 40).length); if (t.d.touch) t.check('everything is large enough for a finger', !small, small);
