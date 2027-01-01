@@ -12,18 +12,19 @@ export const STAGE_FX = L('plainground measured closeupbox whitefigure halfworld
 /** Drawings, lights and masks round somebody, engine/shaders.drawn.ts. */
 export const DRAWN_CUT = L('crayonline dotline stickeredge pulselines runlight heartback spraywall doodles scribbled negaworld paperstars lightwings dashtrail'), DRAWN_FACE = L('stormeyes pixelshades partymask catdoodle'), DRAWN_HAND = L('handorbs');
 /** What happens only behind somebody, engine/shaders.known.ts. */
+export const FRESH_CUT = L('zoom3d disintegrate');
 export const BEHIND_FX = L('bodyblur bodydream bodycomic bodyglitch bodytrippy bodyspot');
 /** What is done with somebody, or with whatever was cut out, once it is picked: engine/shaders.picked.ts. */
 export const PICKED_CUT = L('motiontail bodybox autozoom keepcentre colormask greenback greenbody heatbody toonbody highlight censor'), PICKED_FACE = L('bobblehead faceblur');
 /** Seconds between two of the 11 points of a motion trail. */
 export const PICKED_TRAIL = 0.13;
-const NEED = new Map<string, Need>([...[...FACE_FX, ...DRAWN_FACE, ...PICKED_FACE].map((x) => [x, 'face'] as const), ...[...HAND_FX, ...DRAWN_HAND].map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX, ...DRAWN_CUT, ...BEHIND_FX, ...PICKED_CUT].map((x) => [x, 'cut'] as const)]);
+const NEED = new Map<string, Need>([...[...FACE_FX, ...DRAWN_FACE, ...PICKED_FACE].map((x) => [x, 'face'] as const), ...[...HAND_FX, ...DRAWN_HAND].map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX, ...DRAWN_CUT, ...BEHIND_FX, ...FRESH_CUT, ...PICKED_CUT].map((x) => [x, 'cut'] as const)]);
 /** What an effect has to know, or nothing for all the others. */
 export const needOf = (id: string): Need | undefined => NEED.get(id);
 /** Copies of earlier pictures: seconds between two of them. The four last ones are kept. */
 export const KEEPS: Record<string, number> = { strobecopies: 0.24, leftbehind: 1.1 };
 /** Smears of the whole clip read its own last pictures: seconds between two of the eight that are kept, at the usual length. */
-export const PASTS: Record<string, number> = { openshutter: 0.04, echo: 0.075, timetrail: 0.045 };
+export const PASTS: Record<string, number> = { openshutter: 0.04, echo: 0.075, timetrail: 0.045, timeslice: 0.07 };
 /** These work on any picture, and better with the outline of a person where the clip has one. */
 export const LIKES_CUT = new Set(['backlit', 'bobblehead']);
 /** Trails of two places (the eyes, the hands): seconds between two of 16 points. `grid`: at steady moments, for things that are born there. */

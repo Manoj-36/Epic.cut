@@ -1,13 +1,29 @@
 {
- "round": 43,
+ "round": 44,
  "parts": [
   {
-   "browser": "safari",
-   "serve": "built",
+   "browser": "chrome",
+   "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "safari-told",
-   "filter": "^85-template/(fill|links)$",
+   "name": "chrome-looks",
+   "filter": "^(44-new-looks/|39-known/known(Again|Seen))"
+  },
+  {
+   "browser": "edge",
+   "serve": "dev",
+   "angle": "",
+   "args": "",
+   "name": "edge-looks",
+   "filter": "^(44-new-looks/|39-known/known(Again|Seen))"
+  },
+  {
+   "browser": "safari",
+   "serve": "dev",
+   "angle": "",
+   "args": "",
+   "name": "safari-looks",
+   "filter": "^(44-new-looks/|39-known/known(Again|Seen))",
    "on": "macos-15"
   }
  ]

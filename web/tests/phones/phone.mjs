@@ -8,7 +8,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export const KIND = process.env.EPIC_PHONE, PORT = 5290, CALL = +(process.env.EPIC_WAIT || 420000);
+export const KIND = process.env.EPIC_PHONE, PORT = 5290, CALL = +(process.env.EPIC_WAIT || 170000);
 const code = (f, args) => `(${typeof f === 'string' ? `()=>(${f})` : f})(...${JSON.stringify(args.map((a) => a ?? null))})`;
 const wrap = (c) => `(async()=>{try{const v=await ${c};return JSON.stringify({v:v===undefined?null:v})}catch(e){return JSON.stringify({e:String(e&&e.stack?e.message+'\\n'+e.stack:e).slice(0,900)})}})()`;
 const open = (s) => { const r = JSON.parse(s); if (r.e) throw new Error(r.e); return r.v; };
@@ -58,14 +58,13 @@ const ios = async () => {
     },
     async type(s) { const e = await call('GET', `${S}/element/active`); await call('POST', `${S}/element/${Object.values(e)[0]}/value`, { text: s }); },
     async key(k) { await this.type({ Enter: '\uE007', Escape: '\uE00C', Backspace: '\uE003' }[k] ?? k); },
-    picture: async (f) => (KIND === 'mac' ? fs.writeFileSync(f, Buffer.from(await call('GET', `${S}/screenshot`), 'base64')) : run('xcrun', ['simctl', 'io', udid, 'screenshot', f])), /** A person closes the tab and opens the app again. A new session of the driver forgets everything, like a private tab, so the old tab is closed and a new one opened. */
-    again: async () => { try { const old = await call('GET', `${S}/window`), w = await call('POST', `${S}/window/new`, { type: 'tab' }); await call('DELETE', `${S}/window`); void old; await call('POST', `${S}/window`, { handle: w.handle }); } catch (e) { console.log('    no new tab from the driver, so Safari starts anew:', String(e.message).slice(0, 160)); await call('DELETE', S).catch(() => {}); await sleep(1000); await begin(); } }, stop: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); },
+    picture: async (f) => (KIND === 'mac' ? fs.writeFileSync(f, Buffer.from(await call('GET', `${S}/screenshot`), 'base64')) : run('xcrun', ['simctl', 'io', udid, 'screenshot', f])), again: async () => { await call('DELETE', S).catch(() => {}); await sleep(1000); await begin(); }, stop: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); },
   };
 };
 
 /** In front of a worker when a test sets \`__watch\`: what the worker says, and small copies of the pictures it reads. */
 const SEE = `const B=new BroadcastChannel('epic-see');for(const k of['info','warn','error']){const o=console[k];console[k]=(...a)=>{B.postMessage(k+': '+a.map(String).join(' ').slice(0,400));o.apply(console,a)}}
-let n=0;const P=OffscreenCanvasRenderingContext2D.prototype,g=P.getImageData;P.getImageData=function(x,y,w,h,...r){const d=g.call(this,x,y,w,h,...r);if(w===h&&w>=256&&w<=1100&&n<90){n++;const s=n<6?w:n<10?256:96,q=new Uint8Array(s*s*3);for(let i=0;i<s;i++)for(let j=0;j<s;j++){const a=(((i*h/s)|0)*w+((j*w/s)|0))*4,b=(i*s+j)*3;q[b]=d.data[a];q[b+1]=d.data[a+1];q[b+2]=d.data[a+2]}B.postMessage({w,s,q})}return d};`;
+let n=0;const P=OffscreenCanvasRenderingContext2D.prototype,g=P.getImageData;P.getImageData=function(x,y,w,h,...r){const d=g.call(this,x,y,w,h,...r);if(w===h&&w>=256&&w<=1100&&n<10){n++;const s=256,q=new Uint8Array(s*s*3);for(let i=0;i<s;i++)for(let j=0;j<s;j++){const a=(((i*h/s)|0)*w+((j*w/s)|0))*4,b=(i*s+j)*3;q[b]=d.data[a];q[b+1]=d.data[a+1];q[b+2]=d.data[a+2]}B.postMessage({w,q})}return d};`;
 /** Loaded before the app: tells the front server about every error, and hands files to the app's own file fields. */
 export const PRE = `(()=>{const say=(s)=>{try{navigator.sendBeacon('/__err',String(s).slice(0,600))}catch{}};
 addEventListener('error',(e)=>say('page: '+(e.error&&e.error.stack?e.message+' '+e.error.stack:e.message||'could not load '+(e.target&&(e.target.src||e.target.href)))),true);addEventListener('unhandledrejection',(e)=>say('promise: '+(e.reason&&e.reason.stack?e.reason.message+' '+e.reason.stack:e.reason)));
@@ -76,11 +75,8 @@ globalThis.__sound=[];globalThis.__long=[];globalThis.__count={};setInterval(()=
 const TYPES = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
 let the;
 const TRACE = process.env.EPIC_OUT && KIND ? path.join(process.env.EPIC_OUT, 'trace.txt') : null, T0 = Date.now();
-/** What Safari is doing when it does not answer: where its programs stand, three seconds long. */
-let taken = 0;
-const samples = (t) => { if (taken++ > 1) return; execFile('sh', ['-c', `ps -axo pid,pcpu,rss,comm | grep -iE 'WebContent|WebKit.GPU|MobileSafari|safaridriver' | grep -v grep; for p in $(pgrep -f 'WebKit.WebContent|WebKit.GPU' | head -6); do echo "== $p"; sample $p 3 -mayDie 2>/dev/null | head -160 | cut -c1-200; done`], { timeout: 60000, maxBuffer: 2e7 }, (_, o) => fs.writeFileSync(path.join(process.env.EPIC_OUT, `stuck-${((t - T0) / 1000).toFixed(0)}.txt`), String(o))); };
 /** Writes down what was asked of the phone and how long it took. */
-const traced = (p) => { if (!TRACE) return p; for (const k of ['eval', 'go', 'reload', 'fingers', 'type', 'key', 'again', 'picture']) { const f = p[k].bind(p); p[k] = async (...a) => { const t = Date.now(), note = (s) => fs.appendFileSync(TRACE, `${((t - T0) / 1000).toFixed(1)} ${k} ${Date.now() - t} ms ${s} ${JSON.stringify(a[0] ?? '').slice(0, 150)}\n`); const stuck = process.platform === 'darwin' && k !== 'picture' ? setTimeout(() => samples(t), 50000) : 0; try { const r = await f(...a); if (Date.now() - t > 1500) note('slow'); return r; } catch (e) { note(`FAILED ${e.message.slice(0, 200)}`); throw e; } finally { clearTimeout(stuck); } }; } return p; };
+const traced = (p) => { if (!TRACE) return p; for (const k of ['eval', 'go', 'reload', 'fingers', 'type', 'key', 'again', 'picture']) { const f = p[k].bind(p); p[k] = async (...a) => { const t = Date.now(), note = (s) => fs.appendFileSync(TRACE, `${((t - T0) / 1000).toFixed(1)} ${k} ${Date.now() - t} ms ${s} ${JSON.stringify(a[0] ?? '').slice(0, 150)}\n`); try { const r = await f(...a); if (Date.now() - t > 1500) note('slow'); return r; } catch (e) { note(`FAILED ${e.message.slice(0, 200)}`); throw e; } }; } return p; };
 /** The phone, started once. */
 export const phone = async () => (the ??= traced(await (KIND === 'android' ? android() : ios())));
 /** A page that looks to the tests like the one they know from the computer. */
@@ -104,25 +100,15 @@ export const pageOf = async (front, Skip) => {
   const env = p; return { page, phone: env };
 };
 /** Forgets what the last test left on the phone. The AI files stay, as they would for a person. */
-export const wipe = (page) => page.evaluate(() => Promise.race([new Promise((ok) => setTimeout(ok, 15000)), (async () => {
-  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files', 'epic-speech-1']) await caches.delete(n).catch(() => {}); for (const n of await caches.keys()) { const c = await caches.open(n); for (const q of await c.keys()) if (/models\/speech\/manifest/.test(q.url)) await c.delete(q); } // or the last test's project opens again, without its files
+export const wipe = (page) => page.evaluate(async () => {
+  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files']) await caches.delete(n).catch(() => {}); // or the last test's project opens again, without its files
   for (const n of ['epic-cut', ...((await indexedDB.databases?.()) ?? []).map((d) => d.name)]) await new Promise((ok) => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = ok; });
   try { const r = await navigator.storage.getDirectory(); for await (const n of r.keys()) await r.removeEntry(n, { recursive: true }).catch(() => {}); } catch { /* nothing kept */ }
-})()]).then(() => 0));
-let tip;
+});
 /** Taps and drags with one or two fingers. */
 export const hand = (page, p) => ({
-  /** Safari 26 lays a tip of its own over the lower half of the page for a first-time user, and it swallows the finger. There the page is told directly. */
-  tap: async (x, y) => { if (KIND === 'ios' && (tip ??= await page.evaluate(() => +(navigator.userAgent.match(/Version\/(\d+)/)?.[1] ?? 0) >= 26))) return page.evaluate((x, y) => { const e = document.elementFromPoint(x, y), o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 5, pointerType: 'touch', isPrimary: true }; e.dispatchEvent(new PointerEvent('pointerdown', { ...o, buttons: 1 })); e.dispatchEvent(new PointerEvent('pointerup', o)); const q = e.closest('button,a,label,input,[role]') ?? e; if (q.click) q.click(); else q.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }, x, y); return p.fingers([{ pts: [[x, y]], wait: 50 }, {}]); },
-  async drag(x0, y0, x1, y1, { steps = 12, hold = 0, wait = 8 } = {}) {
-    if (KIND === 'ios' && (tip ??= await page.evaluate(() => +(navigator.userAgent.match(/Version\/(\d+)/)?.[1] ?? 0) >= 26)) && y0 > (await page.evaluate(() => innerHeight)) - 330) { // under the tip of iOS 26 a real finger does not reach the page
-      await page.evaluate(async (x0, y0, x1, y1, steps, hold, wait) => {
-        const E = Element.prototype; if (!E.__cap) { const set = E.setPointerCapture; E.__cap = set; E.setPointerCapture = function (id) { if (id === 5) window.__held = this; else set.call(this, id); }; }
-        window.__held = null; const e = document.elementFromPoint(x0, y0); if (e?.type === 'range') { const r = e.getBoundingClientRect(), u = Math.min(1, Math.max(0, (x1 - r.x - 10) / (r.width - 20))), v = +e.min + u * (+e.max - +e.min); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, String(v)); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); await T.flush(); return; } const ev = (n, x, y, b) => (window.__held ?? e).dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 5, pointerType: 'touch', isPrimary: true, buttons: b })), nap = (ms) => new Promise((r) => setTimeout(r, ms));
-        ev('pointerdown', x0, y0, 1); await nap(hold || 16); for (let i = 1; i <= steps; i++) { ev('pointermove', x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps, 1); await nap(wait); } ev('pointerup', x1, y1, 0); window.__held = null; await T.flush();
-      }, x0, y0, x1, y1, steps, hold, wait); return;
-    }
-    const at = (i) => [x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps]; await p.fingers([{ pts: [at(0)], wait: hold || 16 }, ...Array.from({ length: steps }, (_, i) => ({ pts: [at(i + 1)], wait })), {}]); await page.evaluate(() => T.flush()); },
+  tap: (x, y) => p.fingers([{ pts: [[x, y]], wait: 50 }, {}]),
+  async drag(x0, y0, x1, y1, { steps = 12, hold = 0, wait = 8 } = {}) { const at = (i) => [x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps]; await p.fingers([{ pts: [at(0)], wait: hold || 16 }, ...Array.from({ length: steps }, (_, i) => ({ pts: [at(i + 1)], wait })), {}]); await page.evaluate(() => T.flush()); },
   /** Along these places without letting go. */
   async path(l, wait = 16) { await p.fingers([...l.map((q) => ({ pts: [q], wait })), {}]); await page.evaluate(() => T.flush()); },
   async pinch(_c, x, y, from, to, steps = 10) { const q = (r) => [[x - r, y], [x + r, y]]; await p.fingers([{ pts: q(from), wait: 16 }, ...Array.from({ length: steps }, (_, i) => ({ pts: q(from + ((to - from) * (i + 1)) / steps), wait: 16 })), {}]); await page.evaluate(() => T.flush()); },

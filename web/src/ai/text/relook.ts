@@ -8,6 +8,7 @@ import { type Hand, handOf } from './hand.ts';
 import { canvas } from './render.ts';
 import { type FontFit, fitsOf, inkOf, slantOf } from './style.ts';
 import type { FoundText, Picture } from './types.ts';
+import { settled } from './whole.ts';
 
 const ROWS = 44, PAD = 24; // letters in a cut-out, and the room around them
 const gap = (a: Yuv, b: Yuv) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.5, (a[2] - b[2]) * 1.5);
@@ -137,8 +138,15 @@ const middle = (ws: Say[], of: (w: Say) => number) => { const l = [...ws].sort((
 const KINDS = [0, 1, 2].flatMap((heft) => [0, 1].flatMap((serif) => [0, 1].map((lean) => ({ heft, serif, lean }))));
 /** How likely each kind is for each word: what the net says, with which family of fonts lies better over it as a second opinion. */
 const kinds = (all: Say[]) => {
-  for (const w of all) { const g = w.got; if (!g?.hand || !w.sure) continue; const h = g.hand, feet = 1 / (1 + Math.exp(-(g.serif - g.sans) * 15));
-    const p = KINDS.map((k) => Math.max(1e-4, h.heft[k.heft] * (k.serif ? h.serif * feet : (1 - h.serif) * (1 - feet)) * (k.lean ? h.lean : 1 - h.lean))), sum = p.reduce((a, b) => a + b, 0); w.odds = p.map((v) => v / sum); w.kind = KINDS.reduce((a, k, j) => a + (k.serif ? w.odds![j] : 0), 0) > 0.5 ? 'serif' : 'sans'; }
+  for (const w of all) { const g = w.got; if (!g?.hand || (!w.sure && g.look < 0.5)) continue; const h = g.hand, feet = 1 / (1 + Math.exp(-(g.serif - g.sans) * 15));
+    const p = KINDS.map((k) => Math.max(1e-4, h.heft[k.heft] * (k.serif ? h.serif * feet : (1 - h.serif) * (1 - feet)) * (k.lean ? h.lean : 1 - h.lean))), sum = p.reduce((a, b) => a + b, 0); w.odds = p.map((v) => v / sum); if (w.sure) w.kind = KINDS.reduce((a, k, j) => a + (k.serif ? w.odds![j] : 0), 0) > 0.5 ? 'serif' : 'sans'; }
+};
+/** A video is seldom set in three weights. Where thin and bold words are both plentiful and the plain ones are few or doubtful, those are thin or bold ones that were hard to tell: they go to the side they are nearer to. */
+const twoWeights = (all: Say[]) => {
+  const l = all.filter((w) => w.odds), of = (w: Say) => [0, 1, 2].map((h) => w.odds!.reduce((a, v, i) => a + (KINDS[i].heft === h ? v : 0), 0)), thick = (w: Say) => (w.kind === 'serif' ? w.got!.rs - 100 : w.got!.r), hefts = l.map(of);
+  const thin = l.filter((w, i) => hefts[i][0] > 0.6 && thick(w) < 330).length, bold = l.filter((w, i) => hefts[i][2] > 0.6 && thick(w) > 480).length, firm = l.filter((w, i) => hefts[i][1] > 0.6 && thick(w) > 320 && thick(w) < 430 && w.got!.fit > 0.45).length;
+  if (thin < 4 || bold < 4 || firm > Math.min(thin, bold) * 0.3) return;
+  l.forEach((w, i) => { const [a, b, c] = hefts[i]; if (b < 0.5) return; const heavy = Math.log((c + 0.01) / (a + 0.01)) + (Math.min(900, Math.max(100, thick(w))) - 390) / 100 > 0, to = heavy ? 2 : 0; w.odds = w.odds!.map((_, k) => { const q = KINDS[k], mid = w.odds![KINDS.findIndex((v) => v.heft === 1 && v.serif === q.serif && v.lean === q.lean)]; return q.heft === 1 ? 1e-4 : w.odds![k] + (q.heft === to ? mid : 0); }); });
 };
 /** What several words are most likely written in, taken together. */
 const kindOfAll = (ws: Say[]) => { const l = ws.filter((w) => w.odds); if (!l.length) return null; const sum = KINDS.map((_, i) => l.reduce((a, w) => a + Math.log(w.odds![i] + 1e-3) * Math.min(1, w.sure), 0)), part = (of: (k: (typeof KINDS)[number]) => number, n: number) => { const top = Math.max(...sum), v = Array(n).fill(0); KINDS.forEach((k, i) => (v[of(k)] += Math.exp(sum[i] - top))); return v.indexOf(Math.max(...v)); }; return { heft: part((k) => k.heft, 3), serif: part((k) => k.serif, 2) === 1, lean: part((k) => k.lean, 2) === 1 }; };
@@ -157,12 +165,12 @@ const whole = (texts: FoundText[]): FoundText[] => {
 export const decide = (seen: Seen2[], PW: number, PH: number): FoundText[] => {
   let rows = Math.max(0, ...seen.map((q) => q.f.row ?? 0));
   const says = seen.map(({ words }) => words.map(({ p, got }): Say => ({ p, got, sure: got && got.fit > ([...p.text].length < 3 ? 0.36 : 0.42) ? (got.fit - 0.3) * Math.min(4, [...p.text].length) * Math.max(0.15, Math.min(1, got.look * 1.5)) : 0, kind: got && got.serif - got.sans > (got.r > 480 ? -0.03 : 0.005) + Math.max(0, 0.6 - got.fit) * 0.25 ? 'serif' : 'sans', heft: got ? got.r : 0, tint: got ? yuvOf(got.tint) : [0, 128, 128] })));
-  kinds(says.flat());
+  kinds(says.flat()); twoWeights(says.flat());
   return twins(whole(seen.flatMap(({ f }, n): FoundText[] => {
     const all = says[n];
     // Words that came one by one are texts of their own, each with its moment. Those that were also read alone are there already.
     if (!f.animIn && !f.animLoop && f.text.includes(' ') && !f.text.includes('\n')) { const ps = wordsOf(f, PW, PH).flat(), came = oneByOne(f, ps.map((p) => ({ text: p.text, x: p.cx, y: (p.cy * PW) / PH })), seen.map((q) => q.f)); if (came) { const line = f.row ?? ++rows; return ps.flatMap((p, i) => (came[i].alone ? [] : [{ ...styled({ ...f, path: undefined }, [{ p, got: null, sure: 0, kind: 'sans', heft: 0, tint: [0, 128, 128] }], true, line, PW, PH), start: came[i].at }])); } }
-    if (!all.some((w) => w.sure > 0.1)) return [f];
+    if (!all.some((w) => w.sure > 0.1)) return all.some((w) => w.odds) && !f.text.includes('\n') ? [styled(f, all, false, f.row, PW, PH)] : [f];
     const one = !f.text.includes('\n'), firm = (w: Say) => w.sure > 0.35, runs: Say[][] = [];
     const apart = (a: Say, b: Say) => gap(a.tint, b.tint) > 75 || (a.kind !== b.kind && Math.min(Math.abs(a.got!.serif - a.got!.sans), Math.abs(b.got!.serif - b.got!.sans)) > 0.05 && Math.min(a.got!.fit, b.got!.fit) > 0.6) || (Math.abs(a.heft - b.heft) > 280 && Math.min(a.heft, b.heft) < 480 && Math.max(a.heft, b.heft) > 600 && Math.min(a.got!.fit, b.got!.fit) > 0.6);
     for (const w of all) { const l = runs[runs.length - 1], last = l?.filter(firm).pop(); if (l && (!one || f.path || f.animLoop || (f.animIn && f.animIn !== 'fade') || !firm(w) || !last || (!apart(last, w) && !(w.got!.from! - last.got!.from! > 0.09)))) l.push(w); else runs.push([w]); }
@@ -176,7 +184,12 @@ const styled = (f: FoundText, ws: Say[], part: boolean, row: number | undefined,
   if (ws[0].got?.from !== undefined || firsts.length * 2 >= ws.length) f.start = +(f.text.includes('\n') ? agreed(firsts) : Math.min(...firsts)).toFixed(3);
   if (lasts.length && lasts.length * 2 >= ws.length) { const e = +agreed(lasts).toFixed(3); if (e > f.start + 0.05) f.end = e; }
   if (f.animIn === 'fade' && ws.some((w) => w.got?.hardIn !== undefined) && ws.every((w) => w.got?.hardIn !== false)) f.animIn = ''; if (f.animOut === 'fade' && ws.some((w) => w.got?.hardOut !== undefined) && ws.every((w) => w.got?.hardOut !== false)) f.animOut = '';
-  const good = ws.filter((w) => w.sure > 0.1), text = part ? ws.map((w) => w.p.text).join(' ') : f.text, st: Partial<TextStyle> = { ...f.style, text }, was = kindOf(st.font ?? 'Geist'); if (!good.length && !part) return f;
+  const good = ws.filter((w) => w.sure > 0.1), text = part ? ws.map((w) => w.p.text).join(' ') : f.text, st: Partial<TextStyle> = { ...f.style, text }, was = kindOf(st.font ?? 'Geist'); if (!good.length) {
+    // No font lies well over them, but whether they are thin or bold shows all the same.
+    const l = ws.filter((w) => w.odds && [...w.p.text].length > 1), part3 = (of: (k: (typeof KINDS)[number]) => boolean) => l.reduce((v, w) => v + w.odds!.reduce((q, p, i) => q + (of(KINDS[i]) ? p : 0), 0), 0) / Math.max(1, l.length), heft = [0, 1, 2].map((h) => part3((q) => q.heft === h)), k = heft.findIndex((v) => v > 0.7), now = /^(Archivo Black|Anton|Bebas Neue|DM Serif Display)$/.test(st.font ?? '') ? 700 : st.weight ?? 400, feet = part3((q) => q.serif === 1), turn = was === 'serif' && feet < 0.2;
+    if (l.length && (turn || (k >= 0 && was === 'sans' && (now <= 300 ? 0 : now < 600 ? 1 : 2) !== k))) { const ink = inkOf({ ...f.style, text }, PW, PH); st.font = 'Geist'; st.weight = k >= 0 ? [300, 400, 700][k] : now; st.spacing = 0; const one = inkOf(st, PW, PH); if (one.w > 1 && !part) st.size = Math.max(8, Math.round((st.size ?? 60) * Math.max(0.6, Math.min(1.6, ink.w / one.w)))); }
+    if (!part) return { ...f, style: st };
+  }
   if (good.length) {
     const told = kindOfAll(good), kind = told ? (told.serif ? 'serif' : 'sans') : most(good, (w) => w.kind, (a, b) => a === b), same = good.filter((w) => w.kind === kind), mine = middle(good, (w) => w.got!.mine), fit = middle(good, (w) => w.got!.fit);
     if (!(was === 'other' && mine > fit - 0.02) && !(!told && fit < 0.55 && mine > fit - 0.08 && kind === was)) {
@@ -199,4 +212,4 @@ const styled = (f: FoundText, ws: Say[], part: boolean, row: number | undefined,
   }
   return { ...f, text, style: st, x: X - (ink.dx * c - ink.dy * s) * k, y: ((Y - (ink.dx * s + ink.dy * c) * k) * PW) / PH, w, h: (h * PW) / PH, ...(row ? { row } : {}) };
 };
-export const relook = async (texts: FoundText[], o: Around): Promise<FoundText[]> => { const k = 1080 / Math.min(o.width, o.height); return decide(await lookAgain(twins(texts, true), o), Math.round(o.width * k), Math.round(o.height * k)); };
+export const relook = async (texts: FoundText[], o: Around): Promise<FoundText[]> => { const k = 1080 / Math.min(o.width, o.height); return settled(decide(await lookAgain(twins(texts, true), o), Math.round(o.width * k), Math.round(o.height * k))); };

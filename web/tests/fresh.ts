@@ -118,6 +118,18 @@ export const PICKED_9 = [
   ['colormask', 'nightfigure', 'a clear colour over the person with a thin pale outline'], ['heatbody', 'thermal', 'only the person in the colours of a heat picture, the place dark and blue'], ['toonbody', 'comic', 'the person in flat colours with ink lines, the place as it was'], ['highlight', 'greyworld', 'the world is dark, then its colours open from the person outwards'],
   ['greenback', 'plainground', 'the person stays where and as large as they are'], ['greenbody', 'whitefigure', 'the person is one flat green, the place as it was'], ['bobblehead', 'bigeyes', 'the whole head is larger and nods'], ['faceblur', 'facefocus', 'every face is hidden, the rest stays sharp'], ['censor', 'pixel', 'only the person or the thing cut out is hidden'],
 ];
+/** New on 1 January (engine/shaders.fresh.ts), each with the closest older one. */
+export const FRESH_10 = [
+  ['lowpoly', 'glasspanes', 'the whole picture folded from triangles that touch, each with its own light; stained glass has round panes in lead'], ['papercut', 'contour', 'sheets of coloured card with soft shadows; contour has thin lines and map colours'],
+  ['retroanime', 'comic', 'flat light and violet shade with a breathing glow, no dots'], ['inkwash', 'photocopy', 'washes with dark rims on rice paper'], ['clay', 'oil', 'round soft shapes with finger marks, moved nine times a second'],
+  ['liquidglass', 'waterring', 'drops of clear glass with a rim float, join and part'], ['goldcracks', 'shards', 'golden seams run out from one point and shine'], ['icefreeze', 'frost', 'feathers of ice grow in from the edges, the middle stays clear'],
+  ['colorsmoke', 'fog', 'two colours of smoke with a lit and a dark side'], ['pixelsort', 'drip', 'pieces of many columns put in order from light to dark'], ['timeslice', 'timetrail', 'upright strips, each a little later than the one before'],
+  ['blockcity', 'bricks', 'blocks of different height seen at a slant, with a swell'], ['zoom3d', 'slowzoom', 'the person comes closer while the ground falls back and blurs'], ['disintegrate', 'smoulder', 'one side of the person breaks into grains that fly off'],
+];
+/** Drawn again on that day, under the ids they always had. */
+export const FRESH_AGAIN = 'datamosh tear bits letters poster digicam dust sparkle snow lightning undersea confetti hearts glow oil glasspanes leds'.split(' ');
+/** Filters of that day. */
+export const FILTERS_10 = 'oldmoney darkacademia sunkissed bluehour cherrycola honey kyoto dreamcore'.split(' ');
 /** Drawn again on the same day, with the ids they always had. */
 export const LIGHT_AGAIN = 'glints halation echo dream rainbow flare leak neon tape lights'.split(' ');
 /** Transitions people know by name from other editors, ours (engine/shaders.cuts.ts) and chosen ones of gl-transitions (engine/shaders.glt.ts), each with the closest one there was. */

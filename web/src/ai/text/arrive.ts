@@ -13,7 +13,7 @@ import type { FoundText } from './types.ts';
 import { caps, kin, plain, signsOf } from './words.ts';
 
 /** The marks of one colour that came at one moment. `clean`: only they, white on black, a piece of the picture from `x0`, `y0`; `core`: points that are plainly theirs, in the whole picture. */
-export interface Batch { t: number; to: number; tint: Yuv; shapes: Shape[]; clean: Frame; x0: number; y0: number; W: number; core: Int32Array; each: number[]; miss: number }
+export interface Batch { t: number; to: number; tint: Yuv; shapes: Shape[]; clean: Frame; x0: number; y0: number; W: number; core: Int32Array; rim: Int32Array; each: number[]; miss: number }
 /** One word as it came. Places are shares of the picture's width; the box is that of the ink. */
 export interface Came { from: number; to: number; x: number; y: number; w: number; h: number; a: number; text: string; conf: number; known: number; tint: Yuv; lone: boolean }
 
@@ -45,8 +45,9 @@ export class Arrivals {
   /** Is what came before still there? */
   private follow(f: Frame) {
     this.live = this.live.filter((l) => {
-      if (l.W !== f.w) return false; let n = 0; for (const i of l.core) { const x = i % f.w, y = (i / f.w) | 0, j = (y >> 1) * f.uw + (x >> 1); if (gap([f.y[i], f.u[j], f.v[j]], l.tint) < 60) n++; }
-      if (n > l.core.length * 0.35) { l.to = f.t; l.miss = 0; } else l.miss++; return l.miss < 2;
+      if (l.W !== f.w) return false; const share = (at: Int32Array) => { let n = 0; for (const i of at) { const x = i % f.w, y = (i / f.w) | 0, j = (y >> 1) * f.uw + (x >> 1); if (gap([f.y[i], f.u[j], f.v[j]], l.tint) < 60) n++; } return n / Math.max(1, at.length); }, n = share(l.core);
+      // Where as much of its colour lies beside the letters as on them, other words or a bright picture took their place.
+      if (n > 0.35 && (l.rim.length < 20 || n > share(l.rim) + 0.25)) { l.to = f.t; l.miss = 0; } else l.miss++; return l.miss < 2;
     });
   }
   private look(p: Frame, q: Frame, n: Frame) {
@@ -82,7 +83,8 @@ export class Arrivals {
       const j = (y >> 1) * uw + (x >> 1), v = 255 * (m[i] ? 1 : 0.8) * Math.max(0, Math.min(1, 1.35 - Math.hypot(q.y[i] - c[0], (q.u[j] - c[1]) * 0.9, (q.v[j] - c[2]) * 0.9) / 90)); clean.y[z] = Math.round(v); if (v > 200) core.push(i); if (v > 110) own.set(on, (own.get(on) ?? 0) + 1);
     }
     if (core.length < 8) return; const by = Math.max(1, core.length / 240), some = new Int32Array(Math.min(core.length, 240)); for (let i = 0; i < some.length; i++) some[i] = core[Math.floor(i * by)];
-    const b: Batch = { t, to: q.t, tint: c, shapes: l.map((s) => ({ ...s, x0: s.x0 - X0, x1: s.x1 - X0, y0: s.y0 - Y0, y1: s.y1 - Y0 })), clean, x0: X0, y0: Y0, W: w, core: some, each: l.map((s) => own.get(s.id) ?? 0), miss: 0 }; this.all.push(b); this.live.push(b);
+    const rim: number[] = []; for (let y = 1; y < H - 1; y += 2) for (let x = 1; x < W - 1; x += 2) { const i = (y + Y0) * w + x + X0, j = ((y + Y0) >> 1) * uw + ((x + X0) >> 1); if (clean.y[y * W + x] || !l.some((s) => x + X0 >= s.x0 - 3 && x + X0 < s.x1 + 3 && y + Y0 >= s.y0 - 3 && y + Y0 < s.y1 + 3) || gap([q.y[i], q.u[j], q.v[j]], c) < 75) continue; rim.push(i); } const skip = Math.max(1, rim.length / 240);
+    const b: Batch = { t, to: q.t, tint: c, rim: Int32Array.from({ length: Math.min(rim.length, 240) }, (_, i) => rim[Math.floor(i * skip)]), shapes: l.map((s) => ({ ...s, x0: s.x0 - X0, x1: s.x1 - X0, y0: s.y0 - Y0, y1: s.y1 - Y0 })), clean, x0: X0, y0: Y0, W: w, core: some, each: l.map((s) => own.get(s.id) ?? 0), miss: 0 }; this.all.push(b); this.live.push(b);
   }
 
   /** What one batch says, word by word. */
