@@ -1,37 +1,46 @@
 {
- "round": 41,
+ "round": 42,
  "parts": [
   {
    "browser": "chrome",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "chrome-imp",
-   "filter": "^(05-keep|06-stays|46-importing|85-template)/"
+   "name": "chrome-tpl",
+   "filter": "^(85-template|86-texts|87-learned|88-copy)/"
   },
   {
    "browser": "chrome",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "chrome-cut",
-   "filter": "^(29-cutout/(object|picture|closed|alone|taps|helpers)|30-looks/(cutout|filters|adjustments|masks)|31-cut-points/)"
+   "name": "chrome-rest",
+   "filter": "^(05-keep|06-stays|46-importing|29-cutout/object|30-looks/(cutout|filters|masks)|20-edit)/?"
   },
   {
    "browser": "edge",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "edge-imp",
-   "filter": "^(05-keep|06-stays|46-importing|85-template)/"
+   "name": "edge-tpl",
+   "filter": "^(85-template|86-texts|87-learned|88-copy)/"
   },
   {
    "browser": "edge",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "edge-cut",
-   "filter": "^(29-cutout/(object|picture|closed|alone|taps|helpers)|30-looks/(cutout|filters|adjustments|masks)|31-cut-points/)"
+   "name": "edge-rest",
+   "filter": "^(05-keep|06-stays|46-importing|29-cutout/object|30-looks/(cutout|filters|masks)|20-edit)/?"
+  },
+  {
+   "browser": "safari",
+   "serve": "built",
+   "angle": "",
+   "args": "",
+   "name": "safari-tpl",
+   "filter": "^(85-template|86-texts)/",
+   "on": "macos-15"
   }
  ]
 }
