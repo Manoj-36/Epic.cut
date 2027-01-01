@@ -36,6 +36,8 @@ const Memory = () => {
     {l.map((x) => <li key={x.t + x.name}><b>{x.name}</b><span>missing {day(x.t)} ({x.why}{x.kept ? `, kept ${day(x.kept)}` : ''})</span></li>)}</ul></section>;
 };
 
+/** When this version was made, put in by the build: to tell an open page that is older from the newest. */
+declare const __BUILT__: number;
 export const About = ({ close }: { close: () => void }) => {
   const box = useRef<HTMLDivElement>(null), [full, setFull] = useState<string | null>(null);
   useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }, []);
@@ -47,6 +49,7 @@ export const About = ({ close }: { close: () => void }) => {
         <div className="fx-over-in">
           <p>Epic Cut edits on this device. Nothing you add leaves it. Faces are found, never recognised.</p>
           <p>It is built with the work of others. Thank you.</p>
+          <p>This version is from {new Date(typeof __BUILT__ === 'number' ? __BUILT__ : Date.now()).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.</p>
           {CREDITS.map((g) => <section key={g.title}><h3>{g.title}</h3><ul>{g.items.map((i) => <li key={i.name}><b>{i.name}{i.by ? <small> by {i.by}</small> : null}</b><span>{i.use}. {i.licence}</span></li>)}</ul></section>)}
           <Kept /><Memory /><Times /><Wrong /><Stops />
           {full === null ? <Btn onClick={show}>Show the full licence texts</Btn> : <pre tabIndex={0} aria-label="Licence texts">{full}</pre>}

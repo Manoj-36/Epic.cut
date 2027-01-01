@@ -4,7 +4,7 @@ import { MEDIA, OUT, sleep } from '../lib.mjs';
 import { mkdirSync } from 'node:fs';
 /** Every name in every storage of the page, and how many bytes the private files take. */
 const stored = (t) => t.ev(async () => {
-  const out = { files: [], bytes: 0, caches: [], records: {}, local: Object.keys(localStorage).filter((k) => k !== 'epic.device') };
+  const out = { files: [], bytes: 0, caches: [], records: {}, local: Object.keys(localStorage).filter((k) => k !== 'epic.device').sort() };
   const walk = async (d, p) => { for await (const [n, h] of d.entries()) if (h.kind === 'directory') { if (n !== 'lists') await walk(h, `${p}${n}/`); /* the list of projects lies here a second time */ } else { const f = await h.getFile(); out.files.push(p + n); out.bytes += f.size; } };
   try { await walk(await navigator.storage.getDirectory(), ''); } catch { /* none here */ }
   for (const k of await caches.keys()) if (!k.startsWith('epic-cut-')) out.caches.push(k);

@@ -5,6 +5,7 @@ import { type Asset, uid } from '../../core/model.ts';
 import { MEDIA, type Known, createWith, fileFor, keepEarly, knownFiles, pickFiles } from '../home/storage.ts';
 import { read, write } from '../home/db.ts';
 import { opening } from './opening.ts';
+import { onIphone } from '../importing.tsx';
 import { addAssets, get, onAsset, onTheWay, player, settle, takeIn, toast } from '../store.ts';
 import { posterOf } from '../panels/inspect/poster.ts';
 
@@ -34,7 +35,9 @@ export const toggle = (id: string) => { const on = s.picked.includes(id); say({ 
 
 /** The phone's own chooser. What comes back is chosen right away, in the order it came. */
 export const bringIn = async () => {
-  const mine = turn, ask = s.ask!, l = await pickFiles(ask.sounds ? MEDIA : ask.photos === false ? 'video/*,.mp4,.mov,.webm,.mkv,.m4v' : ask.videos === false ? 'image/*,.heic' : 'video/*,image/*,.mov,.heic,.mkv', !ask.one); if (mine === turn) await takeFiles(l);
+  const mine = turn, ask = s.ask!, l = await pickFiles(ask.sounds ? MEDIA : ask.photos === false ? 'video/*,.mp4,.mov,.webm,.mkv,.m4v' : ask.videos === false ? 'image/*,.heic' : 'video/*,image/*,.mov,.heic,.mkv', !ask.one); if (mine !== turn) return; const first = !s.picked.length; await takeFiles(l);
+  // On an iPhone the gallery's tick was the choice. After that wait nobody should have to tap Add as well, unless something else was chosen here before.
+  if (first && mine === turn && onIphone() && s.picked.length) await finish(true);
 };
 /** The phone's own camera: a video, or a photo where only photos are asked for. */
 export const shoot = async () => { const mine = turn, l = await pickFiles(s.ask!.videos === false ? 'image/*' : 'video/*', false, true); if (mine === turn) await takeFiles(l); };
@@ -50,11 +53,11 @@ export const takeFiles = async (l: File[]) => {
 };
 
 /** Puts what is chosen where it was asked for. */
-export const finish = async () => {
+export const finish = async (atOnce = false) => {
   const ask = s.ask; if (!ask || s.busy || !s.picked.length) return; const all = itemsOf(s), chosen = s.picked.map((id) => all.find((x) => x.a.id === id)).filter((x): x is Item => !!x); say({ busy: true });
   const use: { a: Asset; blob: Blob; fresh: boolean }[] = []; for (const x of chosen) { const blob = x.blob ?? await fileFor(x.a); if (blob) use.push({ a: x.a, blob, fresh: x.fresh }); else toast(`"${x.a.name}" could not be read just now.`, { bad: true }); }
   if (!use.length) { say({ busy: false }); return; }
-  const box = opening(use.map((x) => x.a.id), use.every((x) => x.a.kind === 'video'));
+  const box = opening(use.map((x) => x.a.id), use.every((x) => x.a.kind === 'video'), atOnce);
   try {
     if (ask.ratio !== undefined) await createWith(ask.ratio, use);
     else { for (const x of use) await takeIn(x.a, x.blob, x.fresh); const as = use.map((x) => x.a); if (ask.take) ask.take(as[0]); else { addAssets(as, ask.to, ask.at); settle(); } }

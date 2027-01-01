@@ -94,6 +94,7 @@ const page = (): Plugin => ({
 // `vite build --mode page` leaves out the policy and the service worker, for hosts that bring their own.
 export default defineConfig(({ mode }) => ({
   base: './',
+  define: { __BUILT__: JSON.stringify(Date.now()) },
   plugins: [cards(), react(), zipped(), once(), ...(mode === 'page' ? [page()] : [offline()])],
   worker: { format: 'es', plugins: () => [zipped()] },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200 },
