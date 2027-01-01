@@ -1,0 +1,9 @@
+11.3 eval 3158 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+14.8 eval 6122 ms slow "((x) => T.imp(...x))(...[[\"hd.mp4\"]])"
+29.2 eval 4925 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+38.1 eval 3334 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[3])"
+42.8 eval 1692 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+47.7 eval 1774 ms slow "((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]))(...[1])"
+53.0 eval 3106 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+56.2 eval 1656 ms slow "(async () => { const t0 = performance.now(), d = await T.pixels(2.1, 90, 160), t1 = performance.now(); for (let i = 1; i < 4; i++) await T.pixels(2.1
+84.2 eval 1525 ms slow "(async () => Array.from((await T.pixels(2.1, 90, 160)).filter((_, i) => i % 4 < 3)))(...[])"
