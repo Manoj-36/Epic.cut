@@ -16,7 +16,7 @@ const hex = (c: number[]) => '#' + c.map((v) => Math.round(clamp(v, 0, 255)).toS
 
 interface Base { a: number; b: number; at: number; cut: Cut | null; solid?: string; lead?: number; anim?: string }
 /** A stretch explained as a whole: what lies on what, on a ground of one colour. `ground` null: on the picture that is there. */
-interface Whole { kind: 'zoom' | 'row' | 'pile'; a: number; b: number; ground: string | null; on: { start: number; end: number; box: StudyLayer['box']; keys?: StudyLayer['keys']; layer: number; e: number; rot?: number; solid?: string; fade?: number }[] }
+interface Whole { kind: 'zoom' | 'row' | 'pile'; a: number; b: number; ground: string | null; on: { start: number; end: number; box: StudyLayer['box']; keys?: StudyLayer['keys']; layer: number; e: number; rot?: number; hole?: { w: number; h: number }; solid?: string; fade?: number }[] }
 interface Skin { effect?: string; effectAmount?: number; tones?: [string, string]; look?: Grading; name: string }
 
 /** The look of a stretch, from the colours and the surface. */
@@ -185,7 +185,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   const panels = layers.length;
   for (const q of nests) for (const l of q.on) {
     const skin = l.solid || l.rot !== undefined ? { name: '' } as Skin : skinOf(s, l.e, l.e + 1, whole, [], false);
-    layers.push({ start: l.start, dur: Math.min(s.duration, l.end) - l.start, box: l.box, ...(l.keys ? { keys: l.keys } : {}), ...(l.rot ? { rot: l.rot } : {}), ...(l.solid ? { solid: l.solid } : {}), ...(l.fade ? { animIn: 'fade', animInDur: l.fade } : {}), layer: l.layer, round: 0, trans: '', transDur: 0, zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: 0, luma: 0, contrast: 0, sat: 0, warm: 0, tint: 0, id: id++, ...(skin.name && skin.effect !== 'blur' ? { effect: skin.effect, effectAmount: skin.effectAmount, tones: skin.tones, look: skin.look } : {}) });
+    layers.push({ start: l.start, dur: Math.min(s.duration, l.end) - l.start, box: l.box, ...(l.keys ? { keys: l.keys } : {}), ...(l.rot ? { rot: l.rot } : {}), ...(l.solid ? { solid: l.solid } : {}), ...(l.hole ? { hole: l.hole } : {}), ...(l.fade ? { shows: l.fade } : {}), layer: l.layer, round: 0, trans: '', transDur: 0, zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: 0, luma: 0, contrast: 0, sat: 0, warm: 0, tint: 0, id: id++, ...(skin.name && skin.effect !== 'blur' ? { effect: skin.effect, effectAmount: skin.effectAmount, tones: skin.tones, look: skin.look } : {}) });
   }
   // Corners of one frame that keeps changing its picture are measured each time; the middle value is the best guess.
   for (const l of layers.slice(0, panels)) { const mates = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.box.y - l.box.y) < 0.04 && Math.abs(q.start - l.start) < 2.5 && q.round > 0); const v = layers.filter((q) => Math.abs(q.box.x - l.box.x) < 0.04 && Math.abs(q.start - l.start) < 2.5); l.round = mates.length > v.length / 2 ? median(mates.map((q) => q.round)) : 0; }

@@ -22,7 +22,7 @@ export interface StudyShot {
   read?: string; // the transition as it was seen, before any lesson was used
 }
 /** A picture on top of the main one: a panel of a split screen, or a picture in the picture. Keys count from its start. */
-export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; layer?: number; rot?: number; keys?: { t: number; box: Box }[] }
+export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; layer?: number; rot?: number; hole?: { w: number; h: number }; shows?: number; keys?: { t: number; box: Box; rot?: number }[] } // hole: the part of a plain colour that is cut out of it, a frame is left; shows: seconds until it shows fully, evenly
 export interface Study {
   duration: number; full?: number; width: number; height: number; shots: StudyShot[]; bpm: number; beats: number[];
   bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string; dim?: number; spread?: number; zoom?: number };
@@ -177,8 +177,11 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
     if (l.keys && l.keys.length > 1) {
       const key = (f: (b: Box) => number) => l.keys!.map((k) => ({ t: k.t, v: f(k.box), e: 'linear' as const })), moved = (ks: { v: number }[], d: number) => Math.max(...ks.map((k) => k.v)) - Math.min(...ks.map((k) => k.v)) > d;
       const x = key((b) => b.x - l.box.x), y = key((b) => b.y - l.box.y), z = key((b) => Math.sqrt((b.w * b.h) / (l.box.w * l.box.h)));
-      o.kf = { ...(moved(x, 0.01) ? { x } : {}), ...(moved(y, 0.01) ? { y } : {}), ...(moved(z, 0.03) ? { scale: z } : {}) };
+      const r = l.keys.map((k) => ({ t: k.t, v: k.rot ?? l.rot ?? 0, e: 'linear' as const }));
+      o.kf = { ...(moved(r, 1) ? { rotation: r } : {}), ...(moved(x, 0.01) ? { x } : {}), ...(moved(y, 0.01) ? { y } : {}), ...(moved(z, 0.03) ? { scale: z } : {}) };
     }
+    if (l.shows) o.kf = { ...o.kf, opacity: [{ t: 0, v: 0, e: 'linear' }, { t: Math.min(l.shows, dur), v: 1, e: 'linear' }] };
+    if (l.hole) o.mask = { shape: 'rect', x: 0, y: 0, ...l.hole, rotation: 0, feather: 0, invert: true };
     return o;
   });
   // The same picture seen twice is one place to fill.
