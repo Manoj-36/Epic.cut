@@ -129,6 +129,16 @@ export default {
       const ms = await shows(t, 25000), e = await t.ev((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]), at); t.measure(n, { onScreenMs: ms, engine: [Math.round(e.mean), Math.round(e.sd)] }); if (!t.check(`${n} shows on the screen`, ms >= 0, { engine: [Math.round(e.mean), Math.round(e.sd)] })) await shot(t, `black-${n.replace('.', '-')}`); }
     t.check('no errors', !t.errors.length, [...new Set(t.errors)].slice(0, 5));
   },
+  /** A bright HDR recording, as an iPhone's own camera makes it: does the engine show the colours the phone's own player shows? */
+  async hdr(t) { only(t);
+    for (const n of ['patch-sdr.mp4', 'patch-hlg.mov']) {
+      const [a] = await imp(t, n); if (!t.check(`${n} opens`, !!a, await t.ev(() => T.toasts().at(-1)))) continue; const p = project([a], 1280, 720); put(p, a, { fit: 'cover' }); await load(t, p); await sleep(2500);
+      const at = [...Array(8)].map((_, k) => [(k % 4) * 40 + 20, Math.floor(k / 4) * 45 + 22]);
+      t.measure(`${n}: engine`, await t.ev(async (at) => { const d = await T.pixels(1, 160, 90); return at.map(([x, y]) => [...d.slice((y * 160 + x) * 4, (y * 160 + x) * 4 + 3)]); }, at));
+      t.measure(`${n}: the phone's player`, await t.ev(async (at) => { const a = epic.get().project.assets.at(-1), v = document.createElement('video'); v.muted = v.playsInline = true; v.src = URL.createObjectURL(epic.player.blobs.get(a.id)); await new Promise((r) => { v.oncanplay = r; v.load(); setTimeout(r, 8000); }); v.currentTime = 1; await new Promise((r) => { v.onseeked = r; setTimeout(r, 4000); }); const c = document.createElement('canvas'); c.width = 160; c.height = 90; const x = c.getContext('2d'); x.drawImage(v, 0, 0, 160, 90); const d = x.getImageData(0, 0, 160, 90).data; return at.map(([x, y]) => [...d.slice((y * 160 + x) * 4, (y * 160 + x) * 4 + 3)]); }, at));
+    }
+    t.check('no errors', !t.errors.length, [...new Set(t.errors)].slice(0, 5));
+  },
   /** Follow with the real models. */
   async follow(t) { only(t);
     const [a] = await imp(t, 'track-face.mp4'), p = project([a], W, H), c = put(p, a, { fit: 'cover' }); await load(t, p); await t.ev(() => epic.player.seek(0.5)); await open(t, c.id, 'track'); t.measure('ms to find the face, files included', await until(t, () => /Found one face/.test(document.body.textContent), 90000, 'the face')); await shot(t, 'follow-found');
