@@ -21,7 +21,7 @@ import { type Matte, matteAt, placed } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
 import { nearly, nearness } from './shaders.near.ts';
-import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, QUICKSMALL, SMALLER, THROUGH, TRANS, UP, fxSource, stepSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
+import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, QUICKSMALL, SMALLER, THROUGH, TRANS, UP, fxSource, stepSource, guided, layerSource, moveSource, transSource, safe } from './shaders.ts';
 import { FLOW_FINE, FLOW_SEE, FLOW_STEP, MOVES, TWEEN } from './shaders.more.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | ImageData | null; // null: keep the texture already uploaded
@@ -230,7 +230,7 @@ export class Compositor {
       const gl = this.gl, p = gl.createProgram()!, parts: WebGLShader[] = [];
       for (const [type, code] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, typeof source === 'string' ? source : source()]] as const) {
         const s = gl.createShader(type)!;
-        gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(p, s); parts.push(s);
+        gl.shaderSource(s, safe(code)); gl.compileShader(s); gl.attachShader(p, s); parts.push(s);
       }
       gl.bindAttribLocation(p, 0, 'a');
       gl.linkProgram(p);

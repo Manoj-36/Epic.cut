@@ -4,7 +4,7 @@ import { ALSO, EFFECTS, FILTERS } from '../src/core/catalog.ts';
 import { SHELVES } from '../src/core/shelves.ts';
 import { FRESH_CUT, PASTS, needOf } from '../src/core/wear.ts';
 import { AGAIN, CREATIVE, FRESH_BODY, FRESH_HEAD } from '../src/engine/shaders.fresh.ts';
-import { FX, fxSource } from '../src/engine/shaders.ts';
+import { FX, fxSource, safe } from '../src/engine/shaders.ts';
 import { FILTERS_10, FRESH_10, FRESH_AGAIN } from './fresh.ts';
 
 const shown = (k: 'effect' | 'body' | 'filter') => new Set(SHELVES[k].flatMap((s) => s.ids));
@@ -19,4 +19,7 @@ test('the ones drawn again are the ones that are used', () => {
 });
 test('has nothing old Safari compilers refuse, and no chance that is not tied to place and time', () => {
   for (const [id, b] of Object.entries({ ...AGAIN, ...CREATIVE, ...FRESH_BODY, ...FRESH_HEAD })) { expect(b, id).not.toMatch(/\bwhile\b|random|textureSize|gl_FragDepth|\bdo\b/); for (const m of b.matchAll(/for\((.*?);(.*?);/g)) expect(m[2], id).toMatch(/^\w+(<|<=|>=|>)-?\d+$/); for (const [x, y] of [['{', '}'], ['(', ')'], ['[', ']']] as const) expect(b.split(x).length, id).toBe(b.split(y).length); }
+});
+test('no power is taken of something below zero', () => {
+  for (const id of Object.keys(FX)) { const c = safe(fxSource(id)); expect(c.match(/\bpow\(/g)?.length ?? 0, id).toBe(/\bpow\(/.test(fxSource(id)) ? 3 : 0); if (c.includes('pw(')) expect(c.indexOf('float pw('), id).toBeLessThan(c.indexOf('void main')); }
 });
