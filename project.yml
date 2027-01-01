@@ -1,0 +1,16 @@
+name: Pick
+options: { bundleIdPrefix: cut.pick, deploymentTarget: { iOS: "18.0" } }
+settings: { CODE_SIGNING_ALLOWED: "NO", GENERATE_INFOPLIST_FILE: "YES", SWIFT_VERSION: "5.0" }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    info: { path: Host/Info.plist, properties: { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }, UILaunchScreen: {} } }
+  UI:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UI]
+    dependencies: [{ target: Host }]
+schemes:
+  Pick: { build: { targets: { Host: all, UI: [test] } }, test: { targets: [UI] } }
