@@ -48,7 +48,7 @@ const load = async (name: string) => {
   // A file that arrives short is asked for once more before anybody hears of it.
   for (let i = 0; i < 2 && b.length !== SIZE[name]; i++) {
     let r: Response; try { r = await fetch(new URL(`models/tracking/${name}${PACKED.has(name) ? '.gz' : ''}`, base), { credentials: 'same-origin' }); } catch { if (i) throw late; continue; }
-    if (!r.ok) throw late; const raw = new Uint8Array(await r.arrayBuffer()); b = new Uint8Array(await gunzip(raw).catch(() => new Uint8Array())); if (b.length !== SIZE[name]) console.info(`track: ${name} came with ${raw.length} bytes, ${b.length} of ${SIZE[name]} inside`);
+    if (!r.ok) throw late; const raw = new Uint8Array(await r.arrayBuffer()); b = new Uint8Array(await gunzip(raw).catch(() => new Uint8Array())); if (b.length !== SIZE[name]) console.info(`track: ${name} came with ${raw.length} bytes, ${b.length} of ${SIZE[name]} inside, ${r.headers.get('content-length')} said, begins ${[...raw.slice(0, 4)].join(' ')}`);
   }
   if (b.length !== SIZE[name]) throw new Error('This tool arrived incomplete. Try again.');
   return unpack(b);
