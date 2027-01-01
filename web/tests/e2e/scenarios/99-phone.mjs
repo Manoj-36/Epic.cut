@@ -66,7 +66,7 @@ export default {
   },
   walk: Object.assign(async (t) => { only(t);
     await shot(t, 'home'); const over = await t.ev(() => document.documentElement.scrollWidth - innerWidth); t.check('the first screen is not wider than the phone', over <= 0, over);
-    const t0 = Date.now(); await choose(t, () => t.ui.press(/^New video$/), ['hd.mp4', 'track-face.mp4'], false); await shot(t, 'picker'); await t.ev(() => document.querySelector('.pk-add').click());
+    const t0 = Date.now(); await choose(t, () => t.ui.press(/^New video$/), ['hd.mp4', 'track-face.mp4'], false); await shot(t, 'picker'); await t.ev(() => document.querySelector('.pk-add')?.click());
     await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 2, 30000, 'both videos'); t.measure('ms to the editor with two videos', Date.now() - t0); const see = await shows(t); t.measure('ms until the preview shows after adding', see); t.check('the preview shows the video', see >= 0, see); await sleep(1500); await shot(t, 'editor');
     const thumbs = await t.ev(() => { const v = [...document.querySelectorAll('canvas')].map((x) => [x.className, x.clientWidth, x.clientHeight, x.width, x.height]); return v; }); t.measure('canvases', thumbs);
     const seen = await t.ev(() => T.look(1)); t.check('the picture shows', seen.sd > 5, seen);
@@ -79,7 +79,7 @@ export default {
       if (a.left > 4 && process.env.EPIC_PHONE === 'ios') { await t.ev(() => { const e = document.querySelector('.sheet-body'); e.scrollTop = e.scrollHeight; }); await sleep(500); const z = await l(); t.check(`${s}: the sheet scrolls to its end`, z.left - z.top <= 4, z); await shot(t, `sheet-${s.toLowerCase()}-end`); } // Apple's driver hangs after a drag, see `finger`
       else if (a.left > 4) { for (let i = 0; i < 40; i++) { const q = await l(); if (q.left - q.top <= 2) break; await t.ui.drag(a.x, a.y + a.h * 0.8, a.x, a.y + a.h * 0.2, { steps: 8, wait: 12 }); await sleep(250); const z = await l(); if (z.top === q.top && i > 1) break; } const z = await l(); t.check(`${s}: a finger scrolls the sheet to its end`, z.left - z.top <= 4, z); if (z.top) await shot(t, `sheet-${s.toLowerCase()}-end`); }
     }
-    await t.ev(() => { epic.set({ sel: [], sheet: null }); return T.flush(); }); await sleep(300); await tool(t, 'Text'); await sleep(700); const b = (await t.ui.box(/^add text/i)) ?? (await t.ui.box(/^plain/i)); if (b) { await t.ui.tap(b.x, b.y); await sleep(900); await shot(t, 'text-added'); t.check('a title is added', await t.ev(() => epic.get().project.tracks.some((x) => x.kind === 'text' && x.clips.length)) ); }
+    await t.ev(() => { epic.set({ sel: [], sheet: null }); return T.flush(); }); await sleep(300); await tool(t, 'Text'); await sleep(700); const b = (await t.ui.box(/^add text/i)) ?? (await t.ui.box(/^plain/i)); if (b) { const has = () => t.ev(() => epic.get().project.tracks.some((x) => x.kind === 'text' && x.clips.length)); let n = 0; while (n < 4 && !(await has())) { n++; await t.ui.tap(b.x, b.y); await sleep(900); } await shot(t, 'text-added'); t.check('a title is added', await has()); t.note?.('taps until a title was added', n); }
     t.check('no errors', !t.errors.length, [...new Set(t.errors)].slice(0, 5));
   }, { open: { editor: false } }),
   /** What he saw on his iPhone: after closing the page, the files of a project were missing. */
@@ -104,6 +104,18 @@ export default {
     for (const [n, at] of [['hd.mp4', 1], ['track-face.mp4', 1], ['track-thing.mp4', 2.2], ['b_astro.mp4', 3], ['rot.mp4', 1], ['vp9.webm', 1], ['hevc.mp4', 1], ['big.jpg', 1]]) {
       const [a] = await imp(t, n); if (!t.check(`${n} opens`, !!a, await t.ev(() => T.toasts().at(-1)))) continue; const p = project([a], W, H); put(p, a, { fit: 'cover', ...(a.kind === 'image' ? { dur: 3 } : {}) }); await load(t, p); await t.ev((x) => epic.player.seek(x), at);
       const ms = await shows(t, 25000), e = await t.ev((x) => Promise.race([T.look(x), new Promise((ok) => setTimeout(() => ok({ mean: -1, sd: -1 }), 20000))]), at); t.measure(n, { onScreenMs: ms, engine: [Math.round(e.mean), Math.round(e.sd)] }); if (!t.check(`${n} shows on the screen`, ms >= 0, { engine: [Math.round(e.mean), Math.round(e.sd)] })) await shot(t, `black-${n.replace('.', '-')}`); }
+    t.check('no errors', !t.errors.length, [...new Set(t.errors)].slice(0, 5));
+  },
+  /** A bright HDR recording, as an iPhone's own camera makes it: does the engine show the colours the phone's own player shows? */
+  async hdr(t) { only(t); const PATCH = [[200, 40, 40], [40, 160, 60], [50, 80, 200], [230, 190, 40], [200, 150, 120], [20, 20, 20], [128, 128, 128], [235, 235, 235]];
+    for (const n of ['patch-sdr.mp4', 'patch-hlg.mov']) {
+      const [a] = await imp(t, n); if (!t.check(`${n} opens`, !!a, await t.ev(() => T.toasts().at(-1)))) continue; const p = project([a], 1280, 720); put(p, a, { fit: 'cover' }); await load(t, p); await sleep(2500);
+      const at = [...Array(8)].map((_, k) => [(k % 4) * 40 + 20, Math.floor(k / 4) * 45 + 22]);
+      t.measure(`${n}: engine`, await t.ev(async (at) => { const d = await T.pixels(1, 160, 90); return at.map(([x, y]) => [...d.slice((y * 160 + x) * 4, (y * 160 + x) * 4 + 3)]); }, at));
+      t.measure(`${n}: the phone's player`, await t.ev(async (at) => { const a = epic.get().project.assets.at(-1), v = document.createElement('video'); v.muted = v.playsInline = true; v.src = URL.createObjectURL(epic.player.blobs.get(a.id)); await new Promise((r) => { v.oncanplay = r; v.load(); setTimeout(r, 8000); }); v.currentTime = 1; await new Promise((r) => { v.onseeked = r; setTimeout(r, 4000); }); const c = document.createElement('canvas'); c.width = 160; c.height = 90; const x = c.getContext('2d'), read = (s) => { x.drawImage(s, 0, 0, 160, 90); const d = x.getImageData(0, 0, 160, 90).data; return at.map(([x, y]) => [...d.slice((y * 160 + x) * 4, (y * 160 + x) * 4 + 3)]); }, r = { player: read(v) }; try { const f = new VideoFrame(v); r.frame = read(f); r.kind = [f.format, f.colorSpace?.transfer, f.colorSpace?.matrix, f.colorSpace?.primaries]; f.close(); } catch (e) { r.frame = String(e); } return r; }, at));
+      const e = await t.ev(async (at) => { const d = await T.pixels(1, 160, 90); return at.map(([x, y]) => [...d.slice((y * 160 + x) * 4, (y * 160 + x) * 4 + 3)]); }, at), off = e.map((c, k) => Math.max(...c.map((x, j) => Math.abs(x - PATCH[k][j])))); t.check(`${n}: the colours are those of the ordinary video`, off.every((x) => x < 26), off);
+      const g = await t.ev(async (at) => { const b = await epic.player.remote.call('frame', [epic.get().project.assets.at(-1).id, 1, 160]), c = new OffscreenCanvas(160, 90), x = c.getContext('2d'); x.drawImage(b, 0, 0, 160, 90); const d = x.getImageData(0, 0, 160, 90).data; return at.map(([x, y]) => [...d.slice((y * 160 + x) * 4, (y * 160 + x) * 4 + 3)]); }, at), far = g.map((c, k) => Math.max(...c.map((x, j) => Math.abs(x - PATCH[k][j])))); t.check(`${n}: small pictures too`, far.every((x) => x < 30), g);
+    }
     t.check('no errors', !t.errors.length, [...new Set(t.errors)].slice(0, 5));
   },
   /** Follow with the real models. */

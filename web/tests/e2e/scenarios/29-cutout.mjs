@@ -68,6 +68,18 @@ export default {
     await press(t, 'Track object'); await sleep(300); await until(t, () => !document.querySelector('.tk-job, .wk, .wk-chip'), 160000, 'the cut-out'); await sleep(800); t.check('the clip has its outline', await t.ev(() => !!epic.get().project.tracks[0].clips[0].matte), await t.ev(() => T.toasts())); t.check('it was tried first', t.front.log.some((u) => /brush/.test(u)), t.front.log.filter((u) => /worker/.test(u)).slice(-6));
     const bad = t.errors.filter((e) => !/brush|Failed to load/.test(e)); t.check('nothing else goes wrong', !bad.length, bad.slice(0, 3));
   },
+  /** Points mean the same whether the worker saw them come one by one or gets them all at once, as it does when a cut begins anew. */
+  async taps(t) {
+    if (process.env.EPIC_BUILT || process.env.EPIC_PHONE) skip('needs the source'); if (!(await t.ev(async () => { const r = await fetch('models/cutout/512/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
+    const [a] = await imp(t, 'astro.png'), p = project([a], W, H), c = put(p, a, { fit: 'contain', dur: 2 }); await load(t, p);
+    const r = await t.ev(async () => {
+      const T = await import('/src/ui/track/track.ts'), A = epic.get().project.assets[0], U = A.width, V = A.height, all = [[0.79, 0.3, 1], [0.45, 0.75, 1], [0.5, 0.2, 1], [0.15, 0.5, 1]].map(([x, y, k]) => [x * U, y * V, k]);
+      const ask = (taps) => T.ask({ type: 'peek', from: T.footage(A), at: { t: 0, taps }, size: 0 }), flat = (r) => { const o = new Uint8Array(256 * 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const u = Math.floor((((x + 0.5) / 256) * U - r.rect[0]) / r.rect[2] * r.w), v = Math.floor((((y + 0.5) / 256) * V - r.rect[1]) / r.rect[3] * r.h); if (u >= 0 && v >= 0 && u < r.w && v < r.h && r.cells[v * r.w + u] > 127) o[y * 256 + x] = 1; } return o; };
+      const like = (a, b) => { let i = 0, o = 0; for (let k = 0; k < a.length; k++) { if (a[k] && b[k]) i++; if (a[k] || b[k]) o++; } return i / o; };
+      const first = flat(await ask(all.slice(0, 1))); let one; for (let k = 2; k <= all.length; k++) one = flat(await ask(all.slice(0, k))); T.quit(); const once = flat(await ask(all)); T.quit(); return { like: like(one, once), grew: one.reduce((s, v) => s + v, 0) / first.reduce((s, v) => s + v, 0) };
+    });
+    t.measure('the same share', r); t.check('all at once is the same as one by one', r.like > 0.985, r);
+  },
   async troubles(t) {
     if (!(await t.ev(async () => { const r = await fetch('models/cutout/512/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
     const list = '/models/cutout/manifest.json'; t.front.fake[list] = 'https://nothing.here/x.json is not a list';

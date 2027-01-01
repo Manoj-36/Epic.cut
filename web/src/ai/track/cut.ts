@@ -144,14 +144,20 @@ export class Cutter {
   private tap(f: Seen, crop: Rect, taps: Tap[], prior: Float32Array | null = null) { const k = this.k.size; return this.k.tap(f, taps.map(([x, y]) => [((x - crop[0]) / crop[2]) * k, ((y - crop[1]) / crop[3]) * k]), taps.map((q) => q[2]), prior); }
   private cells(crop: Rect, taps: Tap[], n: number) { return taps.filter((q) => q[2] === 1).map(([x, y]): [number, number] => [((x - crop[0]) / crop[2]) * n, ((y - crop[1]) / crop[3]) * n]); }
 
-  /** What points on one picture mean. With `prior`, the outline so far, they add to it or take away from it. `parts`: what is followed already, on this same picture. */
-  async mark(v: View, key: string, taps: Tap[], prior: Grid | null, parts?: { crop: Rect; m: Float32Array[] }): Promise<Marked> {
+  /** What points on one picture mean. With `prior`, the outline so far, they add to it or take away from it. `parts`: what is followed already, on this same picture. `together`: so many points at the start mean one thing. */
+  async mark(v: View, key: string, taps: Tap[], prior: Grid | null, parts?: { crop: Rect; m: Float32Array[] }, together = 1): Promise<Marked> {
     const framed = taps.filter((q) => q[2] > 1); if (prior && framed.length) prior = null; // a new frame says anew what the thing is
     const all = this.whole(), n = this.k.side, asked = JSON.stringify(taps); if (this.last[0]?.key !== key) this.last = []; let b = prior && boundsOf(prior);
-    const same = prior ? null : this.last.find((x) => x.asked === asked), had = prior || !taps.length ? null : this.last.find((x) => x.asked === JSON.stringify(taps.slice(0, -1))); if (same) return same.got;
+    const same = prior ? null : this.last.find((x) => x.asked === asked); if (same) return same.got;
+    // Points are taken one after the other, as a finger gave them: only then does it show that one of them lies on a thing of its own, a stick in the
+    // hand, which is followed by itself. All at once they would be one thing, and the stick is soon lost. What is already known is not asked again.
+    // A frame somebody drew and the points in it are one answer, though.
+    const last = taps[taps.length - 1]; if (!prior && taps.length > together && !taps.slice(together).some((q) => q[2] > 1) && taps[0][2] < (together > 1 ? 4 : 2)) await this.mark(v, key, taps.slice(0, -1), null, undefined, together);
+    const had = prior || !taps.length ? null : this.last.find((x) => x.asked === JSON.stringify(taps.slice(0, -1)));
     // One more point on the same picture, within the window: the answer before is the best start, and one short step is enough.
-    const more = had && taps[taps.length - 1][2] < 2 && taps.every((q) => q[0] > had.got.crop[0] && q[1] > had.got.crop[1] && q[0] < had.got.crop[0] + had.got.crop[2] && q[1] < had.got.crop[1] + had.got.crop[3]) ? had : null;
-    if (more) b = boundsOf({ rect: more.got.crop, n, v: shares(more.got.parts[0]) });
+    const more = had && last[2] < 2 && taps.every((q) => q[0] > had.got.crop[0] && q[1] > had.got.crop[1] && q[0] < had.got.crop[0] + had.got.crop[2] && q[1] < had.got.crop[1] + had.got.crop[3]) ? had : null;
+    // The same for something farther off: what is there already is carried over into the wider window.
+    const wider = !more && had && last[2] === 1 ? had.got : null; if (more || wider) { const q = (more?.got ?? wider)!; b = boundsOf({ rect: q.crop, n, v: shares(q.parts[0]) }); }
     if (!b) {
       const f = await this.features(v, key, all), r = await this.points(f, all, taps); b = boundsOf({ rect: all, n, v: shares(r.mask) }) ?? [Math.min(...taps.map((q) => q[0])), Math.min(...taps.map((q) => q[1])), Math.max(...taps.map((q) => q[0])), Math.max(...taps.map((q) => q[1]))];
       if (framed.length === 2) b = [Math.min(b[0], framed[0][0]), Math.min(b[1], framed[0][1]), Math.max(b[2], framed[1][0]), Math.max(b[3], framed[1][1])];
@@ -163,7 +169,8 @@ export class Cutter {
     if (prior) {
       const same = parts?.crop.every((x, i) => Math.abs(x - crop[i]) < 0.5), base = parts ? (same ? parts.m.map((m) => m.slice()) : parts.m.map((m) => numbers(resample({ rect: parts.crop, n, v: shares(m) }, crop, n)))) : [numbers(resample(prior, crop, n))];
       ({ masks, r } = await this.correct(f, crop, taps, base));
-    } else {
+    } else if (wider) ({ masks, r } = await this.correct(f, crop, [last], wider.parts.map((m) => numbers(resample({ rect: wider.crop, n, v: shares(m) }, crop, n)))));
+    else {
       // The frame found on the whole picture tells the near look that all of the thing is meant, not only its shirt.
       const [p, q] = framed, apart = framed.length === 2 ? taps.filter((x) => x[2] === 1 && (x[0] < p[0] || x[1] < p[1] || x[0] > q[0] || x[1] > q[1])) : []; // outside the frame there is something else that is wanted too
       const near = (): Tap[] => [...(framed.length ? framed : [[b![0], b![1], 2], [b![2], b![3], 3]] as Tap[]), ...taps.filter((x) => x[2] < 2 && !apart.includes(x))], end = taps[taps.length - 1], had1 = more && (more.got.parts.length > 1 || (end[2] === 1 && more.got.parts.every((m) => m[this.cell(end, crop)] <= 0)));

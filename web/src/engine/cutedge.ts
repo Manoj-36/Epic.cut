@@ -64,7 +64,7 @@ void main(){
   for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*(i%2==0?1.:.5)).r; lo=min(lo,v); hi=max(hi,v); }
   float s=max(0.,u_edge.x-.15)/.85, al=k.r; vec3 own=c;
   if(hi>.02&&lo<.98){
-    float v=mix(like(uv,c,u_cell*.7),k.r,k.b*.8), steep=max(1.,.667*u_cell.y/u_fine.y/mix(1.2,3.2,min(1.,u_edge.x/.3)));
+    float v=mix(like(uv,c,u_cell*.7),k.r,k.b*.8), steep=max(1.,.667*u_cell.y/u_fine.y/mix(1.9,5.,min(1.,u_edge.x/.3)));
     al=clamp((v-.5)*steep+.5,0.,1.);
     vec4 F=near(u_f,uv), B=near(u_b,uv);
     if(F.a>.3&&B.a>.3){

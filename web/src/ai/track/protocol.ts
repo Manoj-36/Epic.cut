@@ -24,7 +24,7 @@ export type ToTrack =
   | { type: 'peek'; id: number; from: Footage; at: Taps; size: CutSize; prior?: Prior }
   // marks: the first says what the thing is, the others correct what was followed up to them. every: look at each n-th
   // picture, 0 for as many as this device has time for. keepBefore: only the mark at t is new, the rest comes from this outline.
-  | { type: 'cut'; id: number; from: Footage; a: number; b: number; marks: Taps[]; size: CutSize; every: number; keepBefore?: { t: number; matte: Blob }; back?: Held; proof?: Shape }; // back: go on with a run that was cut short. proof: what the processor made of the first mark; the graphics chip must see the same
+  | { type: 'cut'; id: number; from: Footage; a: number; b: number; marks: Taps[]; size: CutSize; every: number; keepBefore?: { t: number; matte: Blob }; back?: Held; proof?: Shape; one?: number }; // back: go on with a run that was cut short. one: so many points at the start mean one thing. proof: what the processor made of the first mark; the graphics chip must see the same
 /** An outline as the page keeps it: cells 0 to 255, w by h of them over rect. */
 export interface Shape { w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array }
 export type FromTrack =
@@ -33,7 +33,7 @@ export type FromTrack =
   | { type: 'spotted'; id: number; grip: number; better: [number, number] | null } // grip: under 1 there is too little to hold on to
   | { type: 'done'; id: number; found: Found; ms: number }
   | { type: 'suggested'; id: number; box: [number, number, number, number] | null; taps: Tap[] }
-  | { type: 'peeked'; id: number; w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array; share: number; ran: Ran; meant: Tap[] } // meant: what the points were taken to mean. cells: 0 to 255, w by h of them over rect; share: part of the picture that is kept
+  | { type: 'peeked'; id: number; w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array; share: number; ran: Ran; meant: Tap[]; one: number } // meant: what the points were taken to mean. cells: 0 to 255, w by h of them over rect; share: part of the picture that is kept
   | { type: 'held'; id: number; held: Held }
   | { type: 'part'; id: number; from: number; to: number; matte: Blob }
   | { type: 'cut'; id: number; matte: Blob; ms: number; gone: number; looked: number; weak: number[]; ran: Ran } // ms: for each of at most 31 pictures a second. gone: pictures in which the object was not seen. weak: moments to check

@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 // The engine. Everything heavy happens here, off the page's own thread: reading files, decoding,
 // drawing, mixing sound, thumbnails, analysis and export. The page only sends the project and the playhead.
+import { plain } from './hdr.ts';
 import { frameAt } from './moving.ts';
 import { type Clip, type Extra, type Project, backPics, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction, speedAt } from '../core/model.ts';
 import { FrameSource, Media, ReverseSource, type Shot, type Source, askPage, tune } from './media.ts';
@@ -536,7 +537,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     const cv = new OffscreenCanvas(w, h), x = cv.getContext('2d')!, src = m.image ? null : new FrameSource(m, 1);
     try {
       await src?.exact(Math.min(t, Math.max(0, m.info.duration - 0.05)));
-      const img = m.image ?? src?.best(t)?.img;
+      const got = m.image ?? src?.best(t)?.img, img = got instanceof VideoFrame ? plain(got) : got;
       if (!img) return null;
       const r = m.info.rotation, turned = r % 180 !== 0, W = turned ? h : w, H = turned ? w : h;
       x.translate(w / 2, h / 2); x.rotate((r * Math.PI) / 180); x.drawImage(img, -W / 2, -H / 2, W, H);
