@@ -1,0 +1,51 @@
+pass 28-follow/point (high, 11.0s)
+     {"ms for the clip":1478,"star on the point":{"typical":0.7,"worst":2.7,"on":[269,264],"keys":17},"two points":{"typical":0.6,"worst":1.9,"on":[256,261],"grows":0.681,"want":0.697}}
+     device: {"tier":"low","draw":35.8,"decode":54}
+pass 28-follow/hands (high, 30.0s)
+     {"taps until it was picked":1,"said on the way":["Following0%This runs on your deviceStop","Following 0%You can go on editing.Minimize","Hand followedFollow another","Not seen  from 4.2 s to 5.1 s. Tap a grey part to go there.","Wrong or lost? Mark again","Left handRight hand","Whole handBetween two fingersThumbFirst fingerMiddle fingerRing fingerLittle finger","Put on itA pictureA textA star","Hide or stress itBlurPixelsSpotlightOther effect","Move the picture itselfKeep in the middleShow only this"],"files":{"led":false,"kept":["epic-lists","epic-cutout-2","epic-cutout-chip","epic-speech-1"],"body-finder.onnx.gz":[200,"1459839",3224386],"body-points.onnx":[200,"2830304",2830304],"body-points-full.bin":[200,"4697518",4697518],"hand-finder.onnx":[200,"2333141",2333141],"hand-points.onnx.gz":[200,"3612320",5478604]},"star on the left hand, and when it is back":{"d":{"typical":0.8,"worst":13.7,"on":[242,213]},"e":{"typical":0.3,"worst":1,"on":[242,212]},"keys":36},"seen and not seen":[[0,1],[4.17,0],[5.13,1]],"star on the first finger":{"typical":0.8,"worst":14.9,"on":[180,112]},"the other hand":{"typical":0.9,"worst":14.3,"on":[270,215]}}
+     device: {"tier":"low","draw":34.2,"decode":36}
+pass 46-spots/changeAfter (high, 28.0s)
+     {"after shortest s":0.4399999999999995,"shuffled shortest s":0.4399999999999995}
+     device: {"tier":"low","draw":39.9,"decode":96}
+pass 46-spots/ready (high, 22.1s)
+     {"en stack":"26 pieces","en steps":"37 pieces","en cinema":"15 pieces"}
+     device: {"tier":"low","draw":34.3,"decode":142}
+pass 85-template/fromHome (high, 23.4s)
+     {"found":["3 shots in 00:06, 1.5 seconds each on average","3 plain cuts","Split screen with 2 panels and 1 picture on top of the main one","Music at 120 beats a minute. The cuts do not follow the beat","3 shots with a zoom or pan","Looks: Darken","Natural colors","The template holds only the edit, not the video. Grain, glow and dark corners are left out.","Use it now","Save for later"]}
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 85-template/fill (high, 27.9s)
+     {"found":["3 shots in 00:06, 1.5 seconds each on average","3 plain cuts","Split screen with 2 panels and 1 picture on top of the main one","Music at 120 beats a minute. The cuts do not follow the beat","3 shots with a zoom or pan","Looks: Darken","Natural colors","The template holds only the edit, not the video. Grain, glow and dark corners are left out.","Use it now","Save for later"],"places":[[1,1.2,false],[2,1.5,true],[3,1.2,true],[4,1.8,false],[5,1,true],[6,1.5,false]]}
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 85-template/adjust (high, 5.2s)
+     device: {"tier":"low","draw":34.2,"decode":113}
+pass 85-template/stopAndErrors (high, 9.1s)
+     {"broken file":"This video could not be studied\n\nEpic Cut could not read \"noise.mp4\". Try an MP4, MOV or WebM file."}
+     device: {"tier":"low","draw":35.9,"decode":0}
+pass 85-template/ownVideoStays (high, 24.9s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 85-template/links (high, 30.2s)
+     {"page link":"The video could not be read from this link\n\nIts site does not let other web pages read it, or there is no connection. Save the video first, then choose the file."}
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 85-template/reloadWhileAway (high, 6.8s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 85-template/shared (high, 27.4s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 86-texts/change (high, 9.2s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 86-texts/addAndFree (high, 6.2s)
+     device: {"tier":"low","draw":34.1,"decode":51}
+pass 86-texts/afterUse (high, 4.1s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 87-learned/remembers (high, 5.4s)
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 87-learned/forgetsAndStops (high, 6.5s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 88-copy/wholeWay (high, 31.9s)
+     {"breakdown":["What to copy","Step 2 of 4","Match everything","Cuts","3 shots in 6 s","the shortest 1.2 s, the longest 1.8 s","Transitions","Plain cuts only","Texts","No texts found","Effects and colors","Darken","natural colors","Pictures on top","3 pictures on top or side by side","Speed and movement","3 shots with a zoom or pan","Music and voice","Music with about 120 beats a minute. The sound of the video is not copied. You add your own.","Next: my shots"],"places":["A moving shot, a person, further away 1 1.2 s","Shown small, a person, close 2 1.5 s","Shown small, no person in it 3 1.2 s","A moving shot, a person, further away 4 1.8 s","Shown small, a person, close 5 1.0 s","A moving shot 6 1.5 s"],"pictures of the places, s":0.211,"notes":"There are 6 places and 4 shots, so some come again, where possible with another part. Add more for a livelier edit.\nPlace 3: the shot is too short, so its last picture stands still at the end, up to 1.1 s.","song":["Add a song or a voice","The sound of the video you showed is not used. You can also go on without any.","beat","00:20, 120 beats a minute","When does the picture cut?","Like the video","On the beats of my song","The timing stays as it was.","Keep the sound of my shots","Voices and noises in your own videos"],"lengths":[1.2,1.5,1.12,1.8,1,1.5]}
+     device: {"tier":"low","draw":34,"decode":332}
+pass 88-copy/someParts (high, 25.5s)
+     device: {"tier":"low","draw":34.7,"decode":0}
+pass 88-copy/leaving (high, 6.0s)
+     device: {"tier":"low","draw":35.8,"decode":0}
+
+20 passed, 0 failed, 0 skipped on high

@@ -1,0 +1,1872 @@
+[
+ {
+  "id": "28-follow/point",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stays on the spot",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 2.7,
+     "on": [
+      269,
+      264
+     ]
+    }
+   },
+   {
+    "name": "one point sets place only",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "opacity"
+    ]
+   },
+   {
+    "name": "both targets show",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two points stay on as well",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 1.9,
+     "on": [
+      256,
+      261
+     ]
+    }
+   },
+   {
+    "name": "and tell the size",
+    "ok": true,
+    "detail": [
+     0.681433716769499,
+     0.6968989507254745
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the clip": 1478,
+   "star on the point": {
+    "typical": 0.7,
+    "worst": 2.7,
+    "on": [
+     269,
+     264
+    ],
+    "keys": 17
+   },
+   "two points": {
+    "typical": 0.6,
+    "worst": 1.9,
+    "on": [
+     256,
+     261
+    ],
+    "grows": 0.681,
+    "want": 0.697
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.8,
+   "decode": 54
+  },
+  "console": [],
+  "seconds": 11.047
+ },
+ {
+  "id": "28-follow/hands",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it tells that the hand was away",
+    "ok": true,
+    "detail": "Add files Samples 00:06 track-hands"
+   },
+   {
+    "name": "the star stays on the hand while the hands cross",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 13.7,
+     "on": [
+      242,
+      213
+     ]
+    }
+   },
+   {
+    "name": "and is on it again after it was away",
+    "ok": true,
+    "detail": {
+     "typical": 0.3,
+     "worst": 1,
+     "on": [
+      242,
+      212
+     ]
+    }
+   },
+   {
+    "name": "hidden while the hand is away",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 4.16667,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 5.13333,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "it stays on the fingertip",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 0.8,
+      "worst": 14.9,
+      "on": [
+       180,
+       112
+      ]
+     },
+     [
+      176,
+      112
+     ]
+    ]
+   },
+   {
+    "name": "the other hand needs no new run",
+    "ok": true,
+    "detail": {
+     "typical": 0.9,
+     "worst": 14.3,
+     "on": [
+      270,
+      215
+     ]
+    }
+   },
+   {
+    "name": "a blur follows it too",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "taps until it was picked": 1,
+   "said on the way": [
+    "Following0%This runs on your deviceStop",
+    "Following 0%You can go on editing.Minimize",
+    "Hand followedFollow another",
+    "Not seen  from 4.2 s to 5.1 s. Tap a grey part to go there.",
+    "Wrong or lost? Mark again",
+    "Left handRight hand",
+    "Whole handBetween two fingersThumbFirst fingerMiddle fingerRing fingerLittle finger",
+    "Put on itA pictureA textA star",
+    "Hide or stress itBlurPixelsSpotlightOther effect",
+    "Move the picture itselfKeep in the middleShow only this"
+   ],
+   "files": {
+    "led": false,
+    "kept": [
+     "epic-lists",
+     "epic-cutout-2",
+     "epic-cutout-chip",
+     "epic-speech-1"
+    ],
+    "body-finder.onnx.gz": [
+     200,
+     "1459839",
+     3224386
+    ],
+    "body-points.onnx": [
+     200,
+     "2830304",
+     2830304
+    ],
+    "body-points-full.bin": [
+     200,
+     "4697518",
+     4697518
+    ],
+    "hand-finder.onnx": [
+     200,
+     "2333141",
+     2333141
+    ],
+    "hand-points.onnx.gz": [
+     200,
+     "3612320",
+     5478604
+    ]
+   },
+   "star on the left hand, and when it is back": {
+    "d": {
+     "typical": 0.8,
+     "worst": 13.7,
+     "on": [
+      242,
+      213
+     ]
+    },
+    "e": {
+     "typical": 0.3,
+     "worst": 1,
+     "on": [
+      242,
+      212
+     ]
+    },
+    "keys": 36
+   },
+   "seen and not seen": [
+    [
+     0,
+     1
+    ],
+    [
+     4.17,
+     0
+    ],
+    [
+     5.13,
+     1
+    ]
+   ],
+   "star on the first finger": {
+    "typical": 0.8,
+    "worst": 14.9,
+    "on": [
+     180,
+     112
+    ]
+   },
+   "the other hand": {
+    "typical": 0.9,
+    "worst": 14.3,
+    "on": [
+     270,
+     215
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 36
+  },
+  "console": [],
+  "seconds": 29.991
+ },
+ {
+  "id": "46-spots/changeAfter",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one place: as always",
+    "ok": true,
+    "detail": {
+     "id": "cmyduoyoi9jun8",
+     "k": 1,
+     "start": 1.8399999999999999,
+     "end": 5.48,
+     "text": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ",
+     "font": "Noto Sans Kannada",
+     "color": "#ffffff",
+     "size": 62,
+     "x": 0,
+     "y": 0.3,
+     "in": "",
+     "move": 0.5,
+     "n": 7,
+     "w": 0.6756277171947339,
+     "h": 0.07685416666666667,
+     "lines": 2
+    }
+   },
+   {
+    "name": "after: every word is inside the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "after: none lies on another",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "after: each stays in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "after: two show together, on two tracks",
+    "ok": true,
+    "detail": 9
+   },
+   {
+    "name": "after: several fonts and colours",
+    "ok": true,
+    "detail": [
+     "Akaya Kanadaka",
+     "Anek Kannada",
+     "Noto Serif Kannada",
+     "Noto Sans Kannada",
+     "Anek Kannada Wide",
+     "Baloo Tamma 2"
+    ]
+   },
+   {
+    "name": "after: all over the picture",
+    "ok": true,
+    "detail": [
+     0.6481652191355998,
+     0.7003307588526513
+    ]
+   },
+   {
+    "name": "after: words type on as they are spoken",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "after: every word keeps its time",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no word is lost",
+    "ok": true,
+    "detail": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ."
+   },
+   {
+    "name": "shuffled: every word is inside the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "shuffled: none lies on another",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "shuffled: each stays in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "shuffled: two show together, on two tracks",
+    "ok": true,
+    "detail": 12
+   },
+   {
+    "name": "shuffled: several fonts and colours",
+    "ok": true,
+    "detail": [
+     "Noto Sans Kannada",
+     "Baloo Tamma 2",
+     "Anek Kannada",
+     "Anek Kannada Wide",
+     "Akaya Kanadaka",
+     "Noto Serif Kannada"
+    ]
+   },
+   {
+    "name": "shuffled: all over the picture",
+    "ok": true,
+    "detail": [
+     0.5369278226361875,
+     0.697267288189614
+    ]
+   },
+   {
+    "name": "shuffled: words type on as they are spoken",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "shuffled: every word keeps its time",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "shuffling moves them",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "handwritten letters everywhere",
+    "ok": true,
+    "detail": [
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka",
+     "Akaya Kanadaka"
+    ]
+   },
+   {
+    "name": "places stay, also one chosen by hand",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no word gets much wider",
+    "ok": true,
+    "detail": [
+     0.8680281506788796,
+     0.9596478053246964,
+     0.9892863767514164,
+     0.9351881428977142,
+     0.8726228774729392,
+     1.036363656527106,
+     1.0245990063051313,
+     1.042682967160473,
+     1.015116530881499,
+     1.04166668351306,
+     0.9134902346695016,
+     0.7598487582705442,
+     0.9137711922170967,
+     1.0505456700516769,
+     0.8634415167523419,
+     0.9261656842384982,
+     0.8995508712935846,
+     0.9168430014532152,
+     0.8402167242161297,
+     0.7765785126421149,
+     0.9884877879809457,
+     0.998130144918064,
+     0.7739471333342033
+    ]
+   },
+   {
+    "name": "only that one moves",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "back in one place with every word",
+    "ok": true,
+    "detail": [
+     7,
+     7,
+     "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ."
+    ]
+   },
+   {
+    "name": "each line at its time",
+    "ok": true,
+    "detail": [
+     2.220446049250313e-16,
+     0,
+     0,
+     0,
+     3.552713678800501e-15,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "undo brings the places back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "after shortest s": 0.4399999999999995,
+   "shuffled shortest s": 0.4399999999999995
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 39.9,
+   "decode": 96
+  },
+  "console": [],
+  "seconds": 28.039
+ },
+ {
+  "id": "46-spots/ready",
+  "device": "high",
+  "checks": [
+   {
+    "name": "en stack: inside the picture, each in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en stack: no word is lost",
+    "ok": true,
+    "detail": "All nouns alongside the world's safe for you always begin with a capital letter even in the middle of a sentence. The ho"
+   },
+   {
+    "name": "en: thin lines and heavy words, stacked",
+    "ok": true,
+    "detail": [
+     "thin",
+     "block",
+     "hollow"
+    ]
+   },
+   {
+    "name": "en steps: inside the picture, each in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en steps: no word is lost",
+    "ok": true,
+    "detail": "All nouns alongside the world's safe for you always begin with a capital letter even in the middle of a sentence. The ho"
+   },
+   {
+    "name": "en: all in one colour, stepping across",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en cinema: inside the picture, each in one line",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "en cinema: no word is lost",
+    "ok": true,
+    "detail": "All nouns alongside the world's safe for you always begin with a capital letter even in the middle of a sentence. The ho"
+   },
+   {
+    "name": "en: small lines one at a time",
+    "ok": true,
+    "detail": [
+     "title",
+     "tiny",
+     "word",
+     "last"
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "en stack": "26 pieces",
+   "en steps": "37 pieces",
+   "en cinema": "15 pieces"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.3,
+   "decode": 142
+  },
+  "console": [],
+  "seconds": 22.061
+ },
+ {
+  "id": "85-template/fromHome",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says what was found",
+    "ok": true,
+    "detail": "3 shots in 00:06, 1.5 seconds each on average\n3 plain cuts\nSplit screen with 2 panels and 1 picture on top of the main one\nMusic at 120 beats a minute. The cuts do not follow the beat\n3 shots with a zoom or pan\nLooks: Darken\nNatural colors\n\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\nUse it now\nSave for later"
+   },
+   {
+    "name": "nothing of the video is stored after the study",
+    "ok": true,
+    "detail": {
+     "before": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     },
+     "now": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     }
+    }
+   },
+   {
+    "name": "the project has no such file",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "found": [
+    "3 shots in 00:06, 1.5 seconds each on average",
+    "3 plain cuts",
+    "Split screen with 2 panels and 1 picture on top of the main one",
+    "Music at 120 beats a minute. The cuts do not follow the beat",
+    "3 shots with a zoom or pan",
+    "Looks: Darken",
+    "Natural colors",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 23.363
+ },
+ {
+  "id": "85-template/fill",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says what was found",
+    "ok": true,
+    "detail": "3 shots in 00:06, 1.5 seconds each on average\n3 plain cuts\nSplit screen with 2 panels and 1 picture on top of the main one\nMusic at 120 beats a minute. The cuts do not follow the beat\n3 shots with a zoom or pan\nLooks: Darken\nNatural colors\n\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\nUse it now\nSave for later"
+   },
+   {
+    "name": "nothing of the video is stored after the study",
+    "ok": true,
+    "detail": {
+     "before": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     },
+     "now": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     }
+    }
+   },
+   {
+    "name": "the project has no such file",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "six places",
+    "ok": true,
+    "detail": 6
+   },
+   {
+    "name": "open places are drawn",
+    "ok": true,
+    "detail": [
+     21.46353582110212,
+     31.261292605265854,
+     23.620340670368705
+    ]
+   },
+   {
+    "name": "the template holds numbers and names only",
+    "ok": true,
+    "detail": 1760
+   },
+   {
+    "name": "one file goes into the first place",
+    "ok": true,
+    "detail": [
+     {
+      "n": 1,
+      "dur": 1.2,
+      "start": 0,
+      "ids": [
+       "cmyduqpd86wh44"
+      ],
+      "assetId": "amyduqqd3h6v35",
+      "box": false
+     },
+     {
+      "n": 2,
+      "dur": 1.5000000000000002,
+      "start": 1.2,
+      "ids": [
+       "cmyduqpd8a1o8q"
+      ],
+      "box": true
+     },
+     {
+      "n": 3,
+      "dur": 1.2000000000000002,
+      "start": 1.5,
+      "ids": [
+       "cmyduqpd8cwxlp"
+      ],
+      "box": true
+     },
+     {
+      "n": 4,
+      "dur": 1.7999999999999998,
+      "start": 2.7,
+      "ids": [
+       "cmyduqpd88cz0x"
+      ],
+      "box": false
+     },
+     {
+      "n": 5,
+      "dur": 0.9999999999999996,
+      "start": 3.1,
+      "ids": [
+       "cmyduqpd8e75i3"
+      ],
+      "box": true
+     },
+     {
+      "n": 6,
+      "dur": 1.5,
+      "start": 4.5,
+      "ids": [
+       "cmyduqpd89286v"
+      ],
+      "box": false
+     }
+    ]
+   },
+   {
+    "name": "repeat fills the rest",
+    "ok": true,
+    "detail": [
+     {
+      "n": 1,
+      "dur": 1.2,
+      "start": 0,
+      "ids": [
+       "cmyduqpd86wh44"
+      ],
+      "assetId": "amyduqqd3h6v35",
+      "box": false
+     },
+     {
+      "n": 2,
+      "dur": 1.5000000000000002,
+      "start": 1.2,
+      "ids": [
+       "cmyduqpd8a1o8q"
+      ],
+      "assetId": "amyduqqd3h6v35",
+      "box": true
+     },
+     {
+      "n": 3,
+      "dur": 1.2000000000000002,
+      "start": 1.5,
+      "ids": [
+       "cmyduqpd8cwxlp"
+      ],
+      "assetId": "amyduqqd3h6v35",
+      "box": true
+     },
+     {
+      "n": 4,
+      "dur": 1.7999999999999998,
+      "start": 2.7,
+      "ids": [
+       "cmyduqpd88cz0x"
+      ],
+      "assetId": "amyduqqd3h6v35",
+      "box": false
+     },
+     {
+      "n": 5,
+      "dur": 0.9999999999999996,
+      "start": 3.1,
+      "ids": [
+       "cmyduqpd8e75i3"
+      ],
+      "assetId": "amyduqqd3h6v35",
+      "box": true
+     },
+     {
+      "n": 6,
+      "dur": 1.5,
+      "start": 4.5,
+      "ids": [
+       "cmyduqpd89286v"
+      ],
+      "assetId": "amyduqqd3h6v35",
+      "box": false
+     }
+    ]
+   },
+   {
+    "name": "the file is cropped to the shape of its place",
+    "ok": true,
+    "detail": [
+     1.125,
+     1.125
+    ]
+   },
+   {
+    "name": "it keeps its time",
+    "ok": true,
+    "detail": 1.2000000000000002
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "found": [
+    "3 shots in 00:06, 1.5 seconds each on average",
+    "3 plain cuts",
+    "Split screen with 2 panels and 1 picture on top of the main one",
+    "Music at 120 beats a minute. The cuts do not follow the beat",
+    "3 shots with a zoom or pan",
+    "Looks: Darken",
+    "Natural colors",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ],
+   "places": [
+    [
+     1,
+     1.2,
+     false
+    ],
+    [
+     2,
+     1.5,
+     true
+    ],
+    [
+     3,
+     1.2,
+     true
+    ],
+    [
+     4,
+     1.8,
+     false
+    ],
+    [
+     5,
+     1,
+     true
+    ],
+    [
+     6,
+     1.5,
+     false
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 27.878
+ },
+ {
+  "id": "85-template/adjust",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the start can be moved",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "so can the framing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "starts later, as long as before",
+    "ok": true,
+    "detail": [
+     3,
+     2
+    ]
+   },
+   {
+    "name": "shows the left end",
+    "ok": true,
+    "detail": {
+     "l": 0,
+     "r": 0.68359375,
+     "t": 0,
+     "b": 0
+    }
+   },
+   {
+    "name": "the picture changed",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "its sound is on",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 113
+  },
+  "console": [],
+  "seconds": 5.245
+ },
+ {
+  "id": "85-template/stopAndErrors",
+  "device": "high",
+  "checks": [
+   {
+    "name": "stops",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing left after stopping",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing left after an error",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "broken file": "This video could not be studied\n\nEpic Cut could not read \"noise.mp4\". Try an MP4, MOV or WebM file."
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.054
+ },
+ {
+  "id": "85-template/ownVideoStays",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the person's own copy is untouched",
+    "ok": true,
+    "detail": {
+     "before": {
+      "files": [
+       "media/amydur58w2sbif~mydur59j"
+      ],
+      "bytes": 3587653,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [
+        "pic-amydur58w2sbif"
+       ],
+       "epic-cut/cards": [
+        "pmydur4hv0jwoj"
+       ],
+       "epic-cut/files": [
+        "amydur58w2sbif"
+       ],
+       "epic-cut/projects": [
+        "pmydur4hv0jwoj"
+       ],
+       "epic-cut/sounds": [
+        "amydur58w2sbif",
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.open",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     },
+     "now": {
+      "files": [
+       "media/amydur58w2sbif~mydur59j"
+      ],
+      "bytes": 3587653,
+      "caches": [
+       "epic-lists",
+       "epic-cutout-2",
+       "epic-cutout-chip"
+      ],
+      "records": {
+       "epic-cut/blobs": [
+        "pic-amydur58w2sbif"
+       ],
+       "epic-cut/cards": [
+        "pmydur4hv0jwoj"
+       ],
+       "epic-cut/files": [
+        "amydur58w2sbif"
+       ],
+       "epic-cut/projects": [
+        "pmydur4hv0jwoj"
+       ],
+       "epic-cut/sounds": [
+        "amydur58w2sbif",
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.now",
+       "epic.open",
+       "epic.stops.look",
+       "epic.visits"
+      ]
+     }
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 24.859
+ },
+ {
+  "id": "85-template/links",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens the reel in its own app, without who shared it",
+    "ok": true,
+    "detail": {
+     "text": "Save the reel in Instagram first\nOpen the reel in Instagram.\nTap Share, then Download.\nCome back here and choose the saved video.\nOpen in Instagram\nChoose the saved video\nBack\n\nNo Download button? It shows only on public reels whose maker allows it. You can choose any other saved video instead.",
+     "href": "https://www.instagram.com/reel/abc123/",
+     "rel": "noopener noreferrer",
+     "tall": [
+      46,
+      46,
+      46
+     ]
+    }
+   },
+   {
+    "name": "asks the network for nothing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "other sites say to save it first",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a link to a video file is read and studied",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the frame is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "page link": "The video could not be read from this link\n\nIts site does not let other web pages read it, or there is no connection. Save the video first, then choose the file."
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [
+   "Access to fetch at 'http://127.0.0.1:60424/index.html' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "seconds": 30.16
+ },
+ {
+  "id": "85-template/reloadWhileAway",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the same screen is back, one tap from choosing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it does not come back again",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.798
+ },
+ {
+  "id": "85-template/shared",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the shared copy is gone as soon as the study starts",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing left",
+    "ok": true,
+    "detail": {
+     "files": [],
+     "bytes": 0,
+     "caches": [
+      "epic-lists",
+      "epic-cutout-2",
+      "epic-cutout-chip"
+     ],
+     "records": {
+      "epic-cut/blobs": [],
+      "epic-cut/cards": [],
+      "epic-cut/files": [],
+      "epic-cut/projects": [],
+      "epic-cut/sounds": [
+       "~visits"
+      ]
+     },
+     "local": [
+      "epic.now",
+      "epic.stops.look",
+      "epic.visits"
+     ]
+    }
+   },
+   {
+    "name": "the next start clears a left copy",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 27.436
+ },
+ {
+  "id": "86-texts/change",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one row for each text, in order, the flicker as one",
+    "ok": true,
+    "detail": [
+     "OPENING",
+     "one two\nthree",
+     "small",
+     "line 1"
+    ]
+   },
+   {
+    "name": "all looks of the word changed together",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "longer words stay as wide and on as many lines as the old ones",
+    "ok": true,
+    "detail": {
+     "was": {
+      "w": 545.4000854492188,
+      "n": 1,
+      "em": 120
+     },
+     "now": {
+      "w": 538.6434326171875,
+      "n": 1,
+      "em": 31.5
+     }
+    }
+   },
+   {
+    "name": "the row shows its moment and is chosen",
+    "ok": true,
+    "detail": {
+     "t": 1.4,
+     "sel": 1
+    }
+   },
+   {
+    "name": "shorter words keep the size",
+    "ok": true,
+    "detail": {
+     "was": {
+      "w": 545.4000854492188,
+      "n": 1,
+      "em": 120
+     },
+     "now": {
+      "w": 163.9199981689453,
+      "n": 1,
+      "em": 120
+     }
+    }
+   },
+   {
+    "name": "Kannada fits too",
+    "ok": true,
+    "detail": {
+     "was": {
+      "w": 545.4000854492188,
+      "n": 1,
+      "em": 120
+     },
+     "now": {
+      "w": 543.6449584960938,
+      "n": 1,
+      "em": 45
+     }
+    }
+   },
+   {
+    "name": "two lines stay two lines",
+    "ok": true,
+    "detail": {
+     "w2": {
+      "w": 469.1999206542969,
+      "n": 2,
+      "em": 120
+     },
+     "now": {
+      "w": 470.89971923828125,
+      "n": 2,
+      "em": 57
+     }
+    }
+   },
+   {
+    "name": "undo goes back through the changes",
+    "ok": true,
+    "detail": [
+     "OPENING",
+     "OPENING",
+     "OPENING",
+     "OPENING",
+     "small"
+    ]
+   },
+   {
+    "name": "no clip came or went",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.165
+ },
+ {
+  "id": "86-texts/addAndFree",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a new text at the playhead, not on top of another",
+    "ok": true,
+    "detail": {
+     "id": "cmydutaxjau948",
+     "text": "New words",
+     "start": 3,
+     "x": 0,
+     "y": -0.10625000000000001
+    }
+   },
+   {
+    "name": "its field is ready to type in",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "set free, the words get their full size",
+    "ok": true,
+    "detail": {
+     "w": {
+      "w": 545.4000854492188,
+      "n": 1,
+      "em": 120
+     },
+     "f": {
+      "w": 885.1204223632812,
+      "n": 2,
+      "em": 120
+     }
+    }
+   },
+   {
+    "name": "deleting a row takes all its looks",
+    "ok": true,
+    "detail": 21
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 51
+  },
+  "console": [],
+  "seconds": 6.243
+ },
+ {
+  "id": "86-texts/afterUse",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the template offers its texts",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.12
+ },
+ {
+  "id": "87-learned/remembers",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the corrected word is on the list",
+    "ok": true,
+    "detail": [
+     "mysoru is MYSURU Used where the reading is unsure"
+    ]
+   },
+   {
+    "name": "it is kept on the device",
+    "ok": true,
+    "detail": {
+     "v": 1,
+     "learn": true,
+     "taught": [
+      {
+       "id": "s-one",
+       "at": 1798860034166,
+       "fixes": [
+        {
+         "kind": "word",
+         "from": "mysoru",
+         "to": "MYSURU"
+        }
+       ],
+       "kept": []
+      }
+     ],
+     "off": []
+    }
+   },
+   {
+    "name": "one lesson is taken out",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and is gone",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the same edit does not bring it back",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no word of it is left in the storage",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.434
+ },
+ {
+  "id": "87-learned/forgetsAndStops",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a transition waits until it was corrected in three videos",
+    "ok": true,
+    "detail": [
+     "mysoru is MYSURU Used where the reading is unsure",
+     "whip is Plain cut Not used until you correct it in 3 videos"
+    ]
+   },
+   {
+    "name": "all is forgotten",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and undo brings it back",
+    "ok": true,
+    "detail": [
+     "mysoru is MYSURU Used where the reading is unsure",
+     "whip is Plain cut Not used until you correct it in 3 videos"
+    ]
+   },
+   {
+    "name": "nothing is learned while it is switched off",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.465
+ },
+ {
+  "id": "88-copy/wholeWay",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the breakdown names cuts, layers and the sound",
+    "ok": true,
+    "detail": "What to copy\n\nStep 2 of 4\n\nMatch everything\nCuts\n3 shots in 6 s\nthe shortest 1.2 s, the longest 1.8 s\nTransitions\nPlain cuts only\nTexts\nNo texts found\nEffects and colors\nDarken\nnatural colors\nPictures on top\n3 pictures on top or side by side\nSpeed and movement\n3 shots with a zoom or pan\nMusic and voice\nMusic with about 120 beats a minute. The sound of the video is not copied. You add your own.\nNext: my shots"
+   },
+   {
+    "name": "six places, each with its length and what stood there",
+    "ok": true,
+    "detail": [
+     "A moving shot, a person, further away 1 1.2 s",
+     "Shown small, a person, close 2 1.5 s",
+     "Shown small, no person in it 3 1.2 s",
+     "A moving shot, a person, further away 4 1.8 s",
+     "Shown small, a person, close 5 1.0 s",
+     "A moving shot 6 1.5 s"
+    ]
+   },
+   {
+    "name": "each place shows its shot",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "says that shots come again and that one is too short",
+    "ok": true,
+    "detail": "There are 6 places and 4 shots, so some come again, where possible with another part. Add more for a livelier edit.\nPlace 3: the shot is too short, so its last picture stands still at the end, up to 1.1 s."
+   },
+   {
+    "name": "they went in by order",
+    "ok": true,
+    "detail": [
+     "hd.mp4",
+     "astro.png",
+     "tiny.mp4",
+     "rot0.mp4",
+     "hd.mp4",
+     "astro.png"
+    ]
+   },
+   {
+    "name": "two places are swapped by tapping",
+    "ok": true,
+    "detail": [
+     "rot0.mp4",
+     "astro.png",
+     "tiny.mp4",
+     "hd.mp4",
+     "hd.mp4",
+     "astro.png"
+    ]
+   },
+   {
+    "name": "and by dragging",
+    "ok": true,
+    "detail": [
+     "astro.png",
+     "rot0.mp4",
+     "tiny.mp4",
+     "hd.mp4",
+     "hd.mp4",
+     "astro.png"
+    ]
+   },
+   {
+    "name": "every place is filled as shown",
+    "ok": true,
+    "detail": [
+     [
+      "astro.png",
+      "rot0.mp4",
+      "tiny.mp4",
+      "hd.mp4",
+      "hd.mp4",
+      "astro.png"
+     ],
+     [
+      "astro.png",
+      "rot0.mp4",
+      "tiny.mp4",
+      "hd.mp4",
+      "hd.mp4",
+      "astro.png"
+     ]
+    ]
+   },
+   {
+    "name": "the song is on the timeline and nothing of the video",
+    "ok": true,
+    "detail": [
+     "hd.mp4",
+     "astro.png",
+     "tiny.mp4",
+     "rot0.mp4",
+     "beat.wav"
+    ]
+   },
+   {
+    "name": "one step to undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the edit is drawn",
+    "ok": true,
+    "detail": [
+     74.71332056712933,
+     78.09573245105148,
+     95.04633533073277
+    ]
+   },
+   {
+    "name": "undo takes it away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": [
+     "Your edit is ready."
+    ]
+   }
+  ],
+  "measures": {
+   "breakdown": [
+    "What to copy",
+    "Step 2 of 4",
+    "Match everything",
+    "Cuts",
+    "3 shots in 6 s",
+    "the shortest 1.2 s, the longest 1.8 s",
+    "Transitions",
+    "Plain cuts only",
+    "Texts",
+    "No texts found",
+    "Effects and colors",
+    "Darken",
+    "natural colors",
+    "Pictures on top",
+    "3 pictures on top or side by side",
+    "Speed and movement",
+    "3 shots with a zoom or pan",
+    "Music and voice",
+    "Music with about 120 beats a minute. The sound of the video is not copied. You add your own.",
+    "Next: my shots"
+   ],
+   "places": [
+    "A moving shot, a person, further away 1 1.2 s",
+    "Shown small, a person, close 2 1.5 s",
+    "Shown small, no person in it 3 1.2 s",
+    "A moving shot, a person, further away 4 1.8 s",
+    "Shown small, a person, close 5 1.0 s",
+    "A moving shot 6 1.5 s"
+   ],
+   "pictures of the places, s": 0.211,
+   "notes": "There are 6 places and 4 shots, so some come again, where possible with another part. Add more for a livelier edit.\nPlace 3: the shot is too short, so its last picture stands still at the end, up to 1.1 s.",
+   "song": [
+    "Add a song or a voice",
+    "The sound of the video you showed is not used. You can also go on without any.",
+    "beat",
+    "00:20, 120 beats a minute",
+    "When does the picture cut?",
+    "Like the video",
+    "On the beats of my song",
+    "The timing stays as it was.",
+    "Keep the sound of my shots",
+    "Voices and noises in your own videos"
+   ],
+   "lengths": [
+    1.2,
+    1.5,
+    1.12,
+    1.8,
+    1,
+    1.5
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 332
+  },
+  "console": [],
+  "seconds": 31.938
+ },
+ {
+  "id": "88-copy/someParts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "with nothing chosen there is no way on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "fewer places without the pictures on top",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "without the cuts every shot plays whole, without any sound added",
+    "ok": true,
+    "detail": [
+     6,
+     3,
+     3
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 25.506
+ },
+ {
+  "id": "88-copy/leaving",
+  "device": "high",
+  "checks": [
+   {
+    "name": "closing stops the study",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a broken file gets plain words and another try",
+    "ok": true,
+    "detail": "This video could not be studied\n\nEpic Cut could not read \"noise.mp4\". Try an MP4, MOV or WebM file."
+   },
+   {
+    "name": "the timeline is as it was",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.045
+ }
+]
