@@ -5,7 +5,7 @@ import { many } from '../../../core/copy.ts';
 import { fmtTime } from '../../../core/model.ts';
 import type { Study, Template } from '../../../core/template.ts';
 import { Icon } from '../../icons.tsx';
-import { WorkFace } from '../../work.tsx';
+import { WorkFace, endWork } from '../../work.tsx';
 import { isPhone } from '../../phone.ts';
 import { Btn, left } from '../../kit.tsx';
 import { set, toast, useStore } from '../../store.ts';
@@ -78,6 +78,7 @@ export const Maker = ({ found }: { found?: ReactNode }) => {
   const m = useMake(), [link, setLink] = useState(''), videos = useStore((s) => (s.view === 'editor' ? s.project.assets : null))?.filter((a) => a.kind === 'video') ?? [];
   useEffect(() => shows(), []); const over = useMakeOpen(), aside = () => { if (over) tuck(true); else set(isPhone() ? { sheet: null } : { panel: 'media' }); };
   const soon = useLeft(m.step === 'work' ? m.at : 0, m.step === 'work' && m.how === 'study');
+  useEffect(() => { if (m.step === 'work') endWork('import'); }, [m.step]); // the box that told the video is coming in makes room for this one
   const keep = (t: Template) => { const r = saveTemplate(t); if (!r.kept) toast(`This ${here()} will not keep the template after Epic Cut closes. Save it as a file too.`); return r.t; };
   if (m.step === 'work') return (
     <div className="fx-work"><WorkFace say={m.how === 'fetch' ? 'Reading the video' : m.at < 0.6 ? 'Looking at every frame' : m.at < 0.9 ? 'Working out the edit' : 'Almost there'} at={m.at} note={m.how === 'study' ? soon ? `${soon}.` : 'This happens on your device.' : m.name} />
