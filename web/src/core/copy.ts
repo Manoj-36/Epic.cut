@@ -20,7 +20,7 @@ export const PARTS: PartId[] = ['cuts', 'trans', 'texts', 'looks', 'layers', 'sp
 const moves = (s: Slot) => Object.values(s.kf).some((k) => k && k.length > 1), graded = (a?: object) => Object.values(a ?? {}).some(Boolean);
 /** The breakdown, in words a person who does not edit understands. */
 export const partsOf = (t: Template, s?: Study): Part[] => {
-  const name = (of: { id: string; name: string }[], id: string) => of.find((x) => x.id === id)?.name ?? id, real = t.slots.filter((q) => !q.solid), layers = t.layers ?? [], texts = t.texts ?? [], strokes = t.strokes ?? [], fx = t.fx ?? [];
+  const name = (of: { id: string; name: string }[], id: string) => of.find((x) => x.id === id)?.name ?? id, real = t.slots.filter((q) => !q.solid), layers = t.layers ?? [], texts = t.texts ?? [], fx = t.fx ?? [];
   const lens = real.map((q) => q.dur).sort((a, b) => a - b), joins = t.slots.slice(1).filter((q) => q.trans?.id), rush = t.slots.filter((q) => q.animIn || q.animOut).length, notes = s?.notes ?? [], bars = fx.filter((f) => f.effect === 'bars').length;
   const looks = tally([...t.slots.map((q) => q.effect).filter((e) => e !== 'shake'), ...layers.map((q) => q.effect), ...fx.map((f) => f.effect).filter((e) => e !== 'bars')].filter(Boolean).map((e) => name(EFFECTS, e)));
   const colour = FILTERS.find((f) => f.id === t.filter), own = [...t.slots, ...layers].filter((q) => q.look).length;
@@ -31,7 +31,7 @@ export const partsOf = (t: Template, s?: Study): Part[] => {
     { id: 'trans', name: 'Transitions', icon: 'transitions', count: joins.length + rush, lines: [...(joins.length ? [some(tally(joins.map((q) => name(TRANSITIONS, q.trans!.id))), 5)] : []), ...(rush ? [`${many(rush, 'shot')} moving or fading in or out`] : []), ...(joins.length + rush ? [] : ['Plain cuts only'])], unsure: about(T) },
     { id: 'texts', name: 'Texts', icon: 'text', count: texts.length, lines: texts.length ? [`${many(texts.length, 'text')} with place, look and movement`, some(texts.slice(0, 60).map((w) => `“${w.text.replace(/\s+/g, ' ').slice(0, 22)}”`), 4)] : ['No texts found'], unsure: [...(s?.texts ?? []).filter((x) => x.note || x.confidence < 0.9).slice(0, 12).map((x) => `“${x.text.replace(/\s+/g, ' ').slice(0, 24)}”: ${x.note ?? 'The words may be wrong.'}`), ...about(X).filter((n) => !T.test(n))] },
     { id: 'looks', name: 'Effects and colors', icon: 'effects', count: looks.length + own + bars + (t.filter || graded(t.adjust) ? 1 : 0) + (t.bg?.type === 'blur' ? 1 : 0), lines: [...(looks.length ? [some(looks, 5)] : []), ...(own ? [`${many(own, 'shot')} with a color of its own`] : []), ...(bars ? ['bars along the edges'] : []), ...(t.bg?.type === 'blur' ? ['a blurred frame round the picture'] : []), colour ? `colours close to our filter ${colour.name}` : graded(t.adjust) ? 'a light color change' : 'natural colors'], unsure: about(L).filter((n) => !T.test(n) && !X.test(n)) },
-    { id: 'layers', name: 'Pictures and lines on top', icon: 'overlay', count: layers.length + strokes.length, lines: layers.length + strokes.length ? [...(layers.length ? [`${many(layers.length, 'picture')} on top or side by side`] : []), ...(strokes.length ? [`${many(strokes.length, 'drawn line')}`] : [])] : ['Nothing on top'], unsure: [] },
+    { id: 'layers', name: 'Pictures on top', icon: 'overlay', count: layers.length, lines: layers.length ? [`${many(layers.length, 'picture')} on top or side by side`] : ['Nothing on top'], unsure: [] },
     { id: 'speed', name: 'Speed and movement', icon: 'speed', count: curves + frozen + moved + shaky, lines: curves + frozen + moved + shaky ? [list([...(curves ? [many(curves, 'speed change')] : []), ...(frozen ? [many(frozen, 'frozen picture')] : []), ...(moved ? [`${many(moved, 'shot')} with a zoom or pan`] : []), ...(shaky ? [many(shaky, 'shaky shot')] : [])])] : ['Everything at its normal speed'], unsure: [] },
   ];
   return all;
@@ -42,7 +42,7 @@ export const only = (t: Template, on: ReadonlySet<PartId>): Template => {
   if (!on.has('trans')) for (const s of q.slots) { s.trans = null; delete s.animIn; delete s.animOut; }
   if (!on.has('texts')) delete q.texts;
   if (!on.has('looks')) { q.filter = ''; q.adjust = { ...ZERO_ADJUST }; q.fit = 'cover'; delete q.fx; delete q.bg; delete q.tables; for (const s of each) { if (s.effect !== 'shake') s.effect = ''; delete s.look; delete s.tones; if (s.more) { const { x, y, scale, rotation, opacity } = s.more; s.more = JSON.parse(JSON.stringify({ x, y, scale, rotation, opacity })); } } }
-  if (!on.has('layers')) { delete q.layers; delete q.strokes; }
+  if (!on.has('layers')) delete q.layers;
   if (!on.has('speed')) for (const s of each) { s.curve = null; delete s.freeze; s.animLoop = ''; if (s.effect === 'shake') s.effect = ''; if (!(q.layers as Slot[] | undefined)?.includes(s)) s.kf = {}; }
   q.clipCount = numberPlaces(q).count;
   return q;
