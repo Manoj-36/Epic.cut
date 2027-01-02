@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { template } from '../build.mjs';
 import { MEDIA, OUT, sleep } from '../lib.mjs';
 mkdirSync(OUT, { recursive: true });
-const until = (t, f, ms = 60000, ...a) => t.page.waitForFunction(f, { timeout: ms, polling: 200 }, ...a);
+const until = (t, f, ms = 60000, ...a) => t.page.waitForFunction(new Function("...a", `return !!(${f})(...a)`), { timeout: ms, polling: 200 }, ...a); // an element itself cannot be handed over by a phone
 const choose = async (t, press, ...files) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept(files.map((f) => path.join(MEDIA, f))); };
 const shot = (t, n) => t.page.screenshot({ path: path.join(OUT, `copy-${t.d.w}-${n}.png`) });
 const said = (t, q = '.ce') => t.ev((s) => document.querySelector(s)?.innerText ?? '', q), project = (t) => t.ev(() => epic.get().project);
@@ -12,7 +12,7 @@ const small = (t) => t.ev(() => [...document.querySelectorAll('.ce button, .ce l
 const wide = (t) => t.ev(() => { const b = document.querySelector('.ce .fx-over-in'); return b.scrollWidth - b.clientWidth; });
 const files = (p) => template.placesOf(p).map((r) => p.assets.find((a) => a.id === r.assetId)?.name);
 
-const study = async (t) => { await until(t, () => /Match edit/.test(document.body.innerText)); await t.ui.press(/^Match edit/); await sleep(300); await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4'); await until(t, () => document.querySelector('.ce-what, .fx-stopped'), 170000).catch(async (e) => { await shot(t, 'stuck'); throw e; }); await until(t, () => document.querySelector('.ce-look canvas[data-ok], .fx-stopped')).catch(() => t.check('the edit is shown moving', false)); await sleep(300); };
+const study = async (t) => { await until(t, () => /Match edit/.test(document.body.innerText)); await t.ui.press(/^Match edit/); await sleep(300); await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4'); await until(t, () => !!document.querySelector('.ce-what, .fx-stopped'), 170000).catch(async (e) => { await shot(t, 'stuck'); throw e; }); await until(t, () => !!document.querySelector('.ce-look canvas[data-ok], .fx-stopped')).catch(() => t.check('the edit is shown moving', false)); await sleep(300); };
 const next = async (t, re) => { await t.ui.press(re); await sleep(500); };
 const fingers = async (t, where) => { if (!t.d.touch) return; const s = await small(t); t.check(`${where}: everything is large enough for a finger`, s.length === 0, s); const w = await wide(t); t.check(`${where}: nothing sticks out at the side`, w <= 0, w); };
 
