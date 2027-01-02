@@ -1,0 +1,17 @@
+9.6 go 6031 ms slow "http://127.0.0.1:5290/__blank"
+16.1 eval 1530 ms slow "({r:document.readyState,u:location.href})"
+17.7 go 3157 ms slow "http://127.0.0.1:5290/"
+24.4 picture 5757 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-402-1-home.png"
+56.6 picture 2933 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-402-2-found.png"
+62.9 picture 1594 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-402-3-places.png"
+112.4 eval 5 ms FAILED undefined is not an object (evaluating 'l.querySelector')
+@
+@
+@
+@
+@
+@
+Promise@[native code]
+_execute@
+evaluateJavaScriptFunction@ "((s) => { const l = [...document.querySelectorAll('.ce-part')].find((x) => new RegExp(s).test(x.innerText)); l.querySelector('input').click(); })(...
+112.4 picture 3327 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/fail-88-copy-someParts.png"
