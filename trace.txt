@@ -1,0 +1,21 @@
+17.9 go 3611 ms slow "http://127.0.0.1:5290/__blank"
+23.2 go 1886 ms slow "http://127.0.0.1:5290/"
+25.4 eval 1862 ms slow "({r:document.readyState,u:location.href})"
+30.6 picture 3304 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-375-1-home.png"
+40.9 eval 4728 ms slow "(() => !!document.querySelector('.fx-found, .fx-stopped'))(...[])"
+69.1 picture 6956 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-375-2-found.png"
+79.3 picture 3667 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-375-3-places.png"
+86.1 picture 1893 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-375-4-filled.png"
+89.3 picture 6061 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-375-5-one.png"
+103.4 fingers 1568 ms slow [{"pts":[[282.2734375,606]],"wait":50},{}]
+154.3 eval 9 ms FAILED undefined is not an object (evaluating 'l.querySelector')
+@
+@
+@
+@
+@
+@
+Promise@[native code]
+_execute@
+evaluateJavaScriptFunction@ "((s) => { const l = [...document.querySelectorAll('.ce-part')].find((x) => new RegExp(s).test(x.innerText)); l.querySelector('input').click(); })(...
+154.3 picture 8394 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/fail-88-copy-someParts.png"
