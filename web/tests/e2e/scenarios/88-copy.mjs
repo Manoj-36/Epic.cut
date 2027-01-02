@@ -42,7 +42,7 @@ export default {
     await t.ui.press(/^Undo/); await sleep(300); t.check('undo takes it away', (await project(t)).tracks.every((k) => !k.clips.length)); await t.ui.press(/^Redo/); t.check('no complaints', !(await t.ev(() => T.toasts())).some((x) => /could not|failed|did not work/i.test(x)), await t.ev(() => T.toasts()));
   }, { open: { editor: false } }),
   someParts: Object.assign(async (t) => {
-    await study(t); const tick = (re) => t.ev((s) => { const l = [...document.querySelectorAll('.ce-part')].find((x) => new RegExp(s).test(x.innerText)); l.querySelector('input').click(); }, re.source);
+    await study(t); const tick = (re) => t.ev((s) => { const l = [...document.querySelectorAll('.ce-part')].find((x) => new RegExp(s).test(x.innerText.trim())); l.querySelector('input').click(); }, re.source);
     await tick(/^Match everything/); await sleep(100); t.check('with nothing chosen there is no way on', await t.ev(() => document.querySelector('.ce > footer .btn').disabled)); await tick(/^Match everything/); await tick(/^Pictures on top/); await sleep(200);
     await next(t, /^Next: my shots/); await until(t, () => document.querySelector('.ce-places')); t.check('fewer places without the pictures on top', (await t.ev(() => document.querySelectorAll('.ce-places button').length)) < 6);
     await t.ui.press(/^One step back/); await sleep(200); await tick(/^Cuts/); await next(t, /^Next: my shots/); await choose(t, () => t.ui.press(/^Choose your shots/), 'hd.mp4', 'rot0.mp4', 'pic.jpg'); await until(t, () => document.querySelectorAll('.ce-places button canvas').length === 3);
