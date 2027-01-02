@@ -221,3 +221,13 @@ What changed: a camera that swings or pulls back is no longer taken for a slide 
 **It stays under 90.** 14 of its marked texts are missing, most of them smeared, covered or one thin letter, and they count nothing in timing, place and look as well. Left out as it did not help: shrinking the pictures more softly before reading them (reel 1 lost a word). Two entries of the hand-made list (the change of words at 32.5) look 0.17 s early in the pictures; the list was left as it is.
 
 **Checked again on another computer, with other pictures** (nine new made-up videos from ten free photos, without words): blurred 99.0, `dimmed` 99.9, piles 97.4. Reel 1 91.4, reel 2 85.3 (84.3 before on that computer). In the 17 second video the same pictures were found, but its two words came out a little bolder and wider: a word had moved whenever the height of its line was read differently. Now only from a quarter more or less (`join.ts`); reel 2 is the same without it (85.4).
+
+## No drawn lines any more (2 January)
+
+Templates came back with scribbles nobody had drawn. They came from the part that looks for rings, underlines and curves drawn by hand (`strokes.ts`, `ink.ts`): in a 17 s video of photos without a single drawn line it found three, one along clouds, two along the edges of bright flags. A line that is made up is worse than one that is missing, so the study does not look for them any more. Nothing in a template makes lines now: not in Make a template, not in Match edit, and lines in templates saved before are not drawn either. The finders and their tests stay in the repository, unused by the app. Lines somebody draws or puts on themselves are not touched.
+
+Two smaller things went as well: the thin light frame round a place that is still empty, and lines that were read as signs at the end of a word (like'-- is like).
+
+Checked on the three real videos, in the app with words and by eye at 12 to 14 times each: no line in any. Every cut, layer and text of the 17 s video is the same as before, and reel 1 stays at 91.7. Reading the 17 s video took 60 s instead of 71 (one computer, single runs; the reels were not timed before).
+
+Reel 2 really has 16 drawn lines. The measure is not softened for that: they count as missing now, so this part is 0 (65.5 before) and the whole falls from 84.7 and 85.3 (two computers) to 76.7. The mean of its seven other parts is 87.7.

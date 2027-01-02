@@ -21,6 +21,9 @@ describe('what the whole video tells', () => {
     expect(out.map((q) => q.text)).toEqual([p.text, 'title']); expect(out[0].start).toBe(0.1);
   });
 });
+describe('lines read as text', () => {
+  it('go, and real signs stay', () => { const say = (t: string) => settled([word(t)])[0]?.text; expect([say("like'--"), say('__ hello'), say('|'), say('---'), say('500/-'), say('co-'), say('?'), say('wait—'), say('ಕನ್ನಡ')]).toEqual(['like', 'hello', undefined, undefined, '500/-', 'co-', '?', 'wait—', 'ಕನ್ನಡ']); });
+});
 describe('letters are no drawn lines', () => {
   const line = (x: number, y: number, w: number, h: number, draw = 0.1) => ({ start: 0, end: 1, draw, color: '#fafafa', width: 0.01, pts: [], box: { x, y, w, h } });
   it('drops a stem inside a word and keeps rings and underlines', () => {
