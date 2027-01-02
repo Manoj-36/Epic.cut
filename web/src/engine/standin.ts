@@ -16,7 +16,6 @@ export const standIn = (c: Clip): Picture | null => {
     const l = 27 + ((q.n * 37) % 5) * 5, g = x.createLinearGradient(0, 0, w, h);
     g.addColorStop(0, `hsl(${(q.n * 47) % 360} 14% ${l + 9}%)`); g.addColorStop(1, `hsl(${(q.n * 47) % 360} 16% ${l - 7}%)`);
     x.fillStyle = g; x.fillRect(0, 0, w, h);
-    x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, w - 3, h - 3);
     const s = Math.min(w, h);
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(255,255,255,.92)';
     x.font = `700 ${s * 0.36}px Geist, system-ui, sans-serif`; x.fillText(String(q.n), w / 2, h / 2 - s * 0.07);

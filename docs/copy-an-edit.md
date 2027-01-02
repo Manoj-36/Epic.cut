@@ -1,5 +1,7 @@
 # Match edit
 
+**Since 2 January Match edit makes no drawn lines**, because too often a line was made up ([why](template-score.md#no-drawn-lines-any-more-2-january)). What is written about drawn lines below is from before.
+
 A working name. For people who cannot edit: give a finished video whose edit you like, add your own shots, get the same edit with them on the timeline. Everything happens on the device. Of the video only the recipe is kept, as templates already do.
 
 ## The way through, in five steps

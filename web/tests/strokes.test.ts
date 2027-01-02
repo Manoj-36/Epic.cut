@@ -50,12 +50,14 @@ describe('drawn lines', () => {
     }
     const found = s.find([], [seven, real], 3.4); expect(found).toHaveLength(1); expect(found[0].box.w * w).toBeGreaterThan(110); expect([...s.tips]).toEqual([seven]);
   }, 40000);
-  it('becomes a sticker that draws itself, in its place, and survives a file', () => {
+  it('can be a sticker that draws itself, and survives a file', () => {
     const line = { start: 1, end: 2, draw: 0.4, color: '#c00010', width: 0.01, pts: [[0.2, 0.3], [0.5, 0.35], [0.8, 0.3]] as [number, number][], box: { x: 0.5, y: 0.325, w: 0.6, h: 0.05 } };
     expect(cleanStrokes([line, { ...line, color: 'red' }, null, { ...line, pts: [[1, 'x']] }])).toEqual([line]);
     const { sticker, side } = strokeSticker(line, 1080, 1920), k = strokeOf(sticker)!; expect(side).toBeCloseTo(0.6 * 1080 + 27); expect(k.pts.length).toBe(3); expect((k.width / 1000) * side).toBeCloseTo(10.8, 0); expect(((k.pts[2][0] - 500) / 1000) * side).toBeCloseTo(0.3 * 1080, -1);
-    const s: Study = { duration: 3, width: 9, height: 16, bpm: 0, beats: [], strokes: [line], shots: [{ dur: 3, trans: '', transDur: 0, zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: 0, luma: 0.5, contrast: 1, sat: 1, warm: 0, tint: 0 }] }, p = newProject('x', '9:16'); applyTemplate(p, templateFrom(s, 'n', 'i'), []);
-    const c = p.tracks.flatMap((t) => t.clips).find((q) => q.kind === 'sticker')!; expect([c.animIn, c.animInDur, c.start, c.dur]).toEqual(['draw', 0.4, 1, 1]); expect(c.x).toBeCloseTo(0);
+  });
+  it('never come into a template, not even from a study or a saved template of before that holds some', () => {
+    const line = { start: 1, end: 2, draw: 0.4, color: '#c00010', width: 0.01, pts: [[0.2, 0.3], [0.8, 0.3]], box: { x: 0.5, y: 0.3, w: 0.6, h: 0.05 } }, s = { duration: 3, width: 9, height: 16, bpm: 0, beats: [], strokes: [line], shots: [{ dur: 3, trans: '', transDur: 0, zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: 0, luma: 0.5, contrast: 1, sat: 1, warm: 0, tint: 0 }] } as Study;
+    const t = templateFrom(s, 'n', 'i'), p = newProject('x', '9:16'); expect(t).not.toHaveProperty('strokes'); applyTemplate(p, { ...t, strokes: [line] } as typeof t, []); expect(p.tracks.flatMap((k) => k.clips).filter((c) => c.kind === 'sticker')).toEqual([]);
   });
   it('the ready ones are all lines', () => { for (const id of Object.keys(DRAWN)) expect(strokeOf(`shape:${id}:#ffffff`)!.pts.length).toBeGreaterThan(4); expect(strokeOf('shape:star:#ffffff')).toBeNull(); });
 });
