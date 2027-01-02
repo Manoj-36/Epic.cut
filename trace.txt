@@ -1,0 +1,25 @@
+33.4 go 15093 ms slow "http://127.0.0.1:5290/__blank"
+51.4 go 14706 ms slow "http://127.0.0.1:5290/"
+66.7 eval 4004 ms slow "({r:document.readyState,u:location.href})"
+70.7 eval 4222 ms slow "(()=>(!!(window.epic || window.player)))(...[])"
+75.0 eval 2043 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+83.2 picture 23391 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-440-1-home.png"
+108.1 eval 1709 ms slow "(() => T.flush())(...[])"
+113.3 eval 2260 ms slow "(() => !!document.querySelector('.fx-found, .fx-stopped'))(...[])"
+146.8 picture 13481 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-440-2-found.png"
+166.0 picture 10507 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-440-3-places.png"
+179.9 picture 4844 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-440-4-filled.png"
+187.2 eval 1521 ms slow "(() => { const c = epic.get().project.tracks.flatMap((k) => k.clips).find((x) => x.place?.n === 3); return c && epic.get().project.assets.find((a) =>
+190.3 picture 7030 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/tpl-440-5-one.png"
+197.4 go 2093 ms slow "http://127.0.0.1:5290/__blank"
+264.7 eval 23 ms FAILED undefined is not an object (evaluating 'l.querySelector')
+@
+@
+@
+@
+@
+@
+Promise@[native code]
+_execute@
+evaluateJavaScriptFunction@ "((s) => { const l = [...document.querySelectorAll('.ce-part')].find((x) => new RegExp(s).test(x.innerText)); l.querySelector('input').click(); })(...
+264.8 picture 8536 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/fail-88-copy-someParts.png"
